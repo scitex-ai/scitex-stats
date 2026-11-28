@@ -10,7 +10,10 @@ versions follow [Semantic Versioning](https://semver.org/).
 ## [1.2.0] — 2026-11-29
 
 The stats operations of the SciTeX API (`/api/v1/stats/`), declared for any
-scitex-sdk host.
+scitex-sdk host. 1.2.0 is also the first published release with the 1.1.0
+and 1.1.1 changes: the `v1.1.1` tag passed its tests and build, but the
+publish step (pypa/gh-action-pypi-publish v1.13.0) rejected the wheel's core
+metadata 2.5. The release workflow now pins v1.14.3, whose Twine 7 accepts it.
 
 - Add the `/api/v1/stats/` REST/MCP API (`scitex_stats._rest:PLUGIN`, entry
   point `scitex.apis`, served by any scitex-sdk >= 0.5.0 host): `tests`
