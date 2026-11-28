@@ -3,6 +3,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const test = require("node:test");
+const { pageScripts } = require("./page_scripts.cjs");
 const { JSDOM } = require("jsdom");
 
 const leaf = path.resolve(__dirname, "../../../../../../src/scitex_stats/_django");
@@ -10,9 +11,7 @@ const markup = fs.readFileSync(path.join(leaf, "templates/stats/stats.html"), "u
   .replace(/\{% comment %\}[\s\S]*?\{% endcomment %\}/g, "")
   .replace(/\{%[\s\S]*?%\}/g, "")
   .replace(/\{\{[\s\S]*?\}\}/g, "");
-const scripts = ["stx-mount.js", "app.js", "recommend.js", "report.js"].map((name) =>
-  fs.readFileSync(path.join(leaf, "static/stats/js", name), "utf8")
-).join("\n");
+const scripts = pageScripts(leaf, { exclude: ["plot.js"] });
 
 function acceptColPick(document) {
   // Operator 2026-10-24: "Import selected" with every box checked is the

@@ -259,6 +259,17 @@ base page (site header + dock), standalone uses the SDK UI shell.
     <script type="module" src="{% app_static 'scitex_sdk/ui/js/app/app-header.js' %}"></script>
     <script src="{% app_static 'stats/js/stx-mount.js' %}"></script>
     <script src="{% app_static 'stats/js/plot.js' %}"></script>
+    {# app.js sections, split by responsibility; app.js wires them (load order matters). #}
+    <script src="{% app_static 'stats/js/text.js' %}"></script>
+    <script src="{% app_static 'stats/js/tests-data.js' %}"></script>
+    <script src="{% app_static 'stats/js/csv.js' %}"></script>
+    <script src="{% app_static 'stats/js/api.js' %}"></script>
+    <script src="{% app_static 'stats/js/tables.js' %}"></script>
+    <script src="{% app_static 'stats/js/csv-import.js' %}"></script>
+    <script src="{% app_static 'stats/js/project.js' %}"></script>
+    <script src="{% app_static 'stats/js/saves.js' %}"></script>
+    <script src="{% app_static 'stats/js/tools.js' %}"></script>
+    <script src="{% app_static 'stats/js/copy.js' %}"></script>
     <script src="{% app_static 'stats/js/app.js' %}"></script>
     <script src="{% app_static 'stats/js/recommend.js' %}"></script>
     <script src="{% app_static 'stats/js/report.js' %}"></script>

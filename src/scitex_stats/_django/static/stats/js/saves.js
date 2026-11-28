@@ -1,0 +1,92 @@
+// SciTeX Statistics: writing results, provenance, config and plots to the project.
+// Classic script: registers a factory that app.js calls with its context.
+
+(function () {
+  "use strict";
+
+  window.stxStatsModules = window.stxStatsModules || {};
+  window.stxStatsModules.saves = function (ctx) {
+    var $ = ctx['$'];
+    var _ = ctx['_'];
+    var fmt = ctx['fmt'];
+    var beginRequest = ctx['beginRequest'];
+    var requestCurrent = ctx['requestCurrent'];
+    var lastResult = ctx['lastResult'];
+    var api = ctx['api'];
+    var setSaveStatus = ctx['setSaveStatus'];
+    var projectId = ctx['projectId'];
+    var currentConfig = ctx['currentConfig'];
+
+    async function saveArtifact(kind, name, payload, payloadBase64, owner) {
+      if (owner && !requestCurrent(owner)) return;
+      if (!projectId()) { setSaveStatus(_("No project is active.")); return; }
+      var request = beginRequest("save");
+      var body = { project: projectId(), kind: kind, name: name, payload: payload };
+      if (payloadBase64) body.payload_base64 = payloadBase64;
+      // State the project in the URL as well as the body: the server binds the
+      // write to the project the REQUEST resolves, so the request must be the
+      // project's own URL rather than relying on ambient stored state.
+      try {
+        var res = await api("/api/project-save?project=" + encodeURIComponent(projectId()), body);
+        if (!requestCurrent(request) || (owner && !requestCurrent(owner))) return;
+        setSaveStatus(res.ok ? fmt(_("Saved %s to the project"), [res.body.path || name]) : _("Save failed."));
+      } catch (e) {
+        if (requestCurrent(request) && (!owner || requestCurrent(owner))) setSaveStatus(_("Save failed."));
+      }
+    }
+
+    async function saveResults() {
+      var result = lastResult();
+      if (!result) { setSaveStatus(_("Run a test first.")); return; }
+      await saveArtifact("results", "result.json", result, null, ctx.resultOwner());
+    }
+
+    async function saveProvenance() {
+      var result = lastResult();
+      if (!result || !result.provenance) { setSaveStatus(_("No provenance in the current result.")); return; }
+      await saveArtifact("provenance", "provenance.json", result.provenance, null, ctx.resultOwner());
+    }
+
+    function saveConfig() {
+      return saveArtifact("config", "config.json", currentConfig());
+    }
+
+    async function saveRenderedPlot(owner, request) {
+      var plot = window.stxStatsPlot;
+      function current() { return requestCurrent(request) && requestCurrent(owner) && plot.owner() === owner; }
+      if (!current()) return false;
+      var link = $("statsPlotPng");
+      var href = link && !link.hidden ? link.getAttribute("href") : "";
+      if (!href) return false;
+      var response = await fetch(href);
+      if (!current()) return false;
+      if (!response.ok) return false;
+      var view = new Uint8Array(await response.arrayBuffer());
+      if (!current()) return false;
+      var binary = "";
+      for (var i = 0; i < view.length; i++) binary += String.fromCharCode(view[i]);
+      await saveArtifact("plots", "plot.png", null, window.btoa(binary), owner);
+      return true;
+    }
+
+    async function savePlot() {
+      // Prefer the RENDERED plot: a project should get the figure, not only its
+      // spec. The spec is the fallback when no image has been drawn yet.
+      var request = beginRequest("save-plot");
+      var plot = window.stxStatsPlot;
+      var owner = plot && plot.owner ? plot.owner() : null;
+      if (!owner) { setSaveStatus(_("Draw a plot first.")); return; }
+      try {
+        if (await saveRenderedPlot(owner, request)) return;
+        if (!requestCurrent(request) || !requestCurrent(owner) || plot.owner() !== owner) return;
+        var spec = plot.spec ? plot.spec() : null;
+        if (!spec) { setSaveStatus(_("Draw a plot first.")); return; }
+        await saveArtifact("plots", "plot-spec.json", spec, null, owner);
+      } catch (e) {
+        if (requestCurrent(request) && requestCurrent(owner)) setSaveStatus(_("Save failed."));
+      }
+    }
+
+    return { saveArtifact: saveArtifact, saveResults: saveResults, saveProvenance: saveProvenance, saveConfig: saveConfig, savePlot: savePlot };
+  };
+})();

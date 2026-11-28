@@ -3,13 +3,13 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const test = require("node:test");
+const { pageScripts } = require("./page_scripts.cjs");
 const { JSDOM, VirtualConsole } = require("jsdom");
 const leaf = process.env.STATS_TEST_LEAF || path.resolve(__dirname, "../../../../../../src/scitex_stats/_django");
 const markup = fs.readFileSync(path.join(leaf, "templates/stats/stats.html"), "utf8")
   .replace(/\{% comment %\}[\s\S]*?\{% endcomment %\}/g, "")
   .replace(/\{%[\s\S]*?%\}/g, "").replace(/\{\{[\s\S]*?\}\}/g, "");
-const scripts = ["stx-mount.js", "plot.js", "app.js", "recommend.js", "report.js"]
-  .map((name) => fs.readFileSync(path.join(leaf, "static/stats/js", name), "utf8")).join("\n");
+const scripts = pageScripts(leaf);
 const complete = "a,b\n1,10\n2,20\n3,30\n";
 const incompleteSameValues = "a,b\n1,10\n,\n2,20\n3,30\n";
 const recommendation = {
