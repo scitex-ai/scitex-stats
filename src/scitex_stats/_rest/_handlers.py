@@ -82,9 +82,7 @@ def list_tests(call) -> ApiPage:
 
 def _test_id(call) -> str:
     test_id = call.id or ""
-    from scitex_stats import available_tests
-
-    if test_id not in available_tests():
+    if test_id not in _catalog.test_ids():
         raise ApiProblem(
             404,
             TEST_NOT_FOUND,
@@ -142,10 +140,37 @@ def _run_kwargs(test_id: str, params: Dict[str, Any], budget: Budget) -> Dict:
     return kwargs
 
 
+def _run_posthoc(test_id: str, params: Dict[str, Any], budget: Budget) -> Dict:
+    from scitex_stats.posthoc import posthoc_test
+
+    entry = _catalog.describe_test(test_id)
+    only(params, set(entry["required"]) | set(entry["optional"]), f"by {test_id} ({entry['inputs']})")
+    if "groups" not in params:
+        raise invalid(f"{test_id} needs groups ({entry['inputs']})", "groups")
+    groups = groups_of(params["groups"], "groups", budget, min_groups=2)
+    if len(groups) > _catalog.MAX_POSTHOC_GROUPS:
+        raise invalid(f"{test_id} takes at most {_catalog.MAX_POSTHOC_GROUPS} groups", "groups")
+    if any(len(g) < 2 for g in groups):
+        raise invalid("every group needs at least 2 values", "groups")
+    names = names_of(params.get("group_names"), "group_names", len(groups))
+    if names is not None and (len(names) != len(groups) or len(set(names)) != len(names)):
+        raise invalid("group_names must name every group, each name once", "group_names")
+    control = params.get("control_group", 0)
+    if not 0 <= control < len(groups):
+        raise invalid("control_group must index one of the groups", "control_group")
+    try:
+        out = posthoc_test(groups, group_names=names, method=entry["method"], control_group=control)
+    except INPUT_ERRORS as exc:
+        raise input_error(exc) from None
+    return finite_json(out)
+
+
 def run_test(call) -> Dict:
     from scitex_stats import run_test as _run_test
 
     test_id = _test_id(call)
+    if test_id in _catalog.POSTHOC:
+        return _run_posthoc(test_id, call.params, Budget(value_cap(call)))
     kwargs = _run_kwargs(test_id, call.params, Budget(value_cap(call)))
     try:
         result = _run_test(

@@ -63,7 +63,27 @@ KINDS = {
         "inputs": "groups: the contingency table, one array of counts per row "
         "(fisher: a 2 x 2 table); or data and data2 as its two rows",
     },
+    "posthoc": {
+        "sets": None,  # filled from POSTHOC below
+        "required": ["groups"],
+        "optional": ["group_names"],
+        "inputs": "groups: two or more independent samples (at most "
+        "MAX_POSTHOC_GROUPS); pairwise comparisons after ANOVA or Kruskal-Wallis",
+    },
 }
+
+#: Post-hoc test ids -> ``scitex_stats.posthoc.posthoc_test`` method, with the
+#: one-line description the catalogue shows. API contract v1 migration row
+#: #63 routes the old ``api/posthoc`` through ``tests/{test_id}/run``.
+POSTHOC = {
+    "posthoc_tukey": ("tukey", "Tukey HSD: every pair of groups, family-wise error controlled."),
+    "posthoc_games_howell": ("games_howell", "Games-Howell: every pair, unequal variances (Welch t, Bonferroni)."),
+    "posthoc_dunnett": ("dunnett", "Dunnett-style: each group versus one control (t-tests, Bonferroni); control_group is its index."),
+    "posthoc_dunn": ("dunn", "Dunn: every pair on ranks after Kruskal-Wallis (z, Bonferroni)."),
+}
+KINDS["posthoc"]["sets"] = set(POSTHOC)
+#: Pairwise comparisons grow as k(k-1)/2; 50 groups is 1 225 comparisons.
+MAX_POSTHOC_GROUPS = 50
 
 _NOTES = {
     "ttest_welch": "Welch's t-test (unequal variances, equal_var=False).",
@@ -85,8 +105,32 @@ def _summary(function: str) -> str:
     return doc.splitlines()[0].strip() if doc else ""
 
 
+def _describe_posthoc(test_id: str) -> Dict:
+    method, description = POSTHOC[test_id]
+    spec = KINDS["posthoc"]
+    optional = list(spec["optional"]) + (["control_group"] if method == "dunnett" else [])
+    return {
+        "id": test_id,
+        "function": "posthoc_test",
+        "method": method,
+        "aliases": [],
+        "kind": "posthoc",
+        "description": description,
+        "inputs": spec["inputs"].replace("MAX_POSTHOC_GROUPS", str(MAX_POSTHOC_GROUPS)),
+        "required": list(spec["required"]),
+        "optional": optional,
+    }
+
+
+def test_ids() -> List[str]:
+    """Every id ``tests/{test_id}/run`` accepts: run_test names, then post-hoc."""
+    return list(_dispatch.available_tests()) + list(POSTHOC)
+
+
 def describe_test(test_id: str) -> Dict:
     """The catalogue entry of one accepted test name."""
+    if test_id in POSTHOC:
+        return _describe_posthoc(test_id)
     function = _dispatch._ALIASES[test_id]
     kind = kind_of(test_id)
     spec = KINDS[kind]
@@ -108,7 +152,7 @@ def describe_test(test_id: str) -> Dict:
 
 
 def catalogue() -> List[Dict]:
-    return [describe_test(name) for name in _dispatch.available_tests()]
+    return [describe_test(name) for name in test_ids()]
 
 
 # EOF

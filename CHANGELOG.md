@@ -7,6 +7,13 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+- `POST /api/v1/stats/tests/{test_id}/run` also runs post-hoc tests:
+  `posthoc_tukey`, `posthoc_games_howell`, `posthoc_dunnett` (new optional
+  `control_group` index) and `posthoc_dunn`, through
+  `scitex_stats.posthoc.posthoc_test`. They are listed by `GET
+  /api/v1/stats/tests` and take `groups` (2-50 groups, at least 2 values
+  each) and unique `group_names` (API contract v1 migration row #63).
+
 ## [1.2.0] — 2026-11-29
 
 The stats operations of the SciTeX API (`/api/v1/stats/`), declared for any
