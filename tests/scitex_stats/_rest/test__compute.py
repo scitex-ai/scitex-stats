@@ -185,4 +185,13 @@ def test_a_statistic_is_a_name_never_code():
     assert response.json()["code"] == "api.invalid_parameter"
 
 
+def test_a_correction_carries_apa_strings_from_the_library():
+    # Arrange
+    body = {"pvalues": [0.01, 0.3], "method": "bonferroni"}
+    # Act
+    response = post("corrections/run", body)
+    # Assert
+    assert response.json()["data"]["corrected_pvalues_apa"] == ["= .020", "= .600"]
+
+
 # EOF

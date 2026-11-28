@@ -13,7 +13,8 @@
   var SAMPLE = DATA.SAMPLE, SAMPLE_COUNTS = DATA.SAMPLE_COUNTS;
   var CSV = window.stxStatsCsv;
   var parseNumbers = CSV.parseNumbers, splitLine = CSV.splitLine;
-  var api = window.stxStatsApi.api;
+  var API = window.stxStatsApi;
+  var api = API.api, apiV1 = API.apiV1;
   var TABLES = window.stxStatsTables;
   var rows = TABLES.rows, descriptives = TABLES.descriptives;
 
@@ -283,7 +284,7 @@
     var btn = $("statsCalculate");
     if (btn) btn.disabled = true;
     try {
-      var r = await api("/api/run", payload);
+      var r = await API.runTest(payload);
       if (!requestCurrent(request)) return;
       if (!r.ok) return showError((r.body && r.body.error) || fmt(_("Request failed (HTTP %s)."), [r.status]));
       renderResult(test, r.body, request);
@@ -325,7 +326,7 @@
     showError: showError, setGroups: setGroups, selectedTest: selectedTest,
     readGroups: readGroups, groupName: groupName, currentRowIntegrity: currentRowIntegrity,
     beginRequest: beginRequest, requestCurrent: requestCurrent, lastResult: lastResult,
-    rows: rows, api: api, parseNumbers: parseNumbers, csvLines: CSV.csvLines,
+    rows: rows, api: api, apiV1: apiV1, parseNumbers: parseNumbers, csvLines: CSV.csvLines,
     inspectFileSep: CSV.inspectFileSep, splitLine: CSV.splitLine,
     isHeaderRow: CSV.isHeaderRow, csvRowIntegrity: CSV.csvRowIntegrity,
     resultOwner: function () { return resultOwner; },
@@ -354,7 +355,7 @@
   var showCopyState = COPY.showCopyState, copyResult = COPY.copyResult;
 
   // Shared with recommend.js (loaded next).
-  window.stxStatsApp = { _: _, fmt: fmt, api: api, readGroups: readGroups, groupName: groupName, setSegments: setSegments,
+  window.stxStatsApp = { _: _, fmt: fmt, api: api, apiV1: apiV1, readGroups: readGroups, groupName: groupName, setSegments: setSegments,
     rowIntegrityError: rowIntegrityError, beginRequest: beginRequest, requestCurrent: requestCurrent, requestLatest: requestLatest,
     manualTestPick: false };
 
@@ -479,10 +480,11 @@
     var appRoot = document.querySelector("[data-stats-app]");
     if (appRoot) appRoot.setAttribute("data-stats-ready", "1");
     try {
-      var t = await api("/api/tests");
-      if (t.ok && Array.isArray(t.body.tests)) {
+      var t = await apiV1("/tests?limit=100");
+      if (t.ok && Array.isArray(t.body)) {
+        API.setCatalogue(t.body);
         var current = selectedTest();
-        renderTests(t.body.tests);
+        renderTests(t.body.map(function (entry) { return entry.id; }));
         if (current) {
           var again = document.querySelector('input[name="statsTest"][value="' + current.name + '"]');
           if (again) again.checked = true;

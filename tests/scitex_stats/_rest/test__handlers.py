@@ -357,4 +357,82 @@ def test_posthoc_caps_the_number_of_groups():
     assert response.json()["errors"][0]["field"] == "groups"
 
 
+# ------------------------------------------------- what the calculator page needs
+
+
+def test_a_run_carries_apa_segments_with_italic_symbols():
+    # Arrange
+    body = {"data": A, "data2": B}
+    # Act
+    response = post("tests/ttest_ind/run", body)
+    # Assert
+    assert {"text": "t", "kind": "sym"} in response.json()["data"]["apa"]["segments"]
+
+
+def test_recommend_lists_every_test_with_its_applicability():
+    # Arrange
+    body = {"groups": [A, B]}
+    # Act
+    response = post("tests/recommend", body)
+    # Assert
+    assert len(response.json()["data"]["recommendation"]["applicability"]) == 13
+
+
+def test_recommend_explains_why_a_test_does_not_apply_to_one_group():
+    # Arrange
+    body = {"groups": [A], "design": "independent"}
+    # Act
+    response = post("tests/recommend", body)
+    # Assert
+    rows = response.json()["data"]["recommendation"]["applicability"]
+    assert [r for r in rows if not r["applicable"] and r["reason_items"]]
+
+
+def test_recommend_accepts_categorical_counts():
+    # Arrange
+    body = {"groups": [[12, 7, 14, 9], [8, 13, 6, 12]], "scale": "categorical"}
+    # Act
+    response = post("tests/recommend", body)
+    # Assert
+    rows = response.json()["data"]["recommendation"]["applicability"]
+    assert any(r["applicable"] for r in rows)
+
+
+def test_recommend_refuses_decimals_as_categorical_counts():
+    # Arrange
+    body = {"groups": [[5.1, 4.9, 5.6], [6.3, 6.8, 6.1]], "scale": "categorical"}
+    # Act
+    response = post("tests/recommend", body)
+    # Assert
+    assert "counts" in response.json()["detail"]
+
+
+def test_include_qq_returns_the_qq_points_once():
+    # Arrange
+    body = {"groups": [A, B], "include_qq": True}
+    # Act
+    response = post("tests/recommend", body)
+    # Assert
+    assert json.dumps(response.json()).count('"qq"') == 1
+
+
+def test_include_qq_points_sit_under_the_assumption_checks():
+    # Arrange
+    body = {"groups": [A, B], "include_qq": True}
+    # Act
+    response = post("tests/recommend", body)
+    # Assert
+    qq = response.json()["data"]["recommendation"]["assumption_checks"]["qq"]
+    assert len(qq[0]["observed"]) == len(A)
+
+
+def test_include_qq_is_capped():
+    # Arrange
+    body = {"groups": [[float(i % 13) for i in range(20_001)]], "include_qq": True}
+    # Act
+    response = post("tests/recommend", body, token=MEMBER)
+    # Assert
+    assert response.json()["limit"] == "max_qq_values"
+
+
 # EOF

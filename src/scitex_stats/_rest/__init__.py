@@ -121,6 +121,13 @@ OPERATIONS = (
                 False,
                 "Data form: Student's instead of Welch's t when variances agree",
             ),
+            ApiField(
+                "include_qq",
+                "boolean",
+                False,
+                "Data form: add the normal Q-Q points once, under "
+                "assumption_checks.qq (at most 20000 values)",
+            ),
             ApiField("n_groups", "integer", False, "Design form: number of groups"),
             ApiField("sample_sizes", "array", False, "Design form: size of each group"),
             ApiField(

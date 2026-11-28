@@ -4,6 +4,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const test = require("node:test");
 const { pageScripts } = require("./page_scripts.cjs");
+const { v1Fetch } = require("./v1_adapter.cjs");
 const { JSDOM } = require("jsdom");
 
 const leaf = path.resolve(__dirname, "../../../../../../src/scitex_stats/_django");
@@ -41,7 +42,7 @@ async function page(t, { prefix = "", project = "", recommendation = null } = {}
     return readAsText.apply(this, args);
   };
   const requests = [];
-  dom.window.fetch = async (url, options = {}) => {
+  dom.window.fetch = v1Fetch(dom.window, async (url, options = {}) => {
     requests.push({ url: String(url), options });
     if (String(url).startsWith(`${prefix}/api/project-import?`)) {
       return { ok: true, status: 200, json: async () => imported };
@@ -54,7 +55,7 @@ async function page(t, { prefix = "", project = "", recommendation = null } = {}
       return { ok: true, status: 200, json: async () => body };
     }
     return { ok: false, status: 503, json: async () => ({ error: "synthetic service unavailable" }) };
-  };
+  });
   // Exercise the actual startup and click handlers, including the mount script.
   Object.defineProperty(document, "readyState", { value: "complete" });
   dom.window.eval(scripts);

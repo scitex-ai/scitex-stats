@@ -26,7 +26,7 @@ except ImportError as exc:
         "Install the optional stack: pip install 'scitex-stats[server]'"
     ) from exc
 
-from . import _plot_views, _projects, _report_views, public_api, views
+from . import _plot_views, _projects, _report_views, views
 
 app_name = "stats"
 
@@ -46,34 +46,19 @@ urlpatterns = [
     path("api/project-files", views.project_files, name="project_files"),
     path("api/project-import", views.project_import, name="project_import"),
     path("api/project-save", views.project_save, name="project_save"),
-    # The JSON calculation routes below (tests, recommend*, run, describe,
-    # effect-size, power, posthoc, correct) have contract successors under
-    # /api/v1/stats/ (scitex_stats._rest; API contract v1 migration rows
-    # #59-#65, #110-#116). They stay until the calculator page and the hub
-    # move to /api/v1; removing them is a separate change.
-    path("api/tests", views.tests, name="tests"),
-    path("api/recommend", views.recommend, name="recommend"),
-    # Leaf-owned compatibility for the stateless public Hub recommendation
-    # interface (public Hub 0fe90e4): anonymous, JSON-only, POST-only. It
-    # lives under api/public/ so it cannot collide with the calculator GUI's
-    # api/recommend protocol above.
-    path(
-        "api/public/recommend",
-        public_api.stats_recommend,
-        name="public_recommend",
-    ),
-    path("api/recommend-test", views.recommend_test, name="recommend_test"),
+    # Calculations (tests, run, recommend, describe, effect sizes, power,
+    # post-hoc, correction) are served at /api/v1/stats/ (scitex_stats._rest,
+    # API contract v1 migration rows #59-#65, #110-#116); the page calls them
+    # there. run-all stays here until the hub job store exists (row #111,
+    # card hub-api-async-job-store-20261129).
     path("api/run-all", views.run_all, name="run_all"),
-    path("api/run", views.run, name="run"),
-    path("api/describe", views.describe, name="describe"),
-    path("api/effect-size", views.effect_size, name="effect_size"),
-    path("api/power", views.power, name="power"),
-    path("api/posthoc", views.posthoc, name="posthoc"),
-    path("api/correct", views.correct, name="correct"),
     path("api/plot", _plot_views.plot, name="plot"),
     path("api/integrations", _plot_views.integrations, name="integrations"),
-
-    path("api/report/capabilities", _report_views.report_capabilities, name="report_capabilities"),
+    path(
+        "api/report/capabilities",
+        _report_views.report_capabilities,
+        name="report_capabilities",
+    ),
     path("api/report/pdf", _report_views.report_pdf, name="report_pdf"),
     path("api/report/save", _report_views.report_save, name="report_save"),
 ]

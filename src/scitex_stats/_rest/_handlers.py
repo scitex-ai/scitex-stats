@@ -25,6 +25,7 @@ except ImportError as exc:
 
 from . import _catalog
 from ._inputs import (
+    TOO_MANY,
     Budget,
     finite_json,
     groups_of,
@@ -144,17 +145,27 @@ def _run_posthoc(test_id: str, params: Dict[str, Any], budget: Budget) -> Dict:
     from scitex_stats._utils._apa import format_p
 
     entry = _catalog.describe_test(test_id)
-    only(params, set(entry["required"]) | set(entry["optional"]), f"by {test_id} ({entry['inputs']})")
+    only(
+        params,
+        set(entry["required"]) | set(entry["optional"]),
+        f"by {test_id} ({entry['inputs']})",
+    )
     if "groups" not in params:
         raise invalid(f"{test_id} needs groups ({entry['inputs']})", "groups")
     groups = groups_of(params["groups"], "groups", budget, min_groups=2)
     if len(groups) > _catalog.MAX_POSTHOC_GROUPS:
-        raise invalid(f"{test_id} takes at most {_catalog.MAX_POSTHOC_GROUPS} groups", "groups")
+        raise invalid(
+            f"{test_id} takes at most {_catalog.MAX_POSTHOC_GROUPS} groups", "groups"
+        )
     if any(len(g) < 2 for g in groups):
         raise invalid("every group needs at least 2 values", "groups")
     names = names_of(params.get("group_names"), "group_names", len(groups))
-    if names is not None and (len(names) != len(groups) or len(set(names)) != len(names)):
-        raise invalid("group_names must name every group, each name once", "group_names")
+    if names is not None and (
+        len(names) != len(groups) or len(set(names)) != len(names)
+    ):
+        raise invalid(
+            "group_names must name every group, each name once", "group_names"
+        )
     control = params.get("control_group", 0)
     if not 0 <= control < len(groups):
         raise invalid("control_group must index one of the groups", "control_group")
@@ -225,7 +236,14 @@ CONTEXT_DESIGNS = {
     "within": "within",
     "mixed": "mixed",
 }
-DATA_FIELDS = {"groups", "design", "scale", "group_names", "assume_equal_variance"}
+DATA_FIELDS = {
+    "groups",
+    "design",
+    "scale",
+    "group_names",
+    "assume_equal_variance",
+    "include_qq",
+}
 CONTEXT_FIELDS = {
     "n_groups",
     "sample_sizes",
@@ -236,8 +254,12 @@ CONTEXT_FIELDS = {
     "n_factors",
     "top_k",
 }
-#: Per-value plot coordinates; one point per input value, so never in the answer.
+#: Per-value plot coordinates: one point per input value, repeated under every
+#: test's assumptions. Omitted unless ``include_qq`` asks for them once.
 _PLOT_KEYS = ("qq",)
+#: ``include_qq`` returns two coordinates per value; this many values keep the
+#: answer well under the 1 MiB light-profile response cap.
+MAX_QQ_VALUES = 20_000
 
 
 def _recommend_from_data(params: Dict[str, Any], budget: Budget) -> Dict:
@@ -251,6 +273,14 @@ def _recommend_from_data(params: Dict[str, Any], budget: Budget) -> Dict:
             "design must be independent, between, paired or within with groups",
             "design",
         )
+    include_qq = bool(params.get("include_qq", False))
+    if include_qq and sum(len(g) for g in groups) > MAX_QQ_VALUES:
+        raise ApiProblem(
+            413,
+            TOO_MANY,
+            f"include_qq returns one Q-Q point per value; at most {MAX_QQ_VALUES} values",
+            extra={"limit": "max_qq_values", "max_qq_values": MAX_QQ_VALUES},
+        )
     try:
         out = recommend_test(
             groups,
@@ -261,10 +291,11 @@ def _recommend_from_data(params: Dict[str, Any], budget: Budget) -> Dict:
         )
     except INPUT_ERRORS as exc:
         raise input_error(exc) from None
-    return {
-        "mode": "data",
-        "recommendation": finite_json(without_keys(out, _PLOT_KEYS)),
-    }
+    recommendation = without_keys(out, _PLOT_KEYS)
+    if include_qq:
+        # Once, under the report section that draws them (not per test).
+        recommendation["assumption_checks"]["qq"] = out["assumption_checks"]["qq"]
+    return {"mode": "data", "recommendation": finite_json(recommendation)}
 
 
 def _count(

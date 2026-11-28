@@ -22,8 +22,20 @@ except ImportError as exc:
         "Install the optional stack: pip install 'scitex-stats[server]'"
     ) from exc
 
+from ._api_host import STATS_API  # noqa: E402
+
+try:
+    from scitex_sdk.app.api_serve import api_urlpatterns
+except ImportError as exc:  # PS-233: [server] extra
+    raise ImportError(
+        "scitex_stats._django._standalone_urls needs scitex-sdk, which is not "
+        "installed. Install the optional stack: pip install 'scitex-stats[server]'"
+    ) from exc
+
 urlpatterns = [
     re_path(r"^static/(?P<path>.*)$", _serve_static, {"insecure": True}),
+    # /api/v1/stats/: the same operations the hub serves, through the SDK.
+    *api_urlpatterns([STATS_API], catch_all=False),
     path("", include("scitex_stats._django.urls")),
 ]
 
