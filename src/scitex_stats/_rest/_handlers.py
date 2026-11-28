@@ -141,7 +141,7 @@ def _run_kwargs(test_id: str, params: Dict[str, Any], budget: Budget) -> Dict:
 
 
 def _run_posthoc(test_id: str, params: Dict[str, Any], budget: Budget) -> Dict:
-    from scitex_stats.posthoc import posthoc_test
+    from scitex_stats._utils._apa import format_p
 
     entry = _catalog.describe_test(test_id)
     only(params, set(entry["required"]) | set(entry["optional"]), f"by {test_id} ({entry['inputs']})")
@@ -158,11 +158,39 @@ def _run_posthoc(test_id: str, params: Dict[str, Any], budget: Budget) -> Dict:
     control = params.get("control_group", 0)
     if not 0 <= control < len(groups):
         raise invalid("control_group must index one of the groups", "control_group")
+    names = names or [f"Group {i + 1}" for i in range(len(groups))]
     try:
-        out = posthoc_test(groups, group_names=names, method=entry["method"], control_group=control)
+        comparisons = _posthoc_comparisons(entry["method"], groups, names, control)
     except INPUT_ERRORS as exc:
         raise input_error(exc) from None
-    return finite_json(out)
+    for row in comparisons:
+        row["p_apa"] = format_p(row.get("pvalue"))
+    return finite_json(
+        {
+            "method": entry["method"],
+            "n_groups": len(groups),
+            "n_comparisons": len(comparisons),
+            "comparisons": comparisons,
+        }
+    )
+
+
+def _posthoc_comparisons(method: str, groups, names, control: int) -> list:
+    """The package's dedicated implementation of each method (as the calculator uses)."""
+    from scitex_stats import posthoc
+
+    if method == "tukey":
+        return posthoc.posthoc_tukey(groups, group_names=names, return_as="list")
+    if method == "games_howell":
+        return posthoc.posthoc_games_howell(groups, group_names=names, return_as="list")
+    others = [i for i in range(len(groups)) if i != control]
+    return posthoc.posthoc_dunnett(
+        groups[control],
+        [groups[i] for i in others],
+        treatment_names=[names[i] for i in others],
+        control_name=names[control],
+        return_as="list",
+    )
 
 
 def run_test(call) -> Dict:

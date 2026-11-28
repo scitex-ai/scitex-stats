@@ -162,7 +162,7 @@ OPERATIONS = (
         summary=(
             "Run one test on inline data; returns statistic, p-value, effect size, "
             "descriptives and a provenance receipt (input hashes). Post-hoc ids "
-            "(posthoc_tukey, posthoc_games_howell, posthoc_dunnett, posthoc_dunn) "
+            "(posthoc_tukey, posthoc_games_howell, posthoc_dunnett) "
             "return the pairwise comparisons"
         ),
         params=(

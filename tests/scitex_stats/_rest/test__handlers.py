@@ -5,7 +5,7 @@
 import json
 
 from scitex_stats import available_tests, run_test
-from scitex_stats.posthoc import posthoc_test
+from scitex_stats.posthoc import posthoc_games_howell
 
 from ._host import MEMBER, get, post
 
@@ -21,7 +21,7 @@ def test_anonymous_callers_list_every_test():
     # Act
     response = get("tests?limit=100")
     # Assert
-    assert response.json()["total"] == len(available_tests()) + 4
+    assert response.json()["total"] == len(available_tests()) + 3
 
 
 def test_an_alias_resolves_to_its_function():
@@ -281,7 +281,6 @@ def test_recommend_refuses_sizes_that_disagree_with_n_groups():
     assert response.json()["errors"][0]["field"] == "sample_sizes"
 
 
-
 # ------------------------------------------------------------------ post-hoc
 
 C = [7.1, 7.4, 6.9, 7.8, 7.5, 7.2]
@@ -297,11 +296,20 @@ def test_a_posthoc_test_is_in_the_catalogue():
 
 def test_a_posthoc_run_matches_the_python_api():
     # Arrange
-    expected = posthoc_test([A, B, C], method="games_howell")["comparisons"]
+    expected = posthoc_games_howell([A, B, C], return_as="list")[0]["pvalue"]
     # Act
     response = post("tests/posthoc_games_howell/run", {"groups": [A, B, C]})
     # Assert
-    assert response.json()["data"]["comparisons"] == expected
+    assert response.json()["data"]["comparisons"][0]["pvalue"] == expected
+
+
+def test_every_posthoc_comparison_carries_an_apa_p():
+    # Arrange
+    body = {"groups": [A, B, C]}
+    # Act
+    response = post("tests/posthoc_tukey/run", body)
+    # Assert
+    assert all(c["p_apa"] for c in response.json()["data"]["comparisons"])
 
 
 def test_dunnett_compares_against_the_named_control():
@@ -310,7 +318,7 @@ def test_dunnett_compares_against_the_named_control():
     # Act
     response = post("tests/posthoc_dunnett/run", body)
     # Assert
-    assert {c["vs_control"] for c in response.json()["data"]["comparisons"]} == {"c"}
+    assert {c["control"] for c in response.json()["data"]["comparisons"]} == {"c"}
 
 
 def test_control_group_is_refused_outside_dunnett():
@@ -344,7 +352,7 @@ def test_posthoc_caps_the_number_of_groups():
     # Arrange
     body = {"groups": [[float(i), float(i) + 1.0] for i in range(51)]}
     # Act
-    response = post("tests/posthoc_dunn/run", body)
+    response = post("tests/posthoc_tukey/run", body)
     # Assert
     assert response.json()["errors"][0]["field"] == "groups"
 

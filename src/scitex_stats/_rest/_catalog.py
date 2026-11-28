@@ -68,18 +68,30 @@ KINDS = {
         "required": ["groups"],
         "optional": ["group_names"],
         "inputs": "groups: two or more independent samples (at most "
-        "MAX_POSTHOC_GROUPS); pairwise comparisons after ANOVA or Kruskal-Wallis",
+        "MAX_POSTHOC_GROUPS); pairwise comparisons after ANOVA",
     },
 }
 
-#: Post-hoc test ids -> ``scitex_stats.posthoc.posthoc_test`` method, with the
-#: one-line description the catalogue shows. API contract v1 migration row
-#: #63 routes the old ``api/posthoc`` through ``tests/{test_id}/run``.
+#: Post-hoc test ids -> (method, package function, description). API contract
+#: v1 migration row #63 routes the old ``api/posthoc`` through
+#: ``tests/{test_id}/run``; each id runs the package's dedicated
+#: implementation, the same one the calculator page uses.
 POSTHOC = {
-    "posthoc_tukey": ("tukey", "Tukey HSD: every pair of groups, family-wise error controlled."),
-    "posthoc_games_howell": ("games_howell", "Games-Howell: every pair, unequal variances (Welch t, Bonferroni)."),
-    "posthoc_dunnett": ("dunnett", "Dunnett-style: each group versus one control (t-tests, Bonferroni); control_group is its index."),
-    "posthoc_dunn": ("dunn", "Dunn: every pair on ranks after Kruskal-Wallis (z, Bonferroni)."),
+    "posthoc_tukey": (
+        "tukey",
+        "posthoc_tukey",
+        "Tukey HSD: every pair of groups (studentized range), family-wise error controlled.",
+    ),
+    "posthoc_games_howell": (
+        "games_howell",
+        "posthoc_games_howell",
+        "Games-Howell: every pair of groups without assuming equal variances.",
+    ),
+    "posthoc_dunnett": (
+        "dunnett",
+        "posthoc_dunnett",
+        "Dunnett: each group versus one control group; control_group is its index (default 0).",
+    ),
 }
 KINDS["posthoc"]["sets"] = set(POSTHOC)
 #: Pairwise comparisons grow as k(k-1)/2; 50 groups is 1 225 comparisons.
@@ -106,12 +118,12 @@ def _summary(function: str) -> str:
 
 
 def _describe_posthoc(test_id: str) -> Dict:
-    method, description = POSTHOC[test_id]
+    method, function, description = POSTHOC[test_id]
     spec = KINDS["posthoc"]
     optional = list(spec["optional"]) + (["control_group"] if method == "dunnett" else [])
     return {
         "id": test_id,
-        "function": "posthoc_test",
+        "function": function,
         "method": method,
         "aliases": [],
         "kind": "posthoc",
