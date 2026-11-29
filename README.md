@@ -6,7 +6,7 @@
   </a>
 </p>
 
-<p align="center"><b>Publication-ready statistical testing with 25 tests, effect sizes, power analysis, and APA formatting</b></p>
+<p align="center"><b>Publication-ready statistical testing with 25 test functions, effect sizes, power analysis, and APA formatting</b></p>
 
 <p align="center">
   <a href="https://scitex-stats.readthedocs.io/">Full Documentation</a> · <code>uv pip install "scitex-stats[all]"</code>
@@ -32,7 +32,7 @@
 |---|---------|----------|
 | 1 | **Bare `scipy.stats` returns** `(statistic, p)` — effect size, CI, normality check, power each need manual follow-up calls. | **One call, one dict** — `ss.run_test("ttest_ind", g1, g2)` returns statistic, p, Cohen's d, power, and an APA string in a unified result dict. |
 | 2 | **Test selection requires expertise** — parametric vs non-parametric, paired vs independent, one-way vs repeated-measures. | **Auto-recommend** — `ss.recommend_tests(StatContext(...))` ranks the appropriate tests from the design alone. |
-| 3 | **APA formatting is manual** — every paper spells out `t(58) = 2.34, p = .021, d = 0.60` by hand. | **`result["formatted"]`** — APA / Nature / LaTeX strings live on the same result dict every test returns. |
+| 3 | **APA formatting is manual** — every paper spells out `t(58) = 2.34, p = .021, d = 0.60` by hand. | **`result["apa"]`** — the APA rendering (`plain`, `html`, `latex`, italic-aware `segments`) lives on the same result dict every test returns; `result["formatted"]` is a compact one-line summary. |
 
 
 ## Quick Start
@@ -45,14 +45,16 @@ rng = np.random.default_rng(42)
 group1 = rng.normal(0.0, 1.0, 30)
 group2 = rng.normal(0.5, 1.0, 30)
 
-# Unified test API — same dict shape for every one of the 25 tests
+# Unified test API — the same dict shape for every name in ss.available_tests()
 result = ss.run_test("ttest_ind", data=group1, data2=group2)
 
 assert result["stat_symbol"] == "t"
 assert result["effect_size_metric"] == "Cohen's d"
 assert result["significant"] is True
+print(result["apa"]["plain"])
+# → t(58) = −2.92, p = .005, d = −0.75, 95% CI [−1.28, −0.23], n₁ = 30, n₂ = 30
 print(result["formatted"])
-# → t = -3.2101, p = 0.0022, Cohen's d = -0.829, **
+# → t = -2.923, p = 0.0049, Cohen's d = -0.755, **
 ```
 
 <details>
@@ -63,21 +65,23 @@ print(result["formatted"])
 ```json
 {
   "test_method": "Student's t-test (independent)",
-  "statistic": -3.210,
+  "statistic": -2.923,
   "stat_symbol": "t",
   "alternative": "two-sided",
   "n_x": 30,
   "n_y": 30,
-  "pvalue": 0.0022,
+  "pvalue": 0.0049,
   "stars": "**",
   "alpha": 0.05,
   "significant": true,
-  "effect_size": -0.829,
+  "effect_size": -0.755,
   "effect_size_metric": "Cohen's d",
-  "effect_size_interpretation": "large",
-  "power": 0.884,
+  "effect_size_interpretation": "medium",
+  "power": 0.820,
   "H0": "μ(x) = μ(y)",
-  "formatted": "t = -3.210, p = 0.0022, Cohen's d = -0.829, **"
+  "formatted": "t = -2.923, p = 0.0049, Cohen's d = -0.755, **",
+  "apa": {"plain": "t(58) = −2.92, p = .005, d = −0.75, 95% CI [−1.28, −0.23], n₁ = 30, n₂ = 30", "...": "html, latex, segments, table"},
+  "provenance": {"...": "input hashes, versions; check with ss.verify(result)"}
 }
 ```
 
@@ -132,16 +136,20 @@ ctx = ss.StatContext(
     n_groups=2, sample_sizes=[30, 30],
     outcome_type="continuous", design="between", paired=False,
 )
-ss.recommend_tests(ctx, top_k=3)
-# → ['ttest_ind', 'welch_t', 'brunner_munzel']
+print(ss.recommend_tests(ctx, top_k=3))
+# → ['brunner_munzel', 'ttest_ind', 'mannwhitneyu']
 ```
 
 ### 2. Run the test, get the unified result
 
-`run_test` is the single dispatcher for the test battery (see `available_tests()`
-for the exact name list). The same result
-dict shape (`statistic`, `pvalue`, `effect_size`, `power`, `formatted`,
-…) makes the downstream code test-agnostic.
+`run_test` dispatches 17 of the 25 test functions by name: `available_tests()`
+lists 22 names, aliases included (`ttest` and `ttest_ind`, `mann_whitney` and
+`mannwhitneyu`, …). The other 8 take tables, factor designs or rating matrices
+instead of samples — `test_anova_2way`, `test_anova_rm`, `test_cochran_q`,
+`test_icc`, `test_kendalls_w`, `test_mcnemar`, `test_theilsen` and the
+`test_normality` helper — and are called directly as `ss.test_*`. The same
+result dict shape (`statistic`, `pvalue`, `effect_size`, `power`, `apa`,
+`formatted`, …) makes the downstream code test-agnostic.
 
 ```mermaid
 flowchart TB
@@ -181,9 +189,9 @@ standalone when the dispatcher's defaults aren't quite right.
 ```python
 from scitex_stats import effect_sizes, power, correct
 
-effect_sizes.cohens_d(group1, group2)            # → -0.829
+effect_sizes.cohens_d(group1, group2)            # → -0.755
 power.sample_size_ttest(effect_size=0.5,
-                        alpha=0.05, power=0.8)   # → required n per group
+                        alpha=0.05, power=0.8)   # → (64, 64): n per group
 correct.correct_fdr(results, alpha=0.05,
                     method="bh")                 # BH adjusted p-values
 ```
@@ -209,8 +217,8 @@ scitex-dev linter list-rules --category stats     # show live rule definitions
 |------|----------|---------|
 | `STX-ST001` | warning | `scipy.stats.ttest_ind()` — use `ss.run_test("ttest_ind", ...)` for auto effect size + CI + power |
 | `STX-ST002` | warning | `scipy.stats.mannwhitneyu()` — use `ss.run_test("mannwhitneyu", ...)` for auto effect size |
-| `STX-ST003` | warning | `scipy.stats.pearsonr()` — use `ss.run_test("pearsonr", ...)` for auto CI + power |
-| `STX-ST004` | warning | `scipy.stats.f_oneway()` — use `ss.run_test("anova_oneway", ...)` for post-hoc + effect sizes |
+| `STX-ST003` | warning | `scipy.stats.pearsonr()` — use `ss.run_test("pearson", ...)` for auto CI + power |
+| `STX-ST004` | warning | `scipy.stats.f_oneway()` — use `ss.run_test("anova", ...)` for post-hoc + effect sizes |
 | `STX-ST005` | warning | `scipy.stats.wilcoxon()` — use `ss.run_test("wilcoxon", ...)` for auto effect size |
 | `STX-ST006` | warning | `scipy.stats.kruskal()` — use `ss.run_test("kruskal", ...)` for post-hoc + effect sizes |
 
@@ -237,7 +245,7 @@ ss.run_test("shapiro", data=group1)         # normality check, same result dict 
 
 ```mermaid
 flowchart LR
-    All[25 tests] --> P[Parametric]
+    All[25 test functions] --> P[Parametric]
     All --> N[Nonparametric]
     All --> C[Correlation]
     All --> Cat[Categorical]
@@ -273,7 +281,7 @@ flowchart LR
     style All fill:#4a90d9,stroke:#2c3e50,color:#fff
 ```
 
-<p align="center"><sub><b>Figure 2.</b> The 25 tests grouped by family. Every leaf is callable as <code>scitex_stats.test_*</code> and returns the unified result dict (Figure 1); <code>run_test(name, ...)</code> dispatches the battery by name — see <code>available_tests()</code> for the exact name list.</sub></p>
+<p align="center"><sub><b>Figure 2.</b> The tests grouped by family. Every leaf is callable as <code>scitex_stats.test_*</code> and returns the unified result dict (Figure 1); <code>run_test(name, ...)</code> dispatches the sample-based ones by name — see <code>available_tests()</code> for the exact name list.</sub></p>
 
 ```mermaid
 flowchart TB
@@ -351,7 +359,7 @@ bash examples/00_run_all.sh
 import scitex_stats as ss
 from scitex_stats import effect_sizes, power, correct, posthoc
 
-ss.run_test("ttest_ind", data=g1, data2=g2)             # one dispatcher, 25 tests
+ss.run_test("ttest_ind", data=g1, data2=g2)             # one dispatcher: ss.available_tests()
 ctx = ss.StatContext(
     n_groups=2, sample_sizes=[30, 30],
     outcome_type="continuous", design="between", paired=False,
