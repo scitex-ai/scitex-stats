@@ -161,7 +161,9 @@ OPERATIONS = (
         "scitex_stats._rest._handlers:run_test",
         summary=(
             "Run one test on inline data; returns statistic, p-value, effect size, "
-            "descriptives and a provenance receipt (input hashes)"
+            "descriptives and a provenance receipt (input hashes). Post-hoc ids "
+            "(posthoc_tukey, posthoc_games_howell, posthoc_dunnett) "
+            "return the pairwise comparisons"
         ),
         params=(
             DATA,
@@ -175,6 +177,12 @@ OPERATIONS = (
                 enum=("two_sided", "greater", "less"),
             ),
             ApiField("popmean", "number", False, "Hypothesised mean (ttest_1samp)"),
+            ApiField(
+                "control_group",
+                "integer",
+                False,
+                "Index of the control group (posthoc_dunnett); default 0",
+            ),
             GROUP_NAMES,
         ),
         errors=(NOT_FOUND, BAD_INPUT, TOO_MANY_VALUES),
