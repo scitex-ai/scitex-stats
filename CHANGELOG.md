@@ -7,6 +7,23 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+- README matches the 1.2.0 API: APA strings are in `result["apa"]`
+  (`plain`, `html`, `latex`, `segments`); `result["formatted"]` is the
+  compact one-line summary. Counts are stated exactly: 25 `test_*`
+  functions, of which `run_test` dispatches 17 under the 22 names
+  `available_tests()` lists. The 8 others (`test_anova_2way`, `test_anova_rm`,
+  `test_cochran_q`, `test_icc`, `test_kendalls_w`, `test_mcnemar`,
+  `test_theilsen` and the `test_normality` helper) take tables, factor
+  designs or rating matrices and are called directly. Example outputs are
+  the real ones.
+- The STX-ST001..006 lint messages named functions that do not exist
+  (`stx.stats.ttest_ind()`, `anova_oneway()`, ...); they now suggest the
+  real calls (`stx.stats.run_test('ttest_ind', a, b)`, `run_test('anova',
+  groups=groups)`, ...).
+- `tests/integration/test_readme.py` runs the README's Python blocks, checks
+  their documented printed output, the stated counts against the code, and
+  that every `run_test` name in the README and lint messages is registered.
+
 - `POST /api/v1/stats/tests/{test_id}/run` also runs post-hoc tests:
   `posthoc_tukey`, `posthoc_games_howell` and `posthoc_dunnett` (new
   optional `control_group` index), each running the package's dedicated
