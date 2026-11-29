@@ -3,13 +3,14 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const test = require("node:test");
+const { pageScripts } = require("./page_scripts.cjs");
+const { v1Fetch } = require("./v1_adapter.cjs");
 const { JSDOM, VirtualConsole } = require("jsdom");
 const leaf = process.env.STATS_TEST_LEAF || path.resolve(__dirname, "../../../../../../src/scitex_stats/_django");
 const markup = fs.readFileSync(path.join(leaf, "templates/stats/stats.html"), "utf8")
   .replace(/\{% comment %\}[\s\S]*?\{% endcomment %\}/g, "")
   .replace(/\{%[\s\S]*?%\}/g, "").replace(/\{\{[\s\S]*?\}\}/g, "");
-const scripts = ["stx-mount.js", "plot.js", "app.js", "recommend.js", "report.js"]
-  .map((name) => fs.readFileSync(path.join(leaf, "static/stats/js", name), "utf8")).join("\n");
+const scripts = pageScripts(leaf);
 const complete = "a,b\n1,10\n2,20\n3,30\n";
 const incompleteSameValues = "a,b\n1,10\n,\n2,20\n3,30\n";
 const recommendation = {
@@ -48,7 +49,7 @@ async function page(t) {
   win.URL.revokeObjectURL = () => {};
   win.HTMLAnchorElement.prototype.click = function () { downloads.push({ href: this.href, download: this.download }); };
   document.execCommand = () => { copies.push(document.getElementById("statsJson").textContent); return true; };
-  win.fetch = async (url, options = {}) => {
+  win.fetch = v1Fetch(win, async (url, options = {}) => {
     const key = String(url), request = { url: key, options };
     requests.push(request);
     const route = [...routes.entries()].find(([suffix]) => key.endsWith(suffix));
@@ -58,7 +59,7 @@ async function page(t) {
     if (key.endsWith("/api/report/capabilities")) return response({ pdf: true, save_to_files: true });
     if (key.includes("/api/project-save?")) return response({ path: "synthetic/saved.json" });
     return response({ error: "synthetic unavailable" }, false);
-  };
+  });
   Object.defineProperty(document, "readyState", { value: "complete" });
   win.eval(scripts);
   await tick();

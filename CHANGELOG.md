@@ -15,6 +15,23 @@ versions follow [Semantic Versioning](https://semver.org/).
   `p_apa` per comparison. They are listed by `GET /api/v1/stats/tests` and
   take `groups` (2-50 groups, at least 2 values each) and unique
   `group_names` (API contract v1 migration row #63).
+- The calculator page computes through `/api/v1/stats/` (tests, runs,
+  recommendations, post-hoc, corrections), the same operations agents call.
+  The standalone `scitex-stats gui` server now serves `/api/v1/stats/` too,
+  as a local single user allowed to read `stats` only.
+- Removed the app's own calculation routes `api/tests`, `api/recommend`,
+  `api/recommend-test`, `api/public/recommend`, `api/run`, `api/describe`,
+  `api/effect-size`, `api/power`, `api/posthoc` and `api/correct`
+  (`scitex_stats._django.public_api` and `scitex_stats._public_api_core` go
+  with them). `api/run-all` stays until the hub job store exists (migration
+  row #111).
+- `tests/recommend` gains `include_qq` (Q-Q points once, under
+  `assumption_checks.qq`, at most 20 000 values); `corrections/run` adds
+  `pvalues_apa` and `corrected_pvalues_apa`.
+- Fixes: the page's Dunnett post-hoc answered HTTP 500 (the old route called
+  `posthoc_dunnett` with the wrong arguments).
+- The calculator's `app.js` (1 240 lines) is split into focused scripts; no
+  behaviour change.
 
 ## [1.2.0] — 2026-11-29
 

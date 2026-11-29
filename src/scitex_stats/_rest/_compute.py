@@ -136,6 +136,11 @@ def run_correction(call) -> Dict:
         out = correct_pvalues(pvalues, method=p.get("method", "fdr_bh"), alpha=alpha)
     except INPUT_ERRORS as exc:
         raise input_error(exc) from None
+    from scitex_stats._utils._apa import format_p
+
+    # APA strings come from the library, so no client re-implements them.
+    out["pvalues_apa"] = [format_p(v) for v in out["original_pvalues"]]
+    out["corrected_pvalues_apa"] = [format_p(v) for v in out["corrected_pvalues"]]
     return finite_json(out)
 
 

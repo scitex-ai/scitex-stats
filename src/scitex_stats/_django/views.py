@@ -22,7 +22,7 @@ try:
     from django.http import HttpResponse, JsonResponse
     from django.template.loader import render_to_string
     from django.views.decorators.csrf import csrf_exempt
-    from django.views.decorators.http import require_GET, require_http_methods, require_POST
+    from django.views.decorators.http import require_GET, require_POST
 except ImportError as exc:
     raise ImportError(
         "scitex_stats._django.views needs Django, which is not installed. "
@@ -158,39 +158,6 @@ def _available_tests() -> List[str]:
     return list(available_tests())
 
 
-@require_GET
-def tests(request):
-    """Catalogue of runnable test names."""
-    return JsonResponse(_safe({"tests": _available_tests()}))
-
-
-@csrf_exempt  # stateless calculations: no side effects to forge
-@require_POST
-def recommend(request):
-    """Rank appropriate tests from a StatContext payload."""
-    import json
-
-    from scitex_stats import StatContext, recommend_tests
-
-    body = _parse_body(request, json)
-    if isinstance(body, dict) and "error" in body:
-        return JsonResponse(body, status=body.pop("status", 400))
-
-    n_groups = int(body.get("n_groups", 2))
-    sample_sizes = body.get("sample_sizes") or [30] * n_groups
-    ctx = StatContext(
-        n_groups=n_groups,
-        sample_sizes=[int(s) for s in sample_sizes],
-        outcome_type=body.get("outcome_type", "continuous"),
-        design=body.get("design", "between"),
-        paired=bool(body.get("paired", False)),
-        has_control_group=bool(body.get("has_control_group", False)),
-        n_factors=int(body.get("n_factors", 1)),
-    )
-    recs = recommend_tests(ctx, top_k=int(body.get("top_k", 3)))
-    return JsonResponse(_safe({"recommendations": list(recs)}))
-
-
 def _recommend_args(body: Dict[str, Any]) -> Dict[str, Any]:
     groups = body.get("groups")
     if not isinstance(groups, list) or not groups:
@@ -202,24 +169,6 @@ def _recommend_args(body: Dict[str, Any]) -> Dict[str, Any]:
         "scale": body.get("scale") or None,
         "group_names": [str(n) for n in names] if isinstance(names, list) else None,
     }
-
-
-@csrf_exempt
-@require_POST
-def recommend_test(request):
-    """One primary test + decision path + ✓/✗ applicability for the posted groups."""
-    import json
-
-    from scitex_stats import recommend_test as _recommend_test
-
-    body = _parse_body(request, json)
-    if isinstance(body, dict) and "error" in body:
-        return JsonResponse(body, status=body.pop("status", 400))
-    try:
-        out = _recommend_test(**_recommend_args(body), assume_equal_variance=bool(body.get("assume_equal_variance")))
-    except (TypeError, ValueError) as e:
-        return JsonResponse({"error": str(e)}, status=400)
-    return JsonResponse(_safe(out))
 
 
 @csrf_exempt
@@ -244,190 +193,6 @@ def run_all(request):
         return JsonResponse({"error": str(e)}, status=400)
     out.pop("recommendation", None)  # the page already holds it
     return JsonResponse(_safe(out))
-
-
-@csrf_exempt
-@require_http_methods(["POST"])
-def run(request):
-    """Run a single test by name; returns the unified result dict."""
-    import json
-
-    from scitex_stats import run_test
-
-    body = _parse_body(request, json)
-    if isinstance(body, dict) and "error" in body:
-        return JsonResponse(body, status=body.pop("status", 400))
-
-    test_name = body.get("test_name") or body.get("name")
-    if not test_name:
-        return JsonResponse({"error": "test_name required"}, status=400)
-
-    kwargs = {
-        "alternative": body.get("alternative", "two-sided"),
-    }
-    if "data" in body:
-        kwargs["data"] = body["data"]
-    if "data2" in body:
-        kwargs["data2"] = body["data2"]
-    if "groups" in body:
-        kwargs["groups"] = body["groups"]
-    if body.get("popmean") is not None:
-        kwargs["popmean"] = float(body["popmean"])
-    if isinstance(body.get("group_names"), list):
-        kwargs["group_names"] = [str(n) for n in body["group_names"]]
-
-    try:
-        result = run_test(test_name, **kwargs)
-    except ValueError as e:
-        return JsonResponse({"error": str(e)}, status=400)
-    except Exception as e:  # noqa: BLE001 - surface a clean 400, not a 500 stack
-        return JsonResponse({"error": f"{type(e).__name__}: {e}"}, status=400)
-    return JsonResponse(_safe(result))
-
-
-@csrf_exempt
-@require_http_methods(["POST"])
-def describe(request):
-    """Descriptive statistics for one sample."""
-    import json
-
-    from scitex_stats import descriptive
-
-    body = _parse_body(request, json)
-    if isinstance(body, dict) and "error" in body:
-        return JsonResponse(body, status=body.pop("status", 400))
-    data = body.get("data")
-    if not data:
-        return JsonResponse({"error": "data required"}, status=400)
-    values, names = descriptive.describe(data)
-    return JsonResponse(
-        _safe({"statistics": dict(zip(names, [float(v) for v in values]))})
-    )
-
-
-@csrf_exempt
-@require_http_methods(["POST"])
-def effect_size(request):
-    """Standalone effect size between two groups."""
-    import json
-
-    from scitex_stats import effect_sizes
-
-    body = _parse_body(request, json)
-    if isinstance(body, dict) and "error" in body:
-        return JsonResponse(body, status=body.pop("status", 400))
-    g1, g2 = body.get("group1"), body.get("group2")
-    if g1 is None or g2 is None:
-        return JsonResponse({"error": "group1 and group2 required"}, status=400)
-    measure = body.get("measure", "cohens_d")
-    fn = {
-        "cohens_d": effect_sizes.cohens_d,
-        "cliffs_delta": effect_sizes.cliffs_delta,
-    }.get(measure)
-    if fn is None:
-        return JsonResponse(
-            {"error": f"unsupported measure '{measure}'"}, status=400
-        )
-    value = fn(g1, g2)
-    return JsonResponse(_safe({"measure": measure, "value": value}))
-
-
-@csrf_exempt
-@require_http_methods(["POST"])
-def power(request):
-    """Power / required sample size for a t-test design."""
-    import json
-
-    from scitex_stats import power as power_mod
-
-    body = _parse_body(request, json)
-    if isinstance(body, dict) and "error" in body:
-        return JsonResponse(body, status=body.pop("status", 400))
-    which = body.get("which", "power")
-    if which == "power":
-        n1, n2 = body.get("n1"), body.get("n2")
-        value = power_mod.power_ttest(
-            float(body["effect_size"]),
-            n1=int(n1) if n1 is not None else None,
-            n2=int(n2) if n2 is not None else None,
-            alpha=float(body.get("alpha", 0.05)),
-            alternative=body.get("alternative", "two-sided"),
-        )
-    else:  # sample size
-        value = power_mod.sample_size_ttest(
-            float(body["effect_size"]),
-            power=float(body.get("target_power", 0.8)),
-            alpha=float(body.get("alpha", 0.05)),
-            alternative=body.get("alternative", "two-sided"),
-        )
-    return JsonResponse(_safe({"which": which, "value": value}))
-
-
-@csrf_exempt
-@require_http_methods(["POST"])
-def posthoc(request):
-    """Post-hoc pairwise comparisons after ANOVA/Kruskal."""
-    import json
-
-    from scitex_stats import posthoc as posthoc_mod
-
-    body = _parse_body(request, json)
-    if isinstance(body, dict) and "error" in body:
-        return JsonResponse(body, status=body.pop("status", 400))
-    groups = body.get("groups")
-    if not groups:
-        return JsonResponse({"error": "groups required"}, status=400)
-    method = body.get("method", "tukey")
-    group_names = body.get("group_names")
-    fn = {
-        "tukey": posthoc_mod.posthoc_tukey,
-        "games_howell": posthoc_mod.posthoc_games_howell,
-        "dunnett": posthoc_mod.posthoc_dunnett,
-    }.get(method)
-    if fn is None:
-        return JsonResponse({"error": f"unsupported method '{method}'"}, status=400)
-    from scitex_stats._utils._apa import format_p
-
-    out = fn(groups, group_names=group_names, return_as="list")
-    for c in out:
-        c["p_apa"] = format_p(c.get("pvalue"))
-    return JsonResponse(_safe({"method": method, "comparisons": out}))
-
-
-@csrf_exempt
-@require_http_methods(["POST"])
-def correct(request):
-    """Multiple-comparison correction over a list of p-values."""
-    import json
-
-    from scitex_stats import correct as correct_mod
-
-    body = _parse_body(request, json)
-    if isinstance(body, dict) and "error" in body:
-        return JsonResponse(body, status=body.pop("status", 400))
-    pvalues = body.get("pvalues")
-    if not pvalues:
-        return JsonResponse({"error": "pvalues required"}, status=400)
-    method = body.get("method", "fdr_bh")
-    fn, kwargs = {
-        "bonferroni": (correct_mod.correct_bonferroni, {}),
-        "holm": (correct_mod.correct_holm, {}),
-        "sidak": (correct_mod.correct_sidak, {}),
-        "fdr_bh": (correct_mod.correct_fdr, {"method": "bh"}),
-        "fdr_by": (correct_mod.correct_fdr, {"method": "by"}),
-    }.get(method, (None, None))
-    if fn is None:
-        return JsonResponse({"error": f"unsupported method '{method}'"}, status=400)
-    results = [
-        {"name": f"p{i}", "pvalue": float(p)} for i, p in enumerate(pvalues)
-    ]
-    from scitex_stats._utils._apa import format_p
-
-    out = fn(results, alpha=float(body.get("alpha", 0.05)), **kwargs)
-    for r in out:
-        r["p_apa"] = format_p(r.get("pvalue"))
-        r["p_adjusted_apa"] = format_p(r.get("pvalue_adjusted"))
-    return JsonResponse(_safe({"method": method, "results": out}))
 
 
 def _parse_body(request, json):

@@ -4,228 +4,21 @@
 (function () {
   "use strict";
 
-  // Django-compatible gettext over the {% scitex_js_catalog %} json_script.
-  var CATALOG = {};
-  document
-    .querySelectorAll('script[type="application/json"][id^="scitex-i18n-catalog-"]')
-    .forEach(function (el) {
-      try {
-        Object.assign(CATALOG, (JSON.parse(el.textContent || "{}") || {}).catalog || {});
-      } catch (e) { /* no catalog: English */ }
-    });
-  function _(msgid) {
-    var t = CATALOG[msgid];
-    return typeof t === "string" && t ? t : Array.isArray(t) ? t[0] : msgid;
-  }
-  function fmt(template, args) {
-    var i = 0;
-    return template.replace(/%s/g, function () { return String(args[i++]); });
-  }
-
-  // ---- APA symbols ------------------------------------------------------
-  // Segments {text, kind} come from the package's result["apa"]; kind is
-  // text | sym (italic Latin) | greek (upright) | sub | sup. DOM only, no innerHTML.
-  var SEG_TAGS = { sym: "i", greek: "span", sub: "sub", sup: "sup" };
-
-  function segNode(seg) {
-    var tag = SEG_TAGS[seg.kind];
-    if (!tag) return document.createTextNode(String(seg.text));
-    var el = document.createElement(tag);
-    if (seg.kind === "sym") el.className = "stx-sym";
-    if (seg.kind === "greek") el.className = "stx-sym stx-sym--greek";
-    el.textContent = String(seg.text);
-    return el;
-  }
-
-  function setSegments(el, segs) {
-    el.textContent = "";
-    segs.forEach(function (s) { el.appendChild(segNode(s)); });
-  }
-
-  function T(text) { return { text: text, kind: "text" }; }
-  function S(text) { return { text: text, kind: "sym" }; }
-
-  // Italicize the first standalone `sym` in an (already translated) string,
-  // so "p-value" and "p値" both keep an italic p.
-  function withSymbol(text, sym) {
-    text = String(text);
-    if (!sym) return [T(text)];
-    var re = new RegExp("(^|[^A-Za-z])" + sym + "(?![A-Za-z])");
-    var m = re.exec(text);
-    if (!m) return [T(text)];
-    var at = m.index + m[1].length;
-    return [T(text.slice(0, at)), S(sym), T(text.slice(at + sym.length))].filter(function (s) { return s.text; });
-  }
-
-  // Library segments carry English label text; translate each text piece.
-  function translated(segs) {
-    return (segs || []).map(function (s) { return s.kind === "text" ? T(_(s.text)) : s; });
-  }
-
-  // kind: how the Data groups map onto run_test arguments; sym: italic in the label.
-  var TESTS = [
-    { cat: "Two independent groups", name: "ttest_ind", label: "Student's t-test", kind: "two", sym: "t" },
-    { cat: "Two independent groups", name: "ttest_welch", label: "Welch's t-test", kind: "two", sym: "t" },
-    { cat: "Two independent groups", name: "mannwhitneyu", label: "Mann–Whitney U", kind: "two", sym: "U" },
-    { cat: "Two independent groups", name: "brunner_munzel", label: "Brunner–Munzel", kind: "two" },
-    { cat: "Two independent groups", name: "ks_2samp", label: "Kolmogorov–Smirnov (2-sample)", kind: "two" },
-    { cat: "Paired groups", name: "ttest_rel", label: "Paired t-test", kind: "paired", sym: "t" },
-    { cat: "Paired groups", name: "wilcoxon", label: "Wilcoxon signed-rank", kind: "paired" },
-    { cat: "Three or more groups", name: "anova", label: "One-way ANOVA", kind: "groups" },
-    { cat: "Three or more groups", name: "kruskal", label: "Kruskal–Wallis", kind: "groups" },
-    { cat: "Three or more groups", name: "friedman", label: "Friedman (repeated measures)", kind: "groups" },
-    { cat: "Correlation", name: "pearson", label: "Pearson r", kind: "two", sym: "r" },
-    { cat: "Correlation", name: "spearman", label: "Spearman ρ", kind: "two" },
-    { cat: "Correlation", name: "kendall", label: "Kendall τ", kind: "two" },
-    { cat: "One sample", name: "ttest_1samp", label: "One-sample t-test", kind: "one", sym: "t" },
-    { cat: "One sample", name: "shapiro", label: "Shapiro–Wilk normality", kind: "one" },
-    { cat: "One sample", name: "ks_1samp", label: "Kolmogorov–Smirnov (1-sample)", kind: "one" },
-    { cat: "Contingency table", name: "chi2", label: "Chi-square test", kind: "table" },
-    { cat: "Contingency table", name: "fisher", label: "Fisher's exact test", kind: "table" },
-  ];
-  // Literal msgids so extraction finds them.
-  var CATEGORY_LABELS = {
-    "Two independent groups": _("Two independent groups"),
-    "Paired groups": _("Paired groups"),
-    "Three or more groups": _("Three or more groups"),
-    "Correlation": _("Correlation"),
-    "One sample": _("One sample"),
-    "Contingency table": _("Contingency table"),
-  };
-  var SAMPLE = [
-    [5.1, 4.9, 5.6, 5.8, 6.0, 5.4, 5.2, 5.7],
-    [6.3, 6.8, 6.1, 7.0, 6.6, 6.9, 6.4, 7.2],
-  ];
-
-  // Categorical twin of SAMPLE: one row of counts per box. Categorical tests
-  // require non-negative integer counts, so the decimal SAMPLE above yields
-  // zero applicable tests under the categorical scale (operator 2026-10-23:
-  // the sample must fit the current scale to show results).
-  var SAMPLE_COUNTS = [
-    [12, 7, 14, 9],
-    [8, 13, 6, 12],
-  ];
+  // Helpers split into text.js, tests-data.js, csv.js and api.js (loaded first).
+  var TXT = window.stxStatsText;
+  var _ = TXT._, fmt = TXT.fmt, setSegments = TXT.setSegments, T = TXT.T, S = TXT.S;
+  var withSymbol = TXT.withSymbol, translated = TXT.translated;
+  var DATA = window.stxStatsData;
+  var TESTS = DATA.TESTS, CATEGORY_LABELS = DATA.CATEGORY_LABELS;
+  var SAMPLE = DATA.SAMPLE, SAMPLE_COUNTS = DATA.SAMPLE_COUNTS;
+  var CSV = window.stxStatsCsv;
+  var parseNumbers = CSV.parseNumbers, splitLine = CSV.splitLine;
+  var API = window.stxStatsApi;
+  var api = API.api, apiV1 = API.apiV1;
+  var TABLES = window.stxStatsTables;
+  var rows = TABLES.rows, descriptives = TABLES.descriptives;
 
   var $ = function (id) { return document.getElementById(id); };
-
-  // Separator estimation (operator 2026-10-23): the boxes and file drops
-  // accept comma, space, tab, newline, semicolon, pipe — the in-line
-  // delimiter is estimated from the input itself. No third-party sniffer
-  // is vendored and Python's csv.Sniffer cannot apply: all paste/drop
-  // parsing happens client-side before any server round-trip.
-  // SPEC: candidates are tab, comma, semicolon, pipe (whitespace, including
-  // newlines, always splits). The winner is the candidate with the highest
-  // count outside quoted cells; ties resolve tab > comma > semicolon > pipe
-  // (tab-first: columnar pastes are the most structured); with no candidate
-  // present the text is whitespace-separated. A single dominant separator
-  // wins, so pathological mixed-separator input keeps only its winner's
-  // tokens. Returns the one-character delimiter, or "" for whitespace-only.
-  function estimateSep(sampled) {
-    var text = String(sampled || "");
-    var counts = { "\t": 0, ",": 0, ";": 0, "|": 0 };
-    var i;
-    var quoted = false;
-    for (i = 0; i < text.length; i++) {
-      if (text[i] === '"') quoted = !quoted;
-      else if (!quoted && Object.prototype.hasOwnProperty.call(counts, text[i])) counts[text[i]]++;
-    }
-    var order = ["\t", ",", ";", "|"];
-    var best = "";
-    var bestCount = 0;
-    for (i = 0; i < order.length; i++) {
-      if (counts[order[i]] > bestCount) { best = order[i]; bestCount = counts[order[i]]; }
-    }
-    return best;
-  }
-
-  // Compare quote-aware record widths before choosing a file separator.
-  // Structured tabs retain their documented priority; ambiguous punctuation
-  // waits for an explicit choice. The manual number-box parser is unchanged.
-  function csvLines(text) {
-    return String(text || "").replace(/^\uFEFF/, "").split(/\r?\n/).filter(function (line) { return line.trim(); });
-  }
-
-  function inspectFileSep(lines) {
-    var candidates = ["\t", ",", ";", "|"].map(function (sep) {
-      var counts = Object.create(null);
-      lines.forEach(function (line) {
-        var width = splitLine(line, sep).length;
-        if (width > 1) counts[width] = (counts[width] || 0) + 1;
-      });
-      return { sep: sep, score: Math.max.apply(null, [0].concat(Object.keys(counts).map(function (width) { return counts[width]; }))) };
-    }).filter(function (candidate) { return candidate.score > 0; });
-    var best = candidates.reduce(function (score, candidate) { return Math.max(score, candidate.score); }, 0);
-    var winners = candidates.filter(function (candidate) { return candidate.score === best; });
-    if (winners.length) return { sep: winners[0].sep, ambiguous: winners.length > 1 && winners[0].sep !== "\t", alternatives: winners.length > 1, candidates: winners.map(function (candidate) { return candidate.sep; }), fewRows: lines.length < 2, inconsistent: best < lines.length };
-    var widths = lines.map(function (line) { return splitLine(line, " ").length; });
-    if (widths.length && widths[0] > 1 && widths.every(function (width) { return width === widths[0]; })) return { sep: " ", fewRows: lines.length < 2 };
-    return { sep: ",", singleColumn: true, fewRows: lines.length < 2 };
-  }
-
-  function splitLine(line, sep) {
-    var cells = [];
-    var cell = "";
-    var quoted = false;
-    var closed = false;
-    var text = sep === " " ? String(line).trim() : String(line);
-    for (var i = 0; i < text.length; i++) {
-      var char = text[i];
-      if (char === '"') {
-        if (quoted && text[i + 1] === '"') { cell += '"'; i++; }
-        else if (quoted) { quoted = false; closed = true; }
-        else if (!closed && cell === "") quoted = true;
-        else cell += char; // A quote inside an unquoted cell is literal.
-      } else if ((sep === " " ? /\s/.test(char) : char === sep) && !quoted) {
-        cells.push(cell); cell = ""; closed = false;
-        if (sep === " ") while (i + 1 < text.length && /\s/.test(text[i + 1])) i++;
-      } else {
-        // Junk after a closing quote must not turn e.g. "1"2 into 12.
-        if (closed && !/\s/.test(char)) { cell += '"'; closed = false; }
-        cell += char;
-      }
-    }
-    if (quoted) cell = '"' + cell; // Preserve invalid unterminated input.
-    cells.push(cell);
-    return cells;
-  }
-
-  var _SEP_ESCAPED = { "\t": "\\t", ",": ",", ";": ";", "|": "\\|" };
-
-  function splitPattern(sep) {
-    // Whitespace always splits; the estimated in-line delimiter joins it.
-    return sep ? new RegExp("[\\s" + _SEP_ESCAPED[sep] + "]+") : /[\s]+/;
-  }
-
-  function parseNumbers(text) {
-    var raw = String(text || "");
-    return raw
-      .split(splitPattern(estimateSep(raw)))
-      .filter(Boolean)
-      .map(Number)
-      .filter(function (n) { return Number.isFinite(n); });
-  }
-
-  function csrfToken() {
-    var meta = document.querySelector('meta[name="csrf-token"]');
-    return meta ? meta.getAttribute("content") : "";
-  }
-
-  async function api(path, payload) {
-    var options = payload === undefined
-      ? { method: "GET" }
-      : {
-          method: "POST",
-          // The app is CSRF-protected on writes: the page carries the token and
-          // every POST sends it back, so a cross-site page cannot save into a
-          // project on the user's behalf.
-          headers: { "Content-Type": "application/json", "X-CSRFToken": csrfToken() },
-          body: JSON.stringify(payload),
-        };
-    var res = await fetch(STX_MOUNT + path, options);
-    var body = {};
-    try { body = await res.json(); } catch (e) { /* non-JSON */ }
-    return { ok: res.ok, status: res.status, body: body };
-  }
 
   // ---- Data -------------------------------------------------------------
   // Import alignment is a property of the SOURCE rows, not equal array lengths.
@@ -264,34 +57,6 @@
       return _("This analysis needs matching source rows. Imported data contain missing or invalid cells, or have changed. Reload a complete CSV or TSV file with one observation per row.");
     }
     return "";
-  }
-
-  // Recognize only an unambiguous label row; numeric-looking/missing markers
-  // never grant alignment. Unsupported header syntax remains uncertain.
-  function isHeaderRow(cells) {
-    return cells.every(function (cell) {
-      cell = String(cell).trim();
-      return /^[A-Za-z_][A-Za-z0-9_ .,-]*$/.test(cell) && !/^(nan|inf|infinity|null|none|na)$/i.test(cell);
-    });
-  }
-
-  function csvRowIntegrity(text, sep, cols) {
-    var lines = String(text).replace(/^\uFEFF/, "").split(/\r?\n/);
-    if (lines[lines.length - 1] === "") lines.pop(); // ordinary terminal newline
-    var rows = lines.map(function (line) { return splitLine(line, sep); });
-    var header = rows.length > 1 && rows[0].length === cols && isHeaderRow(rows[0]);
-    if (header) rows.shift();
-    var aligned = rows.length > 0 && rows.every(function (row) {
-      return row.length === cols && row.every(function (cell) {
-        cell = String(cell).trim();
-        return cell !== "" && Number.isFinite(Number(cell));
-      });
-    });
-    return {
-      status: aligned ? "aligned" : "uncertain",
-      reason: aligned ? "complete-numeric-source-rows" : "missing-or-invalid-source-rows",
-      source: "csv",
-    };
   }
 
   function groupName(i) { return fmt(_("Group %s"), [i + 1]); }
@@ -365,299 +130,6 @@
     );
   }
 
-  function manualSep() {
-    // Operator 2026-10-26: hard separator specification. "Auto" (default)
-    // keeps the estimated delimiter; an explicit choice overrides it for
-    // file imports only — paste boxes always use estimation.
-    var sel = $("statsSep");
-    var v = sel ? sel.value : "auto";
-    return v === "auto" ? "" : v;
-  }
-
-  // Operator 2026-10-24: the selector always shows which separator is
-  // being respected — the estimate or the hard choice.
-  function updateSepState(sep, forced) {
-    var line = $("statsSepState");
-    if (!line) return;
-    line.textContent = forced
-      ? fmt(_("Using: %s (your choice)"), [SEP_NAMES[sep] || sep])
-      : fmt(_("Using: %s (estimated)"), [SEP_NAMES[sep] || sep]);
-  }
-
-  var importReturnFocus = null;
-  function openImportDialog() {
-    var dialog = $("statsImportDialog");
-    if (!dialog || dialog.open) return;
-    importReturnFocus = document.activeElement;
-    if (typeof dialog.showModal === "function") dialog.showModal();
-    else dialog.setAttribute("open", "");
-    var first = dialog.querySelector("select");
-    if (first) first.focus();
-  }
-  function closeImportDialog() {
-    var dialog = $("statsImportDialog");
-    if (!dialog) return;
-    if (typeof dialog.close === "function") dialog.close();
-    else { dialog.removeAttribute("open"); if (importReturnFocus) importReturnFocus.focus(); }
-  }
-  function csvError(message) {
-    var line = $("statsImportError");
-    line.textContent = message || ""; line.hidden = !message;
-    if (message) showError(message);
-  }
-
-  var _lastImport = null;
-
-  function loadCsvText(text, name) {
-    var lines = csvLines(text);
-    showError("");
-    csvError("");
-    openImportDialog();
-    // Estimate from quote-aware record widths. An explicit separator wins;
-    // the documented .tsv tab default is labeled separately from inference.
-    var forced = manualSep();
-    var detection = inspectFileSep(lines);
-    var filenameTab = (name || "").toLowerCase().endsWith(".tsv");
-    var sep = forced || (filenameTab ? "\t" : detection.sep);
-    updateSepState(sep, Boolean(forced));
-    if (!forced && filenameTab) {
-      $("statsSepState").textContent = fmt(_("Using: %s (.tsv default)"), [SEP_NAMES[sep]]);
-    } else if (!forced && detection.ambiguous) {
-      $("statsSepState").textContent = fmt(_("Ambiguous separator: %s. Choose a separator to continue."), [detection.candidates.map(function (candidate) { return SEP_NAMES[candidate]; }).join(" / ")]);
-    } else if (!forced && detection.alternatives && !filenameTab) {
-      $("statsSepState").textContent += " " + _("Other separators also fit; Tab is the structured default.");
-    } else if (!forced && detection.singleColumn && !filenameTab) {
-      $("statsSepState").textContent = _("Single column — no separator detected.");
-    } else if (!forced && detection.fewRows) {
-      $("statsSepState").textContent += " " + _("Only one record; verify this choice.");
-    } else if (!forced && detection.inconsistent) {
-      $("statsSepState").textContent += " " + _("Column counts differ; review the preview.");
-    }
-    _lastImport = { text: String(text), name: name || "" };
-    var rows = lines.map(function (l) { return splitLine(l, sep); });
-    var cols = rows.reduce(function (m, r) { return Math.max(m, r.length); }, 0);
-    // Operator 2026-10-24: the chooser lists real header names (sin_x),
-    // not Column N, so the file-to-box mapping is explicit.
-    var header = rows.length > 1 && rows[0].length === cols && isHeaderRow(rows[0]);
-    renderPreview(name || "", sep, rows, cols);
-    if (!forced && !filenameTab && detection.ambiguous) {
-      hideColPick();
-      csvError(_("The separator is ambiguous. Choose one explicitly before importing."));
-      return;
-    }
-    var numeric = [];
-    for (var c = 0; c < cols; c++) {
-      var col = rows
-        .map(function (r) {
-          var cell = r[c] === undefined ? "" : String(r[c]).trim();
-          // A missing observation is not zero. Keep explicit "0" values,
-          // while matching the number boxes' existing empty-value handling.
-          return cell === "" ? NaN : Number(cell);
-        })
-        .filter(function (n) { return Number.isFinite(n); });
-      if (col.length) numeric.push({ label: fmt(header ? _("%s (%s values)") : _("Column %s (%s values)"), [header ? String(rows[0][c]).trim() : c + 1, col.length]), values: col });
-    }
-    if (!numeric.length) { hideColPick(); return csvError(_("No numeric columns found in this file.")); }
-    // Every numeric-column selection waits for explicit confirmation,
-    // including single-column files. Previewing never replaces group boxes.
-    // Operator 2026-10-24: "Import selected" with every box checked is the
-    // old import-everything, so the whole-file integrity snapshot travels
-    // with it; a subset is manual input (decided in importColPick).
-    renderColPick(numeric, csvRowIntegrity(text, sep, cols));
-  }
-
-  var SEP_NAMES = { "\t": "Tab", ",": "Comma", ";": "Semicolon", "|": "Pipe", " ": "Space" };
-  var PREVIEW_ROWS = 5;
-  var PREVIEW_COLS = 6;
-
-  function hidePreview() {
-    var panel = $("statsPreview");
-    if (panel) panel.hidden = true;
-  }
-
-  // Operator 2026-10-24: CSV import preview — filename, detected
-  // separator and first rows, so a wrong parse is visible before any
-  // test runs. Built with textContent: file content is untrusted.
-  function renderPreview(name, sep, rows, cols) {
-    var panel = $("statsPreview");
-    if (!panel) return;
-    var header = rows.length > 1 && rows[0].length === cols && isHeaderRow(rows[0]);
-    var bodyRows = header ? rows.slice(1) : rows;
-    $("statsPreviewTitle").textContent = _("Preview") + (name ? ": " + name : "");
-    $("statsPreviewMeta").textContent = fmt(_("Separator: %s · %s rows × %s columns"), [SEP_NAMES[sep] || sep, bodyRows.length, cols]);
-    var table = $("statsPreviewTable");
-    table.textContent = "";
-    var el = document.createElement("table");
-    if (header) {
-      var head = document.createElement("thead");
-      var hr = document.createElement("tr");
-      rows[0].slice(0, PREVIEW_COLS).forEach(function (cell) {
-        var th = document.createElement("th");
-        th.textContent = String(cell).trim();
-        hr.appendChild(th);
-      });
-      if (rows[0].length > PREVIEW_COLS) {
-        var moreHead = document.createElement("th");
-        moreHead.textContent = "…";
-        hr.appendChild(moreHead);
-      }
-      head.appendChild(hr);
-      el.appendChild(head);
-    }
-    var tb = document.createElement("tbody");
-    bodyRows.slice(0, PREVIEW_ROWS).forEach(function (row) {
-      var tr = document.createElement("tr");
-      row.slice(0, PREVIEW_COLS).forEach(function (cell) {
-        var td = document.createElement("td");
-        td.textContent = String(cell).trim();
-        tr.appendChild(td);
-      });
-      if (row.length > PREVIEW_COLS) {
-        var moreCell = document.createElement("td");
-        moreCell.textContent = "…";
-        tr.appendChild(moreCell);
-      }
-      tb.appendChild(tr);
-    });
-    el.appendChild(tb);
-    table.appendChild(el);
-    panel.hidden = false;
-  }
-
-  var _colPickCols = [];
-  var _colPickIntegrity = null;
-
-  function hideColPick() {
-    _colPickCols = [];
-    _colPickIntegrity = null;
-    var panel = $("statsColPick");
-    if (panel) panel.hidden = true;
-  }
-
-  function renderColPick(numeric, integrity) {
-    _colPickCols = numeric;
-    _colPickIntegrity = integrity || null;
-    var list = $("statsColPickList");
-    list.textContent = "";
-    numeric.forEach(function (entry, i) {
-      var label = document.createElement("label");
-      label.className = "stats-colpick__item";
-      var box = document.createElement("input");
-      box.type = "checkbox";
-      box.checked = true;
-      box.value = String(i);
-      label.appendChild(box);
-      label.appendChild(document.createTextNode(" " + entry.label));
-      list.appendChild(label);
-    });
-    $("statsColPick").hidden = false;
-  }
-
-  function importColPick() {
-    var picked = [];
-    $("statsColPickList").querySelectorAll("input[type=checkbox]").forEach(function (box) {
-      if (box.checked && _colPickCols[Number(box.value)]) picked.push(_colPickCols[Number(box.value)].values);
-    });
-    if (!picked.length) return csvError(_("Select at least one column to import."));
-    // All columns checked = the old import-everything: the whole-file
-    // row-integrity snapshot still describes the boxes. A hand-picked
-    // subset is manual input instead. Snapshot before hideColPick clears.
-    // A subset also hides the preview: the whole-file record no longer
-    // describes a partial import.
-    var full = picked.length === _colPickCols.length;
-    var integrity = full ? _colPickIntegrity : undefined;
-    if (!full) hidePreview();
-    hideColPick();
-    setGroups(picked, integrity);
-    $("statsImportSummary").textContent = fmt(_("%s · %s columns imported · %s"), [_lastImport ? _lastImport.name : _("CSV"), picked.length, $("statsSepState").textContent]);
-    closeImportDialog();
-  }
-
-  function loadCsv(file) {
-    var reader = new FileReader();
-    reader.onload = function () { loadCsvText(reader.result, file.name); };
-    reader.readAsText(file);
-  }
-
-  // ---- Project-default mode --------------------------------------------
-  // The MODE IS THE URL, so the server can enforce it: project mode is
-  // `?project=<id>` (server-resolved, and the only state in which persistence
-  // is allowed), Quick analysis is the same page WITHOUT a project — the
-  // stateless mode, where every write is refused server-side as well as hidden
-  // here. Nothing about the mode depends on client-only state the server cannot
-  // see.
-  // The canonical SDK AppHeader renders its own row (title span, version
-  // badge, project slot, actions) from the [data-stx-app-header] mount root.
-  // The server-rendered project picker starts life INSIDE that root; mount the
-  // header explicitly (the prebuilt bundle is an ES module, so it executes
-  // before DOMContentLoaded while this file's init runs on it — calling
-  // mount() here is deterministic and idempotent: already-mounted roots are
-  // skipped) and move the picker into the canonical slot so the row matches
-  // every other project-scoped app. When the module failed to load, the
-  // picker stays where the server put it rather than vanishing.
-  function adoptCanonicalHeaderSlot() {
-    var picker = document.querySelector("[data-stx-project-picker]");
-    if (!picker) return;
-    var api = window.stxAppHeader;
-    if (!api) return;
-    if (typeof api.mount === "function") api.mount();
-    var header = typeof api.get === "function" ? api.get() : null;
-    if (header && header.projectSlot) header.projectSlot.appendChild(picker);
-  }
-
-  function projectId() {
-    var root = document.querySelector("[data-stats-project]");
-    var id = root ? root.getAttribute("data-stats-project") : "";
-    return id && id !== "None" ? id : "";
-  }
-
-  function currentMode() {
-    return projectId() ? "project" : "quick";
-  }
-
-  function applyMode() {
-    var mode = currentMode();
-    var hasProject = !!projectId();
-    $("statsOpenImport").textContent = hasProject ? _("Project data…") : _("Import CSV…");
-    var app = document.querySelector("[data-stats-app]");
-    if (app) app.setAttribute("data-stats-mode", mode);
-    var panel = $("statsProjectFiles");
-    if (panel) panel.hidden = !hasProject;
-    var manual = $("statsManualData");
-    if (manual) manual.hidden = hasProject;
-    var saves = $("statsSaveRow");
-    if (saves) saves.hidden = !hasProject;
-    var plotSave = $("statsSavePlot");
-    if (plotSave) plotSave.hidden = !hasProject;
-  }
-
-  function setSaveStatus(message) {
-    var line = $("statsSaveStatus");
-    if (line) line.textContent = message || "";
-  }
-
-  async function importProjectFile(name) {
-    var res = await api("/api/project-import?project=" + encodeURIComponent(projectId()) + "&name=" + encodeURIComponent(name));
-    if (!res.ok) { csvError(_("That project file is not available.")); return; }
-    loadCsvText(res.body.text, res.body.name);
-    setSaveStatus(fmt(_("Previewing %s — choose columns to import."), [res.body.name]));
-  }
-
-  function currentConfig() {
-    var test = selectedTest();
-    return {
-      project: projectId(),
-      test: test ? test.name : null,
-      design: $("statsDesign").value,
-      scale: $("statsScale").value,
-      alternative: $("statsAlt").value,
-      popmean: $("statsPopmean") ? Number($("statsPopmean").value) : null,
-      group_sizes: readGroups().map(function (g) { return g.length; }),
-      // Metadata only; no persisted values or restore proof is claimed.
-      row_integrity: currentRowIntegrity(),
-    };
-  }
-
   // Responses belong to the exact inputs that dispatched them, and to the
   // latest request for their output. This is page-local ownership, not stored
   // source-row proof. Raw values catch silent edits; events also catch ABA
@@ -728,76 +200,6 @@
     var pre = $("statsJson");
     if (!pre || !pre.textContent.trim()) return null;
     try { return JSON.parse(pre.textContent); } catch (e) { return null; }
-  }
-
-  async function saveArtifact(kind, name, payload, payloadBase64, owner) {
-    if (owner && !requestCurrent(owner)) return;
-    if (!projectId()) { setSaveStatus(_("No project is active.")); return; }
-    var request = beginRequest("save");
-    var body = { project: projectId(), kind: kind, name: name, payload: payload };
-    if (payloadBase64) body.payload_base64 = payloadBase64;
-    // State the project in the URL as well as the body: the server binds the
-    // write to the project the REQUEST resolves, so the request must be the
-    // project's own URL rather than relying on ambient stored state.
-    try {
-      var res = await api("/api/project-save?project=" + encodeURIComponent(projectId()), body);
-      if (!requestCurrent(request) || (owner && !requestCurrent(owner))) return;
-      setSaveStatus(res.ok ? fmt(_("Saved %s to the project"), [res.body.path || name]) : _("Save failed."));
-    } catch (e) {
-      if (requestCurrent(request) && (!owner || requestCurrent(owner))) setSaveStatus(_("Save failed."));
-    }
-  }
-
-  async function saveResults() {
-    var result = lastResult();
-    if (!result) { setSaveStatus(_("Run a test first.")); return; }
-    await saveArtifact("results", "result.json", result, null, resultOwner);
-  }
-
-  async function saveProvenance() {
-    var result = lastResult();
-    if (!result || !result.provenance) { setSaveStatus(_("No provenance in the current result.")); return; }
-    await saveArtifact("provenance", "provenance.json", result.provenance, null, resultOwner);
-  }
-
-  function saveConfig() {
-    return saveArtifact("config", "config.json", currentConfig());
-  }
-
-  async function saveRenderedPlot(owner, request) {
-    var plot = window.stxStatsPlot;
-    function current() { return requestCurrent(request) && requestCurrent(owner) && plot.owner() === owner; }
-    if (!current()) return false;
-    var link = $("statsPlotPng");
-    var href = link && !link.hidden ? link.getAttribute("href") : "";
-    if (!href) return false;
-    var response = await fetch(href);
-    if (!current()) return false;
-    if (!response.ok) return false;
-    var view = new Uint8Array(await response.arrayBuffer());
-    if (!current()) return false;
-    var binary = "";
-    for (var i = 0; i < view.length; i++) binary += String.fromCharCode(view[i]);
-    await saveArtifact("plots", "plot.png", null, window.btoa(binary), owner);
-    return true;
-  }
-
-  async function savePlot() {
-    // Prefer the RENDERED plot: a project should get the figure, not only its
-    // spec. The spec is the fallback when no image has been drawn yet.
-    var request = beginRequest("save-plot");
-    var plot = window.stxStatsPlot;
-    var owner = plot && plot.owner ? plot.owner() : null;
-    if (!owner) { setSaveStatus(_("Draw a plot first.")); return; }
-    try {
-      if (await saveRenderedPlot(owner, request)) return;
-      if (!requestCurrent(request) || !requestCurrent(owner) || plot.owner() !== owner) return;
-      var spec = plot.spec ? plot.spec() : null;
-      if (!spec) { setSaveStatus(_("Draw a plot first.")); return; }
-      await saveArtifact("plots", "plot-spec.json", spec, null, owner);
-    } catch (e) {
-      if (requestCurrent(request) && requestCurrent(owner)) setSaveStatus(_("Save failed."));
-    }
   }
 
   // ---- Test -------------------------------------------------------------
@@ -882,7 +284,7 @@
     var btn = $("statsCalculate");
     if (btn) btn.disabled = true;
     try {
-      var r = await api("/api/run", payload);
+      var r = await API.runTest(payload);
       if (!requestCurrent(request)) return;
       if (!r.ok) return showError((r.body && r.body.error) || fmt(_("Request failed (HTTP %s)."), [r.status]));
       renderResult(test, r.body, request);
@@ -897,53 +299,6 @@
 
   // ---- Results ----------------------------------------------------------
   // All formatting (rounding, symbols, labels) comes from the library's result["apa"].
-
-  // Cells are strings or segment arrays.
-  function cell(el, v) {
-    if (Array.isArray(v)) setSegments(el, v);
-    else el.textContent = v;
-  }
-
-  function rows(tbody, pairs) {
-    tbody.textContent = "";
-    pairs.forEach(function (p) {
-      if (p[1] === undefined || p[1] === null || p[1] === "") return;
-      var tr = document.createElement("tr");
-      var th = document.createElement("th");
-      cell(th, p[0]);
-      var td = document.createElement("td");
-      cell(td, p[1]);
-      tr.append(th, td);
-      tbody.appendChild(tr);
-    });
-  }
-
-  function descriptives(desc) {
-    var table = $("statsDescTable");
-    table.hidden = !desc;
-    if (!desc) return;
-    var head = $("statsDescHead");
-    var body = $("statsDescRows");
-    head.textContent = "";
-    body.textContent = "";
-    var hr = document.createElement("tr");
-    desc.columns.forEach(function (segs) {
-      var th = document.createElement("th");
-      th.scope = "col";
-      setSegments(th, translated(segs));
-      hr.appendChild(th);
-    });
-    head.appendChild(hr);
-    desc.rows.forEach(function (r) {
-      var tr = document.createElement("tr");
-      r.forEach(function (segs) {
-        var td = document.createElement("td");
-        setSegments(td, segs);
-        tr.appendChild(td);
-      });
-      body.appendChild(tr);
-    });
-  }
 
   var lastPlain = "";
   var lastApaHtml = "";
@@ -964,141 +319,43 @@
     $("statsJson").textContent = JSON.stringify(res, null, 2);
   }
 
-  async function correct() {
-    var pvalues = parseNumbers($("statsCorrP").value);
-    var out = $("statsCorrOut");
-    if (!pvalues.length) return rows(out, [[_("Error"), _("Enter p-values.")]]);
-    var request = beginRequest("correct");
-    try {
-      var r = await api("/api/correct", { pvalues: pvalues, method: $("statsCorrMethod").value });
-      if (!requestCurrent(request)) return;
-      if (!r.ok) return rows(out, [[_("Error"), (r.body && r.body.error) || "HTTP " + r.status]]);
-      rows(out, (r.body.results || []).map(function (x) {
-        return [[S("p"), T(" " + x.p_apa)], [T("→ "), S("p"), T(" " + x.p_adjusted_apa + (x.rejected ? " *" : ""))]];
-      }));
-    } catch (e) {
-      if (requestCurrent(request)) rows(out, [[_("Error"), _("Could not reach the Statistics service.")]]);
-    }
-  }
-
-  async function posthoc() {
-    var groups = readGroups().filter(function (g) { return g.length; });
-    var out = $("statsPhOut");
-    if (groups.length < 2) return rows(out, [[_("Error"), _("This test needs at least two groups.")]]);
-    var request = beginRequest("posthoc");
-    try {
-      var r = await api("/api/posthoc", {
-        groups: groups,
-        method: $("statsPhMethod").value,
-        group_names: groups.map(function (_g, i) { return groupName(i); }),
-      });
-      if (!requestCurrent(request)) return;
-      if (!r.ok) return rows(out, [[_("Error"), (r.body && r.body.error) || "HTTP " + r.status]]);
-      rows(out, (r.body.comparisons || []).map(function (c) {
-        return [c.group_i + " – " + c.group_j, [S("p"), T(" " + c.p_apa + " " + (c.pstars || ""))]];
-      }));
-    } catch (e) {
-      if (requestCurrent(request)) rows(out, [[_("Error"), _("Could not reach the Statistics service.")]]);
-    }
-  }
-
-  function escapeHtml(text) {
-    var div = document.createElement("div");
-    div.textContent = String(text);
-    return div.innerHTML;
-  }
-
-  // Title, APA summary and table, as HTML (keeps <i>/<sub> in Word/Docs) and plain text.
-  function resultClip() {
-    var title = $("statsResultTitle").textContent;
-    var table = $("statsResultRows").closest("table");
-    var rowsText = Array.prototype.map.call(table.rows, function (tr) {
-      return Array.prototype.map.call(tr.cells, function (c) { return c.textContent; }).join("\t");
-    }).join("\n");
-    var summaryHtml = lastApaHtml || escapeHtml(lastPlain);
-    var desc = $("statsDescTable");
-    var descHtml = desc.hidden ? "" : '<table border="1" cellpadding="4" style="border-collapse:collapse">' +
-      desc.tHead.innerHTML + desc.tBodies[0].innerHTML + "</table><br>";
-    var tableHtml = descHtml + '<table border="1" cellpadding="4" style="border-collapse:collapse">' +
-      table.tBodies[0].innerHTML + "</table>";
-    return {
-      html: "<p><b>" + escapeHtml(title) + "</b></p><p>" + summaryHtml + "</p>" + tableHtml,
-      text: title + "\n" + lastPlain + (rowsText ? "\n\n" + rowsText : ""),
-    };
-  }
-
-  // No ClipboardItem or plain http: copying a selected rendered element still carries formatting.
-  function legacyCopy(clip) {
-    var holder = document.createElement("div");
-    holder.contentEditable = "true";
-    holder.innerHTML = clip.html;
-    holder.style.cssText = "position:fixed;top:0;left:-9999px;opacity:0;pointer-events:none;white-space:pre-wrap";
-    document.body.appendChild(holder);
-    var sel = window.getSelection();
-    var range = document.createRange();
-    range.selectNodeContents(holder);
-    sel.removeAllRanges();
-    sel.addRange(range);
-    // Set the data ourselves: the browser's own serialization inlines the page's (dark) theme colours.
-    function onCopy(e) {
-      if (!e.clipboardData) return;
-      e.clipboardData.setData("text/html", clip.html);
-      e.clipboardData.setData("text/plain", clip.text);
-      e.preventDefault();
-    }
-    document.addEventListener("copy", onCopy, true);
-    var ok = false;
-    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
-    document.removeEventListener("copy", onCopy, true);
-    sel.removeAllRanges();
-    holder.remove();
-    return ok;
-  }
-
-  function selectResultText() {
-    var range = document.createRange();
-    range.selectNodeContents($("statsFormatted"));
-    var sel = window.getSelection();
-    sel.removeAllRanges();
-    sel.addRange(range);
-  }
-
-  var copyTimer = null;
-
-  function showCopyState(state) {
-    var btn = $("statsCopy");
-    var label = btn.querySelector(".stats-copy__label");
-    var message = state === "copied" ? _("Copied") : state === "failed" ? _("Copy failed") : _("Copy");
-    label.textContent = message;
-    btn.dataset.state = state;
-    $("statsCopyStatus").textContent = state === "idle" ? "" : message;
-    clearTimeout(copyTimer);
-    if (state !== "idle") copyTimer = setTimeout(function () { showCopyState("idle"); }, 1500);
-  }
-
-  async function copyResult() {
-    if (!lastResult()) return;
-    var owner = resultOwner;
-    var clip = resultClip();
-    var ok = false;
-    if (window.isSecureContext && navigator.clipboard && navigator.clipboard.write && window.ClipboardItem) {
-      try {
-        await navigator.clipboard.write([new ClipboardItem({
-          "text/html": new Blob([clip.html], { type: "text/html" }),
-          "text/plain": new Blob([clip.text], { type: "text/plain" }),
-        })]);
-        ok = true;
-      } catch (e) { ok = false; }
-    }
-    if (!requestCurrent(owner)) return;
-    if (!ok) ok = legacyCopy(clip);
-    if (!ok) selectResultText();
-    if (!requestCurrent(owner)) return;
-    showCopyState(ok ? "copied" : "failed");
-  }
+  // Sections split into their own files take the functions and state they use
+  // from this context; app.js keeps the data, test and result logic.
+  var ctx = {
+    $: $, _: _, fmt: fmt, T: T, S: S, setSegments: setSegments, withSymbol: withSymbol,
+    showError: showError, setGroups: setGroups, selectedTest: selectedTest,
+    readGroups: readGroups, groupName: groupName, currentRowIntegrity: currentRowIntegrity,
+    beginRequest: beginRequest, requestCurrent: requestCurrent, lastResult: lastResult,
+    rows: rows, api: api, apiV1: apiV1, parseNumbers: parseNumbers, csvLines: CSV.csvLines,
+    inspectFileSep: CSV.inspectFileSep, splitLine: CSV.splitLine,
+    isHeaderRow: CSV.isHeaderRow, csvRowIntegrity: CSV.csvRowIntegrity,
+    resultOwner: function () { return resultOwner; },
+    lastPlain: function () { return lastPlain; },
+    lastApaHtml: function () { return lastApaHtml; },
+  };
+  var MODULES = window.stxStatsModules;
+  var IMPORT = MODULES.csvImport(ctx);
+  Object.assign(ctx, IMPORT);
+  var PROJECT = MODULES.project(ctx);
+  Object.assign(ctx, PROJECT);
+  var SAVES = MODULES.saves(ctx);
+  var TOOLS = MODULES.tools(ctx);
+  var COPY = MODULES.copy(ctx);
+  var manualSep = IMPORT.manualSep, updateSepState = IMPORT.updateSepState;
+  var openImportDialog = IMPORT.openImportDialog, closeImportDialog = IMPORT.closeImportDialog;
+  var loadCsvText = IMPORT.loadCsvText, hidePreview = IMPORT.hidePreview;
+  var hideColPick = IMPORT.hideColPick, importColPick = IMPORT.importColPick;
+  var loadCsv = IMPORT.loadCsv, lastImport = IMPORT.lastImport, returnFocus = IMPORT.returnFocus;
+  var adoptCanonicalHeaderSlot = PROJECT.adoptCanonicalHeaderSlot, projectId = PROJECT.projectId;
+  var applyMode = PROJECT.applyMode, setSaveStatus = PROJECT.setSaveStatus;
+  var importProjectFile = PROJECT.importProjectFile;
+  var saveResults = SAVES.saveResults, saveProvenance = SAVES.saveProvenance;
+  var saveConfig = SAVES.saveConfig, savePlot = SAVES.savePlot;
+  var correct = TOOLS.correct, posthoc = TOOLS.posthoc;
+  var showCopyState = COPY.showCopyState, copyResult = COPY.copyResult;
 
   // Shared with recommend.js (loaded next).
-  window.stxStatsApp = { _: _, fmt: fmt, api: api, readGroups: readGroups, groupName: groupName, setSegments: setSegments,
+  window.stxStatsApp = { _: _, fmt: fmt, api: api, apiV1: apiV1, readGroups: readGroups, groupName: groupName, setSegments: setSegments,
     rowIntegrityError: rowIntegrityError, beginRequest: beginRequest, requestCurrent: requestCurrent, requestLatest: requestLatest,
     manualTestPick: false };
 
@@ -1113,10 +370,10 @@
     adoptCanonicalHeaderSlot();
     $("statsOpenImport").addEventListener("click", function () {
       openImportDialog();
-      if (_lastImport && $("statsColPick").hidden) loadCsvText(_lastImport.text, _lastImport.name);
+      if (lastImport() && $("statsColPick").hidden) loadCsvText(lastImport().text, lastImport().name);
     });
     $("statsImportClose").addEventListener("click", closeImportDialog);
-    $("statsImportDialog").addEventListener("close", function () { if (importReturnFocus && importReturnFocus.isConnected) importReturnFocus.focus(); });
+    $("statsImportDialog").addEventListener("close", function () { if (returnFocus() && returnFocus().isConnected) returnFocus().focus(); });
 
     setGroups([[], []]);
     renderTests(null);
@@ -1158,7 +415,7 @@
     // import in place, so a wrong guess is one click to fix.
     var sepSel = $("statsSep");
     if (sepSel) sepSel.addEventListener("change", function () {
-      if (_lastImport) loadCsvText(_lastImport.text, _lastImport.name);
+      if (lastImport()) loadCsvText(lastImport().text, lastImport().name);
       else if (manualSep()) updateSepState(manualSep(), true);
     });
     $("statsChooseFile").addEventListener("click", function () {
@@ -1223,10 +480,11 @@
     var appRoot = document.querySelector("[data-stats-app]");
     if (appRoot) appRoot.setAttribute("data-stats-ready", "1");
     try {
-      var t = await api("/api/tests");
-      if (t.ok && Array.isArray(t.body.tests)) {
+      var t = await apiV1("/tests?limit=100");
+      if (t.ok && Array.isArray(t.body)) {
+        API.setCatalogue(t.body);
         var current = selectedTest();
-        renderTests(t.body.tests);
+        renderTests(t.body.map(function (entry) { return entry.id; }));
         if (current) {
           var again = document.querySelector('input[name="statsTest"][value="' + current.name + '"]');
           if (again) again.checked = true;

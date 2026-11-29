@@ -1,6 +1,6 @@
 // SciTeX Statistics: applicable tests (✓/✗ + reasons), the primary recommendation,
 // a figure slot, and "Run all applicable" sensitivity analyses.
-// All decisions come from the package (/api/recommend-test, /api/run-all).
+// All decisions come from the package (/api/v1/stats/tests/recommend, /api/run-all).
 
 (function () {
   "use strict";
@@ -321,7 +321,9 @@
     invalidateRecommendation();
     lastPayload = key;
     var requestGeneration = generation;
-    var r = await app.api("/api/recommend-test", payload);
+    // POST /api/v1/stats/tests/recommend (data form). include_qq returns the
+    // Q-Q points once, under assumption_checks, for the assumption plots.
+    var r = await app.apiV1("/tests/recommend", Object.assign({ include_qq: true }, payload));
     // Source provenance can change while compacted arrays remain identical.
     if (requestGeneration !== generation || JSON.stringify(currentPayload()) !== key) return;
     error = alignmentError(payload);
@@ -337,7 +339,7 @@
       setVisible(true);
       return;
     }
-    lastRec = r.body;
+    lastRec = r.body.recommendation;
     renderNotes(lastRec.notes);
     renderApplicability(lastRec);
     renderCard(lastRec);

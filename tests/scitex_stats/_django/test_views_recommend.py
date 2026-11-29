@@ -8,6 +8,8 @@ from pathlib import Path
 
 import pytest
 
+from ._page_js import page_js  # noqa: E402
+
 pytest.importorskip("django")
 pytest.importorskip("scitex_sdk")
 importlib.import_module("scitex_sdk.app")
@@ -33,31 +35,7 @@ def _stats_css():
 
 
 def _stats_js():
-    return (_APP_ROOT / "static/stats/js/app.js").read_text(encoding="utf-8")
-
-
-def test_recommend_test_returns_welch_for_sample(client):  # noqa: F811
-    # Arrange
-    # Act
-    body = _post(client, "/api/recommend-test", SAMPLE).json()
-    # Assert
-    assert body["primary"]["test_id"] == "ttest_welch"
-
-
-def test_recommend_test_returns_applicability_rows(client):  # noqa: F811
-    # Arrange
-    # Act
-    body = _post(client, "/api/recommend-test", SAMPLE).json()
-    # Assert
-    assert len(body["applicability"]) == 13
-
-
-def test_recommend_test_without_groups_is_400(client):  # noqa: F811
-    # Arrange
-    # Act
-    resp = _post(client, "/api/recommend-test", {"design": "independent"})
-    # Assert
-    assert resp.status_code == 400
+    return page_js()
 
 
 def test_run_all_labels_primary_and_sensitivity(client):  # noqa: F811
@@ -74,18 +52,6 @@ def test_run_all_carries_p_hacking_warning(client):  # noqa: F811
     body = _post(client, "/api/run-all", SAMPLE).json()
     # Assert
     assert "p-hacking" in body["warning"]
-
-
-def test_recommend_test_single_group_reports_applicability_with_reasons(client):  # noqa: F811
-    # Arrange: one group of numbers — the picker dims from this payload.
-    # Act
-    body = _post(
-        client,
-        "/api/recommend-test",
-        {"groups": [[5.1, 4.9, 5.6, 5.8, 6.0]], "group_names": ["Group 1"], "design": "independent", "scale": "continuous"},
-    ).json()
-    # Assert: at least one inapplicable test carries hover reasons.
-    assert [r for r in body["applicability"] if not r["applicable"] and r["reason_items"]]
 
 
 def test_index_has_no_recommend_button(client):  # noqa: F811
@@ -279,10 +245,7 @@ def test_pane_titles_show_the_three_step_workflow(client):  # noqa: F811
 def test_data_pane_accepts_dropped_csv(client):  # noqa: F811
     # Arrange
     html = client.get("/").content.decode()
-    js = (
-        Path(__file__).resolve().parents[3]
-        / "src/scitex_stats/_django/static/stats/js/app.js"
-    ).read_text(encoding="utf-8")
+    js = page_js()
     # Act
     has_drop_target = 'id="statsDataDrop"' in html
     # Assert
@@ -354,51 +317,6 @@ def test_sample_loader_selects_counts_for_categorical_scale():  # noqa: F811
     assert '$("statsScale").value === "categorical" ? SAMPLE_COUNTS : SAMPLE' in js
 
 
-def test_recommend_categorical_counts_are_applicable(client):  # noqa: F811
-    # Arrange
-    payload = {
-        "groups": [[12, 7, 14, 9], [8, 13, 6, 12]],
-        "group_names": ["Group 1", "Group 2"],
-        "design": "independent",
-        "scale": "categorical",
-    }
-    # Act
-    body = _post(client, "/api/recommend-test", payload).json()
-    # Assert
-    assert any(row.get("applicable") for row in body["applicability"])
-
-
-def test_recommend_categorical_decimals_return_400(client):  # noqa: F811
-    # Arrange
-    # Categorical tests require integer counts: the old decimal-only sample
-    # is rejected under this scale (operator 2026-10-23) — hence the
-    # counts variant the sample button now loads.
-    payload = {
-        "groups": [[5.1, 4.9, 5.6], [6.3, 6.8, 6.1]],
-        "group_names": ["Group 1", "Group 2"],
-        "design": "independent",
-        "scale": "categorical",
-    }
-    # Act
-    resp = _post(client, "/api/recommend-test", payload)
-    # Assert
-    assert resp.status_code == 400
-
-
-def test_recommend_categorical_decimal_error_mentions_counts(client):  # noqa: F811
-    # Arrange
-    payload = {
-        "groups": [[5.1, 4.9, 5.6], [6.3, 6.8, 6.1]],
-        "group_names": ["Group 1", "Group 2"],
-        "design": "independent",
-        "scale": "categorical",
-    }
-    # Act
-    resp = _post(client, "/api/recommend-test", payload)
-    # Assert
-    assert "counts" in resp.json().get("error", "")
-
-
 def test_separator_estimation_defines_estimate_sep(client):  # noqa: F811
     # Arrange
     js = _stats_js()
@@ -418,7 +336,7 @@ def test_separator_estimation_used_for_paste_parse(client):  # noqa: F811
     assert "splitPattern(estimateSep(raw))" in js
 
 
-def test_file_separator_estimation_uses_quote_aware_record_widths(client):
+def test_file_separator_estimation_uses_quote_aware_record_widths(client):  # noqa: F811
     # Arrange
     js = _stats_js()
     # Act
