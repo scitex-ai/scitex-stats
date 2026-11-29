@@ -288,6 +288,8 @@
       if (!requestCurrent(request)) return;
       if (!r.ok) return showError((r.body && r.body.error) || fmt(_("Request failed (HTTP %s)."), [r.status]));
       renderResult(test, r.body, request);
+      // tools.js runs the post-hoc that fits this result (automatic mode).
+      document.dispatchEvent(new CustomEvent("stats:test-result"));
       if (window.stxStatsPlot) window.stxStatsPlot.draw(payload, request);
       if (window.stxPanes) window.stxPanes.show("results", "stats");
     } catch (e) {
