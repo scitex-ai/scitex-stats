@@ -170,6 +170,8 @@ def _run_posthoc(test_id: str, params: Dict[str, Any], budget: Budget) -> Dict:
     if not 0 <= control < len(groups):
         raise invalid("control_group must index one of the groups", "control_group")
     names = names or [f"Group {i + 1}" for i in range(len(groups))]
+    if entry["method"] == "auto":
+        return _run_auto_posthoc(params, groups, names)
     try:
         comparisons = _posthoc_comparisons(entry["method"], groups, names, control)
     except INPUT_ERRORS as exc:
@@ -184,6 +186,37 @@ def _run_posthoc(test_id: str, params: Dict[str, Any], budget: Budget) -> Dict:
             "comparisons": comparisons,
         }
     )
+
+
+def _run_auto_posthoc(params: Dict[str, Any], groups, names) -> Dict:
+    """``scitex_stats.posthoc.run_posthoc``: the post-hoc and correction that fit
+    the omnibus test, chosen by the package (never by the caller's data)."""
+    from scitex_stats.posthoc import run_posthoc
+
+    if len(groups) > _catalog.MAX_AUTO_GROUPS:
+        raise invalid(
+            f"posthoc_auto takes at most {_catalog.MAX_AUTO_GROUPS} groups", "groups"
+        )
+    if sum(len(g) for g in groups) > _catalog.MAX_AUTO_VALUES:
+        raise ApiProblem(
+            413,
+            TOO_MANY,
+            f"posthoc_auto takes at most {_catalog.MAX_AUTO_VALUES} values",
+            extra={
+                "limit": "max_auto_values",
+                "max_auto_values": _catalog.MAX_AUTO_VALUES,
+            },
+        )
+    try:
+        out = run_posthoc(
+            groups,
+            params["omnibus"],
+            group_names=names,
+            equal_variances=params.get("equal_variances"),
+        )
+    except INPUT_ERRORS as exc:
+        raise input_error(exc) from None
+    return finite_json(out)
 
 
 def _posthoc_comparisons(method: str, groups, names, control: int) -> list:

@@ -32,6 +32,17 @@ versions follow [Semantic Versioning](https://semver.org/).
   `posthoc_dunnett` with the wrong arguments).
 - The calculator's `app.js` (1 240 lines) is split into focused scripts; no
   behaviour change.
+- Calculator: post-hoc comparisons sit in the Test column and run on their
+  own after a test of three or more groups. "Automatic (fits the test)"
+  (the default) asks the package which post-hoc and correction fit the test
+  (`scitex_stats.posthoc.run_posthoc`: ANOVA -> Games-Howell, or Tukey HSD
+  when equal variances are declared; Kruskal-Wallis -> Dunn with Holm;
+  Friedman -> Nemenyi) and shows the method, its correction and why; it does
+  not run after a non-significant test. Tukey, Games-Howell and Dunnett stay
+  available by hand.
+- API: `posthoc_auto` on `POST /api/v1/stats/tests/{test_id}/run` runs
+  `run_posthoc` (`omnibus` required, `equal_variances` optional; at most 20
+  groups and 20 000 values).
 
 ## [1.2.0] — 2026-11-29
 

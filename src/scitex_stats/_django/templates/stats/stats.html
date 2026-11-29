@@ -96,6 +96,28 @@ base page (site header + dock), standalone uses the SDK UI shell.
           <input type="number" id="statsPopmean" value="0" step="any">
         </label>
       </div>
+      {% comment %}
+      Operator 2026-11-29: post-hoc sits with the test it follows, and runs on
+      its own after a test of three or more groups. "Automatic" asks the package
+      (run_posthoc) for the post-hoc and correction that fit the test; the
+      named methods stay available by hand.
+      {% endcomment %}
+      <details class="stx-acc stats-acc stats-posthoc" id="statsPosthocPanel" open>
+        <summary>{% translate "Post-hoc comparisons" %}</summary>
+        <div class="stx-acc__body">
+          <label class="stats-field"><span>{% translate "Method" %}</span>
+            <select class="stx-select" id="statsPhMethod">
+              <option value="auto" selected>{% translate "Automatic (fits the test)" %}</option>
+              <option value="tukey">Tukey HSD</option>
+              <option value="games_howell">Games–Howell</option>
+              <option value="dunnett">Dunnett</option>
+            </select>
+          </label>
+          <p class="stats-hint" id="statsPhInfo" aria-live="polite">{% translate "Runs after a test of three or more groups (ANOVA, Kruskal–Wallis, Friedman)." %}</p>
+          <button type="button" class="stats-btn" id="statsPosthoc">{% translate "Compare groups" %}</button>
+          <table class="stats-table"><tbody id="statsPhOut"></tbody></table>
+        </div>
+      </details>
     </div>
   {% endscitex_pane %}
 
@@ -179,21 +201,6 @@ base page (site header + dock), standalone uses the SDK UI shell.
         </div>
       </details>
 
-      <details class="stx-acc stats-acc">
-        <summary>{% translate "Post-hoc comparisons" %}</summary>
-        <div class="stx-acc__body">
-          <p class="stats-hint">{% translate "Uses the groups in Data." %}</p>
-          <label class="stats-field"><span>{% translate "Method" %}</span>
-            <select class="stx-select" id="statsPhMethod">
-              <option value="tukey" selected>Tukey HSD</option>
-              <option value="games_howell">Games–Howell</option>
-              <option value="dunnett">Dunnett</option>
-            </select>
-          </label>
-          <button type="button" class="stats-btn" id="statsPosthoc">{% translate "Compare groups" %}</button>
-          <table class="stats-table"><tbody id="statsPhOut"></tbody></table>
-        </div>
-      </details>
     </div>
   {% endscitex_pane %}
 {% endscitex_panes %}

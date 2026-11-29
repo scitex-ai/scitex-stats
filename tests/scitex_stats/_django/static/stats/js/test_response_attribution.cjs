@@ -430,6 +430,8 @@ for (const [button, route, sink, option, body] of [
   for (const failure of [false, true]) {
     test(`${button} discards stale ${failure ? "error" : "success"} after method change`, async (t) => {
       const ui = await page(t), pending = deferred(); ui.change("statsCorrP", "0.01 0.2");
+      // A named method: the automatic one waits for a three-group test.
+      if (option === "statsPhMethod") ui.change(option, "tukey");
       ui.routes.set(route, () => pending.promise); ui.fire(button); await tick(); assert.equal(ui.sent(route).length, 1);
       ui.change(option, option === "statsCorrMethod" ? "holm" : "games_howell");
       if (failure) pending.reject(new Error("synthetic")); else pending.resolve(response(body));
@@ -545,3 +547,66 @@ for (const stage of ["fetch", "body"]) {
     assert.equal(ui.sent("/api/project-save?").length, 0, "old image cannot be assigned to changed project");
   });
 }
+
+// ---- automatic post-hoc (operator 2026-11-29) ------------------------------
+const autoPosthoc = {
+  ran: true, method: "games_howell", label: "Games–Howell", correction: "SYNTHETIC_CORRECTION",
+  reason: "SYNTHETIC_REASON", comparisons: [{ group_i: "Group 1", group_j: "Group 2", p_apa: "< .001", significant: true }],
+};
+
+async function threeGroups(ui) {
+  ui.click("statsClear"); ui.click("statsAddGroup");
+  const boxes = ui.document.querySelectorAll(".stats-group__input");
+  ["1 2 3 4", "5 6 7 8", "9 10 11 12"].forEach((values, i) => {
+    boxes[i].value = values; boxes[i].dispatchEvent(new ui.win.Event("input", { bubbles: true }));
+  });
+  ui.change("statsDesign", "independent"); await tick();
+}
+
+test("a three-group ANOVA result runs the automatic post-hoc", async (t) => {
+  const ui = await page(t);
+  await threeGroups(ui);
+  ui.routes.set("/api/run", () => response(result("ANOVA_RESULT")));
+  ui.routes.set("/api/posthoc", () => response(autoPosthoc));
+  ui.select("anova"); await tick(); await tick();
+  const sent = ui.sent("/api/posthoc");
+  assert.equal(sent.length, 1);
+  assert.deepEqual(JSON.parse(sent[0].options.body).method, "auto");
+});
+
+test("the automatic post-hoc tells the omnibus test it follows", async (t) => {
+  const ui = await page(t);
+  await threeGroups(ui);
+  ui.routes.set("/api/run", () => response(result("ANOVA_RESULT")));
+  ui.routes.set("/api/posthoc", () => response(autoPosthoc));
+  ui.select("kruskal"); await tick(); await tick();
+  assert.equal(JSON.parse(ui.sent("/api/posthoc")[0].options.body).omnibus, "kruskal");
+});
+
+test("the automatic post-hoc shows its method, correction and comparisons", async (t) => {
+  const ui = await page(t);
+  await threeGroups(ui);
+  ui.routes.set("/api/run", () => response(result("ANOVA_RESULT")));
+  ui.routes.set("/api/posthoc", () => response(autoPosthoc));
+  ui.select("anova"); await tick(); await tick();
+  assert.match(ui.el("statsPhInfo").textContent, /Games–Howell.*SYNTHETIC_CORRECTION/);
+  assert.match(ui.el("statsPhOut").textContent, /Group 1 – Group 2/);
+});
+
+test("a two-group test requests no post-hoc", async (t) => {
+  const ui = await page(t);
+  ui.routes.set("/api/run", () => response(result("PAIRED_RESULT")));
+  ui.recalc(); await tick(); await tick();
+  assert.equal(ui.sent("/api/posthoc").length, 0);
+});
+
+test("a stale automatic post-hoc is discarded after a data change", async (t) => {
+  const ui = await page(t), pending = deferred();
+  await threeGroups(ui);
+  ui.routes.set("/api/run", () => response(result("ANOVA_RESULT")));
+  ui.routes.set("/api/posthoc", () => pending.promise);
+  ui.select("anova"); await tick(); await tick();
+  ui.change("statsAlt", "less");
+  pending.resolve(response(autoPosthoc)); await tick();
+  assert.equal(ui.el("statsPhOut").textContent, "");
+});

@@ -21,7 +21,7 @@ def test_anonymous_callers_list_every_test():
     # Act
     response = get("tests?limit=100")
     # Assert
-    assert response.json()["total"] == len(available_tests()) + 3
+    assert response.json()["total"] == len(available_tests()) + 4
 
 
 def test_an_alias_resolves_to_its_function():
@@ -433,6 +433,90 @@ def test_include_qq_is_capped():
     response = post("tests/recommend", body, token=MEMBER)
     # Assert
     assert response.json()["limit"] == "max_qq_values"
+
+
+# ------------------------------------------------- automatic post-hoc
+
+
+def test_posthoc_auto_needs_the_omnibus_test():
+    # Arrange
+    # Act
+    response = get("tests/posthoc_auto")
+    # Assert
+    assert response.json()["data"]["required"] == ["groups", "omnibus"]
+
+
+def test_posthoc_auto_follows_kruskal_with_dunn():
+    # Arrange
+    body = {"groups": [A, B, C], "omnibus": "kruskal"}
+    # Act
+    response = post("tests/posthoc_auto/run", body)
+    # Assert
+    assert response.json()["data"]["method"] == "dunn"
+
+
+def test_posthoc_auto_states_its_correction():
+    # Arrange
+    body = {"groups": [A, B, C], "omnibus": "kruskal"}
+    # Act
+    response = post("tests/posthoc_auto/run", body)
+    # Assert
+    assert response.json()["data"]["correction"] == "Holm"
+
+
+def test_posthoc_auto_follows_anova_with_games_howell_unless_declared():
+    # Arrange
+    body = {"groups": [A, B, C], "omnibus": "anova"}
+    # Act
+    response = post("tests/posthoc_auto/run", body)
+    # Assert
+    assert response.json()["data"]["method"] == "games_howell"
+
+
+def test_posthoc_auto_uses_tukey_when_equal_variances_are_declared():
+    # Arrange
+    body = {"groups": [A, B, C], "omnibus": "anova", "equal_variances": True}
+    # Act
+    response = post("tests/posthoc_auto/run", body)
+    # Assert
+    assert response.json()["data"]["method"] == "tukey"
+
+
+def test_posthoc_auto_does_not_run_after_a_non_significant_test():
+    # Arrange
+    same = [5.1, 4.9, 5.6, 5.8, 6.0, 5.4]
+    body = {"groups": [same, same[::-1], same[1:] + same[:1]], "omnibus": "anova"}
+    # Act
+    response = post("tests/posthoc_auto/run", body)
+    # Assert
+    assert response.json()["data"]["ran"] is False
+
+
+def test_posthoc_auto_refuses_a_control_group():
+    # Arrange
+    body = {"groups": [A, B, C], "omnibus": "anova", "control_group": 0}
+    # Act
+    response = post("tests/posthoc_auto/run", body)
+    # Assert
+    assert response.json()["code"] == "stats.invalid_input"
+
+
+def test_an_omnibus_field_is_refused_outside_posthoc_auto():
+    # Arrange
+    body = {"data": A, "data2": B, "omnibus": "anova"}
+    # Act
+    response = post("tests/ttest_ind/run", body)
+    # Assert
+    assert response.json()["code"] == "stats.invalid_input"
+
+
+def test_posthoc_auto_caps_the_number_of_groups():
+    # Arrange
+    body = {"groups": [[float(i), float(i) + 1.0] for i in range(21)], "omnibus": "anova"}
+    # Act
+    response = post("tests/posthoc_auto/run", body)
+    # Assert
+    assert response.json()["errors"][0]["field"] == "groups"
 
 
 # EOF

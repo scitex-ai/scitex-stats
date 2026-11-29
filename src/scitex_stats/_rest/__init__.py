@@ -169,7 +169,7 @@ OPERATIONS = (
         summary=(
             "Run one test on inline data; returns statistic, p-value, effect size, "
             "descriptives and a provenance receipt (input hashes). Post-hoc ids "
-            "(posthoc_tukey, posthoc_games_howell, posthoc_dunnett) "
+            "(posthoc_tukey, posthoc_games_howell, posthoc_dunnett, posthoc_auto) "
             "return the pairwise comparisons"
         ),
         params=(
@@ -189,6 +189,19 @@ OPERATIONS = (
                 "integer",
                 False,
                 "Index of the control group (posthoc_dunnett); default 0",
+            ),
+            ApiField(
+                "omnibus",
+                "string",
+                False,
+                "The omnibus test the post-hoc follows (posthoc_auto)",
+                enum=("anova", "welch_anova", "kruskal", "friedman", "anova_rm"),
+            ),
+            ApiField(
+                "equal_variances",
+                "boolean",
+                False,
+                "Equal variances declared in advance (posthoc_auto after ANOVA: Tukey HSD)",
             ),
             GROUP_NAMES,
         ),

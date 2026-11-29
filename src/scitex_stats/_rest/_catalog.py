@@ -92,10 +92,25 @@ POSTHOC = {
         "posthoc_dunnett",
         "Dunnett: each group versus one control group; control_group is its index (default 0).",
     ),
+    "posthoc_auto": (
+        "auto",
+        "run_posthoc",
+        "The post-hoc that fits the omnibus test, with its multiple-comparison "
+        "correction: ANOVA -> Games-Howell (Tukey HSD when equal variances are "
+        "declared), Welch's ANOVA -> Games-Howell, Kruskal-Wallis -> Dunn (Holm), "
+        "Friedman -> Nemenyi, repeated-measures ANOVA -> paired t-tests (Holm). "
+        "Runs after a significant omnibus test only; otherwise says why not.",
+    ),
 }
 KINDS["posthoc"]["sets"] = set(POSTHOC)
 #: Pairwise comparisons grow as k(k-1)/2; 50 groups is 1 225 comparisons.
 MAX_POSTHOC_GROUPS = 50
+#: posthoc_auto bootstraps rank effect-size CIs (2 000 resamples per pair), so
+#: it takes fewer groups and values.
+MAX_AUTO_GROUPS = 20
+MAX_AUTO_VALUES = 20_000
+#: The omnibus tests run_posthoc follows (scitex_stats.posthoc.OMNIBUS_TESTS).
+OMNIBUS = ("anova", "welch_anova", "kruskal", "friedman", "anova_rm")
 
 _NOTES = {
     "ttest_welch": "Welch's t-test (unequal variances, equal_var=False).",
@@ -120,7 +135,11 @@ def _summary(function: str) -> str:
 def _describe_posthoc(test_id: str) -> Dict:
     method, function, description = POSTHOC[test_id]
     spec = KINDS["posthoc"]
-    optional = list(spec["optional"]) + (["control_group"] if method == "dunnett" else [])
+    required = list(spec["required"]) + (["omnibus"] if method == "auto" else [])
+    optional = list(spec["optional"]) + {
+        "dunnett": ["control_group"],
+        "auto": ["equal_variances"],
+    }.get(method, [])
     return {
         "id": test_id,
         "function": function,
@@ -129,7 +148,7 @@ def _describe_posthoc(test_id: str) -> Dict:
         "kind": "posthoc",
         "description": description,
         "inputs": spec["inputs"].replace("MAX_POSTHOC_GROUPS", str(MAX_POSTHOC_GROUPS)),
-        "required": list(spec["required"]),
+        "required": required,
         "optional": optional,
     }
 
