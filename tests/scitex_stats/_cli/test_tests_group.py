@@ -32,3 +32,18 @@ def test_renamed_noun_leaves_stay_hidden_aliases():
     }
     # Assert
     assert aliases == {name: (True, target) for name, target in renamed.items()}
+
+
+def test_direct_commands_are_mounted():
+    # Arrange
+    # Act
+    names = set(group_under_check.commands)
+    # Assert
+    assert {
+        "execute-factorial-anovas",
+        "execute-repeated-measures",
+        "execute-paired-tables",
+        "execute-agreements",
+        "execute-robust-regressions",
+        "execute-normality-checks",
+    } <= names

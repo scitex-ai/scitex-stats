@@ -75,6 +75,16 @@ directly, e.g. `sst.test_mcnemar(...)`), and the MCP tool does not route
 `test_kendalls_w` or `test_icc`. Agreement-family and repeated-measures
 ANOVA go direct; everything else dispatches.
 
+The 8 direct-call tests answer through `/api/v1/stats` (one operation per
+input shape, never an overload of `tests.run`): `factorial-anovas.run`
+(`test_anova_2way`), `repeated-measures.run` (`test_anova_rm`,
+`test_cochran_q`), `paired-tables.run` (`test_mcnemar`),
+`agreements.run` (`test_icc`, `test_kendalls_w`),
+`robust-regressions.run` (`test_theilsen`), `normality-checks.run`
+(`test_normality`). Same names as CLI subcommands (`scitex-stats tests
+factorial-anovas --body …`) and MCP tools (`stats_factorial_anovas_run`,
+…).
+
 ## Dispatcher Aliases
 
 The `run_test()` dispatcher accepts aliases:

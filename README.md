@@ -390,6 +390,26 @@ scitex-stats mcp doctor                      # Check server health
 scitex-stats mcp start                       # Start MCP server
 ```
 
+### REST API (`/api/v1/stats`)
+
+Any SciTeX host serves the same calculations over HTTP (`scitex.apis`
+entry point `stats`). Every POST is a read-only calculation with a typed
+JSON body. The 8 direct-call tests — the ones `run_test` cannot route
+(samples only) — have their own operations:
+
+| Operation | Functions |
+|---|---|
+| `POST /api/v1/stats/factorial-anovas/run` | `test_anova_2way` (`values` + `factor_a`/`factor_b` labels) |
+| `POST /api/v1/stats/repeated-measures/run` | `test_anova_rm`, `test_cochran_q` (`matrix`: subjects × conditions; Cochran's Q takes 0/1) |
+| `POST /api/v1/stats/paired-tables/run` | `test_mcnemar` (`table` [[a, b], [c, d]] or `before`/`after` 0/1 lists) |
+| `POST /api/v1/stats/agreements/run` | `test_icc`, `test_kendalls_w` (`ratings`: subjects × raters) |
+| `POST /api/v1/stats/robust-regressions/run` | `test_theilsen` (`x`, `y`) |
+| `POST /api/v1/stats/normality-checks/run` | `test_normality` (`samples`, one array per sample) |
+
+The same 6 operations are MCP tools (`stats_factorial_anovas_run`, …)
+and CLI commands (`scitex-stats tests factorial-anovas --body …`, …).
+
+
 > **[Full CLI reference](https://scitex-stats.readthedocs.io/en/latest/quickstart.html)**
 
 </details>

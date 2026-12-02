@@ -33,6 +33,21 @@ scitex-stats tests recommend --n-groups 2 --sample-sizes 30,28
 where the underlying test supports them. All commands accept
 `--json/--no-json` (default JSON).
 
+The 8 direct-call tests (factor designs, repeated measures, paired tables,
+rating matrices, regressor pairs, sample lists) run through JSON-body
+subcommands — one per input shape, mirroring `/api/v1/stats`:
+
+```bash
+scitex-stats tests factorial-anovas --body '{"values": [...], "factor_a": [...], "factor_b": [...]}'
+scitex-stats tests repeated-measures --body '{"matrix": [[...]], "test": "anova_rm"}'
+scitex-stats tests paired-tables --body '{"table": [[59, 6], [16, 19]]}'
+scitex-stats tests agreements --body '{"ratings": [[...]], "test": "icc"}'
+scitex-stats tests robust-regressions --body '{"x": [...], "y": [...]}'
+scitex-stats tests normality-checks --body '{"samples": [[...], [...]]}'
+```
+
+Each takes exactly one of `--body JSON` / `--body-file PATH` (`-` = stdin).
+
 ## mcp — MCP server commands
 
 ```bash

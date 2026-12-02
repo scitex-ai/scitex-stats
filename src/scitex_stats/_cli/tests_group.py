@@ -13,6 +13,7 @@ from .recommend import (
     run_recommend_test as _run_recommend_test,
     run_run_all as _run_run_all,
 )
+from .direct import run_direct as _run_direct
 from .stats import (
     run_tests_describe as _run_tests_describe,
     run_tests_execute as _run_tests_execute,
@@ -28,6 +29,7 @@ def tests_group():
     \b
     Quick start:
       scitex-stats tests list
+      scitex-stats tests execute-factorial-anovas --body-file body.json
       scitex-stats tests execute ttest_ind data.csv --x a --y b
       scitex-stats tests describe data.csv -c group_a
       scitex-stats tests recommend --n-groups 2 --sample-sizes 30,28
@@ -196,6 +198,116 @@ _SCALE = click.option(
     help="Measurement scale (categorical: DATA is a contingency table).",
 )
 _GROUPS = click.option("--groups", default=None, help="Comma-separated CSV columns to use as groups.")
+
+
+_BODY = click.option(
+    "--body",
+    default=None,
+    help="JSON object: the operation inputs (exactly one of --body/--body-file).",
+)
+_BODY_FILE = click.option(
+    "--body-file",
+    default=None,
+    help="Path to a JSON object file, or - for stdin (exactly one of --body/--body-file).",
+)
+_JSON = click.option("--json/--no-json", "as_json", default=True, help="JSON (default) or readable text.")
+
+
+@tests_group.command("execute-factorial-anovas")
+@_BODY
+@_BODY_FILE
+@_JSON
+def tests_execute_factorial_anovas(body, body_file, as_json):
+    """Two-way ANOVA on long-form values with factor level labels.
+
+    \b
+    Example:
+        $ echo '{"values": [...], "factor_a": [...], "factor_b": [...]}' \
+            | scitex-stats tests execute-factorial-anovas --body-file -
+    """
+    return _run_direct(
+        operation="execute-factorial-anovas", body=body, body_file=body_file, as_json=as_json
+    )
+
+
+@tests_group.command("execute-repeated-measures")
+@_BODY
+@_BODY_FILE
+@_JSON
+def tests_execute_repeated_measures(body, body_file, as_json):
+    """Repeated-measures ANOVA or Cochran's Q on a subjects x conditions matrix.
+
+    \b
+    Example:
+        $ scitex-stats tests execute-repeated-measures --body '{"matrix": [[...]], "test": "anova_rm"}'
+    """
+    return _run_direct(
+        operation="execute-repeated-measures", body=body, body_file=body_file, as_json=as_json
+    )
+
+
+@tests_group.command("execute-paired-tables")
+@_BODY
+@_BODY_FILE
+@_JSON
+def tests_execute_paired_tables(body, body_file, as_json):
+    """McNemar's test on a 2x2 table or paired before/after outcomes.
+
+    \b
+    Example:
+        $ scitex-stats tests execute-paired-tables --body '{"table": [[59, 6], [16, 19]]}'
+    """
+    return _run_direct(
+        operation="execute-paired-tables", body=body, body_file=body_file, as_json=as_json
+    )
+
+
+@tests_group.command("execute-agreements")
+@_BODY
+@_BODY_FILE
+@_JSON
+def tests_execute_agreements(body, body_file, as_json):
+    """Inter-rater agreement on a subjects x raters matrix (ICC, Kendall's W).
+
+    \b
+    Example:
+        $ scitex-stats tests execute-agreements --body '{"ratings": [[...]], "test": "icc"}'
+    """
+    return _run_direct(
+        operation="execute-agreements", body=body, body_file=body_file, as_json=as_json
+    )
+
+
+@tests_group.command("execute-robust-regressions")
+@_BODY
+@_BODY_FILE
+@_JSON
+def tests_execute_robust_regressions(body, body_file, as_json):
+    """Theil-Sen robust regression of y on x.
+
+    \b
+    Example:
+        $ scitex-stats tests execute-robust-regressions --body '{"x": [...], "y": [...]}'
+    """
+    return _run_direct(
+        operation="execute-robust-regressions", body=body, body_file=body_file, as_json=as_json
+    )
+
+
+@tests_group.command("execute-normality-checks")
+@_BODY
+@_BODY_FILE
+@_JSON
+def tests_execute_normality_checks(body, body_file, as_json):
+    """Shapiro-Wilk normality check of one sample per array.
+
+    \b
+    Example:
+        $ scitex-stats tests execute-normality-checks --body '{"samples": [[...], [...]]}'
+    """
+    return _run_direct(
+        operation="execute-normality-checks", body=body, body_file=body_file, as_json=as_json
+    )
 
 
 @tests_group.command("check-applicability")

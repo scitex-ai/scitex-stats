@@ -127,6 +127,53 @@ def names_of(value: Any, field: str, n_max: int) -> Optional[List[str]]:
     return list(value)
 
 
+def matrix_of(
+    value: Any, field: str, budget: Budget, *, min_rows: int = 1, min_cols: int = 1
+) -> List[List[float]]:
+    """A rectangular array of arrays of finite numbers, counted against ``budget``."""
+    rows = groups_of(value, field, budget, min_groups=min_rows)
+    width = len(rows[0])
+    if width < min_cols:
+        raise invalid(
+            f"{field} rows need at least {min_cols} value(s)", f"{field}[0]"
+        )
+    for i, row in enumerate(rows):
+        if len(row) != width:
+            raise invalid(
+                f"{field} must be rectangular: row {i} has {len(row)} "
+                f"value(s), row 0 has {width}",
+                f"{field}[{i}]",
+            )
+    return rows
+
+
+def binary_matrix_of(value: Any, field: str, budget: Budget) -> List[List[int]]:
+    """A rectangular 0/1 matrix (Cochran's Q, McNemar before/after)."""
+    rows = matrix_of(value, field, budget, min_rows=1, min_cols=1)
+    for i, row in enumerate(rows):
+        for v in row:
+            if v not in (0, 1) and v not in (0.0, 1.0):
+                raise invalid(
+                    f"{field} must contain only 0 and 1", f"{field}[{i}]"
+                )
+    return [[int(v) for v in row] for row in rows]
+
+
+def binary_list(value: Any, field: str, budget: Budget) -> List[int]:
+    """A flat list of 0/1 values, counted against ``budget``."""
+    if not isinstance(value, list):
+        raise invalid(f"{field} must be an array of 0 and 1", field)
+    budget.take(len(value), field)
+    if not value:
+        raise invalid(f"{field} needs at least 1 value(s)", field)
+    for i, v in enumerate(value):
+        if isinstance(v, bool) or v not in (0, 1, 0.0, 1.0):
+            raise invalid(
+                f"{field} must contain only 0 and 1", f"{field}[{i}]"
+            )
+    return [int(v) for v in value]
+
+
 def in_range(
     value: Any,
     field: str,
