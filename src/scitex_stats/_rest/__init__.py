@@ -15,6 +15,12 @@ stats.tests.list            GET  /api/v1/stats/tests                (public)   l
 stats.tests.get             GET  /api/v1/stats/tests/{test_id}      (public)   light
 stats.tests.run             POST /api/v1/stats/tests/{test_id}/run             standard
 stats.tests.recommend       POST /api/v1/stats/tests/recommend                 light
+stats.factorial-anovas.run  POST /api/v1/stats/factorial-anovas/run            standard
+stats.repeated-measures.run POST /api/v1/stats/repeated-measures/run           standard
+stats.paired-tables.run     POST /api/v1/stats/paired-tables/run               standard
+stats.agreements.run        POST /api/v1/stats/agreements/run                  standard
+stats.robust-regressions.run POST /api/v1/stats/robust-regressions/run        standard
+stats.normality-checks.run  POST /api/v1/stats/normality-checks/run            standard
 stats.descriptives.run      POST /api/v1/stats/descriptives/run                standard
 stats.effect-sizes.run      POST /api/v1/stats/effect-sizes/run                standard
 stats.power-analyses.run    POST /api/v1/stats/power-analyses/run              light
@@ -207,6 +213,182 @@ OPERATIONS = (
         ),
         errors=(NOT_FOUND, BAD_INPUT, TOO_MANY_VALUES),
         item=True,
+        read_only=True,
+        exposure="public_eligible",
+        compute_cost="standard",
+    ),
+    ApiOperation(
+        "stats",
+        "factorial-anovas",
+        "run",
+        "scitex_stats._rest._direct:run_factorial_anovas",
+        summary=(
+            "Two-way ANOVA on long-form values with factor level labels "
+            "(test_anova_2way); returns the ANOVA table and assumption notes"
+        ),
+        params=(
+            ApiField("values", "array", True, "Numbers: the response values"),
+            ApiField(
+                "factor_a", "array", True, "Level label per value (first factor)"
+            ),
+            ApiField(
+                "factor_b", "array", True, "Level label per value (second factor)"
+            ),
+            ApiField(
+                "factor_a_name", "string", False, "Display name; default Factor A"
+            ),
+            ApiField(
+                "factor_b_name", "string", False, "Display name; default Factor B"
+            ),
+            ALPHA,
+        ),
+        errors=DATA_ERRORS,
+        item=False,
+        read_only=True,
+        exposure="public_eligible",
+        compute_cost="standard",
+    ),
+    ApiOperation(
+        "stats",
+        "repeated-measures",
+        "run",
+        "scitex_stats._rest._direct:run_repeated_measures",
+        summary=(
+            "Repeated-measures ANOVA or Cochran's Q on a subjects x conditions "
+            "matrix (rectangular; Cochran's Q takes 0/1 only)"
+        ),
+        params=(
+            ApiField(
+                "test", "string", False, "Test; default anova_rm",
+                enum=("anova_rm", "cochran_q"),
+            ),
+            ApiField(
+                "matrix",
+                "array",
+                True,
+                "Numbers: subjects x conditions (Cochran's Q: 0/1 only)",
+            ),
+            ApiField(
+                "condition_names", "array", False, "Labels, one per condition"
+            ),
+            ApiField(
+                "correction",
+                "string",
+                False,
+                "Sphericity correction (anova_rm); default auto",
+                enum=("auto", "none", "gg"),
+            ),
+            ALPHA,
+        ),
+        errors=DATA_ERRORS,
+        item=False,
+        read_only=True,
+        exposure="public_eligible",
+        compute_cost="standard",
+    ),
+    ApiOperation(
+        "stats",
+        "paired-tables",
+        "run",
+        "scitex_stats._rest._direct:run_paired_tables",
+        summary="McNemar's test on a 2x2 table or paired before/after outcomes",
+        params=(
+            ApiField(
+                "table", "array", False, "2x2 counts [[a, b], [c, d]]"
+            ),
+            ApiField("before", "array", False, "Paired outcomes before (0/1)"),
+            ApiField("after", "array", False, "Paired outcomes after (0/1)"),
+            ApiField(
+                "correction", "boolean", False, "Continuity correction; default true"
+            ),
+            ApiField(
+                "var_before", "string", False, "Before label; default before"
+            ),
+            ApiField(
+                "var_after", "string", False, "After label; default after"
+            ),
+            ALPHA,
+        ),
+        errors=DATA_ERRORS,
+        item=False,
+        read_only=True,
+        exposure="public_eligible",
+        compute_cost="standard",
+    ),
+    ApiOperation(
+        "stats",
+        "agreements",
+        "run",
+        "scitex_stats._rest._direct:run_agreements",
+        summary=(
+            "Inter-rater agreement on a subjects x raters matrix: "
+            "ICC (Shrout & Fleiss) or Kendall's W"
+        ),
+        params=(
+            ApiField(
+                "test", "string", False, "Test; default icc",
+                enum=("icc", "kendalls_w"),
+            ),
+            ApiField(
+                "ratings", "array", True, "Numbers: subjects x raters"
+            ),
+            ApiField(
+                "form",
+                "string",
+                False,
+                "ICC form (icc): model_direction, k means the mean of k "
+                "raters; default two_way_random_average",
+                enum=(
+                    "one_way_random_single",
+                    "two_way_random_single",
+                    "two_way_mixed_single",
+                    "one_way_random_average",
+                    "two_way_random_average",
+                    "two_way_mixed_average",
+                ),
+            ),
+            ApiField(
+                "use_abs", "boolean", False, "Absolute scores (kendalls_w)"
+            ),
+            ALPHA,
+        ),
+        errors=DATA_ERRORS,
+        item=False,
+        read_only=True,
+        exposure="public_eligible",
+        compute_cost="standard",
+    ),
+    ApiOperation(
+        "stats",
+        "robust-regressions",
+        "run",
+        "scitex_stats._rest._direct:run_robust_regressions",
+        summary="Theil-Sen robust regression of y on x",
+        params=(
+            ApiField("x", "array", True, "Numbers: the regressor"),
+            ApiField("y", "array", True, "Numbers: the response"),
+            ApiField("var_x", "string", False, "Regressor name; default x"),
+            ApiField("var_y", "string", False, "Response name; default y"),
+        ),
+        errors=DATA_ERRORS,
+        item=False,
+        read_only=True,
+        exposure="public_eligible",
+        compute_cost="standard",
+    ),
+    ApiOperation(
+        "stats",
+        "normality-checks",
+        "run",
+        "scitex_stats._rest._direct:run_normality_checks",
+        summary="Shapiro-Wilk normality check of one sample per array",
+        params=(
+            ApiField("samples", "array", True, "Arrays: one sample per array"),
+            ApiField("names", "array", False, "Labels, one per sample"),
+            ALPHA,
+        ),
+        errors=DATA_ERRORS,
+        item=False,
         read_only=True,
         exposure="public_eligible",
         compute_cost="standard",
