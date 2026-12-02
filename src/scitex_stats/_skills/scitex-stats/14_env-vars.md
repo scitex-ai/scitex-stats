@@ -9,7 +9,7 @@ tags: [scitex-stats-env-vars, scitex-stats]
 
 | Variable | Purpose | Default |
 |---|---|---|
-| `SCITEX_STATS_SKILLS_DIR` | Base destination for `skills install`; an explicit `--directory` takes precedence. | `~/.scitex/dev/skills/` |
+| `SCITEX_STATS_SKILLS_DIR` | Flat base destination for `skills install`; an explicit `--directory` takes precedence. | unset: scitex-dev's `~/.scitex/skills/stats/public/` layout |
 | `SCITEX_DIR` | Base path for the completion drop-in under `stats/runtime/completion/`. This does not relocate every Stats runtime path. | `~/.scitex/` |
 
 Importing `scitex_stats` reads no `.env` file and leaves `os.environ`
@@ -23,7 +23,7 @@ Standalone GUI variables are documented in [20_env-vars.md](20_env-vars.md).
 
 ## Source and behavioral checks
 
-- `_cli/skills_group.py::_default_skills_base` and `skills_install` own
+- `_cli/skills_group.py::_env_skills_base` and `skills_install` own
   destination precedence. See `tests/scitex_stats/_cli/test_skills_group.py`
   and `tests/integration/test_skills_install_preservation.py`.
 - `_cli/_completion.py` owns the completion path. Its existing controls are in

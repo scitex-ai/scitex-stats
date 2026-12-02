@@ -60,8 +60,9 @@ Install this package's skills into an agent-readable directory:
 scitex-stats skills install --directory /path/to/agent/skills
 ```
 
-The default destination remains ~/.scitex/dev/skills, unless overridden by
-SCITEX_STATS_SKILLS_DIR. Installation uses scitex-dev's managed projection
+Without `--directory` or `SCITEX_STATS_SKILLS_DIR`, `scitex-stats skills install`
+installs into scitex-dev's layout `~/.scitex/skills/stats/public/` and links each
+skill into `~/.claude/skills/`. Installation uses scitex-dev's managed projection
 and refuses unowned or modified destination files. Back up and move an
 unmanaged legacy export before installing into a fresh destination.
 
