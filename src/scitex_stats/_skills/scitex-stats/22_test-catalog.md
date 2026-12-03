@@ -81,8 +81,8 @@ input shape, never an overload of `tests.run`): `factorial-anovas.run`
 `test_cochran_q`), `paired-tables.run` (`test_mcnemar`),
 `agreements.run` (`test_icc`, `test_kendalls_w`),
 `robust-regressions.run` (`test_theilsen`), `normality-checks.run`
-(`test_normality`). Same names as CLI subcommands (`scitex-stats tests
-factorial-anovas --body …`) and MCP tools (`stats_factorial_anovas_run`,
+(`test_normality`). CLI subcommands carry an `execute-` prefix (`scitex-stats tests
+execute-factorial-anovas --body …`) and MCP tools (`stats_factorial_anovas_run`,
 …).
 
 ## Dispatcher Aliases
