@@ -19,7 +19,7 @@
   <a href="https://scitex-stats.readthedocs.io/en/latest/"><img src="https://img.shields.io/readthedocs/scitex-stats?label=docs" alt="docs"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/scitex-ai/scitex-stats/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/scitex-ai/scitex-stats/ci.yml?branch=develop&label=CI" alt="CI"></a>
+  <a href="https://github.com/scitex-ai/scitex-stats/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/scitex-ai/scitex-stats/ci.yml?branch=develop&label=tests" alt="tests"></a>
   <a href="https://codecov.io/gh/scitex-ai/scitex-stats"><img src="https://img.shields.io/codecov/c/github/scitex-ai/scitex-stats/develop?label=cov" alt="cov"></a>
 </p>
 <!-- scitex-badges:end -->
@@ -95,33 +95,14 @@ columns before applying them; manual group boxes stay inline. See
 
 ```bash
 uv pip install "scitex-stats[all]"
+
+# Plain pip also works
+pip install "scitex-stats[all]"
 ```
 
-<details>
-<summary><b>Per-module extras</b></summary>
-
-<br>
-
-| Extra | Pulls in |
-|---|---|
-| `all` | everything below (recommended) |
-| `server` | Django + scitex-sdk[gui] (Statistics GUI app) |
-| `report` | weasyprint (PDF report output; HTML and Markdown need nothing extra) |
-| `figrecipe` | figrecipe (publication figures + auto CSV export) |
-| `bundle` | scitex-io (Stats ↔ SciTeX bundle I/O) |
-| `dev` | pytest, pytest-cov, nbconvert, ipykernel, + every optional dep so the test suite runs |
-| `docs` | Sphinx + RTD theme + myst-parser (docs build only) |
-
-<sub><b>Table 1.</b> Optional extras and what each pulls in. The MCP server and plotting helpers ship in the base install — no extra needed.</sub>
-
-```bash
-uv pip install scitex-stats                 # base install (MCP server + plots included)
-uv pip install "scitex-stats[server]"       # + Statistics GUI app
-uv pip install -e ".[dev]"                  # editable install for contributors
-pip install scitex-stats[all]               # pip works too, just slower
-```
-
-</details>
+The base install (`uv pip install scitex-stats`) already includes the MCP
+server and the plotting helpers; `[all]` adds the Statistics GUI app, the REST
+API, PDF reports, FigRecipe figures and SciTeX bundle I/O.
 
 ## How it works
 
@@ -198,31 +179,18 @@ correct.correct_fdr(results, alpha=0.05,
 
 ### 4. Linter for migration and hooks
 
-`scitex-stats` ships 6 stats-specific lint rules (`STX-ST001..006`).
-They are detected automatically by
-[`scitex-dev`](https://github.com/ywatanabe1989/scitex-dev)'s linter,
-already a hard dependency — no extra install.
+`scitex-stats` ships 6 stats-specific lint rules (`STX-ST001..006`, all
+warnings). Each flags a raw `scipy.stats` call (`ttest_ind`, `mannwhitneyu`,
+`pearsonr`, `f_oneway`, `wilcoxon`, `kruskal`) and points to the matching
+`ss.run_test(...)` name. The rules are a plugin
+([`_linter_plugin.py`](src/scitex_stats/_linter_plugin.py)) that
+[`scitex-dev`](https://github.com/scitex-ai/scitex-dev)'s linter loads through
+the `scitex_dev.linter.plugins` entry point; scitex-dev is already a hard
+dependency.
 
 ```bash
-scitex-dev linter check-files src/                # lint a tree
-scitex-dev linter list-rules --category stats     # show live rule definitions
+scitex-dev linter validate-files src/             # lint a tree
 ```
-
-<details>
-<summary><b>Rule reference (STX-ST001..006)</b></summary>
-
-<br>
-
-| Rule | Severity | Trigger |
-|------|----------|---------|
-| `STX-ST001` | warning | `scipy.stats.ttest_ind()` — use `ss.run_test("ttest_ind", ...)` for auto effect size + CI + power |
-| `STX-ST002` | warning | `scipy.stats.mannwhitneyu()` — use `ss.run_test("mannwhitneyu", ...)` for auto effect size |
-| `STX-ST003` | warning | `scipy.stats.pearsonr()` — use `ss.run_test("pearson", ...)` for auto CI + power |
-| `STX-ST004` | warning | `scipy.stats.f_oneway()` — use `ss.run_test("anova", ...)` for post-hoc + effect sizes |
-| `STX-ST005` | warning | `scipy.stats.wilcoxon()` — use `ss.run_test("wilcoxon", ...)` for auto effect size |
-| `STX-ST006` | warning | `scipy.stats.kruskal()` — use `ss.run_test("kruskal", ...)` for post-hoc + effect sizes |
-
-</details>
 
 ### 5. Etc.
 
@@ -341,14 +309,14 @@ workflow.
 | [`02_test_recommendation.ipynb`](./examples/02_test_recommendation.ipynb) | `StatContext` → `recommend_tests` → top recommendation through `run_test` |
 | [`03_multiple_comparison.ipynb`](./examples/03_multiple_comparison.ipynb) | Family of comparisons → `correct.correct_fdr` (Benjamini-Hochberg) |
 
-<sub><b>Table 2.</b> Runnable example notebooks and the workflow each demonstrates.</sub>
+<sub><b>Table 1.</b> Runnable example notebooks and the workflow each demonstrates.</sub>
 
 ```bash
 # Re-execute every notebook in place (refreshes outputs)
 bash examples/00_run_all.sh
 ```
 
-## Four Interfaces
+## Five Interfaces
 
 <details>
 <summary><strong>Python API ⭐⭐⭐</strong></summary>
@@ -372,7 +340,7 @@ correct.correct_fdr(results, alpha=0.05, method="bh")   # multiple-comparison co
 posthoc.posthoc_tukey([g1, g2, g3])                     # post-hoc pairwise tests
 ```
 
-> **[Full API reference](https://scitex-stats.readthedocs.io/en/latest/api/scitex_stats.html)**
+> **[Full API reference](https://scitex-stats.readthedocs.io/en/latest/api/index.html)**
 
 </details>
 
@@ -388,14 +356,23 @@ scitex-stats list-python-apis -v             # With docstrings
 scitex-stats mcp list-tools                  # List MCP tools
 scitex-stats mcp doctor                      # Check server health
 scitex-stats mcp start                       # Start MCP server
+scitex-stats tests list                      # Test names run_test accepts
+scitex-stats tests execute ttest_ind data.csv --x a --y b
 ```
 
-### REST API (`/api/v1/stats`)
+> **[Full CLI reference](https://scitex-stats.readthedocs.io/en/latest/cli.html)**
 
-Any SciTeX host serves the same calculations over HTTP (`scitex.apis`
-entry point `stats`). Every POST is a read-only calculation with a typed
-JSON body. The 8 direct-call tests — the ones `run_test` cannot route
-(samples only) — have their own operations:
+</details>
+
+<details>
+<summary><strong>REST API ⭐</strong></summary>
+
+<br>
+
+With the `[all]` install, a SciTeX host serves the calculations at
+`/api/v1/stats` (`scitex.apis` entry point `stats`). Every POST is a
+read-only calculation with a typed JSON body. The 8 direct-call tests — the
+ones `run_test` cannot route (samples only) — have their own operations:
 
 | Operation | Functions |
 |---|---|
@@ -406,11 +383,10 @@ JSON body. The 8 direct-call tests — the ones `run_test` cannot route
 | `POST /api/v1/stats/robust-regressions/run` | `test_theilsen` (`x`, `y`) |
 | `POST /api/v1/stats/normality-checks/run` | `test_normality` (`samples`, one array per sample) |
 
-The same 6 operations are MCP tools (`stats_factorial_anovas_run`, …)
-and CLI commands (`scitex-stats tests factorial-anovas --body …`, …).
-
-
-> **[Full CLI reference](https://scitex-stats.readthedocs.io/en/latest/quickstart.html)**
+The same 6 operations are CLI commands
+(`scitex-stats tests execute-factorial-anovas --body …`, …), and
+`scitex_stats._rest.register_mcp` turns them into MCP tools
+(`stats_factorial_anovas_run`, …) for a host's MCP server.
 
 </details>
 
@@ -419,27 +395,18 @@ and CLI commands (`scitex-stats tests factorial-anovas --body …`, …).
 
 <br>
 
-AI agents can run statistical tests and format publication-ready
-results autonomously.
-
-| Tool | Description |
-|------|-------------|
-| `recommend_tests` | Recommend appropriate tests from a `StatContext` |
-| `run_test` | Execute the test battery by name (see `available_tests()`) |
-| `format_results` | Format results in journal style (APA, Nature, LaTeX) |
-| `power_analysis` | Compute statistical power or required sample size |
-| `correct_pvalues` | Apply multiple-comparison correction |
-| `describe` | Compute descriptive statistics |
-| `effect_size` | Compute effect size between groups |
-| `normality_test` | Test whether data follows a normal distribution |
-| `posthoc_test` | Run post-hoc pairwise comparisons |
-| `p_to_stars` | Convert p-value to significance stars |
+AI agents can recommend and run tests, compute effect sizes, power and
+corrections, and format or verify results through the same engine
+(`run_test`, `recommend_tests`, `power_analysis`, `correct_pvalues`,
+`format_results`, `verify_result`, …).
 
 ```bash
+scitex-stats mcp list-tools                  # every tool, grouped by module
+scitex-stats mcp install                     # print the client config snippet
 scitex-stats mcp start
 ```
 
-> **[Full MCP specification](https://scitex-stats.readthedocs.io/en/latest/api/scitex_stats._mcp.html)**
+> **[Full MCP reference](https://scitex-stats.readthedocs.io/en/latest/mcp.html)**
 
 </details>
 
@@ -452,58 +419,37 @@ Skills are workflow-oriented guides AI agents query to discover
 package capabilities and usage patterns.
 
 ```bash
-scitex-stats skills list                              # list available skill pages
-scitex-stats skills get SKILL                         # show a skill page
-scitex-dev skills export --package scitex-stats       # export to Claude Code
+scitex-stats skills list                     # list the bundled skill pages
+scitex-stats skills get SKILL                # show the index page
+scitex-stats skills install                  # copy them to an agent's skills dir
 ```
 
-| Skill | Content |
-|-------|---------|
-| `quick-start` | Basic usage and core patterns |
-| `test-catalog` | All 25 statistical tests with categories |
-| `effect-sizes` | Effect size measures and interpretation |
-| `workflows` | Common analysis patterns |
-| `cli-reference` | CLI commands |
-| `mcp-tools` | MCP tools for AI agents |
-
-Also available via MCP: `stats_skills_list()` / `stats_skills_get(name)`.
+Also available via MCP: `skills_list` / `skills_get`.
 
 </details>
 
-## Part of SciTeX
+## SciTeX Ecosystem
 
-`scitex-stats` is part of [**SciTeX**](https://scitex.ai). Install via
-the umbrella with `pip install scitex[stats]` to use as
-`scitex.stats` (Python) or `scitex stats ...` (CLI).
-
-```python
-import scitex
-
-@scitex.session
-def main(CONFIG=scitex.INJECTED, plt=scitex.INJECTED):
-    data = scitex.io.load("measurements.csv")
-    result = scitex.stats.run_test("ttest_ind", data=data["g1"], data2=data["g2"])
-    scitex.io.save(result, "stats_result.csv")
-
-    fig, ax = scitex.plt.subplots()
-    ax.plot_box([data["g1"], data["g2"]], labels=["Control", "Treatment"])
-    ax.set_xyt("Group", "Value", f"p = {result['pvalue']:.4f} {result['stars']}")
-    scitex.io.save(fig, "comparison.png")              # saves plot + CSV data
-    return 0
+```mermaid
+flowchart LR
+    sdk["scitex-sdk"] -->|app shell, ApiPlugin<br/>for GUI + REST| stats["<b>scitex-stats</b>"]
+    stats -->|STX-ST lint rules<br/>linter plugin| dev["scitex-dev"]
+    stats -->|result dicts<br/>from_scitex_stats| fr["figrecipe"]
+    stats <-->|.stats.zip bundles<br/>Stats schema| io["scitex-io"]
+    clew["scitex-clew"] -.->|combine_hashes<br/>optional| stats
 ```
 
-`scitex.stats` delegates to `scitex_stats` — same API, same registry.
+<p align="center"><sub><b>Figure 4.</b> scitex-stats and the packages it is most often used with. The dashed edge is an optional import.</sub></p>
 
-The ecosystem modules compose:
+- **scitex-sdk** owns the app and API contracts. The Statistics GUI and the `/api/v1/stats` operations are built on its app shell and `ApiPlugin` (`[all]` install).
+- **scitex-dev** owns the linter, skills tooling and shared CLI helpers; scitex-stats contributes the `STX-ST` rules through the `scitex_dev.linter.plugins` entry point.
+- **figrecipe** owns figures. Its `from_scitex_stats` turns scitex-stats result dicts into stat annotations, and `scitex_stats.plot` renders through figrecipe when it is installed (plain matplotlib otherwise).
+- **scitex-io** owns file I/O and the bundle format. It dispatches `.stats.zip` bundles to `scitex_stats.io` and reuses the `Stats` schema that scitex-stats owns; scitex-stats reads and writes bundles through `scitex_io.bundle`. Neither is a hard dependency of the other.
+- **scitex-clew** owns provenance hashing. When installed, the input digest in each result's `provenance` comes from its `combine_hashes`; otherwise scitex-stats uses its own SHA-256.
 
-| Module | Package | Role |
-|--------|---------|------|
-| `scitex.stats` | [scitex-stats](https://github.com/scitex-ai/scitex-stats) | Statistical testing, effect sizes, power analysis |
-| `scitex.plt` | [figrecipe](https://github.com/ywatanabe1989/figrecipe) | Publication-ready figures with auto CSV export |
-| `scitex.io` | [scitex-io](https://github.com/ywatanabe1989/scitex-io) | Universal file I/O (30+ formats) |
-| `scitex.clew` | [scitex-clew](https://github.com/ywatanabe1989/scitex-clew) | Reproducibility verification via hash DAGs |
+## Part of SciTeX
 
-<sub><b>Table 3.</b> SciTeX ecosystem modules composed with scitex-stats.</sub>
+`scitex-stats` is part of [**SciTeX**](https://scitex.ai).
 
 The SciTeX system follows the Four Freedoms for Research, inspired by [the Free Software Definition](https://www.gnu.org/philosophy/free-sw.en.html):
 
@@ -521,5 +467,3 @@ The SciTeX system follows the Four Freedoms for Research, inspired by [the Free 
 <p align="center">
   <a href="https://scitex.ai" target="_blank"><img src="docs/scitex-icon-navy-inverted.png" alt="SciTeX" width="40"/></a>
 </p>
-
-<!-- EOF -->
