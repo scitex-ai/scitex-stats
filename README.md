@@ -182,7 +182,8 @@ correct.correct_fdr(results, alpha=0.05,
 `scitex-stats` ships 6 stats-specific lint rules (`STX-ST001..006`, all
 warnings). Each flags a raw `scipy.stats` call (`ttest_ind`, `mannwhitneyu`,
 `pearsonr`, `f_oneway`, `wilcoxon`, `kruskal`) and points to the matching
-`ss.run_test(...)` name. The rules are a plugin
+`run_test(...)` name. Each rule declares `requires="scitex"`, so it runs only
+where the `scitex` umbrella is importable. The rules are a plugin
 ([`_linter_plugin.py`](src/scitex_stats/_linter_plugin.py)) that
 [`scitex-dev`](https://github.com/scitex-ai/scitex-dev)'s linter loads through
 the `scitex_dev.linter.plugins` entry point; scitex-dev is already a hard
