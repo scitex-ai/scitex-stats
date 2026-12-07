@@ -17,7 +17,8 @@
       return div.innerHTML;
     }
 
-    // Title, APA summary and table, as HTML (keeps <i>/<sub> in Word/Docs) and plain text.
+    // Title, APA summary, methods paragraph and table, as HTML
+    // (keeps <i>/<sub> in Word/Docs) and plain text.
     function resultClip() {
       var title = $("statsResultTitle").textContent;
       var table = $("statsResultRows").closest("table");
@@ -30,9 +31,12 @@
         desc.tHead.innerHTML + desc.tBodies[0].innerHTML + "</table><br>";
       var tableHtml = descHtml + '<table border="1" cellpadding="4" style="border-collapse:collapse">' +
         table.tBodies[0].innerHTML + "</table>";
+      var methods = ctx.lastMethodsPlain ? ctx.lastMethodsPlain() : "";
+      var methodsHtml = methods ? "<p><b>" + _("Methods") + "</b></p><p>" + escapeHtml(methods) + "</p>" : "";
+      var methodsText = methods ? "\n\nMethods\n" + methods : "";
       return {
-        html: "<p><b>" + escapeHtml(title) + "</b></p><p>" + summaryHtml + "</p>" + tableHtml,
-        text: title + "\n" + ctx.lastPlain() + (rowsText ? "\n\n" + rowsText : ""),
+        html: "<p><b>" + escapeHtml(title) + "</b></p><p>" + summaryHtml + "</p>" + methodsHtml + tableHtml,
+        text: title + "\n" + ctx.lastPlain() + methodsText + (rowsText ? "\n\n" + rowsText : ""),
       };
     }
 
@@ -85,6 +89,29 @@
       if (state !== "idle") copyTimer = setTimeout(function () { showCopyState("idle"); }, 1500);
     }
 
+    function copyText(text, statusEl) {
+      function done(ok) {
+        if (statusEl) statusEl.textContent = ok ? _("Copied") : _("Copy failed");
+      }
+      if (window.isSecureContext && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+        return;
+      }
+      var holder = document.createElement("textarea");
+      holder.value = text;
+      holder.style.cssText = "position:fixed;top:0;left:-9999px;opacity:0";
+      document.body.appendChild(holder);
+      holder.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      holder.remove();
+      done(ok);
+    }
+
+    function copyMethods() {
+      if (ctx.lastMethodsPlain) copyText(ctx.lastMethodsPlain(), $("statsMethodsCopyStatus"));
+    }
+
     async function copyResult() {
       if (!lastResult()) return;
       var owner = ctx.resultOwner();
@@ -106,6 +133,9 @@
       showCopyState(ok ? "copied" : "failed");
     }
 
-    return { showCopyState: showCopyState, copyResult: copyResult };
+    var methodsBtn = $("statsMethodsCopy");
+    if (methodsBtn) methodsBtn.addEventListener("click", copyMethods);
+
+    return { showCopyState: showCopyState, copyResult: copyResult, copyMethods: copyMethods };
   };
 })();

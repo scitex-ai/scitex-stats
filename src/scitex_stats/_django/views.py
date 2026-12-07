@@ -195,6 +195,50 @@ def run_all(request):
     return JsonResponse(_safe(out))
 
 
+@csrf_exempt
+@require_POST
+def methods_text(request):
+    """Paste-ready methods paragraph for the current analysis (page text).
+
+    Body: primary (test id), design (between|within), alpha, k (groups or
+    conditions), rationale_short, optional posthoc {method, forced} and
+    sensitivity [test ids]. Same text ``build_report`` prints, served so the
+    page and the PDF cannot drift.
+    """
+    import json
+
+    from scitex_stats.reporting._pdf._methods import methods_text as _text
+
+    body = _parse_body(request, json)
+    if isinstance(body, dict) and "error" in body:
+        return JsonResponse(body, status=body.pop("status", 400))
+    posthoc = body.get("posthoc")
+    if posthoc is not None and (
+        not isinstance(posthoc, dict) or "method" not in posthoc
+    ):
+        return JsonResponse({"error": "posthoc must be {method, forced}"}, status=400)
+    sensitivity = body.get("sensitivity") or []
+    if not isinstance(sensitivity, list) or any(
+        not isinstance(t, str) for t in sensitivity
+    ):
+        return JsonResponse(
+            {"error": "sensitivity must be an array of test ids"}, status=400
+        )
+    try:
+        out = _text(
+            primary=body.get("primary"),
+            design=body.get("design"),
+            alpha=body.get("alpha", 0.05),
+            k=body.get("k"),
+            rationale_short=body.get("rationale_short", ""),
+            posthoc=posthoc,
+            sensitivity=sensitivity,
+        )
+    except (TypeError, ValueError) as e:
+        return JsonResponse({"error": str(e)}, status=400)
+    return JsonResponse(_safe(out))
+
+
 def _parse_body(request, json):
     try:
         return json.loads(request.body.decode("utf-8") or "{}")

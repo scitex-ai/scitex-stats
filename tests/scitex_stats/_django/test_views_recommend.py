@@ -520,3 +520,38 @@ def test_explicit_separator_precedes_the_labeled_tsv_default():
     # Act
     # Assert
     assert 'forced || (filenameTab ? "\\t" : detection.sep)' in js and ".tsv default" in js
+
+
+def test_methods_text_matches_the_package(client):  # noqa: F811
+    # Arrange
+    from scitex_stats.reporting._pdf._methods import methods_text
+
+    body = {
+        "primary": "ttest_welch",
+        "design": "between",
+        "alpha": 0.05,
+        "k": 2,
+        "rationale_short": "test",
+        "posthoc": None,
+        "sensitivity": [],
+    }
+    expected = methods_text(
+        primary="ttest_welch", design="between", alpha=0.05, k=2,
+        rationale_short="test", posthoc=None, sensitivity=[],
+    )
+    # Act
+    got = _post(client, "/api/methods-text", body).json()
+    # Assert
+    assert got["plain"] == expected["plain"]
+
+
+def test_methods_text_refuses_an_unknown_primary(client):  # noqa: F811
+    # Arrange
+    # Act
+    response = _post(
+        client, "/api/methods-text",
+        {"primary": "os.system", "design": "between", "alpha": 0.05, "k": 2,
+         "rationale_short": "test"},
+    )
+    # Assert
+    assert response.status_code == 400

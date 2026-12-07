@@ -324,6 +324,18 @@ def build_report(
                    "python": versions.get("python"), "scipy": versions.get("scipy"),
                    "posthoc": {"method": ph["method"], "forced": posthoc == "always"} if ph and ph.get("ran") else None,
                    "sensitivity": [o["test"] for o in others]}
+    # Single source of truth: the page serves the same paragraph through
+    # methods_text(), so this stays byte-identical to the served text.
+    from scitex_stats.reporting._pdf._methods import methods_text as _methods_text
+    _served = _methods_text(
+        primary=methods_ctx["primary"], design=methods_ctx["design"],
+        alpha=methods_ctx["alpha"], k=methods_ctx["k"],
+        rationale_short=methods_ctx["rationale_short"],
+        posthoc=methods_ctx["posthoc"], sensitivity=methods_ctx["sensitivity"],
+    )
+    assert [s["text"] for s in _served["segments"]] == [
+        s["text"] for s in _methods.methods_segments(methods_ctx)], (
+        "served methods text drifted from the report build")
 
     content = {
         "meta": _meta(prep, ctx),
@@ -336,7 +348,7 @@ def build_report(
         "figures": [{"type": "figure", "svg": svg, "spec": spec,
                      "caption": _t(f"Figure 1. {y_label} by {'condition' if prep.design == 'within' else 'group'}: boxes show median and IQR, "
                                    f"points are observations{', dots with bars are means with 95% CIs' if _mean_ci(spec) else ''}. {bracket_note}")}],
-        "methods": [_para(_methods.methods_segments(methods_ctx), "methods")],
+        "methods": [_para(_served["segments"], "methods")],
         "references": [{"type": "list", "items": [_t(r) for r in _methods.references(
             primary_test, [o["test"] for o in others], (ph or {}).get("references", []), prep.design)]}],
     }

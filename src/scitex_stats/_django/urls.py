@@ -52,6 +52,7 @@ urlpatterns = [
     # there. run-all stays here until the hub job store exists (row #111,
     # card hub-api-async-job-store-20261129).
     path("api/run-all", views.run_all, name="run_all"),
+    path("api/methods-text", views.methods_text, name="methods_text"),
     path("api/plot", _plot_views.plot, name="plot"),
     path("api/integrations", _plot_views.integrations, name="integrations"),
     path(

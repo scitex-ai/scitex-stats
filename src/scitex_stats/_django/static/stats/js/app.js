@@ -304,6 +304,11 @@
 
   var lastPlain = "";
   var lastApaHtml = "";
+  var lastRecommendation = null;
+  var lastMethodsPlain = "";
+  document.addEventListener("stats:recommendation", function (e) {
+    lastRecommendation = e.detail && e.detail.recommendation;
+  });
 
   function renderResult(test, res, owner) {
     resultOwner = owner;
@@ -319,6 +324,49 @@
     lastApaHtml = apa ? apa.html + (apa.descriptives ? "<br>" + apa.descriptives.html : "") : "";
     rows($("statsResultRows"), apa ? apa.table.map(function (r) { return [translated(r.label), r.value]; }) : []);
     $("statsJson").textContent = JSON.stringify(res, null, 2);
+    renderMethods(test, res, owner);
+  }
+
+  // ---- Methods ----------------------------------------------------------
+  // Paste-ready methods paragraph: the same text build_report prints,
+  // served by the page backend (/api/methods-text) so the two cannot drift.
+
+  function designForMethods() {
+    var raw = $("statsDesign").value;
+    return raw === "paired" ? "within" : "between";
+  }
+
+  function rationaleForMethods() {
+    if (lastRecommendation && lastRecommendation.summary) {
+      return lastRecommendation.summary;
+    }
+    return "";
+  }
+
+  async function renderMethods(test, res, owner) {
+    var section = $("statsMethods");
+    var text = $("statsMethodsText");
+    section.hidden = true;
+    text.textContent = "";
+    lastMethodsPlain = "";
+    if (!test || !res) return;
+    var groups = readGroups().filter(function (g) { return g.length; });
+    var body = {
+      primary: test.name,
+      design: designForMethods(),
+      alpha: typeof res.alpha === "number" ? res.alpha : 0.05,
+      k: groups.length,
+      rationale_short: rationaleForMethods(),
+      posthoc: null,
+      sensitivity: [],
+    };
+    try {
+      var r = await api("/api/methods-text", body);
+      if (!requestCurrent(owner) || !r.ok || !r.body || !r.body.plain) return;
+      text.textContent = r.body.plain;
+      lastMethodsPlain = r.body.plain;
+      section.hidden = false;
+    } catch (e) { /* the result stands without the methods paragraph */ }
   }
 
   // Sections split into their own files take the functions and state they use
@@ -334,6 +382,7 @@
     resultOwner: function () { return resultOwner; },
     lastPlain: function () { return lastPlain; },
     lastApaHtml: function () { return lastApaHtml; },
+    lastMethodsPlain: function () { return lastMethodsPlain; },
   };
   var MODULES = window.stxStatsModules;
   var IMPORT = MODULES.csvImport(ctx);
