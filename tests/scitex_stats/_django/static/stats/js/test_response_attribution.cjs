@@ -610,3 +610,56 @@ test("a stale automatic post-hoc is discarded after a data change", async (t) =>
   pending.resolve(response(autoPosthoc)); await tick();
   assert.equal(ui.el("statsPhOut").textContent, "");
 });
+
+test("the methods paragraph renders for the current result", async (t) => {
+  // Arrange
+  const ui = await page(t);
+  ui.routes.set("/api/run", () => response(result("METHODS_RESULT")));
+  ui.routes.set("/api/methods-text", () => response({ plain: "METHODS_PARAGRAPH", segments: [], html: "METHODS_PARAGRAPH" }));
+  // Act
+  ui.recalc(); await tick(); await tick(); await tick();
+  // Assert
+  assert.equal(ui.el("statsMethodsText").textContent, "METHODS_PARAGRAPH");
+  assert.equal(ui.el("statsMethods").hidden, false);
+});
+
+test("the methods request names the primary test and design", async (t) => {
+  // Arrange
+  const ui = await page(t);
+  ui.routes.set("/api/run", () => response(result("METHODS_REQUEST")));
+  ui.routes.set("/api/methods-text", () => response({ plain: "ok", segments: [], html: "ok" }));
+  // Act
+  ui.select("wilcoxon"); await tick(); await tick(); await tick();
+  // Assert
+  const sent = ui.sent("/api/methods-text");
+  assert.equal(sent.length, 1);
+  assert.deepEqual(JSON.parse(sent[0].options.body).primary, "wilcoxon");
+  assert.equal(JSON.parse(sent[0].options.body).design, "within");
+});
+
+test("a methods failure leaves the result standing", async (t) => {
+  // Arrange
+  const ui = await page(t);
+  ui.routes.set("/api/run", () => response(result("METHODS_STANDING")));
+  // Act: no /api/methods-text route, so the adapter answers synthetic-unavailable
+  ui.recalc(); await tick(); await tick(); await tick();
+  // Assert
+  assert.equal(ui.el("statsMethods").hidden, true);
+  assert.match(ui.el("statsResultTitle").textContent, /METHODS_STANDING/);
+});
+
+test("the methods copy button copies the paragraph", async (t) => {
+  // Arrange
+  const ui = await page(t);
+  ui.routes.set("/api/run", () => response(result("METHODS_COPY")));
+  ui.routes.set("/api/methods-text", () => response({ plain: "METHODS_COPY_TEXT", segments: [], html: "METHODS_COPY_TEXT" }));
+  ui.recalc(); await tick(); await tick(); await tick();
+  const written = [];
+  ui.win.navigator.clipboard = { writeText: async (text) => { written.push(text); } };
+  Object.defineProperty(ui.win, "isSecureContext", { value: true, configurable: true });
+  // Act
+  ui.click("statsMethodsCopy"); await tick();
+  // Assert
+  assert.deepEqual(written, ["METHODS_COPY_TEXT"]);
+  assert.equal(ui.el("statsMethodsCopyStatus").textContent, "Copied");
+});
