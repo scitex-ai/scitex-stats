@@ -82,7 +82,7 @@ are not recursively enumerated. Request a dependency directly to inspect its API
 ```bash
 scitex-stats skills list
 scitex-stats skills get 02_quick-start
-scitex-stats skills install                  # symlink to ~/.scitex/dev/skills/
+scitex-stats skills install                  # → ~/.scitex/skills/stats/public/
 scitex-stats skills install --directory /path/to/agent/skills
 scitex-stats skills install --no-link --directory /path/to/agent/skills
 scitex-stats skills install --dry-run
@@ -103,9 +103,11 @@ YAML configuration loader is not currently wired into the CLI:
 `~/.scitex/stats/config.yaml` do not supply command defaults.
 
 For skills installation, `--directory` takes precedence over
-`SCITEX_STATS_SKILLS_DIR`; otherwise the destination is
-`~/.scitex/dev/skills/`. The shared installer protects caller-owned files.
-The optional `--claude-symlink` compatibility flag remains available.
+`SCITEX_STATS_SKILLS_DIR`; otherwise scitex-dev installs into its layout
+`~/.scitex/skills/stats/public/scitex-stats/` and links each skill into
+`~/.claude/skills/` and `~/.codex/skills/`. The shared installer protects
+caller-owned files. With a flat destination, the optional `--claude-symlink`
+compatibility flag remains available.
 
 See [14_env-vars.md](14_env-vars.md) for the env vars `scitex-stats`
 reads at runtime.
