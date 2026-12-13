@@ -1182,3 +1182,32 @@ if __name__ == "__main__":
 # --------------------------------------------------------------------------------
 # End of Source Code from: /home/ywatanabe/proj/scitex-code/src/scitex/stats/correct/_correct_sidak.py
 # --------------------------------------------------------------------------------
+
+
+RAW_PVALUES = [5.2e-11, 1e-20, 3e-8, 0.04]
+
+
+def _adjusted(out):
+    if isinstance(out, dict):
+        out = [out]
+    return list(pd.DataFrame(out)["pvalue_adjusted"])
+
+
+class TestSidakFullPrecision:
+    def test_small_pvalues_equal_stable_formula_exactly(self):
+        # Arrange
+        results = [{"pvalue": p} for p in RAW_PVALUES]
+        # Act
+        adjusted = _adjusted(correct_sidak(results, verbose=False))
+        # Assert
+        assert adjusted == [
+            float(-np.expm1(len(RAW_PVALUES) * np.log1p(-p))) for p in RAW_PVALUES
+        ]
+
+    def test_tiny_pvalue_is_not_zero(self):
+        # Arrange: 1 - (1 - 1e-20)**4 is exactly 0.0 in floating point
+        results = [{"pvalue": p} for p in RAW_PVALUES]
+        # Act
+        adjusted = _adjusted(correct_sidak(results, verbose=False))
+        # Assert
+        assert adjusted[1] == pytest.approx(4e-20, rel=1e-12, abs=0)
