@@ -158,7 +158,8 @@ def test_fisher(  # noqa: C901
     return_as : {'dict', 'dataframe'}, default 'dict'
         Return format
     decimals : int, default 3
-        Number of decimal places for rounding
+        Accepted for compatibility; returned values keep full precision
+        (round only when formatting for display).
     verbose : bool, default False
         If True, print test results to logger
 

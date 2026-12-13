@@ -78,7 +78,8 @@ def test_pearson(  # noqa: C901
     return_as : {'dict', 'dataframe'}, default 'dict'
         Output format
     decimals : int, default 3
-        Number of decimal places for rounding
+        Accepted for compatibility; returned values keep full precision
+        (round only when formatting for display).
     verbose : bool, default False
         Whether to print test results
 
@@ -266,7 +267,7 @@ def test_pearson(  # noqa: C901
         "ci_lower": float(ci_lower),
         "ci_upper": float(ci_upper),
         "ci_level": 1 - alpha,
-        "r_squared": round(r_squared, decimals),
+        "r_squared": float(r_squared),
         "effect_size": float(r),
         "effect_size_metric": "Pearson r",
         "effect_size_interpretation": effect_interp,

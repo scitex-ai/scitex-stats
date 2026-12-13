@@ -132,7 +132,8 @@ def test_friedman(  # noqa: C901
     return_as : {'dict', 'dataframe'}, default 'dict'
         Output format
     decimals : int, default 3
-        Number of decimal places for rounding
+        Accepted for compatibility; returned values keep full precision
+        (round only when formatting for display).
     verbose : bool, default False
         Whether to print test results
 
@@ -312,14 +313,14 @@ def test_friedman(  # noqa: C901
         "stat_symbol": "χ²",
         "pvalue": float(pvalue),
         "df": int(df),
-        "kendall_w": round(float(W), decimals),
+        "kendall_w": float(W),
         "effect_size": float(W),
         "effect_size_metric": "Kendall's W",
         "effect_size_interpretation": W_interpretation,
         "n_subjects": int(n_subjects),
         "n_conditions": int(n_conditions),
         "condition_names": condition_names,
-        "mean_ranks": [round(float(r), decimals) for r in mean_ranks],
+        "mean_ranks": [float(r) for r in mean_ranks],
         "alpha": alpha,
         "significant": pvalue < alpha,
         "stars": p2stars(pvalue),

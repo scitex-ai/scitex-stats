@@ -103,7 +103,8 @@ def test_anova_rm(  # noqa: C901
     return_as : {'dict', 'dataframe'}, default 'dict'
         Output format
     decimals : int, default 3
-        Number of decimal places for rounding
+        Accepted for compatibility; returned values keep full precision
+        (round only when formatting for display).
     verbose : bool, default False
         Whether to print test results
 
@@ -265,7 +266,7 @@ def test_anova_rm(  # noqa: C901
     F_stat = ms_conditions / ms_error
 
     # Initial p-value (uncorrected)
-    pvalue = 1 - stats.f.cdf(F_stat, df_conditions, df_error)
+    pvalue = stats.f.sf(F_stat, df_conditions, df_error)
 
     # Test sphericity
     sphericity_met = True
@@ -302,7 +303,7 @@ def test_anova_rm(  # noqa: C901
                 # Adjust degrees of freedom
                 df_conditions_adj = df_conditions * epsilon_gg
                 df_error_adj = df_error * epsilon_gg
-                pvalue = 1 - stats.f.cdf(F_stat, df_conditions_adj, df_error_adj)
+                pvalue = stats.f.sf(F_stat, df_conditions_adj, df_error_adj)
                 correction_applied = "greenhouse-geisser"
                 df_conditions = df_conditions_adj
                 df_error = df_error_adj
@@ -323,14 +324,14 @@ def test_anova_rm(  # noqa: C901
     # Build result dictionary
     result = {
         "test": "Repeated Measures ANOVA",
-        "statistic": round(float(F_stat), decimals),
-        "pvalue": round(float(pvalue), decimals + 1),
-        "df_effect": round(float(df_conditions), decimals),
-        "df_error": round(float(df_error), decimals),
+        "statistic": float(F_stat),
+        "pvalue": float(pvalue),
+        "df_effect": float(df_conditions),
+        "df_error": float(df_error),
         "n_subjects": int(n_subjects),
         "n_conditions": int(n_conditions),
         "condition_names": condition_names,
-        "effect_size": round(float(partial_eta2), decimals),
+        "effect_size": float(partial_eta2),
         "effect_size_metric": "partial_eta_squared",
         "effect_size_interpretation": eta2_interpretation,
         "alpha": alpha,
@@ -341,11 +342,11 @@ def test_anova_rm(  # noqa: C901
 
     # Add sphericity results
     if sphericity_W is not None:
-        result["sphericity_W"] = round(float(sphericity_W), decimals)
-        result["sphericity_chi2"] = round(float(sphericity_chi2), decimals)
-        result["sphericity_pvalue"] = round(float(sphericity_pvalue), decimals + 1)
+        result["sphericity_W"] = float(sphericity_W)
+        result["sphericity_chi2"] = float(sphericity_chi2)
+        result["sphericity_pvalue"] = float(sphericity_pvalue)
         result["sphericity_met"] = sphericity_met
-        result["epsilon_gg"] = round(float(epsilon_gg), decimals)
+        result["epsilon_gg"] = float(epsilon_gg)
         result["correction_applied"] = correction_applied
 
     # Log results if verbose

@@ -147,7 +147,7 @@ def _compute_iccs(mat: np.ndarray) -> dict:
     def _pval(F, d1, d2):
         if np.isnan(F) or d1 <= 0 or d2 <= 0:
             return float("nan")
-        return float(1.0 - _f_dist.cdf(F, d1, d2))
+        return float(_f_dist.sf(F, d1, d2))
 
     return {
         "n": int(n), "k": int(k),

@@ -194,8 +194,8 @@ def correct_holm(
     corrected_results = []
     for i, (orig_idx, result) in enumerate(sorted_results):
         corrected = result.copy()
-        corrected["pvalue_adjusted"] = round(adjusted_pvalues[i], 6)
-        corrected["alpha_adjusted"] = round(alpha / (m - i), 6)  # For reference
+        corrected["pvalue_adjusted"] = float(adjusted_pvalues[i])
+        corrected["alpha_adjusted"] = float(alpha / (m - i))  # For reference
         corrected["rejected"] = adjusted_pvalues[i] <= alpha
 
         # Add original index for restoration
