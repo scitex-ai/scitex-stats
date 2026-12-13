@@ -141,7 +141,9 @@ def correct_sidak(
         if pval >= 1.0:
             pval_adj = 1.0
         else:
-            pval_adj = 1.0 - (1.0 - pval) ** m
+            # -expm1(m * log1p(-p)) == 1 - (1 - p)**m without cancellation:
+            # the naive form returns 0.0 once p < ~1e-16.
+            pval_adj = float(-np.expm1(m * np.log1p(-pval)))
             pval_adj = min(pval_adj, 1.0)
 
         r_copy["pvalue_adjusted"] = pval_adj

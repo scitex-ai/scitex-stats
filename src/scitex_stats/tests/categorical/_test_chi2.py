@@ -141,7 +141,8 @@ def test_chi2(  # noqa: C901
     return_as : {'dict', 'dataframe'}, default 'dict'
         Return format
     decimals : int, default 3
-        Number of decimal places for rounding
+        Accepted for compatibility; returned values keep full precision
+        (round only when formatting for display).
     verbose : bool, default False
         If True, print test results to logger
 
@@ -314,7 +315,7 @@ def test_chi2(  # noqa: C901
         "n": n,
         "n_rows": rows,
         "n_cols": cols,
-        "expected_min": round(expected_min, decimals),
+        "expected_min": float(expected_min),
         "assumptions_met": assumptions_met,
         "var_row": var_row,
         "var_col": var_col,

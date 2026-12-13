@@ -232,7 +232,7 @@ def posthoc_games_howell(
             df = welch_satterthwaite_df(var_i, n_i, var_j, n_j)
 
             # p-value (two-tailed)
-            pvalue = 2 * (1 - stats.t.cdf(abs(t_stat), df))
+            pvalue = 2 * stats.t.sf(abs(t_stat), df)
 
             # Critical value for CI (using studentized range approximation)
             # For simplicity, use t-distribution with Bonferroni-like adjustment
@@ -253,19 +253,19 @@ def posthoc_games_howell(
                     "group_j": group_names[j],
                     "n_i": n_i,
                     "n_j": n_j,
-                    "mean_i": round(float(mean_i), 3),
-                    "mean_j": round(float(mean_j), 3),
-                    "var_i": round(float(var_i), 3),
-                    "var_j": round(float(var_j), 3),
-                    "mean_diff": round(float(mean_diff), 3),
-                    "std_error": round(float(se), 3),
-                    "t_statistic": round(float(t_stat), 3),
-                    "df": round(float(df), 2),
-                    "pvalue": round(float(pvalue), 4),
+                    "mean_i": float(mean_i),
+                    "mean_j": float(mean_j),
+                    "var_i": float(var_i),
+                    "var_j": float(var_j),
+                    "mean_diff": float(mean_diff),
+                    "std_error": float(se),
+                    "t_statistic": float(t_stat),
+                    "df": float(df),
+                    "pvalue": float(pvalue),
                     "significant": bool(significant),
                     "pstars": p2stars(pvalue),
-                    "ci_lower": round(float(ci_lower), 3),
-                    "ci_upper": round(float(ci_upper), 3),
+                    "ci_lower": float(ci_lower),
+                    "ci_upper": float(ci_upper),
                     "alpha": alpha,
                 }
             )

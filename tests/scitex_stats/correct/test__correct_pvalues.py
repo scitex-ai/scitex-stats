@@ -47,3 +47,13 @@ def test_is_exported_at_top_level():
     exported = scitex_stats.correct_pvalues
     # Assert
     assert exported is correct_pvalues
+
+
+@pytest.mark.parametrize("method", ["bonferroni", "holm", "fdr_bh", "sidak"])
+def test_correct_pvalues_keeps_small_values_nonzero(method):
+    # Arrange
+    pvalues = [5.2e-11, 1e-20, 3e-8, 0.04]
+    # Act
+    out = correct_pvalues(pvalues, method=method)
+    # Assert
+    assert all(c > 0.0 for c in out["corrected_pvalues"])

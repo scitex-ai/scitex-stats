@@ -33,6 +33,12 @@ All tools are prefixed `stats_` under the scitex MCP server
 | `stats_recommend_test` | Recommend ONE primary test with reason |
 | `stats_run_all_applicable` | Run every applicable test (primary + sensitivity) |
 
+The 6 `/api/v1/stats` direct-call operations also register as MCP tools
+through `register_fastmcp` (host-wired): `stats_factorial_anovas_run`,
+`stats_repeated_measures_run`, `stats_paired_tables_run`,
+`stats_agreements_run`, `stats_robust_regressions_run`,
+`stats_normality_checks_run`.
+
 Descriptive statistics require at least one non-NaN observation. Empty or
 all-NaN input returns `success: false` and `error: "No valid data points"`.
 

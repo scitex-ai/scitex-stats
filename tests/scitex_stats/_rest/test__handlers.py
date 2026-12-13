@@ -5,6 +5,7 @@
 import json
 
 from scitex_stats import available_tests, run_test
+from scitex_stats.posthoc import posthoc_games_howell
 
 from ._host import MEMBER, get, post
 
@@ -20,7 +21,7 @@ def test_anonymous_callers_list_every_test():
     # Act
     response = get("tests?limit=100")
     # Assert
-    assert response.json()["total"] == len(available_tests())
+    assert response.json()["total"] == len(available_tests()) + 4
 
 
 def test_an_alias_resolves_to_its_function():
@@ -278,6 +279,244 @@ def test_recommend_refuses_sizes_that_disagree_with_n_groups():
     response = post("tests/recommend", body)
     # Assert
     assert response.json()["errors"][0]["field"] == "sample_sizes"
+
+
+# ------------------------------------------------------------------ post-hoc
+
+C = [7.1, 7.4, 6.9, 7.8, 7.5, 7.2]
+
+
+def test_a_posthoc_test_is_in_the_catalogue():
+    # Arrange
+    # Act
+    response = get("tests/posthoc_dunnett")
+    # Assert
+    assert response.json()["data"]["optional"] == ["group_names", "control_group"]
+
+
+def test_a_posthoc_run_matches_the_python_api():
+    # Arrange
+    expected = posthoc_games_howell([A, B, C], return_as="list")[0]["pvalue"]
+    # Act
+    response = post("tests/posthoc_games_howell/run", {"groups": [A, B, C]})
+    # Assert
+    assert response.json()["data"]["comparisons"][0]["pvalue"] == expected
+
+
+def test_every_posthoc_comparison_carries_an_apa_p():
+    # Arrange
+    body = {"groups": [A, B, C]}
+    # Act
+    response = post("tests/posthoc_tukey/run", body)
+    # Assert
+    assert all(c["p_apa"] for c in response.json()["data"]["comparisons"])
+
+
+def test_dunnett_compares_against_the_named_control():
+    # Arrange
+    body = {"groups": [A, B, C], "group_names": ["a", "b", "c"], "control_group": 2}
+    # Act
+    response = post("tests/posthoc_dunnett/run", body)
+    # Assert
+    assert {c["control"] for c in response.json()["data"]["comparisons"]} == {"c"}
+
+
+def test_control_group_is_refused_outside_dunnett():
+    # Arrange
+    body = {"groups": [A, B, C], "control_group": 1}
+    # Act
+    response = post("tests/posthoc_tukey/run", body)
+    # Assert
+    assert response.json()["code"] == "stats.invalid_input"
+
+
+def test_a_control_group_out_of_range_is_refused():
+    # Arrange
+    body = {"groups": [A, B], "control_group": 2}
+    # Act
+    response = post("tests/posthoc_dunnett/run", body)
+    # Assert
+    assert response.json()["errors"][0]["field"] == "control_group"
+
+
+def test_posthoc_refuses_duplicate_group_names():
+    # Arrange
+    body = {"groups": [A, B], "group_names": ["x", "x"]}
+    # Act
+    response = post("tests/posthoc_tukey/run", body)
+    # Assert
+    assert response.json()["errors"][0]["field"] == "group_names"
+
+
+def test_posthoc_caps_the_number_of_groups():
+    # Arrange
+    body = {"groups": [[float(i), float(i) + 1.0] for i in range(51)]}
+    # Act
+    response = post("tests/posthoc_tukey/run", body)
+    # Assert
+    assert response.json()["errors"][0]["field"] == "groups"
+
+
+# ------------------------------------------------- what the calculator page needs
+
+
+def test_a_run_carries_apa_segments_with_italic_symbols():
+    # Arrange
+    body = {"data": A, "data2": B}
+    # Act
+    response = post("tests/ttest_ind/run", body)
+    # Assert
+    assert {"text": "t", "kind": "sym"} in response.json()["data"]["apa"]["segments"]
+
+
+def test_recommend_lists_every_test_with_its_applicability():
+    # Arrange
+    body = {"groups": [A, B]}
+    # Act
+    response = post("tests/recommend", body)
+    # Assert
+    assert len(response.json()["data"]["recommendation"]["applicability"]) == 13
+
+
+def test_recommend_explains_why_a_test_does_not_apply_to_one_group():
+    # Arrange
+    body = {"groups": [A], "design": "independent"}
+    # Act
+    response = post("tests/recommend", body)
+    # Assert
+    rows = response.json()["data"]["recommendation"]["applicability"]
+    assert [r for r in rows if not r["applicable"] and r["reason_items"]]
+
+
+def test_recommend_accepts_categorical_counts():
+    # Arrange
+    body = {"groups": [[12, 7, 14, 9], [8, 13, 6, 12]], "scale": "categorical"}
+    # Act
+    response = post("tests/recommend", body)
+    # Assert
+    rows = response.json()["data"]["recommendation"]["applicability"]
+    assert any(r["applicable"] for r in rows)
+
+
+def test_recommend_refuses_decimals_as_categorical_counts():
+    # Arrange
+    body = {"groups": [[5.1, 4.9, 5.6], [6.3, 6.8, 6.1]], "scale": "categorical"}
+    # Act
+    response = post("tests/recommend", body)
+    # Assert
+    assert "counts" in response.json()["detail"]
+
+
+def test_include_qq_returns_the_qq_points_once():
+    # Arrange
+    body = {"groups": [A, B], "include_qq": True}
+    # Act
+    response = post("tests/recommend", body)
+    # Assert
+    assert json.dumps(response.json()).count('"qq"') == 1
+
+
+def test_include_qq_points_sit_under_the_assumption_checks():
+    # Arrange
+    body = {"groups": [A, B], "include_qq": True}
+    # Act
+    response = post("tests/recommend", body)
+    # Assert
+    qq = response.json()["data"]["recommendation"]["assumption_checks"]["qq"]
+    assert len(qq[0]["observed"]) == len(A)
+
+
+def test_include_qq_is_capped():
+    # Arrange
+    body = {"groups": [[float(i % 13) for i in range(20_001)]], "include_qq": True}
+    # Act
+    response = post("tests/recommend", body, token=MEMBER)
+    # Assert
+    assert response.json()["limit"] == "max_qq_values"
+
+
+# ------------------------------------------------- automatic post-hoc
+
+
+def test_posthoc_auto_needs_the_omnibus_test():
+    # Arrange
+    # Act
+    response = get("tests/posthoc_auto")
+    # Assert
+    assert response.json()["data"]["required"] == ["groups", "omnibus"]
+
+
+def test_posthoc_auto_follows_kruskal_with_dunn():
+    # Arrange
+    body = {"groups": [A, B, C], "omnibus": "kruskal"}
+    # Act
+    response = post("tests/posthoc_auto/run", body)
+    # Assert
+    assert response.json()["data"]["method"] == "dunn"
+
+
+def test_posthoc_auto_states_its_correction():
+    # Arrange
+    body = {"groups": [A, B, C], "omnibus": "kruskal"}
+    # Act
+    response = post("tests/posthoc_auto/run", body)
+    # Assert
+    assert response.json()["data"]["correction"] == "Holm"
+
+
+def test_posthoc_auto_follows_anova_with_games_howell_unless_declared():
+    # Arrange
+    body = {"groups": [A, B, C], "omnibus": "anova"}
+    # Act
+    response = post("tests/posthoc_auto/run", body)
+    # Assert
+    assert response.json()["data"]["method"] == "games_howell"
+
+
+def test_posthoc_auto_uses_tukey_when_equal_variances_are_declared():
+    # Arrange
+    body = {"groups": [A, B, C], "omnibus": "anova", "equal_variances": True}
+    # Act
+    response = post("tests/posthoc_auto/run", body)
+    # Assert
+    assert response.json()["data"]["method"] == "tukey"
+
+
+def test_posthoc_auto_does_not_run_after_a_non_significant_test():
+    # Arrange
+    same = [5.1, 4.9, 5.6, 5.8, 6.0, 5.4]
+    body = {"groups": [same, same[::-1], same[1:] + same[:1]], "omnibus": "anova"}
+    # Act
+    response = post("tests/posthoc_auto/run", body)
+    # Assert
+    assert response.json()["data"]["ran"] is False
+
+
+def test_posthoc_auto_refuses_a_control_group():
+    # Arrange
+    body = {"groups": [A, B, C], "omnibus": "anova", "control_group": 0}
+    # Act
+    response = post("tests/posthoc_auto/run", body)
+    # Assert
+    assert response.json()["code"] == "stats.invalid_input"
+
+
+def test_an_omnibus_field_is_refused_outside_posthoc_auto():
+    # Arrange
+    body = {"data": A, "data2": B, "omnibus": "anova"}
+    # Act
+    response = post("tests/ttest_ind/run", body)
+    # Assert
+    assert response.json()["code"] == "stats.invalid_input"
+
+
+def test_posthoc_auto_caps_the_number_of_groups():
+    # Arrange
+    body = {"groups": [[float(i), float(i) + 1.0] for i in range(21)], "omnibus": "anova"}
+    # Act
+    response = post("tests/posthoc_auto/run", body)
+    # Assert
+    assert response.json()["errors"][0]["field"] == "groups"
 
 
 # EOF

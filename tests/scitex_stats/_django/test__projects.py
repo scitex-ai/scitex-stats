@@ -18,6 +18,7 @@ from scitex_sdk.ui.project_scope import ProjectEntry  # noqa: E402
 
 from scitex_stats._django import _projects
 
+from ._page_js import page_js  # noqa: E402
 from .test_views import client  # noqa: E402,F401  (shared Django bootstrap + fixture)
 
 
@@ -405,10 +406,7 @@ def test_project_save_endpoint_stores_a_rendered_plot(tmp_path, client):  # noqa
 def test_quick_analysis_mode_hides_every_project_write_control():
     # Arrange: Quick analysis is the STATELESS alternative — no project file
     # listing and no write-back buttons, so the mode cannot half-write.
-    js = (
-        pathlib.Path(__file__).resolve().parents[3]
-        / "src/scitex_stats/_django/static/stats/js/app.js"
-    ).read_text(encoding="utf-8")
+    js = page_js()
     # Act
     apply_mode = js.split("function applyMode()", 1)[1].split("function setSaveStatus", 1)[0]
     # Assert
@@ -417,10 +415,7 @@ def test_quick_analysis_mode_hides_every_project_write_control():
 
 def test_plot_save_prefers_the_rendered_figure_then_the_spec():
     # Arrange
-    js = (
-        pathlib.Path(__file__).resolve().parents[3]
-        / "src/scitex_stats/_django/static/stats/js/app.js"
-    ).read_text(encoding="utf-8")
+    js = page_js()
     # Act
     save_plot = js.split("async function savePlot()", 1)[1].split("\n  }", 1)[0]
     # Assert
@@ -744,10 +739,7 @@ def test_save_accepts_the_csrf_token_the_page_carries(tmp_path):  # noqa: F811
 def test_project_mode_hides_the_manual_data_controls():
     # Arrange: project mode imports from the PROJECT; the manual file picker and
     # sample loader belong to Quick analysis, so the mode must hide them.
-    js = (
-        pathlib.Path(__file__).resolve().parents[3]
-        / "src/scitex_stats/_django/static/stats/js/app.js"
-    ).read_text(encoding="utf-8")
+    js = page_js()
     # Act
     apply_mode = js.split("function applyMode()", 1)[1].split("function setSaveStatus", 1)[0]
     # Assert

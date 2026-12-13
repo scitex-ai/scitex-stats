@@ -79,7 +79,8 @@ def test_mannwhitneyu(  # noqa: C901
     return_as : {'dict', 'dataframe'}, default 'dict'
         Output format
     decimals : int, default 3
-        Number of decimal places for rounding
+        Accepted for compatibility; returned values keep full precision
+        (round only when formatting for display).
     verbose : bool, default False
         Whether to print test results
 

@@ -5,7 +5,7 @@
 //
 // THE PREFIX NEVER ENDS IN "/". Root is "" standalone, "/apps/u/stats" when
 // the hub embeds us. So ENDPOINT NAMES CARRY THE LEADING SLASH:
-// STX_MOUNT + "/api/run". A missing marker is a broken contract and we THROW
+// STX_MOUNT + "/api/run-all". A missing marker is a broken contract and we THROW
 // rather than silently defaulting to root (a wrong default exfiltrates to a
 // protocol-relative URL; a missing marker should fail where it breaks).
 const _stxMountEl = document.querySelector('meta[name="stx-mount"]');

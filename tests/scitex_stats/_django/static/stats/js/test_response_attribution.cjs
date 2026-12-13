@@ -3,13 +3,14 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const test = require("node:test");
+const { pageScripts } = require("./page_scripts.cjs");
+const { v1Fetch } = require("./v1_adapter.cjs");
 const { JSDOM, VirtualConsole } = require("jsdom");
 const leaf = process.env.STATS_TEST_LEAF || path.resolve(__dirname, "../../../../../../src/scitex_stats/_django");
 const markup = fs.readFileSync(path.join(leaf, "templates/stats/stats.html"), "utf8")
   .replace(/\{% comment %\}[\s\S]*?\{% endcomment %\}/g, "")
   .replace(/\{%[\s\S]*?%\}/g, "").replace(/\{\{[\s\S]*?\}\}/g, "");
-const scripts = ["stx-mount.js", "plot.js", "app.js", "recommend.js", "report.js"]
-  .map((name) => fs.readFileSync(path.join(leaf, "static/stats/js", name), "utf8")).join("\n");
+const scripts = pageScripts(leaf);
 const complete = "a,b\n1,10\n2,20\n3,30\n";
 const incompleteSameValues = "a,b\n1,10\n,\n2,20\n3,30\n";
 const recommendation = {
@@ -48,7 +49,7 @@ async function page(t) {
   win.URL.revokeObjectURL = () => {};
   win.HTMLAnchorElement.prototype.click = function () { downloads.push({ href: this.href, download: this.download }); };
   document.execCommand = () => { copies.push(document.getElementById("statsJson").textContent); return true; };
-  win.fetch = async (url, options = {}) => {
+  win.fetch = v1Fetch(win, async (url, options = {}) => {
     const key = String(url), request = { url: key, options };
     requests.push(request);
     const route = [...routes.entries()].find(([suffix]) => key.endsWith(suffix));
@@ -58,7 +59,7 @@ async function page(t) {
     if (key.endsWith("/api/report/capabilities")) return response({ pdf: true, save_to_files: true });
     if (key.includes("/api/project-save?")) return response({ path: "synthetic/saved.json" });
     return response({ error: "synthetic unavailable" }, false);
-  };
+  });
   Object.defineProperty(document, "readyState", { value: "complete" });
   win.eval(scripts);
   await tick();
@@ -429,6 +430,8 @@ for (const [button, route, sink, option, body] of [
   for (const failure of [false, true]) {
     test(`${button} discards stale ${failure ? "error" : "success"} after method change`, async (t) => {
       const ui = await page(t), pending = deferred(); ui.change("statsCorrP", "0.01 0.2");
+      // A named method: the automatic one waits for a three-group test.
+      if (option === "statsPhMethod") ui.change(option, "tukey");
       ui.routes.set(route, () => pending.promise); ui.fire(button); await tick(); assert.equal(ui.sent(route).length, 1);
       ui.change(option, option === "statsCorrMethod" ? "holm" : "games_howell");
       if (failure) pending.reject(new Error("synthetic")); else pending.resolve(response(body));
@@ -544,3 +547,119 @@ for (const stage of ["fetch", "body"]) {
     assert.equal(ui.sent("/api/project-save?").length, 0, "old image cannot be assigned to changed project");
   });
 }
+
+// ---- automatic post-hoc (operator 2026-11-29) ------------------------------
+const autoPosthoc = {
+  ran: true, method: "games_howell", label: "Games–Howell", correction: "SYNTHETIC_CORRECTION",
+  reason: "SYNTHETIC_REASON", comparisons: [{ group_i: "Group 1", group_j: "Group 2", p_apa: "< .001", significant: true }],
+};
+
+async function threeGroups(ui) {
+  ui.click("statsClear"); ui.click("statsAddGroup");
+  const boxes = ui.document.querySelectorAll(".stats-group__input");
+  ["1 2 3 4", "5 6 7 8", "9 10 11 12"].forEach((values, i) => {
+    boxes[i].value = values; boxes[i].dispatchEvent(new ui.win.Event("input", { bubbles: true }));
+  });
+  ui.change("statsDesign", "independent"); await tick();
+}
+
+test("a three-group ANOVA result runs the automatic post-hoc", async (t) => {
+  const ui = await page(t);
+  await threeGroups(ui);
+  ui.routes.set("/api/run", () => response(result("ANOVA_RESULT")));
+  ui.routes.set("/api/posthoc", () => response(autoPosthoc));
+  ui.select("anova"); await tick(); await tick();
+  const sent = ui.sent("/api/posthoc");
+  assert.equal(sent.length, 1);
+  assert.deepEqual(JSON.parse(sent[0].options.body).method, "auto");
+});
+
+test("the automatic post-hoc tells the omnibus test it follows", async (t) => {
+  const ui = await page(t);
+  await threeGroups(ui);
+  ui.routes.set("/api/run", () => response(result("ANOVA_RESULT")));
+  ui.routes.set("/api/posthoc", () => response(autoPosthoc));
+  ui.select("kruskal"); await tick(); await tick();
+  assert.equal(JSON.parse(ui.sent("/api/posthoc")[0].options.body).omnibus, "kruskal");
+});
+
+test("the automatic post-hoc shows its method, correction and comparisons", async (t) => {
+  const ui = await page(t);
+  await threeGroups(ui);
+  ui.routes.set("/api/run", () => response(result("ANOVA_RESULT")));
+  ui.routes.set("/api/posthoc", () => response(autoPosthoc));
+  ui.select("anova"); await tick(); await tick();
+  assert.match(ui.el("statsPhInfo").textContent, /Games–Howell.*SYNTHETIC_CORRECTION/);
+  assert.match(ui.el("statsPhOut").textContent, /Group 1 – Group 2/);
+});
+
+test("a two-group test requests no post-hoc", async (t) => {
+  const ui = await page(t);
+  ui.routes.set("/api/run", () => response(result("PAIRED_RESULT")));
+  ui.recalc(); await tick(); await tick();
+  assert.equal(ui.sent("/api/posthoc").length, 0);
+});
+
+test("a stale automatic post-hoc is discarded after a data change", async (t) => {
+  const ui = await page(t), pending = deferred();
+  await threeGroups(ui);
+  ui.routes.set("/api/run", () => response(result("ANOVA_RESULT")));
+  ui.routes.set("/api/posthoc", () => pending.promise);
+  ui.select("anova"); await tick(); await tick();
+  ui.change("statsAlt", "less");
+  pending.resolve(response(autoPosthoc)); await tick();
+  assert.equal(ui.el("statsPhOut").textContent, "");
+});
+
+test("the methods paragraph renders for the current result", async (t) => {
+  // Arrange
+  const ui = await page(t);
+  ui.routes.set("/api/run", () => response(result("METHODS_RESULT")));
+  ui.routes.set("/api/methods-text", () => response({ plain: "METHODS_PARAGRAPH", segments: [], html: "METHODS_PARAGRAPH" }));
+  // Act
+  ui.recalc(); await tick(); await tick(); await tick();
+  // Assert
+  assert.equal(ui.el("statsMethodsText").textContent, "METHODS_PARAGRAPH");
+  assert.equal(ui.el("statsMethods").hidden, false);
+});
+
+test("the methods request names the primary test and design", async (t) => {
+  // Arrange
+  const ui = await page(t);
+  ui.routes.set("/api/run", () => response(result("METHODS_REQUEST")));
+  ui.routes.set("/api/methods-text", () => response({ plain: "ok", segments: [], html: "ok" }));
+  // Act
+  ui.select("wilcoxon"); await tick(); await tick(); await tick();
+  // Assert
+  const sent = ui.sent("/api/methods-text");
+  assert.equal(sent.length, 1);
+  assert.deepEqual(JSON.parse(sent[0].options.body).primary, "wilcoxon");
+  assert.equal(JSON.parse(sent[0].options.body).design, "within");
+});
+
+test("a methods failure leaves the result standing", async (t) => {
+  // Arrange
+  const ui = await page(t);
+  ui.routes.set("/api/run", () => response(result("METHODS_STANDING")));
+  // Act: no /api/methods-text route, so the adapter answers synthetic-unavailable
+  ui.recalc(); await tick(); await tick(); await tick();
+  // Assert
+  assert.equal(ui.el("statsMethods").hidden, true);
+  assert.match(ui.el("statsResultTitle").textContent, /METHODS_STANDING/);
+});
+
+test("the methods copy button copies the paragraph", async (t) => {
+  // Arrange
+  const ui = await page(t);
+  ui.routes.set("/api/run", () => response(result("METHODS_COPY")));
+  ui.routes.set("/api/methods-text", () => response({ plain: "METHODS_COPY_TEXT", segments: [], html: "METHODS_COPY_TEXT" }));
+  ui.recalc(); await tick(); await tick(); await tick();
+  const written = [];
+  ui.win.navigator.clipboard = { writeText: async (text) => { written.push(text); } };
+  Object.defineProperty(ui.win, "isSecureContext", { value: true, configurable: true });
+  // Act
+  ui.click("statsMethodsCopy"); await tick();
+  // Assert
+  assert.deepEqual(written, ["METHODS_COPY_TEXT"]);
+  assert.equal(ui.el("statsMethodsCopyStatus").textContent, "Copied");
+});

@@ -13,8 +13,8 @@ def get_plugin():
         id="STX-ST001",
         severity="warning",
         category="stats",
-        message="`scipy.stats.ttest_ind()` — use `stx.stats.ttest_ind()` for auto effect size + CI",
-        suggestion="Replace with `stx.stats.ttest_ind(a, b)` which includes Cohen's d and CI.",
+        message="`scipy.stats.ttest_ind()` — use `stx.stats.run_test('ttest_ind', ...)` for auto effect size + CI",
+        suggestion="Replace with `stx.stats.run_test('ttest_ind', a, b)` which includes Cohen's d and CI.",
         requires="scitex",
     )
 
@@ -22,8 +22,8 @@ def get_plugin():
         id="STX-ST002",
         severity="warning",
         category="stats",
-        message="`scipy.stats.mannwhitneyu()` — use `stx.stats.mannwhitneyu()` for auto effect size",
-        suggestion="Replace with `stx.stats.mannwhitneyu(a, b)` which includes Cliff's delta.",
+        message="`scipy.stats.mannwhitneyu()` — use `stx.stats.run_test('mannwhitneyu', ...)` for auto effect size",
+        suggestion="Replace with `stx.stats.run_test('mannwhitneyu', a, b)` which includes Cliff's delta.",
         requires="scitex",
     )
 
@@ -31,8 +31,8 @@ def get_plugin():
         id="STX-ST003",
         severity="warning",
         category="stats",
-        message="`scipy.stats.pearsonr()` — use `stx.stats.pearsonr()` for auto CI + power",
-        suggestion="Replace with `stx.stats.pearsonr(a, b)` which includes CI and power analysis.",
+        message="`scipy.stats.pearsonr()` — use `stx.stats.run_test('pearson', ...)` for auto CI + power",
+        suggestion="Replace with `stx.stats.run_test('pearson', a, b)` which includes CI and power analysis.",
         requires="scitex",
     )
 
@@ -40,8 +40,8 @@ def get_plugin():
         id="STX-ST004",
         severity="warning",
         category="stats",
-        message="`scipy.stats.f_oneway()` — use `stx.stats.anova_oneway()` for post-hoc + effect sizes",
-        suggestion="Replace with `stx.stats.anova_oneway(*groups)` which includes eta-squared.",
+        message="`scipy.stats.f_oneway()` — use `stx.stats.run_test('anova', ...)` for post-hoc + effect sizes",
+        suggestion="Replace with `stx.stats.run_test('anova', groups=groups)` which includes eta-squared.",
         requires="scitex",
     )
 
@@ -49,8 +49,8 @@ def get_plugin():
         id="STX-ST005",
         severity="warning",
         category="stats",
-        message="`scipy.stats.wilcoxon()` — use `stx.stats.wilcoxon()` for auto effect size",
-        suggestion="Replace with `stx.stats.wilcoxon(a, b)` which includes effect size and CI.",
+        message="`scipy.stats.wilcoxon()` — use `stx.stats.run_test('wilcoxon', ...)` for auto effect size",
+        suggestion="Replace with `stx.stats.run_test('wilcoxon', a, b)` which includes effect size and CI.",
         requires="scitex",
     )
 
@@ -58,8 +58,8 @@ def get_plugin():
         id="STX-ST006",
         severity="warning",
         category="stats",
-        message="`scipy.stats.kruskal()` — use `stx.stats.kruskal()` for post-hoc + effect sizes",
-        suggestion="Replace with `stx.stats.kruskal(*groups)` which includes epsilon-squared.",
+        message="`scipy.stats.kruskal()` — use `stx.stats.run_test('kruskal', ...)` for post-hoc + effect sizes",
+        suggestion="Replace with `stx.stats.run_test('kruskal', groups=groups)` which includes epsilon-squared.",
         requires="scitex",
     )
 

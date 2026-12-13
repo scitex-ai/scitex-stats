@@ -63,7 +63,54 @@ KINDS = {
         "inputs": "groups: the contingency table, one array of counts per row "
         "(fisher: a 2 x 2 table); or data and data2 as its two rows",
     },
+    "posthoc": {
+        "sets": None,  # filled from POSTHOC below
+        "required": ["groups"],
+        "optional": ["group_names"],
+        "inputs": "groups: two or more independent samples (at most "
+        "MAX_POSTHOC_GROUPS); pairwise comparisons after ANOVA",
+    },
 }
+
+#: Post-hoc test ids -> (method, package function, description). API contract
+#: v1 migration row #63 routes the old ``api/posthoc`` through
+#: ``tests/{test_id}/run``; each id runs the package's dedicated
+#: implementation, the same one the calculator page uses.
+POSTHOC = {
+    "posthoc_tukey": (
+        "tukey",
+        "posthoc_tukey",
+        "Tukey HSD: every pair of groups (studentized range), family-wise error controlled.",
+    ),
+    "posthoc_games_howell": (
+        "games_howell",
+        "posthoc_games_howell",
+        "Games-Howell: every pair of groups without assuming equal variances.",
+    ),
+    "posthoc_dunnett": (
+        "dunnett",
+        "posthoc_dunnett",
+        "Dunnett: each group versus one control group; control_group is its index (default 0).",
+    ),
+    "posthoc_auto": (
+        "auto",
+        "run_posthoc",
+        "The post-hoc that fits the omnibus test, with its multiple-comparison "
+        "correction: ANOVA -> Games-Howell (Tukey HSD when equal variances are "
+        "declared), Welch's ANOVA -> Games-Howell, Kruskal-Wallis -> Dunn (Holm), "
+        "Friedman -> Nemenyi, repeated-measures ANOVA -> paired t-tests (Holm). "
+        "Runs after a significant omnibus test only; otherwise says why not.",
+    ),
+}
+KINDS["posthoc"]["sets"] = set(POSTHOC)
+#: Pairwise comparisons grow as k(k-1)/2; 50 groups is 1 225 comparisons.
+MAX_POSTHOC_GROUPS = 50
+#: posthoc_auto bootstraps rank effect-size CIs (2 000 resamples per pair), so
+#: it takes fewer groups and values.
+MAX_AUTO_GROUPS = 20
+MAX_AUTO_VALUES = 20_000
+#: The omnibus tests run_posthoc follows (scitex_stats.posthoc.OMNIBUS_TESTS).
+OMNIBUS = ("anova", "welch_anova", "kruskal", "friedman", "anova_rm")
 
 _NOTES = {
     "ttest_welch": "Welch's t-test (unequal variances, equal_var=False).",
@@ -85,8 +132,36 @@ def _summary(function: str) -> str:
     return doc.splitlines()[0].strip() if doc else ""
 
 
+def _describe_posthoc(test_id: str) -> Dict:
+    method, function, description = POSTHOC[test_id]
+    spec = KINDS["posthoc"]
+    required = list(spec["required"]) + (["omnibus"] if method == "auto" else [])
+    optional = list(spec["optional"]) + {
+        "dunnett": ["control_group"],
+        "auto": ["equal_variances"],
+    }.get(method, [])
+    return {
+        "id": test_id,
+        "function": function,
+        "method": method,
+        "aliases": [],
+        "kind": "posthoc",
+        "description": description,
+        "inputs": spec["inputs"].replace("MAX_POSTHOC_GROUPS", str(MAX_POSTHOC_GROUPS)),
+        "required": required,
+        "optional": optional,
+    }
+
+
+def test_ids() -> List[str]:
+    """Every id ``tests/{test_id}/run`` accepts: run_test names, then post-hoc."""
+    return list(_dispatch.available_tests()) + list(POSTHOC)
+
+
 def describe_test(test_id: str) -> Dict:
     """The catalogue entry of one accepted test name."""
+    if test_id in POSTHOC:
+        return _describe_posthoc(test_id)
     function = _dispatch._ALIASES[test_id]
     kind = kind_of(test_id)
     spec = KINDS[kind]
@@ -108,7 +183,7 @@ def describe_test(test_id: str) -> Dict:
 
 
 def catalogue() -> List[Dict]:
-    return [describe_test(name) for name in _dispatch.available_tests()]
+    return [describe_test(name) for name in test_ids()]
 
 
 # EOF

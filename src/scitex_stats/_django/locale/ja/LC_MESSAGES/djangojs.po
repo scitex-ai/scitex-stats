@@ -645,3 +645,9 @@ msgstr "ファイルを開く"
 
 msgid "PDF reports are not available on this server."
 msgstr "このサーバーではPDFレポートを作成できません。"
+
+msgid "Runs after a test of three or more groups (ANOVA, Kruskal–Wallis, Friedman)."
+msgstr "3 群以上の検定（分散分析、Kruskal–Wallis、Friedman）の後に実行します。"
+
+msgid "correction"
+msgstr "補正"

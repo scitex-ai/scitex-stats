@@ -77,7 +77,8 @@ def test_spearman(  # noqa: C901
     return_as : {'dict', 'dataframe'}, default 'dict'
         Return format
     decimals : int, default 3
-        Number of decimal places for rounding
+        Accepted for compatibility; returned values keep full precision
+        (round only when formatting for display).
 
     Returns
     -------
@@ -231,7 +232,7 @@ def test_spearman(  # noqa: C901
         "effect_size": rho,
         "effect_size_metric": "rho",
         "effect_size_interpretation": interpretation,
-        "rho_squared": round(rho_squared, decimals),
+        "rho_squared": float(rho_squared),
         "n": n,
         "var_x": var_x,
         "var_y": var_y,

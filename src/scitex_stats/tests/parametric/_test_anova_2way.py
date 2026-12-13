@@ -87,7 +87,8 @@ def test_anova_2way(  # noqa: C901
     return_as : {'dict', 'dataframe'}, default 'dict'
         Output format
     decimals : int, default 3
-        Number of decimal places for rounding
+        Accepted for compatibility; returned values keep full precision
+        (round only when formatting for display).
     verbose : bool, default False
         Whether to print test results
 
@@ -344,9 +345,9 @@ def test_anova_2way(  # noqa: C901
     F_ab = ms_ab / ms_error if ms_error > 0 else 0
 
     # p-values
-    p_a = 1 - stats.f.cdf(F_a, df_a, df_error) if df_a > 0 else 1.0
-    p_b = 1 - stats.f.cdf(F_b, df_b, df_error) if df_b > 0 else 1.0
-    p_ab = 1 - stats.f.cdf(F_ab, df_ab, df_error) if df_ab > 0 else 1.0
+    p_a = stats.f.sf(F_a, df_a, df_error) if df_a > 0 else 1.0
+    p_b = stats.f.sf(F_b, df_b, df_error) if df_b > 0 else 1.0
+    p_ab = stats.f.sf(F_ab, df_ab, df_error) if df_ab > 0 else 1.0
 
     # Effect sizes (partial eta-squared)
     eta2_a = partial_eta_squared(ss_a, ss_error)
@@ -362,11 +363,11 @@ def test_anova_2way(  # noqa: C901
             "test": "Two-way ANOVA",
             "effect": factor_a_name,
             "effect_type": "main",
-            "statistic": round(float(F_a), decimals),
-            "pvalue": round(float(p_a), decimals + 1),
+            "statistic": float(F_a),
+            "pvalue": float(p_a),
             "df_effect": int(df_a),
             "df_error": int(df_error),
-            "effect_size": round(float(eta2_a), decimals),
+            "effect_size": float(eta2_a),
             "effect_size_metric": "partial_eta_squared",
             "effect_size_interpretation": interpret_eta_squared(eta2_a),
             "alpha": alpha,
@@ -382,11 +383,11 @@ def test_anova_2way(  # noqa: C901
             "test": "Two-way ANOVA",
             "effect": factor_b_name,
             "effect_type": "main",
-            "statistic": round(float(F_b), decimals),
-            "pvalue": round(float(p_b), decimals + 1),
+            "statistic": float(F_b),
+            "pvalue": float(p_b),
             "df_effect": int(df_b),
             "df_error": int(df_error),
-            "effect_size": round(float(eta2_b), decimals),
+            "effect_size": float(eta2_b),
             "effect_size_metric": "partial_eta_squared",
             "effect_size_interpretation": interpret_eta_squared(eta2_b),
             "alpha": alpha,
@@ -402,11 +403,11 @@ def test_anova_2way(  # noqa: C901
             "test": "Two-way ANOVA",
             "effect": f"{factor_a_name} × {factor_b_name}",
             "effect_type": "interaction",
-            "statistic": round(float(F_ab), decimals),
-            "pvalue": round(float(p_ab), decimals + 1),
+            "statistic": float(F_ab),
+            "pvalue": float(p_ab),
             "df_effect": int(df_ab),
             "df_error": int(df_error),
-            "effect_size": round(float(eta2_ab), decimals),
+            "effect_size": float(eta2_ab),
             "effect_size_metric": "partial_eta_squared",
             "effect_size_interpretation": interpret_eta_squared(eta2_ab),
             "alpha": alpha,

@@ -121,6 +121,13 @@ SCITEX_PROJECT_PROVIDER = "scitex_stats._django._projects.StandaloneProjectProvi
 # guard turns into "no picker" silently — measured, not assumed).
 SCITEX_PROJECT_PROVIDER_URL = "stats:api_project_scope"
 
+# /api/v1/stats/ (scitex-sdk ApiPlugin; the calculator page calls it). The hub
+# serves the same plugin with its own caller; standalone answers with the
+# local user (see _api_host.py). No rate limiter or meter for a local app.
+SCITEX_API_CALLER = "scitex_stats._django._api_host.local_caller"
+SCITEX_API_RATE_LIMITER = None
+SCITEX_API_METER = None
+
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",

@@ -1086,3 +1086,51 @@ if __name__ == "__main__":
 # --------------------------------------------------------------------------------
 # End of Source Code from: /home/ywatanabe/proj/scitex-code/src/scitex/stats/correct/_correct_holm.py
 # --------------------------------------------------------------------------------
+
+
+RAW_PVALUES = [5.2e-11, 1e-20, 3e-8, 0.04]
+
+
+def _adjusted(out):
+    if isinstance(out, dict):
+        out = [out]
+    return list(pd.DataFrame(out)["pvalue_adjusted"])
+
+
+def _holm_reference(pvalues):
+    m = len(pvalues)
+    order = np.argsort(pvalues)
+    adjusted = [0.0] * m
+    running = 0.0
+    for rank, idx in enumerate(order):
+        running = min(max(running, (m - rank) * pvalues[idx]), 1.0)
+        adjusted[idx] = running
+    return adjusted
+
+
+class TestHolmFullPrecision:
+    """Corrected values are never rounded (5.2e-11 used to come back as 0.0)."""
+
+    def test_small_pvalues_equal_holm_formula_exactly(self):
+        # Arrange
+        results = [{"pvalue": p} for p in RAW_PVALUES]
+        # Act
+        adjusted = _adjusted(correct_holm(results, verbose=False))
+        # Assert
+        assert adjusted == _holm_reference(RAW_PVALUES)
+
+    def test_reported_example_is_nonzero(self):
+        # Arrange
+        results = [{"pvalue": p} for p in RAW_PVALUES]
+        # Act
+        adjusted = _adjusted(correct_holm(results, verbose=False))
+        # Assert
+        assert adjusted[0] == 3 * 5.2e-11
+
+    def test_alpha_adjusted_is_not_rounded(self):
+        # Arrange
+        results = [{"pvalue": p} for p in RAW_PVALUES]
+        # Act
+        out = pd.DataFrame(correct_holm(results, alpha=0.05, verbose=False))
+        # Assert
+        assert sorted(out["alpha_adjusted"]) == sorted(0.05 / k for k in (4, 3, 2, 1))

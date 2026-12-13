@@ -127,3 +127,50 @@ def references(primary: str, sensitivity: List[str], posthoc_refs: List[str], de
 __all__ = ["REFERENCES", "marked", "methods_segments", "references"]
 
 # EOF
+
+
+def methods_text(
+    *,
+    primary: str,
+    design: str,
+    alpha: float,
+    k: int,
+    rationale_short: str,
+    posthoc: Dict[str, Any] | None = None,
+    sensitivity: List[str] | None = None,
+) -> Dict[str, Any]:
+    """Paste-ready methods paragraph: segments + plain + HTML.
+
+    The same text the PDF report prints (``build_report`` calls this, so
+    the page and the PDF cannot drift). ``primary`` is one of the
+    :data:`_PROSE` test ids, ``design`` is ``between`` or ``within``.
+    """
+    from scitex_stats._provenance import library_versions
+    from scitex_stats._utils._apa._segments import plain, to_html
+    from scitex_stats import __version__
+
+    if primary not in _PROSE:
+        raise ValueError(f"unknown primary test for methods text: {primary!r}")
+    if design not in ("between", "within"):
+        raise ValueError(f"design must be between or within, not {design!r}")
+    if not isinstance(alpha, (int, float)) or not 0 < alpha < 1:
+        raise ValueError(f"alpha must lie in (0, 1), not {alpha!r}")
+    if not isinstance(k, int) or k < 2:
+        raise ValueError(f"k must be an integer >= 2, not {k!r}")
+    versions = library_versions()
+    segs = methods_segments(
+        {
+            "primary": primary,
+            "design": design,
+            "alpha": alpha,
+            "k": k,
+            "rationale_short": rationale_short,
+            "version": __version__,
+            "python": versions.get("python"),
+            "scipy": versions.get("scipy"),
+            "posthoc": posthoc,
+            "sensitivity": sensitivity or [],
+            "seed": 42,
+        }
+    )
+    return {"segments": segs, "plain": plain(segs), "html": to_html(segs)}

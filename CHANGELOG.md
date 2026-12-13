@@ -7,6 +7,86 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.2.1] — 2026-12-13
+
+Returned p-values and statistics keep full floating-point precision.
+Rounding happens only in the formatters (`apa`, `formatted`, `stat_str`).
+
+- Fixed: `correct_holm` stored `round(p_adj, 6)`, so a corrected p-value of
+  1.56e-10 came back as `0.0`; `alpha_adjusted` was rounded the same way.
+  Both now equal the Holm formula exactly.
+- Fixed: `correct_sidak` computed `1 - (1 - p)**m`, which is exactly `0.0`
+  for p below about 1e-16; it now uses `-expm1(m * log1p(-p))`.
+- Fixed: result values were rounded in `posthoc_tukey`, `posthoc_games_howell`
+  and `posthoc_dunnett` (p-values to 4 decimals; means, differences, SEs,
+  statistics, df, CIs to 2–3), and in `test_anova_rm`, `test_anova_2way`,
+  `test_mcnemar`, `test_cochran_q` (statistic, p-value, df, effect size,
+  sphericity, proportions), `test_friedman` (Kendall's W, mean ranks),
+  `test_chi2` (`expected_min`), `test_pearson` (`r_squared`),
+  `test_spearman` (`rho_squared`) and `test_kendall` (`tau_squared`).
+  `decimals=` is still accepted and no longer changes returned numbers.
+- Fixed: upper-tail p-values computed as `1 - cdf(x)` (exactly `0.0` below
+  about 1e-16) now use the survival function `sf(x)` in the three post-hoc
+  tests, `posthoc_test`, `test_anova_rm` (and Mauchly's sphericity test),
+  `test_anova_2way`, `test_mcnemar`, `test_cochran_q`, `test_icc` and
+  `test_kendalls_w`.
+- `run_posthoc` and `run_all` no longer pass `decimals=12` to
+  `test_anova_rm` to work around the rounding.
+
+- README matches the 1.2.0 API: APA strings are in `result["apa"]`
+  (`plain`, `html`, `latex`, `segments`); `result["formatted"]` is the
+  compact one-line summary. Counts are stated exactly: 25 `test_*`
+  functions, of which `run_test` dispatches 17 under the 22 names
+  `available_tests()` lists. The 8 others (`test_anova_2way`, `test_anova_rm`,
+  `test_cochran_q`, `test_icc`, `test_kendalls_w`, `test_mcnemar`,
+  `test_theilsen` and the `test_normality` helper) take tables, factor
+  designs or rating matrices and are called directly. Example outputs are
+  the real ones.
+- The STX-ST001..006 lint messages named functions that do not exist
+  (`stx.stats.ttest_ind()`, `anova_oneway()`, ...); they now suggest the
+  real calls (`stx.stats.run_test('ttest_ind', a, b)`, `run_test('anova',
+  groups=groups)`, ...).
+- `tests/integration/test_readme.py` runs the README's Python blocks, checks
+  their documented printed output, the stated counts against the code, and
+  that every `run_test` name in the README and lint messages is registered.
+
+- `POST /api/v1/stats/tests/{test_id}/run` also runs post-hoc tests:
+  `posthoc_tukey`, `posthoc_games_howell` and `posthoc_dunnett` (new
+  optional `control_group` index), each running the package's dedicated
+  implementation (`posthoc_tukey`, `posthoc_games_howell`,
+  `posthoc_dunnett`, the ones the calculator page uses) and adding an APA
+  `p_apa` per comparison. They are listed by `GET /api/v1/stats/tests` and
+  take `groups` (2-50 groups, at least 2 values each) and unique
+  `group_names` (API contract v1 migration row #63).
+- The calculator page computes through `/api/v1/stats/` (tests, runs,
+  recommendations, post-hoc, corrections), the same operations agents call.
+  The standalone `scitex-stats gui` server now serves `/api/v1/stats/` too,
+  as a local single user allowed to read `stats` only.
+- Removed the app's own calculation routes `api/tests`, `api/recommend`,
+  `api/recommend-test`, `api/public/recommend`, `api/run`, `api/describe`,
+  `api/effect-size`, `api/power`, `api/posthoc` and `api/correct`
+  (`scitex_stats._django.public_api` and `scitex_stats._public_api_core` go
+  with them). `api/run-all` stays until the hub job store exists (migration
+  row #111).
+- `tests/recommend` gains `include_qq` (Q-Q points once, under
+  `assumption_checks.qq`, at most 20 000 values); `corrections/run` adds
+  `pvalues_apa` and `corrected_pvalues_apa`.
+- Fixes: the page's Dunnett post-hoc answered HTTP 500 (the old route called
+  `posthoc_dunnett` with the wrong arguments).
+- The calculator's `app.js` (1 240 lines) is split into focused scripts; no
+  behaviour change.
+- Calculator: post-hoc comparisons sit in the Test column and run on their
+  own after a test of three or more groups. "Automatic (fits the test)"
+  (the default) asks the package which post-hoc and correction fit the test
+  (`scitex_stats.posthoc.run_posthoc`: ANOVA -> Games-Howell, or Tukey HSD
+  when equal variances are declared; Kruskal-Wallis -> Dunn with Holm;
+  Friedman -> Nemenyi) and shows the method, its correction and why; it does
+  not run after a non-significant test. Tukey, Games-Howell and Dunnett stay
+  available by hand.
+- API: `posthoc_auto` on `POST /api/v1/stats/tests/{test_id}/run` runs
+  `run_posthoc` (`omnibus` required, `equal_variances` optional; at most 20
+  groups and 20 000 values).
+
 ## [1.2.0] — 2026-11-29
 
 The stats operations of the SciTeX API (`/api/v1/stats/`), declared for any

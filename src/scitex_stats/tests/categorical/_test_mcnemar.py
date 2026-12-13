@@ -144,7 +144,8 @@ def test_mcnemar(  # noqa: C901
     return_as : {'dict', 'dataframe'}, default 'dict'
         Output format
     decimals : int, default 3
-        Number of decimal places for rounding
+        Accepted for compatibility; returned values keep full precision
+        (round only when formatting for display).
     verbose : bool, default False
         If True, print test results to logger
 
@@ -274,7 +275,7 @@ def test_mcnemar(  # noqa: C901
             statistic = (b - c) ** 2 / n_discordant
 
         # p-value from chi-square distribution with df=1
-        pvalue = 1.0 - stats.chi2.cdf(statistic, df=1)
+        pvalue = stats.chi2.sf(statistic, df=1)
 
     # Compute odds ratio
     odds_ratio = mcnemar_odds_ratio(b, c)
@@ -289,19 +290,19 @@ def test_mcnemar(  # noqa: C901
         "test_method": "McNemar's test",
         "var_before": var_before,
         "var_after": var_after,
-        "statistic": round(float(statistic), decimals),
-        "pvalue": round(float(pvalue), decimals + 1),
+        "statistic": float(statistic),
+        "pvalue": float(pvalue),
         "df": 1,
         "b": int(b),  # Changed (0→1)
         "c": int(c),  # Changed (1→0)
         "n_discordant": int(n_discordant),
         "odds_ratio": (
-            round(float(odds_ratio), decimals)
+            float(odds_ratio)
             if np.isfinite(odds_ratio)
             else odds_ratio
         ),
         "effect_size": (
-            round(float(odds_ratio), decimals)
+            float(odds_ratio)
             if np.isfinite(odds_ratio)
             else odds_ratio
         ),

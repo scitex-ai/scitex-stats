@@ -25,6 +25,7 @@ except ImportError as exc:
 
 from . import _catalog
 from ._inputs import (
+    TOO_MANY,
     Budget,
     finite_json,
     groups_of,
@@ -82,9 +83,7 @@ def list_tests(call) -> ApiPage:
 
 def _test_id(call) -> str:
     test_id = call.id or ""
-    from scitex_stats import available_tests
-
-    if test_id not in available_tests():
+    if test_id not in _catalog.test_ids():
         raise ApiProblem(
             404,
             TEST_NOT_FOUND,
@@ -142,10 +141,108 @@ def _run_kwargs(test_id: str, params: Dict[str, Any], budget: Budget) -> Dict:
     return kwargs
 
 
+def _run_posthoc(test_id: str, params: Dict[str, Any], budget: Budget) -> Dict:
+    from scitex_stats._utils._apa import format_p
+
+    entry = _catalog.describe_test(test_id)
+    only(
+        params,
+        set(entry["required"]) | set(entry["optional"]),
+        f"by {test_id} ({entry['inputs']})",
+    )
+    if "groups" not in params:
+        raise invalid(f"{test_id} needs groups ({entry['inputs']})", "groups")
+    groups = groups_of(params["groups"], "groups", budget, min_groups=2)
+    if len(groups) > _catalog.MAX_POSTHOC_GROUPS:
+        raise invalid(
+            f"{test_id} takes at most {_catalog.MAX_POSTHOC_GROUPS} groups", "groups"
+        )
+    if any(len(g) < 2 for g in groups):
+        raise invalid("every group needs at least 2 values", "groups")
+    names = names_of(params.get("group_names"), "group_names", len(groups))
+    if names is not None and (
+        len(names) != len(groups) or len(set(names)) != len(names)
+    ):
+        raise invalid(
+            "group_names must name every group, each name once", "group_names"
+        )
+    control = params.get("control_group", 0)
+    if not 0 <= control < len(groups):
+        raise invalid("control_group must index one of the groups", "control_group")
+    names = names or [f"Group {i + 1}" for i in range(len(groups))]
+    if entry["method"] == "auto":
+        return _run_auto_posthoc(params, groups, names)
+    try:
+        comparisons = _posthoc_comparisons(entry["method"], groups, names, control)
+    except INPUT_ERRORS as exc:
+        raise input_error(exc) from None
+    for row in comparisons:
+        row["p_apa"] = format_p(row.get("pvalue"))
+    return finite_json(
+        {
+            "method": entry["method"],
+            "n_groups": len(groups),
+            "n_comparisons": len(comparisons),
+            "comparisons": comparisons,
+        }
+    )
+
+
+def _run_auto_posthoc(params: Dict[str, Any], groups, names) -> Dict:
+    """``scitex_stats.posthoc.run_posthoc``: the post-hoc and correction that fit
+    the omnibus test, chosen by the package (never by the caller's data)."""
+    from scitex_stats.posthoc import run_posthoc
+
+    if len(groups) > _catalog.MAX_AUTO_GROUPS:
+        raise invalid(
+            f"posthoc_auto takes at most {_catalog.MAX_AUTO_GROUPS} groups", "groups"
+        )
+    if sum(len(g) for g in groups) > _catalog.MAX_AUTO_VALUES:
+        raise ApiProblem(
+            413,
+            TOO_MANY,
+            f"posthoc_auto takes at most {_catalog.MAX_AUTO_VALUES} values",
+            extra={
+                "limit": "max_auto_values",
+                "max_auto_values": _catalog.MAX_AUTO_VALUES,
+            },
+        )
+    try:
+        out = run_posthoc(
+            groups,
+            params["omnibus"],
+            group_names=names,
+            equal_variances=params.get("equal_variances"),
+        )
+    except INPUT_ERRORS as exc:
+        raise input_error(exc) from None
+    return finite_json(out)
+
+
+def _posthoc_comparisons(method: str, groups, names, control: int) -> list:
+    """The package's dedicated implementation of each method (as the calculator uses)."""
+    from scitex_stats import posthoc
+
+    if method == "tukey":
+        return posthoc.posthoc_tukey(groups, group_names=names, return_as="list")
+    if method == "games_howell":
+        return posthoc.posthoc_games_howell(groups, group_names=names, return_as="list")
+    others = [i for i in range(len(groups)) if i != control]
+    return posthoc.posthoc_dunnett(
+        groups[control],
+        [groups[i] for i in others],
+        treatment_names=[names[i] for i in others],
+        control_name=names[control],
+        return_as="list",
+    )
+
+
 def run_test(call) -> Dict:
     from scitex_stats import run_test as _run_test
 
     test_id = _test_id(call)
+    if test_id in _catalog.POSTHOC:
+        return _run_posthoc(test_id, call.params, Budget(value_cap(call)))
     kwargs = _run_kwargs(test_id, call.params, Budget(value_cap(call)))
     try:
         result = _run_test(
@@ -172,7 +269,14 @@ CONTEXT_DESIGNS = {
     "within": "within",
     "mixed": "mixed",
 }
-DATA_FIELDS = {"groups", "design", "scale", "group_names", "assume_equal_variance"}
+DATA_FIELDS = {
+    "groups",
+    "design",
+    "scale",
+    "group_names",
+    "assume_equal_variance",
+    "include_qq",
+}
 CONTEXT_FIELDS = {
     "n_groups",
     "sample_sizes",
@@ -183,8 +287,12 @@ CONTEXT_FIELDS = {
     "n_factors",
     "top_k",
 }
-#: Per-value plot coordinates; one point per input value, so never in the answer.
+#: Per-value plot coordinates: one point per input value, repeated under every
+#: test's assumptions. Omitted unless ``include_qq`` asks for them once.
 _PLOT_KEYS = ("qq",)
+#: ``include_qq`` returns two coordinates per value; this many values keep the
+#: answer well under the 1 MiB light-profile response cap.
+MAX_QQ_VALUES = 20_000
 
 
 def _recommend_from_data(params: Dict[str, Any], budget: Budget) -> Dict:
@@ -198,6 +306,14 @@ def _recommend_from_data(params: Dict[str, Any], budget: Budget) -> Dict:
             "design must be independent, between, paired or within with groups",
             "design",
         )
+    include_qq = bool(params.get("include_qq", False))
+    if include_qq and sum(len(g) for g in groups) > MAX_QQ_VALUES:
+        raise ApiProblem(
+            413,
+            TOO_MANY,
+            f"include_qq returns one Q-Q point per value; at most {MAX_QQ_VALUES} values",
+            extra={"limit": "max_qq_values", "max_qq_values": MAX_QQ_VALUES},
+        )
     try:
         out = recommend_test(
             groups,
@@ -208,10 +324,11 @@ def _recommend_from_data(params: Dict[str, Any], budget: Budget) -> Dict:
         )
     except INPUT_ERRORS as exc:
         raise input_error(exc) from None
-    return {
-        "mode": "data",
-        "recommendation": finite_json(without_keys(out, _PLOT_KEYS)),
-    }
+    recommendation = without_keys(out, _PLOT_KEYS)
+    if include_qq:
+        # Once, under the report section that draws them (not per test).
+        recommendation["assumption_checks"]["qq"] = out["assumption_checks"]["qq"]
+    return {"mode": "data", "recommendation": finite_json(recommendation)}
 
 
 def _count(

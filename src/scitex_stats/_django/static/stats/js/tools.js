@@ -1,0 +1,99 @@
+// SciTeX Statistics: the multiple-comparison correction and post-hoc panels.
+// Classic script: registers a factory that app.js calls with its context.
+
+(function () {
+  "use strict";
+
+  window.stxStatsModules = window.stxStatsModules || {};
+  window.stxStatsModules.tools = function (ctx) {
+    var $ = ctx['$'];
+    var _ = ctx['_'];
+    var T = ctx['T'];
+    var S = ctx['S'];
+    var readGroups = ctx['readGroups'];
+    var groupName = ctx['groupName'];
+    var beginRequest = ctx['beginRequest'];
+    var requestCurrent = ctx['requestCurrent'];
+    var rows = ctx['rows'];
+    var apiV1 = ctx['apiV1'];
+    var parseNumbers = ctx['parseNumbers'];
+    var selectedTest = ctx['selectedTest'];
+
+    async function correct() {
+      var pvalues = parseNumbers($("statsCorrP").value);
+      var out = $("statsCorrOut");
+      if (!pvalues.length) return rows(out, [[_("Error"), _("Enter p-values.")]]);
+      var request = beginRequest("correct");
+      try {
+        var r = await apiV1("/corrections/run", { pvalues: pvalues, method: $("statsCorrMethod").value });
+        if (!requestCurrent(request)) return;
+        if (!r.ok) return rows(out, [[_("Error"), (r.body && r.body.error) || "HTTP " + r.status]]);
+        var res = r.body;
+        rows(out, (res.pvalues_apa || []).map(function (raw, i) {
+          var adjusted = res.corrected_pvalues_apa[i] + (res.reject_null[i] ? " *" : "");
+          return [[S("p"), T(" " + raw)], [T("→ "), S("p"), T(" " + adjusted)]];
+        }));
+      } catch (e) {
+        if (requestCurrent(request)) rows(out, [[_("Error"), _("Could not reach the Statistics service.")]]);
+      }
+    }
+
+    // The omnibus tests a post-hoc follows (scitex_stats.posthoc.run_posthoc);
+    // the package chooses the procedure and its correction, not this page.
+    var OMNIBUS = { anova: "anova", kruskal: "kruskal", friedman: "friedman" };
+
+    function setInfo(text) { $("statsPhInfo").textContent = text; }
+
+    function pairLabel(c) {
+      // Dunnett compares each treatment with the control; the others compare pairs.
+      return c.treatment !== undefined ? c.treatment + " – " + c.control : c.group_i + " – " + c.group_j;
+    }
+
+    async function posthoc() {
+      var groups = readGroups().filter(function (g) { return g.length; });
+      var out = $("statsPhOut");
+      var method = $("statsPhMethod").value;
+      var test = selectedTest();
+      var omnibus = test && OMNIBUS[test.name];
+      out.textContent = "";
+      if (method === "auto" && (!omnibus || groups.length < 3)) {
+        return setInfo(_("Runs after a test of three or more groups (ANOVA, Kruskal–Wallis, Friedman)."));
+      }
+      if (groups.length < 2) return rows(out, [[_("Error"), _("This test needs at least two groups.")]]);
+      var body = { groups: groups, group_names: groups.map(function (_g, i) { return groupName(i); }) };
+      if (method === "auto") body.omnibus = omnibus;
+      var request = beginRequest("posthoc");
+      try {
+        // POST /api/v1/stats/tests/posthoc_<method>/run (auto, tukey, games_howell, dunnett).
+        var r = await apiV1("/tests/posthoc_" + encodeURIComponent(method) + "/run", body);
+        if (!requestCurrent(request)) return;
+        if (!r.ok) return rows(out, [[_("Error"), (r.body && r.body.error) || "HTTP " + r.status]]);
+        var res = r.body;
+        if (method === "auto") {
+          // ran=false: the omnibus test was not significant (the reason says so).
+          setInfo(res.ran ? res.label + " · " + _("correction") + ": " + res.correction + ". " + res.reason : res.reason);
+        } else {
+          setInfo("");
+        }
+        rows(out, (res.comparisons || []).map(function (c) {
+          return [pairLabel(c), [S("p"), T(" " + c.p_apa + (c.significant ? " *" : "") + " " + (c.pstars || ""))]];
+        }));
+      } catch (e) {
+        if (requestCurrent(request)) rows(out, [[_("Error"), _("Could not reach the Statistics service.")]]);
+      }
+    }
+
+    // A data or option change clears the comparisons (app.js); the method
+    // line describing them goes with them.
+    document.addEventListener("stats:analysis-change", function () {
+      setInfo(_("Runs after a test of three or more groups (ANOVA, Kruskal–Wallis, Friedman)."));
+    });
+
+    // After every test result: run the post-hoc that fits it (automatic mode).
+    document.addEventListener("stats:test-result", function () {
+      if ($("statsPhMethod").value === "auto") posthoc();
+    });
+
+    return { correct: correct, posthoc: posthoc };
+  };
+})();
