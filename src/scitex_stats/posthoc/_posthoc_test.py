@@ -170,7 +170,7 @@ def _games_howell(group_arrays, names):
                 (v1 / n1) ** 2 / (n1 - 1) + (v2 / n2) ** 2 / (n2 - 1)
             )
 
-            p = 2 * (1 - scipy_stats.t.cdf(abs(t_stat), df))
+            p = 2 * scipy_stats.t.sf(abs(t_stat), df)
             p_adj = min(p * n_comparisons, 1.0)
 
             comparisons.append(
@@ -214,7 +214,7 @@ def _dunn(group_arrays, names):
 
             se = np.sqrt(n_total * (n_total + 1) / 12 * (1 / n_i + 1 / n_j))
             z = (r_i - r_j) / se
-            p = 2 * (1 - scipy_stats.norm.cdf(abs(z)))
+            p = 2 * scipy_stats.norm.sf(abs(z))
             p_adj = min(p * n_comparisons, 1.0)
 
             comparisons.append(

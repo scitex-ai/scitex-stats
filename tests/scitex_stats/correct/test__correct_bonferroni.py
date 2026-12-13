@@ -1037,3 +1037,22 @@ if __name__ == "__main__":
 # --------------------------------------------------------------------------------
 # End of Source Code from: /home/ywatanabe/proj/scitex-code/src/scitex/stats/correct/_correct_bonferroni.py
 # --------------------------------------------------------------------------------
+
+
+RAW_PVALUES = [5.2e-11, 1e-20, 3e-8, 0.04]
+
+
+def _adjusted(out):
+    if isinstance(out, dict):
+        out = [out]
+    return list(pd.DataFrame(out)["pvalue_adjusted"])
+
+
+class TestBonferroniFullPrecision:
+    def test_small_pvalues_equal_formula_exactly(self):
+        # Arrange
+        results = [{"pvalue": p} for p in RAW_PVALUES]
+        # Act
+        adjusted = _adjusted(correct_bonferroni(results, verbose=False))
+        # Assert
+        assert adjusted == [min(p * len(RAW_PVALUES), 1.0) for p in RAW_PVALUES]

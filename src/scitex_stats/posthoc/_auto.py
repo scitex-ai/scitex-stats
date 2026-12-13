@@ -364,7 +364,7 @@ def _omnibus(test: str, groups: List[np.ndarray]) -> Dict[str, Any]:
 
         from scitex_stats.tests import test_anova_rm
 
-        res = test_anova_rm(pd.DataFrame(np.column_stack(groups)), decimals=12)
+        res = test_anova_rm(pd.DataFrame(np.column_stack(groups)))
         stat, p = res["statistic"], res["pvalue"]
     return {"test": test, "name": names[test], "statistic": float(stat), "pvalue": float(p)}
 

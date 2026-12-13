@@ -264,9 +264,9 @@ def posthoc_dunnett(
 
         # p-value (conservative approximation)
         if alternative == "two-sided":
-            pvalue = 2 * (1 - stats.t.cdf(abs(t_stat), df_error))
+            pvalue = 2 * stats.t.sf(abs(t_stat), df_error)
         elif alternative == "greater":
-            pvalue = 1 - stats.t.cdf(t_stat, df_error)
+            pvalue = stats.t.sf(t_stat, df_error)
         else:  # less
             pvalue = stats.t.cdf(t_stat, df_error)
 
@@ -299,20 +299,20 @@ def posthoc_dunnett(
                 "control": control_name,
                 "n_treatment": n_t,
                 "n_control": n_control,
-                "mean_treatment": round(float(mean_t), 3),
-                "mean_control": round(float(mean_control), 3),
-                "mean_diff": round(float(mean_diff), 3),
-                "std_error": round(float(se), 3),
-                "t_statistic": round(float(t_stat), 3),
-                "d_critical": round(float(d_crit), 3),
-                "pvalue": round(float(pvalue), 4),
+                "mean_treatment": float(mean_t),
+                "mean_control": float(mean_control),
+                "mean_diff": float(mean_diff),
+                "std_error": float(se),
+                "t_statistic": float(t_stat),
+                "d_critical": float(d_crit),
+                "pvalue": float(pvalue),
                 "significant": bool(significant),
                 "pstars": p2stars(pvalue),
                 "ci_lower": (
-                    round(float(ci_lower), 3) if not np.isinf(ci_lower) else "-inf"
+                    float(ci_lower) if not np.isinf(ci_lower) else "-inf"
                 ),
                 "ci_upper": (
-                    round(float(ci_upper), 3) if not np.isinf(ci_upper) else "inf"
+                    float(ci_upper) if not np.isinf(ci_upper) else "inf"
                 ),
                 "alpha": alpha,
                 "alternative": alternative,

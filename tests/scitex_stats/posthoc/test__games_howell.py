@@ -1107,3 +1107,26 @@ if __name__ == "__main__":
 # --------------------------------------------------------------------------------
 # End of Source Code from: /home/ywatanabe/proj/scitex-code/src/scitex/stats/posthoc/_games_howell.py
 # --------------------------------------------------------------------------------
+
+
+def _separated_groups():
+    rng = np.random.default_rng(0)
+    return [rng.normal(loc, 1.0, 30) for loc in (0.0, 10.0, 20.0)]
+
+
+class TestGamesHowellFullPrecision:
+    def test_pvalues_are_nonzero_for_separated_groups(self):
+        # Arrange
+        groups = _separated_groups()
+        # Act
+        out = posthoc_games_howell(groups, return_as="dataframe")
+        # Assert
+        assert (out["pvalue"] > 0.0).all()
+
+    def test_means_are_unrounded(self):
+        # Arrange
+        groups = _separated_groups()
+        # Act
+        out = posthoc_games_howell(groups, return_as="dataframe")
+        # Assert
+        assert out.loc[0, "mean_i"] == float(np.mean(groups[0]))

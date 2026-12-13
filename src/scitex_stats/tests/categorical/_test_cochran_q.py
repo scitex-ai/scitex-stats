@@ -168,7 +168,8 @@ def test_cochran_q(  # noqa: C901
     return_as : {'dict', 'dataframe'}, default 'dict'
         Output format
     decimals : int, default 3
-        Number of decimal places for rounding
+        Accepted for compatibility; returned values keep full precision
+        (round only when formatting for display).
 
     Returns
     -------
@@ -331,7 +332,7 @@ def test_cochran_q(  # noqa: C901
     Q, df = cochran_q_statistic(data_array)
 
     # p-value from chi-square distribution
-    pvalue = 1 - stats.chi2.cdf(Q, df)
+    pvalue = stats.chi2.sf(Q, df)
 
     # Compute proportions and counts
     n_successes = data_array.sum(axis=0)
@@ -344,17 +345,17 @@ def test_cochran_q(  # noqa: C901
     # Build result dictionary
     result = {
         "test": "Cochran's Q test",
-        "statistic": round(float(Q), decimals),
-        "pvalue": round(float(pvalue), decimals + 1),
+        "statistic": float(Q),
+        "pvalue": float(pvalue),
         "df": int(df),
-        "effect_size": round(float(W), decimals),
+        "effect_size": float(W),
         "effect_size_metric": "kendall_w_binary",
         "effect_size_interpretation": W_interpretation,
         "n_subjects": int(n_subjects),
         "n_conditions": int(n_conditions),
         "condition_names": condition_names,
         "n_successes": [int(n) for n in n_successes],
-        "proportions": [round(float(p), decimals) for p in proportions],
+        "proportions": [float(p) for p in proportions],
         "alpha": alpha,
         "significant": pvalue < alpha,
         "stars": p2stars(pvalue),

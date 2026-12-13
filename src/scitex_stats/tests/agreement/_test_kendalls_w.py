@@ -198,7 +198,7 @@ def test_kendalls_w(
     W = 12.0 * S / (k ** 2 * (n ** 3 - n))
     chi2_stat = k * (n - 1) * W
     dof = n - 1
-    pvalue = float(1.0 - _chi2_dist.cdf(chi2_stat, dof))
+    pvalue = float(_chi2_dist.sf(chi2_stat, dof))
 
     interp = interpret_kendalls_w(W)
     significant = pvalue < alpha

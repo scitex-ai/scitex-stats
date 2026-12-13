@@ -238,7 +238,7 @@ def posthoc_tukey(
             # Using conservative approximation
             # Exact p-value requires studentized range distribution
             t_equiv = q_stat / np.sqrt(2)
-            pvalue = 2 * (1 - stats.t.cdf(t_equiv, df_error))
+            pvalue = 2 * stats.t.sf(t_equiv, df_error)
 
             # Determine significance
             significant = q_stat > q_crit
@@ -254,17 +254,17 @@ def posthoc_tukey(
                     "group_j": group_names[j],
                     "n_i": n_i,
                     "n_j": n_j,
-                    "mean_i": round(float(mean_i), 3),
-                    "mean_j": round(float(mean_j), 3),
-                    "mean_diff": round(float(mean_diff), 3),
-                    "std_error": round(float(se), 3),
-                    "q_statistic": round(float(q_stat), 3),
-                    "q_critical": round(float(q_crit), 3),
-                    "pvalue": round(float(pvalue), 4),
+                    "mean_i": float(mean_i),
+                    "mean_j": float(mean_j),
+                    "mean_diff": float(mean_diff),
+                    "std_error": float(se),
+                    "q_statistic": float(q_stat),
+                    "q_critical": float(q_crit),
+                    "pvalue": float(pvalue),
                     "significant": bool(significant),
                     "pstars": p2stars(pvalue),
-                    "ci_lower": round(float(ci_lower), 3),
-                    "ci_upper": round(float(ci_upper), 3),
+                    "ci_lower": float(ci_lower),
+                    "ci_upper": float(ci_upper),
                     "alpha": alpha,
                 }
             )

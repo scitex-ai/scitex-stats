@@ -1109,3 +1109,34 @@ if __name__ == "__main__":
 # --------------------------------------------------------------------------------
 # End of Source Code from: /home/ywatanabe/proj/scitex-code/src/scitex/stats/correct/_correct_fdr.py
 # --------------------------------------------------------------------------------
+
+
+RAW_PVALUES = [5.2e-11, 1e-20, 3e-8, 0.04]
+
+
+def _adjusted(out):
+    if isinstance(out, dict):
+        out = [out]
+    return list(pd.DataFrame(out)["pvalue_adjusted"])
+
+
+def _bh_reference(pvalues):
+    m = len(pvalues)
+    order = np.argsort(pvalues)
+    adjusted = [0.0] * m
+    running = 1.0
+    for rank in range(m, 0, -1):
+        idx = order[rank - 1]
+        running = min(running, pvalues[idx] * m / rank, 1.0)
+        adjusted[idx] = running
+    return adjusted
+
+
+class TestFdrFullPrecision:
+    def test_small_pvalues_equal_bh_formula(self):
+        # Arrange
+        results = [{"pvalue": p} for p in RAW_PVALUES]
+        # Act
+        adjusted = _adjusted(correct_fdr(results, method="bh", verbose=False))
+        # Assert
+        assert adjusted == pytest.approx(_bh_reference(RAW_PVALUES), rel=1e-15, abs=0)

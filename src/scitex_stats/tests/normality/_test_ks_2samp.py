@@ -79,7 +79,8 @@ def test_ks_2samp(
     return_as : {'dict', 'dataframe'}, default 'dict'
         Output format
     decimals : int, default 3
-        Number of decimal places for rounding
+        Accepted for compatibility; returned values keep full precision
+        (round only when formatting for display).
 
     Returns
     -------

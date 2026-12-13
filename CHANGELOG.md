@@ -7,6 +7,32 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.2.1] — 2026-12-13
+
+Returned p-values and statistics keep full floating-point precision.
+Rounding happens only in the formatters (`apa`, `formatted`, `stat_str`).
+
+- Fixed: `correct_holm` stored `round(p_adj, 6)`, so a corrected p-value of
+  1.56e-10 came back as `0.0`; `alpha_adjusted` was rounded the same way.
+  Both now equal the Holm formula exactly.
+- Fixed: `correct_sidak` computed `1 - (1 - p)**m`, which is exactly `0.0`
+  for p below about 1e-16; it now uses `-expm1(m * log1p(-p))`.
+- Fixed: result values were rounded in `posthoc_tukey`, `posthoc_games_howell`
+  and `posthoc_dunnett` (p-values to 4 decimals; means, differences, SEs,
+  statistics, df, CIs to 2–3), and in `test_anova_rm`, `test_anova_2way`,
+  `test_mcnemar`, `test_cochran_q` (statistic, p-value, df, effect size,
+  sphericity, proportions), `test_friedman` (Kendall's W, mean ranks),
+  `test_chi2` (`expected_min`), `test_pearson` (`r_squared`),
+  `test_spearman` (`rho_squared`) and `test_kendall` (`tau_squared`).
+  `decimals=` is still accepted and no longer changes returned numbers.
+- Fixed: upper-tail p-values computed as `1 - cdf(x)` (exactly `0.0` below
+  about 1e-16) now use the survival function `sf(x)` in the three post-hoc
+  tests, `posthoc_test`, `test_anova_rm` (and Mauchly's sphericity test),
+  `test_anova_2way`, `test_mcnemar`, `test_cochran_q`, `test_icc` and
+  `test_kendalls_w`.
+- `run_posthoc` and `run_all` no longer pass `decimals=12` to
+  `test_anova_rm` to work around the rounding.
+
 - README matches the 1.2.0 API: APA strings are in `result["apa"]`
   (`plain`, `html`, `latex`, `segments`); `result["formatted"]` is the
   compact one-line summary. Counts are stated exactly: 25 `test_*`

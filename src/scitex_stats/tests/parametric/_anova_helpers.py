@@ -68,7 +68,7 @@ def mauchly_sphericity(data: np.ndarray) -> Tuple[float, float, float]:
     # Chi-square approximation
     df = k * (k - 1) / 2 - 1
     chi2 = -(n - 1 - (2 * k**2 - 3 * k + 3) / (6 * (k - 1))) * np.log(W)
-    pvalue = 1 - stats.chi2.cdf(chi2, df)
+    pvalue = stats.chi2.sf(chi2, df)
 
     return float(W), float(chi2), float(pvalue)
 

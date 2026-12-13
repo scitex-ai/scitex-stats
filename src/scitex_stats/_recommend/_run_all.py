@@ -30,7 +30,7 @@ def _run_one(test_id: str, groups: List[np.ndarray], table: Optional[np.ndarray]
 
         from scitex_stats.tests import test_anova_rm
 
-        return test_anova_rm(pd.DataFrame(np.column_stack(groups)), decimals=12)
+        return test_anova_rm(pd.DataFrame(np.column_stack(groups)))
     if test_id in ("chi2", "fisher"):
         return run_test(test_id, groups=table.tolist())
     if test_id in ("anova", "kruskal", "friedman"):

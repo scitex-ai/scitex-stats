@@ -115,7 +115,8 @@ def test_kendall(  # noqa: C901
     return_as : {'dict', 'dataframe'}, default 'dict'
         Output format
     decimals : int, default 3
-        Number of decimal places for rounding
+        Accepted for compatibility; returned values keep full precision
+        (round only when formatting for display).
     verbose : bool, default False
         If True, print test results to logger
 
@@ -302,7 +303,7 @@ def test_kendall(  # noqa: C901
         "statistic": float(tau),
         "stat_symbol": f"τ_{variant}",
         "pvalue": float(pvalue),
-        "tau_squared": round(float(tau_squared), decimals),
+        "tau_squared": float(tau_squared),
         "effect_size": float(tau),
         "effect_size_metric": f"Kendall's tau-{variant}",
         "effect_size_interpretation": tau_interpretation,
