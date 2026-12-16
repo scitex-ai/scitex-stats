@@ -121,7 +121,7 @@ See [21_effect-sizes.md](21_effect-sizes.md) for interpretation thresholds.
 ## Helpers
 
 ```python
-sst.p_to_stars(0.003)        # → "**"
+sst.p_to_stars(0.003)        # → "**"  (strict "<": 0.05 → "ns", 0.01 → "*", 0.001 → "**")
 sst.format_results(result)   # publication-style string
 sst.correct_pvalues(pvals, method="fdr_bh")
 sst.posthoc(*groups, method="tukey")

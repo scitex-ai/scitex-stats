@@ -26,6 +26,28 @@ reader now goes through one formatter.
   `p = 1.88 × 10⁻¹²²` instead of `1.880e-122`.
 - Added: a test that fails on any new f-string formatting a p-value with a
   fixed precision outside the formatter.
+- Changed (behaviour): significance stars use a strict "less than", the
+  same rule as "p < .05 is significant": p < .001 `***`, p < .01 `**`,
+  p < .05 `*`, otherwise `ns`. A p-value exactly on a threshold now falls
+  in the weaker band: `p2stars(0.05)` is `ns` (was `*`), `p2stars(0.01)` is
+  `*` (was `**`), `p2stars(0.001)` is `**` (was `***`). This affects the
+  `stars` / `pstars` of every test, post-hoc and correction result.
+- Changed: `p2stars` (`_utils/_formatters.py`) is the one star
+  implementation. `StatStyle.p_to_stars`, `create_stat_result`, the MCP
+  `p_to_stars` tool, plot brackets, `load_stats` bundles and the HTML report
+  bands call it instead of their own threshold code. A test fails if another
+  star implementation appears.
+- Changed (behaviour): every `significant` / `rejected` flag is `p < alpha`.
+  `correct_holm`, `correct_fdr` (BH/BY step-up), `correct_pvalues` and
+  `test_shapiro` used `p <= alpha`; a p-value exactly equal to alpha is no
+  longer rejected.
+- Fixed: `correct_bonferroni` compared the adjusted p-value with the
+  adjusted alpha (`p·m < alpha/m`), applying the correction twice; it now
+  rejects when `p·m < alpha`. With p = (.001, .005, .01, .02, .05) and
+  alpha = .05 it rejects two tests, not one.
+- Docs: displayed p-values keep the APA default without a leading zero
+  (`p = .012`, `p < .001`); `format_p(..., leading_zero=True)` gives
+  `0.012`. README, Sphinx and the skill state this and the star rule.
 
 ## [1.2.1] — 2026-12-13
 

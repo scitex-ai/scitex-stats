@@ -159,15 +159,20 @@ class StatStyle:
         Returns
         -------
         str
-            Stars string ("***", "**", "*", or "ns").
+            Stars string ("***", "**", "*", or "ns"). A p-value exactly
+            on a threshold falls in the weaker band (strict "<").
         """
+        from scitex_stats._utils._formatters import p2stars
+
         if p_value is None:
             return "ns"
 
-        for threshold, stars in self.alpha_thresholds:
-            if p_value < threshold:
-                return stars
-        return "ns"
+        ordered = sorted(self.alpha_thresholds)
+        return p2stars(
+            p_value,
+            thresholds=tuple(t for t, _ in ordered),
+            symbols=tuple(s for _, s in ordered) + ("ns",),
+        )
 
 
 # EOF

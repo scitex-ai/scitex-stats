@@ -185,8 +185,10 @@ def correct_bonferroni(
 
     df["alpha_adjusted"] = alpha_values / m
 
-    # Update rejection decisions based on adjusted values
-    df["rejected"] = df["pvalue_adjusted"] < df["alpha_adjusted"]
+    # Reject when the adjusted p is below the nominal alpha (equivalently,
+    # the raw p below alpha / m). Comparing the adjusted p with the adjusted
+    # alpha would apply the correction twice.
+    df["rejected"] = df["pvalue_adjusted"] < alpha_values
 
     # Update significance stars based on adjusted p-values
     df["pstars"] = df["pvalue_adjusted"].apply(p2stars)

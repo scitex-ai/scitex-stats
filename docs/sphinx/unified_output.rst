@@ -166,3 +166,15 @@ Working with Results
 
    # Convert to significance stars
    stars = ss.p_to_stars(0.003)  # "**"
+
+Significance stars use a strict "less than", the same rule as
+"p < .05 is significant": p < .001 gives ``***``, p < .01 gives ``**``,
+p < .05 gives ``*``, otherwise ``ns``. A p-value exactly on a threshold
+falls in the weaker band: ``p_to_stars(0.05) == "ns"``,
+``p_to_stars(0.01) == "*"``, ``p_to_stars(0.001) == "**"``. The
+``significant`` flag is ``p < alpha`` on the same rule.
+
+Displayed p-values follow APA 7: three decimals without a leading zero
+(``p = .012``, ``p < .001``). For journals that want ``0.012``, the
+formatter ``scitex_stats._utils._apa.format_p`` (and ``format_p_text``)
+takes ``leading_zero=True``. The stored ``pvalue`` is never rounded.

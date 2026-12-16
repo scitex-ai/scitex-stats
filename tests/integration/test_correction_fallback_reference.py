@@ -33,8 +33,12 @@ def test_fallback_values_match_reference(method, pvalues):
 @pytest.mark.parametrize("pvalues", INPUTS)
 def test_fallback_decisions_match_reference(method, pvalues):
     # Arrange
+    # statsmodels rejects at p_adj <= alpha; scitex-stats uses the strict
+    # "p < alpha" rule everywhere, so the reference decision is taken on the
+    # reference adjusted p-values with "<".
     reference_method = "fdr_bh" if method == "unknown" else method
-    reject, _, _, _ = multipletests(pvalues, alpha=0.05, method=reference_method)
+    _, corrected, _, _ = multipletests(pvalues, alpha=0.05, method=reference_method)
+    reject = corrected < 0.05
 
     # Act
     result = _correct_without_statsmodels(pvalues, method, 0.05)

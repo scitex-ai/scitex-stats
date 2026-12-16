@@ -158,9 +158,11 @@ def _bracket(i: int, j: int, p: Any, stars: str, show_stars: bool, source: str) 
 
 
 def _stars(p: Any) -> str:
+    from scitex_stats._utils._formatters import p2stars
+
     if not isinstance(p, (int, float)) or not math.isfinite(p):
         return ""
-    return "***" if p < 0.001 else "**" if p < 0.01 else "*" if p < 0.05 else "n.s."
+    return p2stars(p, symbols=("***", "**", "*", "n.s."))
 
 
 def _groups_block(names: List[str], groups: List[List[float]], seed: int, width: float) -> List[Dict[str, Any]]:
