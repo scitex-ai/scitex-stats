@@ -6,15 +6,16 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Quick Start &mdash; SciTeX Stats v0.2.24</title>
+  <title>Quick Start &mdash; SciTeX Stats v1.2.1</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="_static/sphinx_autodoc_typehints.css?v=057ac668" />
 
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=dc91f075"></script>
+      <script src="_static/documentation_options.js?v=ca842793"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -108,8 +109,23 @@
 <li class="toctree-l2"><a class="reference internal" href="api/index.html#dependencies">Dependencies</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/index.html#scitex_stats.run_test"><code class="docutils literal notranslate"><span class="pre">run_test()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/index.html#scitex_stats.available_tests"><code class="docutils literal notranslate"><span class="pre">available_tests()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/index.html#scitex_stats.full_report"><code class="docutils literal notranslate"><span class="pre">full_report()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/index.html#scitex_stats.report"><code class="docutils literal notranslate"><span class="pre">report()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/index.html#scitex_stats.build_report"><code class="docutils literal notranslate"><span class="pre">build_report()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/index.html#scitex_stats.run_posthoc"><code class="docutils literal notranslate"><span class="pre">run_posthoc()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/index.html#scitex_stats.select_posthoc"><code class="docutils literal notranslate"><span class="pre">select_posthoc()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/index.html#scitex_stats.describe"><code class="docutils literal notranslate"><span class="pre">describe()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/index.html#scitex_stats.bootstrap_ci"><code class="docutils literal notranslate"><span class="pre">bootstrap_ci()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/index.html#scitex_stats.to_json_safe"><code class="docutils literal notranslate"><span class="pre">to_json_safe()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/index.html#scitex_stats.apa_render"><code class="docutils literal notranslate"><span class="pre">apa_render()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/index.html#scitex_stats.validate_apa"><code class="docutils literal notranslate"><span class="pre">validate_apa()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/index.html#scitex_stats.verify"><code class="docutils literal notranslate"><span class="pre">verify()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/index.html#scitex_stats.correct_pvalues"><code class="docutils literal notranslate"><span class="pre">correct_pvalues()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/index.html#scitex_stats.effect_size"><code class="docutils literal notranslate"><span class="pre">effect_size()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/index.html#scitex_stats.format_results"><code class="docutils literal notranslate"><span class="pre">format_results()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/index.html#scitex_stats.normality_test"><code class="docutils literal notranslate"><span class="pre">normality_test()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/index.html#scitex_stats.posthoc_test"><code class="docutils literal notranslate"><span class="pre">posthoc_test()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/index.html#scitex_stats.power_analysis"><code class="docutils literal notranslate"><span class="pre">power_analysis()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/index.html#scitex_stats.Stats"><code class="docutils literal notranslate"><span class="pre">Stats</span></code></a><ul>
 <li class="toctree-l3"><a class="reference internal" href="api/index.html#scitex_stats.Stats.analyses"><code class="docutils literal notranslate"><span class="pre">Stats.analyses</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/index.html#scitex_stats.Stats.software"><code class="docutils literal notranslate"><span class="pre">Stats.software</span></code></a></li>
@@ -128,6 +144,8 @@
 <li class="toctree-l2"><a class="reference internal" href="api/index.html#scitex_stats.to_figrecipe"><code class="docutils literal notranslate"><span class="pre">to_figrecipe()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/index.html#scitex_stats.annotate"><code class="docutils literal notranslate"><span class="pre">annotate()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/index.html#scitex_stats.load_and_annotate"><code class="docutils literal notranslate"><span class="pre">load_and_annotate()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/index.html#scitex_stats.plot"><code class="docutils literal notranslate"><span class="pre">plot()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/index.html#scitex_stats.plot_spec"><code class="docutils literal notranslate"><span class="pre">plot_spec()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/index.html#scitex_stats.StatContext"><code class="docutils literal notranslate"><span class="pre">StatContext</span></code></a><ul>
 <li class="toctree-l3"><a class="reference internal" href="api/index.html#scitex_stats.StatContext.n_groups"><code class="docutils literal notranslate"><span class="pre">StatContext.n_groups</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/index.html#scitex_stats.StatContext.sample_sizes"><code class="docutils literal notranslate"><span class="pre">StatContext.sample_sizes</span></code></a></li>
@@ -194,6 +212,9 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="api/index.html#scitex_stats.recommend_tests"><code class="docutils literal notranslate"><span class="pre">recommend_tests()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/index.html#scitex_stats.check_applicable"><code class="docutils literal notranslate"><span class="pre">check_applicable()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/index.html#scitex_stats.check_applicability"><code class="docutils literal notranslate"><span class="pre">check_applicability()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/index.html#scitex_stats.recommend_test"><code class="docutils literal notranslate"><span class="pre">recommend_test()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/index.html#scitex_stats.run_all_applicable"><code class="docutils literal notranslate"><span class="pre">run_all_applicable()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/index.html#scitex_stats.get_stat_style"><code class="docutils literal notranslate"><span class="pre">get_stat_style()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/index.html#scitex_stats.p_to_stars"><code class="docutils literal notranslate"><span class="pre">p_to_stars()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/index.html#scitex_stats.test_ttest_ind"><code class="docutils literal notranslate"><span class="pre">test_ttest_ind()</span></code></a></li>
@@ -250,7 +271,7 @@
       <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
       <li class="breadcrumb-item active">Quick Start</li>
       <li class="wy-breadcrumbs-aside">
-              <a href="https://github.com/ywatanabe1989/scitex-stats/blob/main/docs/sphinx/quickstart.rst" class="fa fa-github"> Edit on GitHub</a>
+              <a href="https://github.com/scitex-ai/scitex-stats/blob/main/docs/sphinx/quickstart.rst" class="fa fa-github"> Edit on GitHub</a>
       </li>
   </ul>
   <hr/>
@@ -273,21 +294,21 @@
 <span class="c1"># Step 1: Get test recommendation</span>
 <span class="n">ctx</span> <span class="o">=</span> <span class="n">ss</span><span class="o">.</span><span class="n">StatContext</span><span class="p">(</span>
     <span class="n">n_groups</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">sample_sizes</span><span class="o">=</span><span class="p">[</span><span class="mi">30</span><span class="p">,</span> <span class="mi">30</span><span class="p">],</span>
-    <span class="n">outcome_type</span><span class="o">=</span><span class="s2">&quot;continuous&quot;</span><span class="p">,</span> <span class="n">design</span><span class="o">=</span><span class="s2">&quot;between&quot;</span><span class="p">,</span> <span class="n">paired</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+    <span class="n">outcome_type</span><span class="o">=</span><span class="s2">"continuous"</span><span class="p">,</span> <span class="n">design</span><span class="o">=</span><span class="s2">"between"</span><span class="p">,</span> <span class="n">paired</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
 <span class="p">)</span>
 <span class="n">recs</span> <span class="o">=</span> <span class="n">ss</span><span class="o">.</span><span class="n">recommend_tests</span><span class="p">(</span><span class="n">ctx</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">recs</span><span class="p">)</span>  <span class="c1"># [&#39;brunner_munzel&#39;, &#39;ttest_ind&#39;, &#39;mannwhitneyu&#39;]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">recs</span><span class="p">)</span>  <span class="c1"># ['brunner_munzel', 'ttest_ind', 'mannwhitneyu']</span>
 
 <span class="c1"># Step 2: Run a test</span>
-<span class="n">result</span> <span class="o">=</span> <span class="n">ss</span><span class="o">.</span><span class="n">run_test</span><span class="p">(</span><span class="s2">&quot;ttest_ind&quot;</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">group1</span><span class="p">,</span> <span class="n">data2</span><span class="o">=</span><span class="n">group2</span><span class="p">)</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">ss</span><span class="o">.</span><span class="n">run_test</span><span class="p">(</span><span class="s2">"ttest_ind"</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">group1</span><span class="p">,</span> <span class="n">data2</span><span class="o">=</span><span class="n">group2</span><span class="p">)</span>
 
 <span class="c1"># Step 3: APA-formatted output</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="s2">&quot;formatted&quot;</span><span class="p">])</span>
-<span class="c1"># t = -2.923, p = 0.0049, Cohen&#39;s d = -0.755, **</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="s2">"formatted"</span><span class="p">])</span>
+<span class="c1"># t = -2.923, p = .005, Cohen's d = -0.755, **</span>
 
 <span class="c1"># Access individual fields</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;H0: </span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">&#39;H0&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>           <span class="c1"># μ(x) = μ(y)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Effect: </span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">&#39;effect_size_interpretation&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>  <span class="c1"># medium</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"H0: </span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">'H0'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>           <span class="c1"># μ(x) = μ(y)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Effect: </span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">'effect_size_interpretation'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>  <span class="c1"># medium</span>
 </pre></div>
 </div>
 </section>

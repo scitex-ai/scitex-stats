@@ -5,15 +5,16 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>scitex_stats._dispatch &mdash; SciTeX Stats v0.2.24</title>
+  <title>scitex_stats._dispatch &mdash; SciTeX Stats v1.2.1</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../_static/sphinx_autodoc_typehints.css?v=057ac668" />
 
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=dc91f075"></script>
+      <script src="../../_static/documentation_options.js?v=ca842793"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -105,8 +106,23 @@
 <li class="toctree-l2"><a class="reference internal" href="../../api/index.html#dependencies">Dependencies</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../api/index.html#scitex_stats.run_test"><code class="docutils literal notranslate"><span class="pre">run_test()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../api/index.html#scitex_stats.available_tests"><code class="docutils literal notranslate"><span class="pre">available_tests()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/index.html#scitex_stats.full_report"><code class="docutils literal notranslate"><span class="pre">full_report()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/index.html#scitex_stats.report"><code class="docutils literal notranslate"><span class="pre">report()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/index.html#scitex_stats.build_report"><code class="docutils literal notranslate"><span class="pre">build_report()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/index.html#scitex_stats.run_posthoc"><code class="docutils literal notranslate"><span class="pre">run_posthoc()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/index.html#scitex_stats.select_posthoc"><code class="docutils literal notranslate"><span class="pre">select_posthoc()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../api/index.html#scitex_stats.describe"><code class="docutils literal notranslate"><span class="pre">describe()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/index.html#scitex_stats.bootstrap_ci"><code class="docutils literal notranslate"><span class="pre">bootstrap_ci()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../api/index.html#scitex_stats.to_json_safe"><code class="docutils literal notranslate"><span class="pre">to_json_safe()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/index.html#scitex_stats.apa_render"><code class="docutils literal notranslate"><span class="pre">apa_render()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/index.html#scitex_stats.validate_apa"><code class="docutils literal notranslate"><span class="pre">validate_apa()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/index.html#scitex_stats.verify"><code class="docutils literal notranslate"><span class="pre">verify()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/index.html#scitex_stats.correct_pvalues"><code class="docutils literal notranslate"><span class="pre">correct_pvalues()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/index.html#scitex_stats.effect_size"><code class="docutils literal notranslate"><span class="pre">effect_size()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/index.html#scitex_stats.format_results"><code class="docutils literal notranslate"><span class="pre">format_results()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/index.html#scitex_stats.normality_test"><code class="docutils literal notranslate"><span class="pre">normality_test()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/index.html#scitex_stats.posthoc_test"><code class="docutils literal notranslate"><span class="pre">posthoc_test()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/index.html#scitex_stats.power_analysis"><code class="docutils literal notranslate"><span class="pre">power_analysis()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../api/index.html#scitex_stats.Stats"><code class="docutils literal notranslate"><span class="pre">Stats</span></code></a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../api/index.html#scitex_stats.Stats.analyses"><code class="docutils literal notranslate"><span class="pre">Stats.analyses</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../api/index.html#scitex_stats.Stats.software"><code class="docutils literal notranslate"><span class="pre">Stats.software</span></code></a></li>
@@ -125,6 +141,8 @@
 <li class="toctree-l2"><a class="reference internal" href="../../api/index.html#scitex_stats.to_figrecipe"><code class="docutils literal notranslate"><span class="pre">to_figrecipe()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../api/index.html#scitex_stats.annotate"><code class="docutils literal notranslate"><span class="pre">annotate()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../api/index.html#scitex_stats.load_and_annotate"><code class="docutils literal notranslate"><span class="pre">load_and_annotate()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/index.html#scitex_stats.plot"><code class="docutils literal notranslate"><span class="pre">plot()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/index.html#scitex_stats.plot_spec"><code class="docutils literal notranslate"><span class="pre">plot_spec()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../api/index.html#scitex_stats.StatContext"><code class="docutils literal notranslate"><span class="pre">StatContext</span></code></a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../api/index.html#scitex_stats.StatContext.n_groups"><code class="docutils literal notranslate"><span class="pre">StatContext.n_groups</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../api/index.html#scitex_stats.StatContext.sample_sizes"><code class="docutils literal notranslate"><span class="pre">StatContext.sample_sizes</span></code></a></li>
@@ -191,6 +209,9 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../../api/index.html#scitex_stats.recommend_tests"><code class="docutils literal notranslate"><span class="pre">recommend_tests()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../api/index.html#scitex_stats.check_applicable"><code class="docutils literal notranslate"><span class="pre">check_applicable()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/index.html#scitex_stats.check_applicability"><code class="docutils literal notranslate"><span class="pre">check_applicability()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/index.html#scitex_stats.recommend_test"><code class="docutils literal notranslate"><span class="pre">recommend_test()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/index.html#scitex_stats.run_all_applicable"><code class="docutils literal notranslate"><span class="pre">run_all_applicable()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../api/index.html#scitex_stats.get_stat_style"><code class="docutils literal notranslate"><span class="pre">get_stat_style()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../api/index.html#scitex_stats.p_to_stars"><code class="docutils literal notranslate"><span class="pre">p_to_stars()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../api/index.html#scitex_stats.test_ttest_ind"><code class="docutils literal notranslate"><span class="pre">test_ttest_ind()</span></code></a></li>
@@ -257,14 +278,14 @@
              
   <h1>Source code for scitex_stats._dispatch</h1><div class="highlight"><pre>
 <span></span><span class="ch">#!/usr/bin/env python3</span>
-<span class="c1"># Timestamp: &quot;2026-02-17&quot;</span>
+<span class="c1"># Timestamp: "2026-02-17"</span>
 <span class="c1"># File: scitex/stats/_dispatch.py</span>
-<span class="sd">&quot;&quot;&quot;Unified statistical test dispatcher.</span>
+<span class="sd">"""Unified statistical test dispatcher.</span>
 
 <span class="sd">Provides ``run_test()`` — a single entry-point that routes a test name</span>
 <span class="sd">to the corresponding ``stx.stats.test_*()`` function, normalises the</span>
 <span class="sd">result for JSON serialisation, and optionally captures a plot.</span>
-<span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
@@ -282,72 +303,77 @@
 
 <span class="c1"># Tests that accept (x, y, alternative=...)</span>
 <span class="n">_TWO_SAMPLE</span> <span class="o">=</span> <span class="p">{</span>
-    <span class="s2">&quot;ttest&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;ttest_ind&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;brunnermunzel&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;brunner_munzel&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;mannwhitneyu&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;mann_whitney&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;ks_2samp&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;pearson&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;spearman&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;kendall&quot;</span><span class="p">,</span>
+    <span class="s2">"ttest"</span><span class="p">,</span>
+    <span class="s2">"ttest_ind"</span><span class="p">,</span>
+    <span class="s2">"ttest_welch"</span><span class="p">,</span>
+    <span class="s2">"brunnermunzel"</span><span class="p">,</span>
+    <span class="s2">"brunner_munzel"</span><span class="p">,</span>
+    <span class="s2">"mannwhitneyu"</span><span class="p">,</span>
+    <span class="s2">"mann_whitney"</span><span class="p">,</span>
+    <span class="s2">"ks_2samp"</span><span class="p">,</span>
+    <span class="s2">"pearson"</span><span class="p">,</span>
+    <span class="s2">"spearman"</span><span class="p">,</span>
+    <span class="s2">"kendall"</span><span class="p">,</span>
 <span class="p">}</span>
 
-<span class="c1"># Tests that accept (x, y) without alternative</span>
-<span class="n">_PAIRED</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;ttest_rel&quot;</span><span class="p">,</span> <span class="s2">&quot;ttest_paired&quot;</span><span class="p">,</span> <span class="s2">&quot;wilcoxon&quot;</span><span class="p">}</span>
+<span class="c1"># Paired tests that accept (x, y, alternative=...)</span>
+<span class="n">_PAIRED</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"ttest_rel"</span><span class="p">,</span> <span class="s2">"ttest_paired"</span><span class="p">,</span> <span class="s2">"wilcoxon"</span><span class="p">}</span>
 
 <span class="c1"># Tests that accept (data,) only</span>
-<span class="n">_ONE_SAMPLE</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;shapiro&quot;</span><span class="p">,</span> <span class="s2">&quot;ks_1samp&quot;</span><span class="p">}</span>
+<span class="n">_ONE_SAMPLE</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"shapiro"</span><span class="p">,</span> <span class="s2">"ks_1samp"</span><span class="p">}</span>
 
 <span class="c1"># Tests that accept (data, popmean=...)</span>
-<span class="n">_ONE_SAMPLE_MEAN</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;ttest_1samp&quot;</span><span class="p">}</span>
+<span class="n">_ONE_SAMPLE_MEAN</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"ttest_1samp"</span><span class="p">}</span>
 
 <span class="c1"># Tests that accept (groups,)</span>
-<span class="n">_GROUP</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;anova&quot;</span><span class="p">,</span> <span class="s2">&quot;kruskal&quot;</span><span class="p">}</span>
+<span class="n">_GROUP</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"anova"</span><span class="p">,</span> <span class="s2">"kruskal"</span><span class="p">}</span>
 
 <span class="c1"># Tests that accept np.column_stack(groups) as first positional</span>
-<span class="n">_STACKED_GROUP</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;friedman&quot;</span><span class="p">}</span>
+<span class="n">_STACKED_GROUP</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"friedman"</span><span class="p">}</span>
 
 <span class="c1"># Contingency-table tests</span>
-<span class="n">_CONTINGENCY</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;chi2&quot;</span><span class="p">,</span> <span class="s2">&quot;fisher&quot;</span><span class="p">}</span>
+<span class="n">_CONTINGENCY</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"chi2"</span><span class="p">,</span> <span class="s2">"fisher"</span><span class="p">}</span>
+
+<span class="c1"># NaN must be excluded position-wise across all inputs for these</span>
+<span class="n">_NAN_PAIRWISE</span> <span class="o">=</span> <span class="n">_PAIRED</span> <span class="o">|</span> <span class="n">_STACKED_GROUP</span> <span class="o">|</span> <span class="p">{</span><span class="s2">"pearson"</span><span class="p">,</span> <span class="s2">"spearman"</span><span class="p">,</span> <span class="s2">"kendall"</span><span class="p">}</span>
 
 <span class="c1"># Canonical name mapping — aliases to the function name in stx.stats</span>
 <span class="n">_ALIASES</span> <span class="o">=</span> <span class="p">{</span>
-    <span class="s2">&quot;ttest&quot;</span><span class="p">:</span> <span class="s2">&quot;test_ttest_ind&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;ttest_ind&quot;</span><span class="p">:</span> <span class="s2">&quot;test_ttest_ind&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;ttest_rel&quot;</span><span class="p">:</span> <span class="s2">&quot;test_ttest_rel&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;ttest_paired&quot;</span><span class="p">:</span> <span class="s2">&quot;test_ttest_rel&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;ttest_1samp&quot;</span><span class="p">:</span> <span class="s2">&quot;test_ttest_1samp&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;anova&quot;</span><span class="p">:</span> <span class="s2">&quot;test_anova&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;brunnermunzel&quot;</span><span class="p">:</span> <span class="s2">&quot;test_brunner_munzel&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;brunner_munzel&quot;</span><span class="p">:</span> <span class="s2">&quot;test_brunner_munzel&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;mannwhitneyu&quot;</span><span class="p">:</span> <span class="s2">&quot;test_mannwhitneyu&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;mann_whitney&quot;</span><span class="p">:</span> <span class="s2">&quot;test_mannwhitneyu&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;wilcoxon&quot;</span><span class="p">:</span> <span class="s2">&quot;test_wilcoxon&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;kruskal&quot;</span><span class="p">:</span> <span class="s2">&quot;test_kruskal&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;friedman&quot;</span><span class="p">:</span> <span class="s2">&quot;test_friedman&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;chi2&quot;</span><span class="p">:</span> <span class="s2">&quot;test_chi2&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;fisher&quot;</span><span class="p">:</span> <span class="s2">&quot;test_fisher&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;shapiro&quot;</span><span class="p">:</span> <span class="s2">&quot;test_shapiro&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;ks_1samp&quot;</span><span class="p">:</span> <span class="s2">&quot;test_ks_1samp&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;ks_2samp&quot;</span><span class="p">:</span> <span class="s2">&quot;test_ks_2samp&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;pearson&quot;</span><span class="p">:</span> <span class="s2">&quot;test_pearson&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;spearman&quot;</span><span class="p">:</span> <span class="s2">&quot;test_spearman&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;kendall&quot;</span><span class="p">:</span> <span class="s2">&quot;test_kendall&quot;</span><span class="p">,</span>
+    <span class="s2">"ttest"</span><span class="p">:</span> <span class="s2">"test_ttest_ind"</span><span class="p">,</span>
+    <span class="s2">"ttest_ind"</span><span class="p">:</span> <span class="s2">"test_ttest_ind"</span><span class="p">,</span>
+    <span class="s2">"ttest_welch"</span><span class="p">:</span> <span class="s2">"test_ttest_ind"</span><span class="p">,</span>
+    <span class="s2">"ttest_rel"</span><span class="p">:</span> <span class="s2">"test_ttest_rel"</span><span class="p">,</span>
+    <span class="s2">"ttest_paired"</span><span class="p">:</span> <span class="s2">"test_ttest_rel"</span><span class="p">,</span>
+    <span class="s2">"ttest_1samp"</span><span class="p">:</span> <span class="s2">"test_ttest_1samp"</span><span class="p">,</span>
+    <span class="s2">"anova"</span><span class="p">:</span> <span class="s2">"test_anova"</span><span class="p">,</span>
+    <span class="s2">"brunnermunzel"</span><span class="p">:</span> <span class="s2">"test_brunner_munzel"</span><span class="p">,</span>
+    <span class="s2">"brunner_munzel"</span><span class="p">:</span> <span class="s2">"test_brunner_munzel"</span><span class="p">,</span>
+    <span class="s2">"mannwhitneyu"</span><span class="p">:</span> <span class="s2">"test_mannwhitneyu"</span><span class="p">,</span>
+    <span class="s2">"mann_whitney"</span><span class="p">:</span> <span class="s2">"test_mannwhitneyu"</span><span class="p">,</span>
+    <span class="s2">"wilcoxon"</span><span class="p">:</span> <span class="s2">"test_wilcoxon"</span><span class="p">,</span>
+    <span class="s2">"kruskal"</span><span class="p">:</span> <span class="s2">"test_kruskal"</span><span class="p">,</span>
+    <span class="s2">"friedman"</span><span class="p">:</span> <span class="s2">"test_friedman"</span><span class="p">,</span>
+    <span class="s2">"chi2"</span><span class="p">:</span> <span class="s2">"test_chi2"</span><span class="p">,</span>
+    <span class="s2">"fisher"</span><span class="p">:</span> <span class="s2">"test_fisher"</span><span class="p">,</span>
+    <span class="s2">"shapiro"</span><span class="p">:</span> <span class="s2">"test_shapiro"</span><span class="p">,</span>
+    <span class="s2">"ks_1samp"</span><span class="p">:</span> <span class="s2">"test_ks_1samp"</span><span class="p">,</span>
+    <span class="s2">"ks_2samp"</span><span class="p">:</span> <span class="s2">"test_ks_2samp"</span><span class="p">,</span>
+    <span class="s2">"pearson"</span><span class="p">:</span> <span class="s2">"test_pearson"</span><span class="p">,</span>
+    <span class="s2">"spearman"</span><span class="p">:</span> <span class="s2">"test_spearman"</span><span class="p">,</span>
+    <span class="s2">"kendall"</span><span class="p">:</span> <span class="s2">"test_kendall"</span><span class="p">,</span>
 <span class="p">}</span>
 
 
 <div class="viewcode-block" id="available_tests">
 <a class="viewcode-back" href="../../api/index.html#scitex_stats.available_tests">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">available_tests</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Return sorted list of canonical test names accepted by ``run_test``.</span>
+<span class="w">    </span><span class="sd">"""Return sorted list of canonical test names accepted by ``run_test``.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    list of str</span>
 <span class="sd">        Accepted test name strings (including aliases).</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
     <span class="k">return</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">_ALIASES</span><span class="o">.</span><span class="n">keys</span><span class="p">())</span></div>
 
 
@@ -359,19 +385,23 @@
     <span class="n">data</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Union</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="nb">list</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">data2</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Union</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="nb">list</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">groups</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">List</span><span class="p">[</span><span class="n">Union</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="nb">list</span><span class="p">]]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-    <span class="n">alternative</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">&quot;two-sided&quot;</span><span class="p">,</span> <span class="s2">&quot;greater&quot;</span><span class="p">,</span> <span class="s2">&quot;less&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="s2">&quot;two-sided&quot;</span><span class="p">,</span>
+    <span class="n">alternative</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"two-sided"</span><span class="p">,</span> <span class="s2">"greater"</span><span class="p">,</span> <span class="s2">"less"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"two-sided"</span><span class="p">,</span>
     <span class="n">plot</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
     <span class="n">popmean</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
-    <span class="n">return_as</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;dict&quot;</span><span class="p">,</span>
+    <span class="n">return_as</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"dict"</span><span class="p">,</span>
     <span class="n">json_safe</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+    <span class="n">group_names</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">nan_policy</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"omit"</span><span class="p">,</span> <span class="s2">"raise"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"omit"</span><span class="p">,</span>
+    <span class="n">plot_spec</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+    <span class="n">embed_inputs</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
     <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Run a statistical test by name and return a normalised result dict.</span>
+<span class="w">    </span><span class="sd">"""Run a statistical test by name and return a normalised result dict.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    test_name : str</span>
-<span class="sd">        Name of the test (e.g. ``&quot;ttest_ind&quot;``, ``&quot;anova&quot;``).</span>
+<span class="sd">        Name of the test (e.g. ``"ttest_ind"``, ``"anova"``).</span>
 <span class="sd">        See :func:`available_tests` for the full list including aliases.</span>
 <span class="sd">    data : array-like, optional</span>
 <span class="sd">        Primary data array.</span>
@@ -379,16 +409,31 @@
 <span class="sd">        Second data array (for two-sample / paired tests).</span>
 <span class="sd">    groups : list of array-like, optional</span>
 <span class="sd">        List of group arrays (for ANOVA, Kruskal, etc.).</span>
-<span class="sd">    alternative : str, default ``&quot;two-sided&quot;``</span>
+<span class="sd">    alternative : str, default ``"two-sided"``</span>
 <span class="sd">        Alternative hypothesis for applicable tests.</span>
 <span class="sd">    plot : bool, default ``False``</span>
 <span class="sd">        Whether to generate a plot.</span>
 <span class="sd">    popmean : float, default ``0``</span>
 <span class="sd">        Population mean for one-sample t-test.</span>
-<span class="sd">    return_as : str, default ``&quot;dict&quot;``</span>
+<span class="sd">    return_as : str, default ``"dict"``</span>
 <span class="sd">        Passed through to the underlying test function.</span>
 <span class="sd">    json_safe : bool, default ``True``</span>
 <span class="sd">        If True, apply :func:`to_json_safe` to the result.</span>
+<span class="sd">    group_names : list of str, optional</span>
+<span class="sd">        Labels for the per-group descriptives (default: the test's variable</span>
+<span class="sd">        names, else "Group 1", "Group 2", ...).</span>
+<span class="sd">    nan_policy : {"omit", "raise"}, default ``"omit"``</span>
+<span class="sd">        ``"omit"`` excludes NaN (pairwise for paired / correlation / Friedman</span>
+<span class="sd">        designs) and reports every exclusion in ``result["input_integrity"]``;</span>
+<span class="sd">        ``"raise"`` rejects NaN. Infinite, non-numeric and empty inputs always</span>
+<span class="sd">        raise :class:`~scitex_stats._provenance.InputIntegrityError`.</span>
+<span class="sd">    plot_spec : bool, default ``False``</span>
+<span class="sd">        Attach ``result["plot_spec"]``, the neutral plot spec (see</span>
+<span class="sd">        :func:`scitex_stats.plot_spec`), including the raw data.</span>
+<span class="sd">    embed_inputs : bool, default ``True``</span>
+<span class="sd">        Embed the input values in ``result["provenance"]`` (up to</span>
+<span class="sd">        ``EMBED_MAX_VALUES``) so :func:`scitex_stats.verify` can recompute</span>
+<span class="sd">        alone. ``False`` keeps only their hashes; pass the data to ``verify``.</span>
 <span class="sd">    **kwargs</span>
 <span class="sd">        Additional keyword arguments forwarded to the test function.</span>
 
@@ -397,31 +442,45 @@
 <span class="sd">    dict</span>
 <span class="sd">        Test result dictionary. When *json_safe* is True, all numpy</span>
 <span class="sd">        scalars are converted to Python types and a ``formatted`` key</span>
-<span class="sd">        is added.</span>
+<span class="sd">        is added. Dict results also carry ``input_integrity`` and a</span>
+<span class="sd">        ``provenance`` receipt checkable with :func:`scitex_stats.verify`.</span>
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
 <span class="sd">    ValueError</span>
 <span class="sd">        If *test_name* is not recognised.</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
     <span class="kn">import</span><span class="w"> </span><span class="nn">scitex_stats.tests</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">_tests</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">scitex_stats</span><span class="w"> </span><span class="kn">import</span> <span class="n">_provenance</span>
 
     <span class="k">if</span> <span class="n">test_name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">_ALIASES</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-            <span class="sa">f</span><span class="s2">&quot;Unknown test: </span><span class="si">{</span><span class="n">test_name</span><span class="si">}</span><span class="s2">. &quot;</span>
-            <span class="sa">f</span><span class="s2">&quot;Available: </span><span class="si">{</span><span class="s1">&#39;, &#39;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">_ALIASES</span><span class="o">.</span><span class="n">keys</span><span class="p">()))</span><span class="si">}</span><span class="s2">&quot;</span>
+            <span class="sa">f</span><span class="s2">"Unknown test: </span><span class="si">{</span><span class="n">test_name</span><span class="si">}</span><span class="s2">. "</span>
+            <span class="sa">f</span><span class="s2">"Available: </span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">_ALIASES</span><span class="o">.</span><span class="n">keys</span><span class="p">()))</span><span class="si">}</span><span class="s2">"</span>
         <span class="p">)</span>
 
     <span class="n">func_name</span> <span class="o">=</span> <span class="n">_ALIASES</span><span class="p">[</span><span class="n">test_name</span><span class="p">]</span>
     <span class="n">func</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">_tests</span><span class="p">,</span> <span class="n">func_name</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">test_name</span> <span class="o">==</span> <span class="s2">"ttest_welch"</span><span class="p">:</span>
+        <span class="n">kwargs</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">"equal_var"</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span>
+
+    <span class="n">slots</span> <span class="o">=</span> <span class="n">_provenance</span><span class="o">.</span><span class="n">input_names</span><span class="p">(</span><span class="n">groups</span><span class="p">)</span>
+    <span class="n">raw</span><span class="p">,</span> <span class="n">used</span><span class="p">,</span> <span class="n">integrity</span> <span class="o">=</span> <span class="n">_provenance</span><span class="o">.</span><span class="n">sanitize_inputs</span><span class="p">(</span>
+        <span class="p">{</span><span class="s2">"data"</span><span class="p">:</span> <span class="n">data</span><span class="p">,</span> <span class="s2">"data2"</span><span class="p">:</span> <span class="n">data2</span><span class="p">,</span> <span class="o">**</span><span class="nb">dict</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">slots</span><span class="p">,</span> <span class="n">groups</span> <span class="ow">or</span> <span class="p">[]))},</span>
+        <span class="n">paired</span><span class="o">=</span><span class="n">test_name</span> <span class="ow">in</span> <span class="n">_NAN_PAIRWISE</span><span class="p">,</span>
+        <span class="n">table</span><span class="o">=</span><span class="n">test_name</span> <span class="ow">in</span> <span class="n">_CONTINGENCY</span><span class="p">,</span>
+        <span class="n">nan_policy</span><span class="o">=</span><span class="n">nan_policy</span><span class="p">,</span>
+    <span class="p">)</span>
+
+    <span class="n">used_groups</span> <span class="o">=</span> <span class="p">[</span><span class="n">used</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">slots</span><span class="p">]</span> <span class="k">if</span> <span class="n">groups</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span>
 
     <span class="c1"># Route arguments based on test category</span>
     <span class="n">result</span> <span class="o">=</span> <span class="n">_call_test</span><span class="p">(</span>
         <span class="n">func</span><span class="p">,</span>
         <span class="n">test_name</span><span class="p">,</span>
-        <span class="n">data</span><span class="o">=</span><span class="n">data</span><span class="p">,</span>
-        <span class="n">data2</span><span class="o">=</span><span class="n">data2</span><span class="p">,</span>
-        <span class="n">groups</span><span class="o">=</span><span class="n">groups</span><span class="p">,</span>
+        <span class="n">data</span><span class="o">=</span><span class="n">used</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"data"</span><span class="p">),</span>
+        <span class="n">data2</span><span class="o">=</span><span class="n">used</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"data2"</span><span class="p">),</span>
+        <span class="n">groups</span><span class="o">=</span><span class="n">used_groups</span><span class="p">,</span>
         <span class="n">alternative</span><span class="o">=</span><span class="n">alternative</span><span class="p">,</span>
         <span class="n">plot</span><span class="o">=</span><span class="n">plot</span><span class="p">,</span>
         <span class="n">popmean</span><span class="o">=</span><span class="n">popmean</span><span class="p">,</span>
@@ -433,12 +492,47 @@
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">):</span>
         <span class="n">result</span> <span class="o">=</span> <span class="n">result</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
 
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="nb">dict</span><span class="p">)</span> <span class="ow">and</span> <span class="s2">"descriptives"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">result</span><span class="p">:</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">scitex_stats._utils._group_descriptives</span><span class="w"> </span><span class="kn">import</span> <span class="n">group_descriptives</span>
+
+        <span class="n">desc</span> <span class="o">=</span> <span class="n">group_descriptives</span><span class="p">(</span>
+            <span class="n">test_name</span><span class="p">,</span> <span class="n">used</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"data"</span><span class="p">),</span> <span class="n">used</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"data2"</span><span class="p">),</span> <span class="n">used_groups</span><span class="p">,</span> <span class="n">result</span><span class="p">,</span> <span class="n">group_names</span>
+        <span class="p">)</span>
+        <span class="k">if</span> <span class="n">desc</span><span class="p">:</span>
+            <span class="n">result</span><span class="p">[</span><span class="s2">"descriptives"</span><span class="p">]</span> <span class="o">=</span> <span class="n">desc</span>
+
+    <span class="k">if</span> <span class="n">plot_spec</span> <span class="ow">and</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">scitex_stats._plot</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_plot_spec</span>
+
+        <span class="n">result</span><span class="p">[</span><span class="s2">"plot_spec"</span><span class="p">]</span> <span class="o">=</span> <span class="n">build_plot_spec</span><span class="p">(</span>
+            <span class="n">result</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">used</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"data"</span><span class="p">),</span> <span class="n">data2</span><span class="o">=</span><span class="n">used</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"data2"</span><span class="p">),</span> <span class="n">groups</span><span class="o">=</span><span class="n">used_groups</span><span class="p">,</span>
+            <span class="n">group_names</span><span class="o">=</span><span class="n">group_names</span><span class="p">,</span> <span class="n">popmean</span><span class="o">=</span><span class="n">popmean</span> <span class="k">if</span> <span class="n">test_name</span> <span class="o">==</span> <span class="s2">"ttest_1samp"</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="p">)</span>
+
     <span class="k">if</span> <span class="n">json_safe</span><span class="p">:</span>
         <span class="kn">from</span><span class="w"> </span><span class="nn">scitex_stats._utils._serialize</span><span class="w"> </span><span class="kn">import</span> <span class="n">to_json_safe</span>
 
         <span class="n">result</span> <span class="o">=</span> <span class="n">to_json_safe</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>
 
-    <span class="k">return</span> <span class="n">result</span></div>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+        <span class="n">result</span><span class="p">[</span><span class="s2">"input_integrity"</span><span class="p">]</span> <span class="o">=</span> <span class="n">integrity</span>
+    <span class="k">return</span> <span class="n">_provenance</span><span class="o">.</span><span class="n">attach</span><span class="p">(</span>
+        <span class="n">result</span><span class="p">,</span>
+        <span class="n">api</span><span class="o">=</span><span class="s2">"run_test"</span><span class="p">,</span>
+        <span class="n">test_name</span><span class="o">=</span><span class="n">test_name</span><span class="p">,</span>
+        <span class="n">function</span><span class="o">=</span><span class="n">func_name</span><span class="p">,</span>
+        <span class="n">parameters</span><span class="o">=</span><span class="p">{</span>
+            <span class="s2">"alternative"</span><span class="p">:</span> <span class="n">alternative</span><span class="p">,</span>
+            <span class="s2">"popmean"</span><span class="p">:</span> <span class="n">popmean</span><span class="p">,</span>
+            <span class="s2">"return_as"</span><span class="p">:</span> <span class="n">return_as</span><span class="p">,</span>
+            <span class="s2">"json_safe"</span><span class="p">:</span> <span class="n">json_safe</span><span class="p">,</span>
+            <span class="s2">"nan_policy"</span><span class="p">:</span> <span class="n">nan_policy</span><span class="p">,</span>
+            <span class="s2">"group_names"</span><span class="p">:</span> <span class="n">group_names</span><span class="p">,</span>
+            <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
+        <span class="p">},</span>
+        <span class="n">raw_inputs</span><span class="o">=</span><span class="n">raw</span><span class="p">,</span>
+        <span class="n">embed_inputs</span><span class="o">=</span><span class="n">embed_inputs</span><span class="p">,</span>
+    <span class="p">)</span></div>
 
 
 
@@ -455,15 +549,15 @@
     <span class="n">return_as</span><span class="p">,</span>
     <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
 <span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Dispatch to the correct test function with proper arguments.&quot;&quot;&quot;</span>
-    <span class="n">common</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;plot&quot;</span><span class="p">:</span> <span class="n">plot</span><span class="p">,</span> <span class="s2">&quot;return_as&quot;</span><span class="p">:</span> <span class="n">return_as</span><span class="p">}</span>
+<span class="w">    </span><span class="sd">"""Dispatch to the correct test function with proper arguments."""</span>
+    <span class="n">common</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"plot"</span><span class="p">:</span> <span class="n">plot</span><span class="p">,</span> <span class="s2">"return_as"</span><span class="p">:</span> <span class="n">return_as</span><span class="p">}</span>
     <span class="n">common</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">kwargs</span><span class="p">)</span>
 
     <span class="k">if</span> <span class="n">test_name</span> <span class="ow">in</span> <span class="n">_TWO_SAMPLE</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">func</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">data2</span><span class="p">,</span> <span class="n">alternative</span><span class="o">=</span><span class="n">alternative</span><span class="p">,</span> <span class="o">**</span><span class="n">common</span><span class="p">)</span>
 
     <span class="k">if</span> <span class="n">test_name</span> <span class="ow">in</span> <span class="n">_PAIRED</span><span class="p">:</span>
-        <span class="k">return</span> <span class="n">func</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">data2</span><span class="p">,</span> <span class="o">**</span><span class="n">common</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">func</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">data2</span><span class="p">,</span> <span class="n">alternative</span><span class="o">=</span><span class="n">alternative</span><span class="p">,</span> <span class="o">**</span><span class="n">common</span><span class="p">)</span>
 
     <span class="k">if</span> <span class="n">test_name</span> <span class="ow">in</span> <span class="n">_ONE_SAMPLE</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">func</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="o">**</span><span class="n">common</span><span class="p">)</span>
@@ -484,10 +578,10 @@
             <span class="n">table</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">vstack</span><span class="p">([</span><span class="n">data</span><span class="p">,</span> <span class="n">data2</span><span class="p">])</span>
         <span class="k">return</span> <span class="n">func</span><span class="p">(</span><span class="n">table</span><span class="p">,</span> <span class="o">**</span><span class="n">common</span><span class="p">)</span>
 
-    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;No dispatch rule for test: </span><span class="si">{</span><span class="n">test_name</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"No dispatch rule for test: </span><span class="si">{</span><span class="n">test_name</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
 
-<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;run_test&quot;</span><span class="p">,</span> <span class="s2">&quot;available_tests&quot;</span><span class="p">]</span>
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"run_test"</span><span class="p">,</span> <span class="s2">"available_tests"</span><span class="p">]</span>
 
 <span class="c1"># EOF</span>
 </pre></div>

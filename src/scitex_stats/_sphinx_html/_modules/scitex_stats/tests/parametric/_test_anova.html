@@ -5,15 +5,16 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>scitex_stats.tests.parametric._test_anova &mdash; SciTeX Stats v0.2.24</title>
+  <title>scitex_stats.tests.parametric._test_anova &mdash; SciTeX Stats v1.2.1</title>
       <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/sphinx_autodoc_typehints.css?v=057ac668" />
 
   
       <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../../_static/documentation_options.js?v=dc91f075"></script>
+      <script src="../../../../_static/documentation_options.js?v=ca842793"></script>
       <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -105,8 +106,23 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#dependencies">Dependencies</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.run_test"><code class="docutils literal notranslate"><span class="pre">run_test()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.available_tests"><code class="docutils literal notranslate"><span class="pre">available_tests()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.full_report"><code class="docutils literal notranslate"><span class="pre">full_report()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.report"><code class="docutils literal notranslate"><span class="pre">report()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.build_report"><code class="docutils literal notranslate"><span class="pre">build_report()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.run_posthoc"><code class="docutils literal notranslate"><span class="pre">run_posthoc()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.select_posthoc"><code class="docutils literal notranslate"><span class="pre">select_posthoc()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.describe"><code class="docutils literal notranslate"><span class="pre">describe()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.bootstrap_ci"><code class="docutils literal notranslate"><span class="pre">bootstrap_ci()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.to_json_safe"><code class="docutils literal notranslate"><span class="pre">to_json_safe()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.apa_render"><code class="docutils literal notranslate"><span class="pre">apa_render()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.validate_apa"><code class="docutils literal notranslate"><span class="pre">validate_apa()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.verify"><code class="docutils literal notranslate"><span class="pre">verify()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.correct_pvalues"><code class="docutils literal notranslate"><span class="pre">correct_pvalues()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.effect_size"><code class="docutils literal notranslate"><span class="pre">effect_size()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.format_results"><code class="docutils literal notranslate"><span class="pre">format_results()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.normality_test"><code class="docutils literal notranslate"><span class="pre">normality_test()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.posthoc_test"><code class="docutils literal notranslate"><span class="pre">posthoc_test()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.power_analysis"><code class="docutils literal notranslate"><span class="pre">power_analysis()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.Stats"><code class="docutils literal notranslate"><span class="pre">Stats</span></code></a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.Stats.analyses"><code class="docutils literal notranslate"><span class="pre">Stats.analyses</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.Stats.software"><code class="docutils literal notranslate"><span class="pre">Stats.software</span></code></a></li>
@@ -125,6 +141,8 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.to_figrecipe"><code class="docutils literal notranslate"><span class="pre">to_figrecipe()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.annotate"><code class="docutils literal notranslate"><span class="pre">annotate()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.load_and_annotate"><code class="docutils literal notranslate"><span class="pre">load_and_annotate()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.plot"><code class="docutils literal notranslate"><span class="pre">plot()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.plot_spec"><code class="docutils literal notranslate"><span class="pre">plot_spec()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatContext"><code class="docutils literal notranslate"><span class="pre">StatContext</span></code></a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatContext.n_groups"><code class="docutils literal notranslate"><span class="pre">StatContext.n_groups</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatContext.sample_sizes"><code class="docutils literal notranslate"><span class="pre">StatContext.sample_sizes</span></code></a></li>
@@ -191,6 +209,9 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.recommend_tests"><code class="docutils literal notranslate"><span class="pre">recommend_tests()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.check_applicable"><code class="docutils literal notranslate"><span class="pre">check_applicable()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.check_applicability"><code class="docutils literal notranslate"><span class="pre">check_applicability()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.recommend_test"><code class="docutils literal notranslate"><span class="pre">recommend_test()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.run_all_applicable"><code class="docutils literal notranslate"><span class="pre">run_all_applicable()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.get_stat_style"><code class="docutils literal notranslate"><span class="pre">get_stat_style()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.p_to_stars"><code class="docutils literal notranslate"><span class="pre">p_to_stars()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.test_ttest_ind"><code class="docutils literal notranslate"><span class="pre">test_ttest_ind()</span></code></a></li>
@@ -257,12 +278,12 @@
              
   <h1>Source code for scitex_stats.tests.parametric._test_anova</h1><div class="highlight"><pre>
 <span></span><span class="ch">#!/usr/bin/env python3</span>
-<span class="c1"># Timestamp: &quot;2025-10-01 16:30:00 (ywatanabe)&quot;</span>
+<span class="c1"># Timestamp: "2025-10-01 16:30:00 (ywatanabe)"</span>
 <span class="c1"># File: scitex_stats/tests/parametric/_test_anova.py</span>
 <span class="c1"># ----------------------------------------</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
-<span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sa">r</span><span class="sd">"""</span>
 <span class="sd">Functionalities:</span>
 <span class="sd">  - Perform one-way ANOVA for independent samples</span>
 <span class="sd">  - Compute eta-squared effect size</span>
@@ -276,9 +297,9 @@
 <span class="sd">IO:</span>
 <span class="sd">  - input: Multiple independent samples (arrays or Series)</span>
 <span class="sd">  - output: Test results (dict or DataFrame) and optional figure</span>
-<span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">"""</span>
 
-<span class="sd">&quot;&quot;&quot;Imports&quot;&quot;&quot;</span>
+<span class="sd">"""Imports"""</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>  <span class="c1"># noqa: E402</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">List</span><span class="p">,</span> <span class="n">Literal</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Union</span>  <span class="c1"># noqa: E402</span>
 
@@ -290,13 +311,14 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">_mpl_plt</span>  <span class="c1"># noqa: E402</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">scitex_stats._logging</span><span class="w"> </span><span class="kn">import</span> <span class="n">getLogger</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">scitex_stats._utils._formatters</span><span class="w"> </span><span class="kn">import</span> <span class="n">fmt_stat</span><span class="p">,</span> <span class="n">fmt_sym</span>  <span class="c1"># noqa: E402</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scitex_stats._utils._apa._numbers</span><span class="w"> </span><span class="kn">import</span> <span class="n">format_p_text</span>  <span class="c1"># noqa: E402</span>
 
 <span class="n">__FILE__</span> <span class="o">=</span> <span class="vm">__file__</span>
 <span class="n">__DIR__</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">dirname</span><span class="p">(</span><span class="n">__FILE__</span><span class="p">)</span>
 
 <span class="n">logger</span> <span class="o">=</span> <span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
 
-<span class="sd">&quot;&quot;&quot;Functions&quot;&quot;&quot;</span>
+<span class="sd">"""Functions"""</span>
 
 
 <div class="viewcode-block" id="test_anova">
@@ -311,11 +333,11 @@
     <span class="n">data</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="nb">str</span><span class="p">,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">value_col</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">group_col</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-    <span class="n">return_as</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">&quot;dict&quot;</span><span class="p">,</span> <span class="s2">&quot;dataframe&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="s2">&quot;dict&quot;</span><span class="p">,</span>
+    <span class="n">return_as</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"dict"</span><span class="p">,</span> <span class="s2">"dataframe"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"dict"</span><span class="p">,</span>
     <span class="n">decimals</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">3</span><span class="p">,</span>
     <span class="n">verbose</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Union</span><span class="p">[</span><span class="nb">dict</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">]:</span>
-<span class="w">    </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
 <span class="sd">    Perform one-way ANOVA for independent samples.</span>
 
 <span class="sd">    Parameters</span>
@@ -323,7 +345,7 @@
 <span class="sd">    groups : list of arrays</span>
 <span class="sd">        List of sample arrays for each group (minimum 2 groups)</span>
 <span class="sd">    var_names : list of str, optional</span>
-<span class="sd">        Names for each group. If None, uses &#39;Group 1&#39;, &#39;Group 2&#39;, etc.</span>
+<span class="sd">        Names for each group. If None, uses 'Group 1', 'Group 2', etc.</span>
 <span class="sd">    alpha : float, default 0.05</span>
 <span class="sd">        Significance level</span>
 <span class="sd">    check_assumptions : bool, default True</span>
@@ -340,10 +362,11 @@
 <span class="sd">        Column containing measurement values (used with data=).</span>
 <span class="sd">    group_col : str, optional</span>
 <span class="sd">        Column containing group labels (used with data=).</span>
-<span class="sd">    return_as : {&#39;dict&#39;, &#39;dataframe&#39;}, default &#39;dict&#39;</span>
+<span class="sd">    return_as : {'dict', 'dataframe'}, default 'dict'</span>
 <span class="sd">        Output format</span>
 <span class="sd">    decimals : int, default 3</span>
-<span class="sd">        Number of decimal places for rounding</span>
+<span class="sd">        Accepted for compatibility; returned values keep full precision</span>
+<span class="sd">        (round only when formatting for display).</span>
 <span class="sd">    verbose : bool, default False</span>
 <span class="sd">        Whether to print test results</span>
 
@@ -351,13 +374,13 @@
 <span class="sd">    -------</span>
 <span class="sd">    results : dict or DataFrame</span>
 <span class="sd">        Test results including:</span>
-<span class="sd">        - test_method: &#39;One-way ANOVA&#39;</span>
+<span class="sd">        - test_method: 'One-way ANOVA'</span>
 <span class="sd">        - statistic: F-statistic value</span>
 <span class="sd">        - pvalue: p-value</span>
 <span class="sd">        - stars: Significance stars</span>
 <span class="sd">        - significant: Whether null hypothesis is rejected</span>
 <span class="sd">        - effect_size: Eta-squared (η²)</span>
-<span class="sd">        - effect_size_metric: &#39;eta-squared&#39;</span>
+<span class="sd">        - effect_size_metric: 'eta-squared'</span>
 <span class="sd">        - effect_size_interpretation: Interpretation of eta-squared</span>
 <span class="sd">        - n_groups: Number of groups</span>
 <span class="sd">        - n_samples: Sample sizes for each group</span>
@@ -377,17 +400,23 @@
 <span class="sd">    **Alternative Hypothesis (H1)**: At least one group mean differs</span>
 
 <span class="sd">    **Assumptions**:</span>
+
 <span class="sd">    1. **Independence**: Observations within and between groups are independent</span>
+
 <span class="sd">    2. **Normality**: Data in each group are normally distributed</span>
+
 <span class="sd">       - Can be checked with test_shapiro()</span>
 <span class="sd">       - Robust to moderate violations with large samples (n &gt; 30 per group)</span>
+
 <span class="sd">    3. **Homogeneity of variance**: Groups have equal population variances</span>
-<span class="sd">       - Can be checked with Levene&#39;s test</span>
-<span class="sd">       - If violated, consider Welch&#39;s ANOVA or non-parametric alternative</span>
+
+<span class="sd">       - Can be checked with Levene's test</span>
+<span class="sd">       - If violated, consider Welch's ANOVA or non-parametric alternative</span>
 
 <span class="sd">    **When assumptions are violated**:</span>
+
 <span class="sd">    - Non-normality: Use test_kruskal() (Kruskal-Wallis test)</span>
-<span class="sd">    - Unequal variances: Use Welch&#39;s ANOVA (not yet implemented)</span>
+<span class="sd">    - Unequal variances: Use Welch's ANOVA (not yet implemented)</span>
 <span class="sd">    - Outliers present: Use test_kruskal() or remove outliers</span>
 
 <span class="sd">    **F-Statistic**:</span>
@@ -396,6 +425,7 @@
 <span class="sd">        F = \\frac{MS_{between}}{MS_{within}} = \\frac{SS_{between}/(k-1)}{SS_{within}/(N-k)}</span>
 
 <span class="sd">    Where:</span>
+
 <span class="sd">    - k: Number of groups</span>
 <span class="sd">    - N: Total sample size</span>
 <span class="sd">    - SS: Sum of squares</span>
@@ -407,6 +437,7 @@
 <span class="sd">        \\eta^2 = \\frac{SS_{between}}{SS_{total}}</span>
 
 <span class="sd">    Interpretation:</span>
+
 <span class="sd">    - η² &lt; 0.01:  negligible</span>
 <span class="sd">    - η² &lt; 0.06:  small</span>
 <span class="sd">    - η² &lt; 0.14:  medium</span>
@@ -414,17 +445,20 @@
 
 <span class="sd">    **Post-hoc tests**:</span>
 <span class="sd">    If significant, perform pairwise comparisons with correction:</span>
+
 <span class="sd">    - test_ttest_ind() for all pairs (if assumptions met)</span>
 <span class="sd">    - test_brunner_munzel() for all pairs (robust alternative)</span>
 <span class="sd">    - correct_bonferroni() or correct_fdr() for multiple comparisons</span>
 
+<span class="sd">    See [#anova-fisher1925]_, [#anova-cohen1988]_, [#anova-maxwell2004]_.</span>
+
 <span class="sd">    References</span>
 <span class="sd">    ----------</span>
-<span class="sd">    .. [1] Fisher, R. A. (1925). Statistical Methods for Research Workers.</span>
+<span class="sd">    .. [#anova-fisher1925] Fisher, R. A. (1925). Statistical Methods for Research Workers.</span>
 <span class="sd">           Oliver and Boyd.</span>
-<span class="sd">    .. [2] Cohen, J. (1988). Statistical Power Analysis for the Behavioral</span>
+<span class="sd">    .. [#anova-cohen1988] Cohen, J. (1988). Statistical Power Analysis for the Behavioral</span>
 <span class="sd">           Sciences (2nd ed.). Routledge.</span>
-<span class="sd">    .. [3] Maxwell, S. E., &amp; Delaney, H. D. (2004). Designing Experiments</span>
+<span class="sd">    .. [#anova-maxwell2004] Maxwell, S. E., &amp; Delaney, H. D. (2004). Designing Experiments</span>
 <span class="sd">           and Analyzing Data: A Model Comparison Perspective (2nd ed.).</span>
 <span class="sd">           Psychology Press.</span>
 
@@ -435,13 +469,13 @@
 <span class="sd">    &gt;&gt;&gt; group2 = np.array([3, 4, 5, 6, 7])</span>
 <span class="sd">    &gt;&gt;&gt; group3 = np.array([5, 6, 7, 8, 9])</span>
 <span class="sd">    &gt;&gt;&gt; result = test_anova([group1, group2, group3])</span>
-<span class="sd">    &gt;&gt;&gt; result[&#39;rejected&#39;]</span>
+<span class="sd">    &gt;&gt;&gt; result['rejected']</span>
 <span class="sd">    True</span>
 
 <span class="sd">    &gt;&gt;&gt; # With auto-created figure</span>
 <span class="sd">    &gt;&gt;&gt; result = test_anova(</span>
 <span class="sd">    ...     [group1, group2, group3],</span>
-<span class="sd">    ...     var_names=[&#39;Control&#39;, &#39;Treatment 1&#39;, &#39;Treatment 2&#39;],</span>
+<span class="sd">    ...     var_names=['Control', 'Treatment 1', 'Treatment 2'],</span>
 <span class="sd">    ...     plot=True</span>
 <span class="sd">    ... )</span>
 
@@ -451,8 +485,8 @@
 
 <span class="sd">    &gt;&gt;&gt; # Export results</span>
 <span class="sd">    &gt;&gt;&gt; from scitex_stats.utils._normalizers import convert_results</span>
-<span class="sd">    &gt;&gt;&gt; convert_results(result, return_as=&#39;excel&#39;, path=&#39;anova_results.xlsx&#39;)</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    &gt;&gt;&gt; convert_results(result, return_as='excel', path='anova_results.xlsx')</span>
+<span class="sd">    """</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">scitex_stats._utils._effect_size</span><span class="w"> </span><span class="kn">import</span> <span class="n">eta_squared</span><span class="p">,</span> <span class="n">interpret_eta_squared</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">scitex_stats._utils._formatters</span><span class="w"> </span><span class="kn">import</span> <span class="n">p2stars</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">scitex_stats._utils._normalizers</span><span class="w"> </span><span class="kn">import</span> <span class="n">convert_results</span><span class="p">,</span> <span class="n">force_dataframe</span>
@@ -468,7 +502,7 @@
 
     <span class="c1"># Validate input</span>
     <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">groups</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;ANOVA requires at least 2 groups&quot;</span><span class="p">)</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"ANOVA requires at least 2 groups"</span><span class="p">)</span>
 
     <span class="c1"># Convert to numpy arrays and remove NaN</span>
     <span class="n">groups</span> <span class="o">=</span> <span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">g</span><span class="p">)</span> <span class="k">for</span> <span class="n">g</span> <span class="ow">in</span> <span class="n">groups</span><span class="p">]</span>
@@ -476,10 +510,10 @@
 
     <span class="c1"># Generate default names if not provided</span>
     <span class="k">if</span> <span class="n">var_names</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">var_names</span> <span class="o">=</span> <span class="p">[</span><span class="sa">f</span><span class="s2">&quot;Group </span><span class="si">{</span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">&quot;</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">groups</span><span class="p">))]</span>
+        <span class="n">var_names</span> <span class="o">=</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"Group </span><span class="si">{</span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">groups</span><span class="p">))]</span>
 
     <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">var_names</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="n">groups</span><span class="p">):</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;Number of var_names must match number of groups&quot;</span><span class="p">)</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Number of var_names must match number of groups"</span><span class="p">)</span>
 
     <span class="c1"># Get sample sizes</span>
     <span class="n">n_samples</span> <span class="o">=</span> <span class="p">[</span><span class="nb">len</span><span class="p">(</span><span class="n">g</span><span class="p">)</span> <span class="k">for</span> <span class="n">g</span> <span class="ow">in</span> <span class="n">groups</span><span class="p">]</span>
@@ -489,6 +523,7 @@
     <span class="c1"># Check assumptions if requested</span>
     <span class="n">assumptions_met</span> <span class="o">=</span> <span class="kc">True</span>
     <span class="n">assumption_warnings</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">levene_pvalue</span> <span class="o">=</span> <span class="kc">None</span>
 
     <span class="k">if</span> <span class="n">check_assumptions</span><span class="p">:</span>
         <span class="c1"># Check normality for each group</span>
@@ -496,26 +531,27 @@
             <span class="o">*</span><span class="n">groups</span><span class="p">,</span> <span class="n">var_names</span><span class="o">=</span><span class="n">var_names</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="n">alpha</span><span class="p">,</span> <span class="n">warn</span><span class="o">=</span><span class="kc">False</span>
         <span class="p">)</span>
 
-        <span class="k">if</span> <span class="ow">not</span> <span class="n">normality_check</span><span class="p">[</span><span class="s2">&quot;all_normal&quot;</span><span class="p">]:</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">normality_check</span><span class="p">[</span><span class="s2">"all_normal"</span><span class="p">]:</span>
             <span class="n">assumptions_met</span> <span class="o">=</span> <span class="kc">False</span>
             <span class="n">non_normal</span> <span class="o">=</span> <span class="p">[</span>
-                <span class="n">r</span><span class="p">[</span><span class="s2">&quot;var_x&quot;</span><span class="p">]</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">normality_check</span><span class="p">[</span><span class="s2">&quot;results&quot;</span><span class="p">]</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">r</span><span class="p">[</span><span class="s2">&quot;normal&quot;</span><span class="p">]</span>
+                <span class="n">r</span><span class="p">[</span><span class="s2">"var_x"</span><span class="p">]</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">normality_check</span><span class="p">[</span><span class="s2">"results"</span><span class="p">]</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">r</span><span class="p">[</span><span class="s2">"normal"</span><span class="p">]</span>
             <span class="p">]</span>
             <span class="n">warning_msg</span> <span class="o">=</span> <span class="p">(</span>
-                <span class="sa">f</span><span class="s2">&quot;Normality assumption violated for: </span><span class="si">{</span><span class="s1">&#39;, &#39;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">non_normal</span><span class="p">)</span><span class="si">}</span><span class="s2">. &quot;</span>
-                <span class="s2">&quot;Consider using test_kruskal() (Kruskal-Wallis test) instead.&quot;</span>
+                <span class="sa">f</span><span class="s2">"Normality assumption violated for: </span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">non_normal</span><span class="p">)</span><span class="si">}</span><span class="s2">. "</span>
+                <span class="s2">"Consider using test_kruskal() (Kruskal-Wallis test) instead."</span>
             <span class="p">)</span>
             <span class="n">assumption_warnings</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">warning_msg</span><span class="p">)</span>
             <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="n">warning_msg</span><span class="p">)</span>
 
-        <span class="c1"># Check homogeneity of variance (Levene&#39;s test)</span>
+        <span class="c1"># Check homogeneity of variance (Levene's test)</span>
         <span class="n">_</span><span class="p">,</span> <span class="n">levene_p</span> <span class="o">=</span> <span class="n">stats</span><span class="o">.</span><span class="n">levene</span><span class="p">(</span><span class="o">*</span><span class="n">groups</span><span class="p">)</span>
+        <span class="n">levene_pvalue</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">levene_p</span><span class="p">)</span>
 
         <span class="k">if</span> <span class="n">levene_p</span> <span class="o">&lt;</span> <span class="n">alpha</span><span class="p">:</span>
             <span class="n">assumptions_met</span> <span class="o">=</span> <span class="kc">False</span>
             <span class="n">warning_msg</span> <span class="o">=</span> <span class="p">(</span>
-                <span class="sa">f</span><span class="s2">&quot;Homogeneity of variance violated (Levene&#39;s test: p=</span><span class="si">{</span><span class="n">levene_p</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">). &quot;</span>
-                <span class="s2">&quot;Consider using Welch&#39;s ANOVA or test_kruskal().&quot;</span>
+                <span class="sa">f</span><span class="s2">"Homogeneity of variance violated (Levene's test: </span><span class="si">{</span><span class="n">format_p_text</span><span class="p">(</span><span class="n">levene_p</span><span class="p">)</span><span class="si">}</span><span class="s2">). "</span>
+                <span class="s2">"Consider using Welch's ANOVA or test_kruskal()."</span>
             <span class="p">)</span>
             <span class="n">assumption_warnings</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">warning_msg</span><span class="p">)</span>
             <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="n">warning_msg</span><span class="p">)</span>
@@ -538,50 +574,52 @@
 
     <span class="c1"># Compile results</span>
     <span class="n">result</span> <span class="o">=</span> <span class="p">{</span>
-        <span class="s2">&quot;test_method&quot;</span><span class="p">:</span> <span class="s2">&quot;One-way ANOVA&quot;</span><span class="p">,</span>
-        <span class="s2">&quot;statistic&quot;</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">f_stat</span><span class="p">,</span> <span class="n">decimals</span><span class="p">),</span>
-        <span class="s2">&quot;stat_symbol&quot;</span><span class="p">:</span> <span class="s2">&quot;F&quot;</span><span class="p">,</span>
-        <span class="s2">&quot;n_groups&quot;</span><span class="p">:</span> <span class="n">n_groups</span><span class="p">,</span>
-        <span class="s2">&quot;n_samples&quot;</span><span class="p">:</span> <span class="n">n_samples</span><span class="p">,</span>
-        <span class="s2">&quot;df_between&quot;</span><span class="p">:</span> <span class="n">df_between</span><span class="p">,</span>
-        <span class="s2">&quot;df_within&quot;</span><span class="p">:</span> <span class="n">df_within</span><span class="p">,</span>
-        <span class="s2">&quot;var_names&quot;</span><span class="p">:</span> <span class="n">var_names</span><span class="p">,</span>
-        <span class="s2">&quot;pvalue&quot;</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">pvalue</span><span class="p">,</span> <span class="n">decimals</span><span class="p">),</span>
-        <span class="s2">&quot;stars&quot;</span><span class="p">:</span> <span class="n">p2stars</span><span class="p">(</span><span class="n">pvalue</span><span class="p">),</span>
-        <span class="s2">&quot;alpha&quot;</span><span class="p">:</span> <span class="n">alpha</span><span class="p">,</span>
-        <span class="s2">&quot;significant&quot;</span><span class="p">:</span> <span class="n">rejected</span><span class="p">,</span>
-        <span class="s2">&quot;effect_size&quot;</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">effect_size</span><span class="p">,</span> <span class="n">decimals</span><span class="p">),</span>
-        <span class="s2">&quot;effect_size_metric&quot;</span><span class="p">:</span> <span class="s2">&quot;eta-squared&quot;</span><span class="p">,</span>
-        <span class="s2">&quot;effect_size_interpretation&quot;</span><span class="p">:</span> <span class="n">effect_size_interp</span><span class="p">,</span>
-        <span class="s2">&quot;assumptions_met&quot;</span><span class="p">:</span> <span class="n">assumptions_met</span><span class="p">,</span>
-        <span class="s2">&quot;H0&quot;</span><span class="p">:</span> <span class="s2">&quot;All groups have equal population means&quot;</span><span class="p">,</span>
+        <span class="s2">"test_method"</span><span class="p">:</span> <span class="s2">"One-way ANOVA"</span><span class="p">,</span>
+        <span class="s2">"statistic"</span><span class="p">:</span> <span class="n">f_stat</span><span class="p">,</span>
+        <span class="s2">"stat_symbol"</span><span class="p">:</span> <span class="s2">"F"</span><span class="p">,</span>
+        <span class="s2">"n_groups"</span><span class="p">:</span> <span class="n">n_groups</span><span class="p">,</span>
+        <span class="s2">"n_samples"</span><span class="p">:</span> <span class="n">n_samples</span><span class="p">,</span>
+        <span class="s2">"df_between"</span><span class="p">:</span> <span class="n">df_between</span><span class="p">,</span>
+        <span class="s2">"df_within"</span><span class="p">:</span> <span class="n">df_within</span><span class="p">,</span>
+        <span class="s2">"n_total"</span><span class="p">:</span> <span class="n">n_total</span><span class="p">,</span>
+        <span class="s2">"var_names"</span><span class="p">:</span> <span class="n">var_names</span><span class="p">,</span>
+        <span class="s2">"pvalue"</span><span class="p">:</span> <span class="n">pvalue</span><span class="p">,</span>
+        <span class="s2">"stars"</span><span class="p">:</span> <span class="n">p2stars</span><span class="p">(</span><span class="n">pvalue</span><span class="p">),</span>
+        <span class="s2">"alpha"</span><span class="p">:</span> <span class="n">alpha</span><span class="p">,</span>
+        <span class="s2">"significant"</span><span class="p">:</span> <span class="n">rejected</span><span class="p">,</span>
+        <span class="s2">"effect_size"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">effect_size</span><span class="p">),</span>
+        <span class="s2">"effect_size_metric"</span><span class="p">:</span> <span class="s2">"eta-squared"</span><span class="p">,</span>
+        <span class="s2">"effect_size_interpretation"</span><span class="p">:</span> <span class="n">effect_size_interp</span><span class="p">,</span>
+        <span class="s2">"assumptions_met"</span><span class="p">:</span> <span class="n">assumptions_met</span><span class="p">,</span>
+        <span class="s2">"levene_pvalue"</span><span class="p">:</span> <span class="n">levene_pvalue</span><span class="p">,</span>
+        <span class="s2">"H0"</span><span class="p">:</span> <span class="s2">"All groups have equal population means"</span><span class="p">,</span>
     <span class="p">}</span>
 
     <span class="c1"># Add assumption warnings if any</span>
     <span class="k">if</span> <span class="n">assumption_warnings</span><span class="p">:</span>
-        <span class="n">result</span><span class="p">[</span><span class="s2">&quot;assumption_warnings&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">assumption_warnings</span>
+        <span class="n">result</span><span class="p">[</span><span class="s2">"assumption_warnings"</span><span class="p">]</span> <span class="o">=</span> <span class="n">assumption_warnings</span>
 
     <span class="c1"># Add post-hoc recommendation if significant</span>
-    <span class="k">if</span> <span class="n">result</span><span class="p">[</span><span class="s2">&quot;significant&quot;</span><span class="p">]:</span>
+    <span class="k">if</span> <span class="n">result</span><span class="p">[</span><span class="s2">"significant"</span><span class="p">]:</span>
         <span class="k">if</span> <span class="n">assumptions_met</span><span class="p">:</span>
-            <span class="n">result</span><span class="p">[</span><span class="s2">&quot;recommendation&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
-                <span class="s2">&quot;Significant difference detected. Perform post-hoc pairwise comparisons &quot;</span>
-                <span class="s2">&quot;with test_ttest_ind() and apply correction (correct_bonferroni or correct_fdr).&quot;</span>
+            <span class="n">result</span><span class="p">[</span><span class="s2">"recommendation"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="s2">"Significant difference detected. Perform post-hoc pairwise comparisons "</span>
+                <span class="s2">"with test_ttest_ind() and apply correction (correct_bonferroni or correct_fdr)."</span>
             <span class="p">)</span>
         <span class="k">else</span><span class="p">:</span>
-            <span class="n">result</span><span class="p">[</span><span class="s2">&quot;recommendation&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
-                <span class="s2">&quot;Significant difference detected, but assumptions violated. &quot;</span>
-                <span class="s2">&quot;Consider using test_kruskal() or performing pairwise test_brunner_munzel() with correction.&quot;</span>
+            <span class="n">result</span><span class="p">[</span><span class="s2">"recommendation"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="s2">"Significant difference detected, but assumptions violated. "</span>
+                <span class="s2">"Consider using test_kruskal() or performing pairwise test_brunner_munzel() with correction."</span>
             <span class="p">)</span>
     <span class="k">else</span><span class="p">:</span>
-        <span class="n">result</span><span class="p">[</span><span class="s2">&quot;recommendation&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="s2">&quot;No significant difference between groups.&quot;</span>
+        <span class="n">result</span><span class="p">[</span><span class="s2">"recommendation"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"No significant difference between groups."</span>
 
     <span class="c1"># Log results if verbose</span>
     <span class="k">if</span> <span class="n">verbose</span><span class="p">:</span>
         <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
-            <span class="sa">f</span><span class="s2">&quot;One-way ANOVA: F(</span><span class="si">{</span><span class="n">df_between</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">df_within</span><span class="si">}</span><span class="s2">) = </span><span class="si">{</span><span class="n">f_stat</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">, p = </span><span class="si">{</span><span class="n">pvalue</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">p2stars</span><span class="p">(</span><span class="n">pvalue</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span>
+            <span class="sa">f</span><span class="s2">"One-way ANOVA: F(</span><span class="si">{</span><span class="n">df_between</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">df_within</span><span class="si">}</span><span class="s2">) = </span><span class="si">{</span><span class="n">f_stat</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">format_p_text</span><span class="p">(</span><span class="n">pvalue</span><span class="p">)</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">p2stars</span><span class="p">(</span><span class="n">pvalue</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
         <span class="p">)</span>
-        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;η² = </span><span class="si">{</span><span class="n">effect_size</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">effect_size_interp</span><span class="si">}</span><span class="s2">)&quot;</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"η² = </span><span class="si">{</span><span class="n">effect_size</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">effect_size_interp</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
 
     <span class="c1"># Auto-enable plotting if ax is provided</span>
     <span class="k">if</span> <span class="n">ax</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
@@ -594,9 +632,9 @@
         <span class="n">_plot_anova</span><span class="p">(</span><span class="n">groups</span><span class="p">,</span> <span class="n">var_names</span><span class="p">,</span> <span class="n">result</span><span class="p">,</span> <span class="n">ax</span><span class="p">)</span>
 
     <span class="c1"># Convert to requested format</span>
-    <span class="k">if</span> <span class="n">return_as</span> <span class="o">==</span> <span class="s2">&quot;dataframe&quot;</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">return_as</span> <span class="o">==</span> <span class="s2">"dataframe"</span><span class="p">:</span>
         <span class="n">result</span> <span class="o">=</span> <span class="n">force_dataframe</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>
-    <span class="k">elif</span> <span class="n">return_as</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">&quot;dict&quot;</span><span class="p">,</span> <span class="s2">&quot;dataframe&quot;</span><span class="p">]:</span>
+    <span class="k">elif</span> <span class="n">return_as</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"dict"</span><span class="p">,</span> <span class="s2">"dataframe"</span><span class="p">]:</span>
         <span class="c1"># Use universal converter for other formats</span>
         <span class="k">return</span> <span class="n">convert_results</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="n">return_as</span><span class="o">=</span><span class="n">return_as</span><span class="p">)</span>
 
@@ -605,7 +643,7 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_plot_anova</span><span class="p">(</span><span class="n">groups</span><span class="p">,</span> <span class="n">var_names</span><span class="p">,</span> <span class="n">result</span><span class="p">,</span> <span class="n">ax</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Create violin+swarm visualization for ANOVA results on given axes.&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""Create violin+swarm visualization for ANOVA results on given axes."""</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">scitex_stats._plot_helpers</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
         <span class="n">significance_bracket</span><span class="p">,</span>
         <span class="n">stats_text_box</span><span class="p">,</span>
@@ -617,25 +655,25 @@
     <span class="c1"># Violin + swarm</span>
     <span class="n">violin_swarm</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">groups</span><span class="p">,</span> <span class="n">positions</span><span class="p">,</span> <span class="n">var_names</span><span class="p">)</span>
 
-    <span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">&quot;One-way ANOVA&quot;</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">"One-way ANOVA"</span><span class="p">)</span>
 
     <span class="c1"># Stats text box</span>
-    <span class="n">n_total</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="s2">&quot;n_samples&quot;</span><span class="p">])</span>
+    <span class="n">n_total</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="s2">"n_samples"</span><span class="p">])</span>
     <span class="n">lines</span> <span class="o">=</span> <span class="p">[</span>
         <span class="n">fmt_stat</span><span class="p">(</span>
-            <span class="s2">&quot;F&quot;</span><span class="p">,</span>
-            <span class="n">result</span><span class="p">[</span><span class="s2">&quot;statistic&quot;</span><span class="p">],</span>
-            <span class="n">df</span><span class="o">=</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">&#39;df_between&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">&#39;df_within&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span>
+            <span class="s2">"F"</span><span class="p">,</span>
+            <span class="n">result</span><span class="p">[</span><span class="s2">"statistic"</span><span class="p">],</span>
+            <span class="n">df</span><span class="o">=</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">'df_between'</span><span class="p">]</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">'df_within'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
         <span class="p">),</span>
-        <span class="n">fmt_stat</span><span class="p">(</span><span class="s2">&quot;p&quot;</span><span class="p">,</span> <span class="n">result</span><span class="p">[</span><span class="s2">&quot;pvalue&quot;</span><span class="p">],</span> <span class="n">fmt</span><span class="o">=</span><span class="s2">&quot;.4f&quot;</span><span class="p">,</span> <span class="n">stars</span><span class="o">=</span><span class="n">result</span><span class="p">[</span><span class="s2">&quot;stars&quot;</span><span class="p">]),</span>
-        <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">fmt_sym</span><span class="p">(</span><span class="s1">&#39;eta^2&#39;</span><span class="p">)</span><span class="si">}</span><span class="s2"> = </span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">&#39;effect_size&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span>
-        <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">fmt_sym</span><span class="p">(</span><span class="s1">&#39;n&#39;</span><span class="p">)</span><span class="si">}</span><span class="s2"> = </span><span class="si">{</span><span class="n">n_total</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span>
+        <span class="n">fmt_stat</span><span class="p">(</span><span class="s2">"p"</span><span class="p">,</span> <span class="n">result</span><span class="p">[</span><span class="s2">"pvalue"</span><span class="p">],</span> <span class="n">fmt</span><span class="o">=</span><span class="s2">".4f"</span><span class="p">,</span> <span class="n">stars</span><span class="o">=</span><span class="n">result</span><span class="p">[</span><span class="s2">"stars"</span><span class="p">]),</span>
+        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">fmt_sym</span><span class="p">(</span><span class="s1">'eta^2'</span><span class="p">)</span><span class="si">}</span><span class="s2"> = </span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">'effect_size'</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">fmt_sym</span><span class="p">(</span><span class="s1">'n'</span><span class="p">)</span><span class="si">}</span><span class="s2"> = </span><span class="si">{</span><span class="n">n_total</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
     <span class="p">]</span>
     <span class="n">stats_text_box</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">lines</span><span class="p">)</span>
 
     <span class="c1"># Add significance bracket</span>
-    <span class="k">if</span> <span class="n">result</span><span class="p">[</span><span class="s2">&quot;significant&quot;</span><span class="p">]:</span>
-        <span class="n">significance_bracket</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">positions</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">positions</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">result</span><span class="p">[</span><span class="s2">&quot;stars&quot;</span><span class="p">],</span> <span class="n">groups</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">result</span><span class="p">[</span><span class="s2">"significant"</span><span class="p">]:</span>
+        <span class="n">significance_bracket</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">positions</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">positions</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">result</span><span class="p">[</span><span class="s2">"stars"</span><span class="p">],</span> <span class="n">groups</span><span class="p">)</span>
 
 
 <span class="c1"># EOF</span>

@@ -1,0 +1,531 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>scitex_stats._recommend._decide &mdash; SciTeX Stats v1.2.1</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/sphinx_autodoc_typehints.css?v=057ac668" />
+
+  
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=ca842793"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=f281be69"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            SciTeX Stats
+              <img src="../../../_static/scitex-logo-banner.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting Started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../installation.html">Installation</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../installation.html#basic-installation">Basic Installation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../installation.html#optional-dependencies">Optional Dependencies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../installation.html#development-installation">Development Installation</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../quickstart.html">Quick Start</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../quickstart.html#python-api">Python API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../quickstart.html#effect-sizes">Effect Sizes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../quickstart.html#power-analysis">Power Analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../quickstart.html#multiple-comparison-correction">Multiple Comparison Correction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../quickstart.html#post-hoc-tests">Post-hoc Tests</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../quickstart.html#cli">CLI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../quickstart.html#mcp-server">MCP Server</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">User Guide</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../choosing_tests.html">Choosing the Right Test</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../choosing_tests.html#decision-flowchart">Decision Flowchart</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../choosing_tests.html#step-1-what-type-of-data">Step 1: What Type of Data?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../choosing_tests.html#step-2-how-many-groups">Step 2: How Many Groups?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../choosing_tests.html#step-3-check-assumptions">Step 3: Check Assumptions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../choosing_tests.html#automatic-recommendation">Automatic Recommendation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../choosing_tests.html#correlation-tests">Correlation Tests</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../choosing_tests.html#categorical-tests">Categorical Tests</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../unified_output.html">Unified Output Format</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../unified_output.html#result-dictionary">Result Dictionary</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../unified_output.html#key-fields">Key Fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../unified_output.html#null-hypotheses">Null Hypotheses</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../unified_output.html#significance-stars">Significance Stars</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../unified_output.html#working-with-results">Working with Results</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../cli.html">CLI Reference</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../cli.html#overview">Overview</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../cli.html#core-commands">Core Commands</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../cli.html#mcp-subcommands">MCP Subcommands</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../mcp.html">MCP Server</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../mcp.html#installation">Installation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../mcp.html#starting-the-server">Starting the Server</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../mcp.html#mcp-client-configuration">MCP Client Configuration</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../mcp.html#available-tools">Available Tools</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../mcp.html#diagnostics">Diagnostics</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">API Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../api/index.html">API Reference</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#functionalities">Functionalities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#io">IO</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#dependencies">Dependencies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.run_test"><code class="docutils literal notranslate"><span class="pre">run_test()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.available_tests"><code class="docutils literal notranslate"><span class="pre">available_tests()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.full_report"><code class="docutils literal notranslate"><span class="pre">full_report()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.report"><code class="docutils literal notranslate"><span class="pre">report()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.build_report"><code class="docutils literal notranslate"><span class="pre">build_report()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.run_posthoc"><code class="docutils literal notranslate"><span class="pre">run_posthoc()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.select_posthoc"><code class="docutils literal notranslate"><span class="pre">select_posthoc()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.describe"><code class="docutils literal notranslate"><span class="pre">describe()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.bootstrap_ci"><code class="docutils literal notranslate"><span class="pre">bootstrap_ci()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.to_json_safe"><code class="docutils literal notranslate"><span class="pre">to_json_safe()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.apa_render"><code class="docutils literal notranslate"><span class="pre">apa_render()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.validate_apa"><code class="docutils literal notranslate"><span class="pre">validate_apa()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.verify"><code class="docutils literal notranslate"><span class="pre">verify()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.correct_pvalues"><code class="docutils literal notranslate"><span class="pre">correct_pvalues()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.effect_size"><code class="docutils literal notranslate"><span class="pre">effect_size()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.format_results"><code class="docutils literal notranslate"><span class="pre">format_results()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.normality_test"><code class="docutils literal notranslate"><span class="pre">normality_test()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.posthoc_test"><code class="docutils literal notranslate"><span class="pre">posthoc_test()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.power_analysis"><code class="docutils literal notranslate"><span class="pre">power_analysis()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.Stats"><code class="docutils literal notranslate"><span class="pre">Stats</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.Stats.analyses"><code class="docutils literal notranslate"><span class="pre">Stats.analyses</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.Stats.software"><code class="docutils literal notranslate"><span class="pre">Stats.software</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.Stats.schema_name"><code class="docutils literal notranslate"><span class="pre">Stats.schema_name</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.Stats.schema_version"><code class="docutils literal notranslate"><span class="pre">Stats.schema_version</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.Stats.to_dict"><code class="docutils literal notranslate"><span class="pre">Stats.to_dict()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.Stats.to_json"><code class="docutils literal notranslate"><span class="pre">Stats.to_json()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.Stats.from_dict"><code class="docutils literal notranslate"><span class="pre">Stats.from_dict()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.Stats.from_json"><code class="docutils literal notranslate"><span class="pre">Stats.from_json()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.Stats.__init__"><code class="docutils literal notranslate"><span class="pre">Stats.__init__()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.test_result_to_stats"><code class="docutils literal notranslate"><span class="pre">test_result_to_stats()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.save_stats"><code class="docutils literal notranslate"><span class="pre">save_stats()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.load_stats"><code class="docutils literal notranslate"><span class="pre">load_stats()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.to_figrecipe"><code class="docutils literal notranslate"><span class="pre">to_figrecipe()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.annotate"><code class="docutils literal notranslate"><span class="pre">annotate()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.load_and_annotate"><code class="docutils literal notranslate"><span class="pre">load_and_annotate()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.plot"><code class="docutils literal notranslate"><span class="pre">plot()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.plot_spec"><code class="docutils literal notranslate"><span class="pre">plot_spec()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatContext"><code class="docutils literal notranslate"><span class="pre">StatContext</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatContext.n_groups"><code class="docutils literal notranslate"><span class="pre">StatContext.n_groups</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatContext.sample_sizes"><code class="docutils literal notranslate"><span class="pre">StatContext.sample_sizes</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatContext.outcome_type"><code class="docutils literal notranslate"><span class="pre">StatContext.outcome_type</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatContext.design"><code class="docutils literal notranslate"><span class="pre">StatContext.design</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatContext.paired"><code class="docutils literal notranslate"><span class="pre">StatContext.paired</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatContext.has_control_group"><code class="docutils literal notranslate"><span class="pre">StatContext.has_control_group</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatContext.n_factors"><code class="docutils literal notranslate"><span class="pre">StatContext.n_factors</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatContext.normality_ok"><code class="docutils literal notranslate"><span class="pre">StatContext.normality_ok</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatContext.variance_homogeneity_ok"><code class="docutils literal notranslate"><span class="pre">StatContext.variance_homogeneity_ok</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatContext.missing_allowed"><code class="docutils literal notranslate"><span class="pre">StatContext.missing_allowed</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatContext.group_names"><code class="docutils literal notranslate"><span class="pre">StatContext.group_names</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatContext.control_group_name"><code class="docutils literal notranslate"><span class="pre">StatContext.control_group_name</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatContext.__post_init__"><code class="docutils literal notranslate"><span class="pre">StatContext.__post_init__()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatContext.n_total"><code class="docutils literal notranslate"><span class="pre">StatContext.n_total</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatContext.min_n_per_group"><code class="docutils literal notranslate"><span class="pre">StatContext.min_n_per_group</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatContext.effective_paired"><code class="docutils literal notranslate"><span class="pre">StatContext.effective_paired</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatContext.to_dict"><code class="docutils literal notranslate"><span class="pre">StatContext.to_dict()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatContext.from_dict"><code class="docutils literal notranslate"><span class="pre">StatContext.from_dict()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatContext.from_data"><code class="docutils literal notranslate"><span class="pre">StatContext.from_data()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatContext.__init__"><code class="docutils literal notranslate"><span class="pre">StatContext.__init__()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.TestRule"><code class="docutils literal notranslate"><span class="pre">TestRule</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.TestRule.name"><code class="docutils literal notranslate"><span class="pre">TestRule.name</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.TestRule.family"><code class="docutils literal notranslate"><span class="pre">TestRule.family</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.TestRule.min_groups"><code class="docutils literal notranslate"><span class="pre">TestRule.min_groups</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.TestRule.max_groups"><code class="docutils literal notranslate"><span class="pre">TestRule.max_groups</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.TestRule.outcome_types"><code class="docutils literal notranslate"><span class="pre">TestRule.outcome_types</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.TestRule.supports_paired"><code class="docutils literal notranslate"><span class="pre">TestRule.supports_paired</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.TestRule.supports_unpaired"><code class="docutils literal notranslate"><span class="pre">TestRule.supports_unpaired</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.TestRule.design_allowed"><code class="docutils literal notranslate"><span class="pre">TestRule.design_allowed</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.TestRule.requires_control_group"><code class="docutils literal notranslate"><span class="pre">TestRule.requires_control_group</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.TestRule.min_n_total"><code class="docutils literal notranslate"><span class="pre">TestRule.min_n_total</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.TestRule.min_n_per_group"><code class="docutils literal notranslate"><span class="pre">TestRule.min_n_per_group</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.TestRule.needs_normality"><code class="docutils literal notranslate"><span class="pre">TestRule.needs_normality</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.TestRule.needs_equal_variance"><code class="docutils literal notranslate"><span class="pre">TestRule.needs_equal_variance</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.TestRule.min_factors"><code class="docutils literal notranslate"><span class="pre">TestRule.min_factors</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.TestRule.max_factors"><code class="docutils literal notranslate"><span class="pre">TestRule.max_factors</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.TestRule.priority"><code class="docutils literal notranslate"><span class="pre">TestRule.priority</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.TestRule.description"><code class="docutils literal notranslate"><span class="pre">TestRule.description</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.TestRule.__init__"><code class="docutils literal notranslate"><span class="pre">TestRule.__init__()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatStyle"><code class="docutils literal notranslate"><span class="pre">StatStyle</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatStyle.id"><code class="docutils literal notranslate"><span class="pre">StatStyle.id</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatStyle.label"><code class="docutils literal notranslate"><span class="pre">StatStyle.label</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatStyle.target"><code class="docutils literal notranslate"><span class="pre">StatStyle.target</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatStyle.stat_symbol_format"><code class="docutils literal notranslate"><span class="pre">StatStyle.stat_symbol_format</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatStyle.p_format"><code class="docutils literal notranslate"><span class="pre">StatStyle.p_format</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatStyle.alpha_thresholds"><code class="docutils literal notranslate"><span class="pre">StatStyle.alpha_thresholds</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatStyle.effect_label_format"><code class="docutils literal notranslate"><span class="pre">StatStyle.effect_label_format</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatStyle.n_format"><code class="docutils literal notranslate"><span class="pre">StatStyle.n_format</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatStyle.decimal_places_p"><code class="docutils literal notranslate"><span class="pre">StatStyle.decimal_places_p</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatStyle.decimal_places_stat"><code class="docutils literal notranslate"><span class="pre">StatStyle.decimal_places_stat</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatStyle.decimal_places_effect"><code class="docutils literal notranslate"><span class="pre">StatStyle.decimal_places_effect</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatStyle.format_stat"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_stat()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatStyle.format_p"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_p()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatStyle.format_effect"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_effect()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatStyle.format_n"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_n()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatStyle.p_to_stars"><code class="docutils literal notranslate"><span class="pre">StatStyle.p_to_stars()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatStyle.__init__"><code class="docutils literal notranslate"><span class="pre">StatStyle.__init__()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.recommend_tests"><code class="docutils literal notranslate"><span class="pre">recommend_tests()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.check_applicable"><code class="docutils literal notranslate"><span class="pre">check_applicable()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.check_applicability"><code class="docutils literal notranslate"><span class="pre">check_applicability()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.recommend_test"><code class="docutils literal notranslate"><span class="pre">recommend_test()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.run_all_applicable"><code class="docutils literal notranslate"><span class="pre">run_all_applicable()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.get_stat_style"><code class="docutils literal notranslate"><span class="pre">get_stat_style()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.p_to_stars"><code class="docutils literal notranslate"><span class="pre">p_to_stars()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.test_ttest_ind"><code class="docutils literal notranslate"><span class="pre">test_ttest_ind()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.test_ttest_rel"><code class="docutils literal notranslate"><span class="pre">test_ttest_rel()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.test_ttest_1samp"><code class="docutils literal notranslate"><span class="pre">test_ttest_1samp()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.test_anova"><code class="docutils literal notranslate"><span class="pre">test_anova()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.test_anova_rm"><code class="docutils literal notranslate"><span class="pre">test_anova_rm()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.test_anova_2way"><code class="docutils literal notranslate"><span class="pre">test_anova_2way()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.test_brunner_munzel"><code class="docutils literal notranslate"><span class="pre">test_brunner_munzel()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.test_wilcoxon"><code class="docutils literal notranslate"><span class="pre">test_wilcoxon()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.test_kruskal"><code class="docutils literal notranslate"><span class="pre">test_kruskal()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.test_mannwhitneyu"><code class="docutils literal notranslate"><span class="pre">test_mannwhitneyu()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.test_friedman"><code class="docutils literal notranslate"><span class="pre">test_friedman()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.test_pearson"><code class="docutils literal notranslate"><span class="pre">test_pearson()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.test_spearman"><code class="docutils literal notranslate"><span class="pre">test_spearman()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.test_kendall"><code class="docutils literal notranslate"><span class="pre">test_kendall()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.test_theilsen"><code class="docutils literal notranslate"><span class="pre">test_theilsen()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.test_chi2"><code class="docutils literal notranslate"><span class="pre">test_chi2()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.test_fisher"><code class="docutils literal notranslate"><span class="pre">test_fisher()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.test_mcnemar"><code class="docutils literal notranslate"><span class="pre">test_mcnemar()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.test_cochran_q"><code class="docutils literal notranslate"><span class="pre">test_cochran_q()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.test_shapiro"><code class="docutils literal notranslate"><span class="pre">test_shapiro()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.test_normality"><code class="docutils literal notranslate"><span class="pre">test_normality()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.test_ks_1samp"><code class="docutils literal notranslate"><span class="pre">test_ks_1samp()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.test_ks_2samp"><code class="docutils literal notranslate"><span class="pre">test_ks_2samp()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.test_kendalls_w"><code class="docutils literal notranslate"><span class="pre">test_kendalls_w()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.test_icc"><code class="docutils literal notranslate"><span class="pre">test_icc()</span></code></a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../examples.html">Examples</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples.html#example-1-basic-t-test">Example 1 — Basic t-test</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples.html#example-2-automatic-test-recommendation">Example 2 — Automatic test recommendation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples.html#example-3-multiple-comparison-correction">Example 3 — Multiple comparison correction</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">SciTeX Stats</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">scitex_stats._recommend._decide</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for scitex_stats._recommend._decide</h1><div class="highlight"><pre>
+<span></span><span class="ch">#!/usr/bin/env python3</span>
+<span class="c1"># File: src/scitex_stats/_recommend/_decide.py</span>
+<span class="sd">"""One pre-specified primary test, with the decision path that led to it."""</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Dict</span><span class="p">,</span> <span class="n">List</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Tuple</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">._applicability</span><span class="w"> </span><span class="kn">import</span> <span class="n">SPECS</span><span class="p">,</span> <span class="n">assess</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._data</span><span class="w"> </span><span class="kn">import</span> <span class="n">Prepared</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._messages</span><span class="w"> </span><span class="kn">import</span> <span class="n">fail</span><span class="p">,</span> <span class="n">note</span><span class="p">,</span> <span class="n">ok</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._report</span><span class="w"> </span><span class="kn">import</span> <span class="n">assumption_section</span>
+
+<span class="n">DECISION_RULES</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="p">{</span><span class="s2">"when"</span><span class="p">:</span> <span class="s2">"2 independent groups, continuous, normality not rejected"</span><span class="p">,</span> <span class="s2">"primary"</span><span class="p">:</span> <span class="s2">"ttest_welch"</span><span class="p">,</span> <span class="s2">"why"</span><span class="p">:</span> <span class="s2">"Welch is the default; Student only with a documented equal-variance reason (assume_equal_variance=True)"</span><span class="p">},</span>
+    <span class="p">{</span><span class="s2">"when"</span><span class="p">:</span> <span class="s2">"2 independent groups, continuous, normality rejected or not assessable"</span><span class="p">,</span> <span class="s2">"primary"</span><span class="p">:</span> <span class="s2">"mannwhitneyu"</span><span class="p">,</span> <span class="s2">"why"</span><span class="p">:</span> <span class="s2">"rank-based; Brunner–Munzel instead when spreads differ and every n ≥ 10"</span><span class="p">},</span>
+    <span class="p">{</span><span class="s2">"when"</span><span class="p">:</span> <span class="s2">"2 independent groups, ordinal"</span><span class="p">,</span> <span class="s2">"primary"</span><span class="p">:</span> <span class="s2">"mannwhitneyu"</span><span class="p">,</span> <span class="s2">"why"</span><span class="p">:</span> <span class="s2">"ranks only"</span><span class="p">},</span>
+    <span class="p">{</span><span class="s2">"when"</span><span class="p">:</span> <span class="s2">"2 paired groups, continuous, differences normal"</span><span class="p">,</span> <span class="s2">"primary"</span><span class="p">:</span> <span class="s2">"ttest_rel"</span><span class="p">,</span> <span class="s2">"why"</span><span class="p">:</span> <span class="s2">""</span><span class="p">},</span>
+    <span class="p">{</span><span class="s2">"when"</span><span class="p">:</span> <span class="s2">"2 paired groups, differences not normal, or ordinal"</span><span class="p">,</span> <span class="s2">"primary"</span><span class="p">:</span> <span class="s2">"wilcoxon"</span><span class="p">,</span> <span class="s2">"why"</span><span class="p">:</span> <span class="s2">""</span><span class="p">},</span>
+    <span class="p">{</span><span class="s2">"when"</span><span class="p">:</span> <span class="s2">"3+ independent groups, continuous, normality not rejected"</span><span class="p">,</span> <span class="s2">"primary"</span><span class="p">:</span> <span class="s2">"welch_anova"</span><span class="p">,</span> <span class="s2">"why"</span><span class="p">:</span> <span class="s2">"Welch is the default; one-way ANOVA only with a documented equal-variance reason (assume_equal_variance=True)"</span><span class="p">},</span>
+    <span class="p">{</span><span class="s2">"when"</span><span class="p">:</span> <span class="s2">"3+ independent groups, not normal, or ordinal"</span><span class="p">,</span> <span class="s2">"primary"</span><span class="p">:</span> <span class="s2">"kruskal"</span><span class="p">,</span> <span class="s2">"why"</span><span class="p">:</span> <span class="s2">""</span><span class="p">},</span>
+    <span class="p">{</span><span class="s2">"when"</span><span class="p">:</span> <span class="s2">"3+ paired groups, continuous, residuals normal"</span><span class="p">,</span> <span class="s2">"primary"</span><span class="p">:</span> <span class="s2">"anova_rm"</span><span class="p">,</span> <span class="s2">"why"</span><span class="p">:</span> <span class="s2">"Greenhouse–Geisser if sphericity fails"</span><span class="p">},</span>
+    <span class="p">{</span><span class="s2">"when"</span><span class="p">:</span> <span class="s2">"3+ paired groups, residuals not normal, or ordinal"</span><span class="p">,</span> <span class="s2">"primary"</span><span class="p">:</span> <span class="s2">"friedman"</span><span class="p">,</span> <span class="s2">"why"</span><span class="p">:</span> <span class="s2">""</span><span class="p">},</span>
+    <span class="p">{</span><span class="s2">"when"</span><span class="p">:</span> <span class="s2">"contingency table, all expected counts ≥ 5"</span><span class="p">,</span> <span class="s2">"primary"</span><span class="p">:</span> <span class="s2">"chi2"</span><span class="p">,</span> <span class="s2">"why"</span><span class="p">:</span> <span class="s2">""</span><span class="p">},</span>
+    <span class="p">{</span><span class="s2">"when"</span><span class="p">:</span> <span class="s2">"2 × 2 table, some expected count &lt; 5"</span><span class="p">,</span> <span class="s2">"primary"</span><span class="p">:</span> <span class="s2">"fisher"</span><span class="p">,</span> <span class="s2">"why"</span><span class="p">:</span> <span class="s2">""</span><span class="p">},</span>
+<span class="p">]</span>
+
+<span class="n">_REASON</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"ttest_welch"</span><span class="p">:</span> <span class="s2">"Welch's t-test compares two independent means without assuming equal variances. It is the default over Student's t-test: it loses little power when variances are equal and keeps the false-positive rate when they are not."</span><span class="p">,</span>
+    <span class="s2">"ttest_ind"</span><span class="p">:</span> <span class="s2">"Student's t-test was chosen because equal variances were declared in advance (a documented reason) and are not rejected by the data."</span><span class="p">,</span>
+    <span class="s2">"mannwhitneyu"</span><span class="p">:</span> <span class="s2">"The Mann–Whitney U test compares two independent groups by ranks, so it does not rely on normality."</span><span class="p">,</span>
+    <span class="s2">"brunner_munzel"</span><span class="p">:</span> <span class="s2">"The Brunner–Munzel test compares two independent groups by ranks without assuming equal spreads, which differ here."</span><span class="p">,</span>
+    <span class="s2">"ttest_rel"</span><span class="p">:</span> <span class="s2">"The paired t-test compares two related measurements; the paired differences are consistent with normality."</span><span class="p">,</span>
+    <span class="s2">"wilcoxon"</span><span class="p">:</span> <span class="s2">"The Wilcoxon signed-rank test compares two related measurements by ranks, so it does not rely on normal differences."</span><span class="p">,</span>
+    <span class="s2">"anova"</span><span class="p">:</span> <span class="s2">"One-way ANOVA was chosen because equal variances were declared in advance (a documented reason) and are not rejected by the data."</span><span class="p">,</span>
+    <span class="s2">"welch_anova"</span><span class="p">:</span> <span class="s2">"Welch's ANOVA compares three or more independent means without assuming equal variances. It is the default over one-way ANOVA: it loses little power when variances are equal and keeps the false-positive rate when they are not."</span><span class="p">,</span>
+    <span class="s2">"kruskal"</span><span class="p">:</span> <span class="s2">"The Kruskal–Wallis H test compares three or more independent groups by ranks, so it does not rely on normality."</span><span class="p">,</span>
+    <span class="s2">"anova_rm"</span><span class="p">:</span> <span class="s2">"Repeated-measures ANOVA compares three or more related conditions; the residuals are consistent with normality."</span><span class="p">,</span>
+    <span class="s2">"friedman"</span><span class="p">:</span> <span class="s2">"The Friedman test compares three or more related conditions by ranks, so it does not rely on normality."</span><span class="p">,</span>
+    <span class="s2">"chi2"</span><span class="p">:</span> <span class="s2">"The chi-square test of independence applies because every expected count is at least 5."</span><span class="p">,</span>
+    <span class="s2">"fisher"</span><span class="p">:</span> <span class="s2">"Fisher's exact test is used because some expected counts are below 5, where the chi-square approximation is unreliable."</span><span class="p">,</span>
+<span class="p">}</span>
+
+<span class="n">_SECONDARY</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="p">(</span><span class="s2">"ttest_welch"</span><span class="p">,</span> <span class="s2">"ttest_ind"</span><span class="p">):</span> <span class="s2">"Assumes equal variances; use only with a documented reason stated before seeing the data."</span><span class="p">,</span>
+    <span class="p">(</span><span class="s2">"ttest_ind"</span><span class="p">,</span> <span class="s2">"ttest_welch"</span><span class="p">):</span> <span class="s2">"Does not assume equal variances; a natural sensitivity analysis."</span><span class="p">,</span>
+    <span class="p">(</span><span class="s2">"ttest_welch"</span><span class="p">,</span> <span class="s2">"mannwhitneyu"</span><span class="p">):</span> <span class="s2">"Rank-based: less power when normality holds, and it tests stochastic ordering rather than means."</span><span class="p">,</span>
+    <span class="p">(</span><span class="s2">"ttest_ind"</span><span class="p">,</span> <span class="s2">"mannwhitneyu"</span><span class="p">):</span> <span class="s2">"Rank-based: less power when normality holds, and it tests stochastic ordering rather than means."</span><span class="p">,</span>
+    <span class="p">(</span><span class="s2">"ttest_welch"</span><span class="p">,</span> <span class="s2">"brunner_munzel"</span><span class="p">):</span> <span class="s2">"Rank-based and robust to unequal spreads, but it tests P(X &lt; Y) = 0.5 rather than means."</span><span class="p">,</span>
+    <span class="p">(</span><span class="s2">"ttest_ind"</span><span class="p">,</span> <span class="s2">"brunner_munzel"</span><span class="p">):</span> <span class="s2">"Rank-based and robust to unequal spreads, but it tests P(X &lt; Y) = 0.5 rather than means."</span><span class="p">,</span>
+    <span class="p">(</span><span class="s2">"mannwhitneyu"</span><span class="p">,</span> <span class="s2">"brunner_munzel"</span><span class="p">):</span> <span class="s2">"Preferred when spreads differ; here they do not, or the samples are too small for its approximation."</span><span class="p">,</span>
+    <span class="p">(</span><span class="s2">"brunner_munzel"</span><span class="p">,</span> <span class="s2">"mannwhitneyu"</span><span class="p">):</span> <span class="s2">"Assumes equal spreads under the null hypothesis; the spreads differ here."</span><span class="p">,</span>
+    <span class="p">(</span><span class="s2">"ttest_rel"</span><span class="p">,</span> <span class="s2">"wilcoxon"</span><span class="p">):</span> <span class="s2">"Rank-based: less power when the differences are normal."</span><span class="p">,</span>
+    <span class="p">(</span><span class="s2">"anova"</span><span class="p">,</span> <span class="s2">"welch_anova"</span><span class="p">):</span> <span class="s2">"Does not assume equal variances; slightly less power when they are equal. A natural sensitivity analysis."</span><span class="p">,</span>
+    <span class="p">(</span><span class="s2">"welch_anova"</span><span class="p">,</span> <span class="s2">"anova"</span><span class="p">):</span> <span class="s2">"Assumes equal variances; use only with a documented reason stated before seeing the data."</span><span class="p">,</span>
+    <span class="p">(</span><span class="s2">"anova"</span><span class="p">,</span> <span class="s2">"kruskal"</span><span class="p">):</span> <span class="s2">"Rank-based: less power when normality holds."</span><span class="p">,</span>
+    <span class="p">(</span><span class="s2">"welch_anova"</span><span class="p">,</span> <span class="s2">"kruskal"</span><span class="p">):</span> <span class="s2">"Rank-based: less power when normality holds, and it tests stochastic ordering rather than means."</span><span class="p">,</span>
+    <span class="p">(</span><span class="s2">"anova_rm"</span><span class="p">,</span> <span class="s2">"friedman"</span><span class="p">):</span> <span class="s2">"Rank-based: less power when the residuals are normal."</span><span class="p">,</span>
+    <span class="p">(</span><span class="s2">"chi2"</span><span class="p">,</span> <span class="s2">"fisher"</span><span class="p">):</span> <span class="s2">"Exact and always valid, but conservative; not needed when every expected count is at least 5."</span><span class="p">,</span>
+<span class="p">}</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_path_and_primary</span><span class="p">(</span><span class="n">prep</span><span class="p">:</span> <span class="n">Prepared</span><span class="p">,</span> <span class="n">checks</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="n">th</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="n">assume_equal_variance</span><span class="p">:</span> <span class="nb">bool</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">List</span><span class="p">[</span><span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]],</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]]:</span>
+    <span class="n">path</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">if</span> <span class="n">prep</span><span class="o">.</span><span class="n">table</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">path</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">ok</span><span class="p">(</span><span class="s2">"Contingency table (</span><span class="si">%s</span><span class="s2"> × </span><span class="si">%s</span><span class="s2">)"</span><span class="p">,</span> <span class="o">*</span><span class="n">prep</span><span class="o">.</span><span class="n">table</span><span class="o">.</span><span class="n">shape</span><span class="p">))</span>
+        <span class="k">if</span> <span class="n">prep</span><span class="o">.</span><span class="n">design</span> <span class="o">==</span> <span class="s2">"paired"</span><span class="p">:</span>
+            <span class="n">path</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">fail</span><span class="p">(</span><span class="s2">"Paired counts need McNemar's test, which this recommender does not cover"</span><span class="p">))</span>
+            <span class="k">return</span> <span class="n">path</span><span class="p">,</span> <span class="kc">None</span>
+        <span class="n">ec</span> <span class="o">=</span> <span class="n">checks</span><span class="p">[</span><span class="s2">"expected_counts"</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">ec</span><span class="p">[</span><span class="s2">"status"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"met"</span><span class="p">:</span>
+            <span class="n">path</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">ok</span><span class="p">(</span><span class="s2">"All expected counts ≥ </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">th</span><span class="p">[</span><span class="s2">"chi2_min_expected"</span><span class="p">]))</span>
+            <span class="k">return</span> <span class="n">path</span><span class="p">,</span> <span class="s2">"chi2"</span>
+        <span class="k">if</span> <span class="n">ec</span><span class="p">[</span><span class="s2">"status"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"violated"</span><span class="p">:</span>
+            <span class="n">path</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">fail</span><span class="p">(</span><span class="s2">"Expected count below </span><span class="si">%s</span><span class="s2"> in </span><span class="si">%s</span><span class="s2"> of </span><span class="si">%s</span><span class="s2"> cells"</span><span class="p">,</span> <span class="n">th</span><span class="p">[</span><span class="s2">"chi2_min_expected"</span><span class="p">],</span> <span class="n">ec</span><span class="p">[</span><span class="s2">"cells_below"</span><span class="p">],</span> <span class="n">ec</span><span class="p">[</span><span class="s2">"cells"</span><span class="p">]))</span>
+            <span class="k">if</span> <span class="n">prep</span><span class="o">.</span><span class="n">table</span><span class="o">.</span><span class="n">shape</span> <span class="o">==</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">):</span>
+                <span class="k">return</span> <span class="n">path</span><span class="p">,</span> <span class="s2">"fisher"</span>
+            <span class="n">path</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">fail</span><span class="p">(</span><span class="s2">"No exact test for tables larger than 2 × 2 here: combine categories or collect more data"</span><span class="p">))</span>
+            <span class="k">return</span> <span class="n">path</span><span class="p">,</span> <span class="kc">None</span>
+        <span class="n">path</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">fail</span><span class="p">(</span><span class="s2">"Expected counts cannot be computed (a row or column total is zero)"</span><span class="p">))</span>
+        <span class="k">return</span> <span class="n">path</span><span class="p">,</span> <span class="kc">None</span>
+
+    <span class="n">k</span> <span class="o">=</span> <span class="n">prep</span><span class="o">.</span><span class="n">k</span>
+    <span class="n">path</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">ok</span><span class="p">(</span><span class="s2">"Groups: </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">k</span><span class="p">))</span>
+    <span class="k">if</span> <span class="n">k</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
+        <span class="n">path</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">fail</span><span class="p">(</span><span class="s2">"At least 2 groups are needed to compare"</span><span class="p">))</span>
+        <span class="k">return</span> <span class="n">path</span><span class="p">,</span> <span class="kc">None</span>
+    <span class="k">if</span> <span class="nb">min</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">g</span><span class="p">)</span> <span class="k">for</span> <span class="n">g</span> <span class="ow">in</span> <span class="n">prep</span><span class="o">.</span><span class="n">groups</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">th</span><span class="p">[</span><span class="s2">"min_n_per_group"</span><span class="p">]:</span>
+        <span class="n">path</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">fail</span><span class="p">(</span><span class="s2">"Each group needs n ≥ </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">th</span><span class="p">[</span><span class="s2">"min_n_per_group"</span><span class="p">]))</span>
+        <span class="k">return</span> <span class="n">path</span><span class="p">,</span> <span class="kc">None</span>
+    <span class="n">paired</span> <span class="o">=</span> <span class="n">prep</span><span class="o">.</span><span class="n">design</span> <span class="o">==</span> <span class="s2">"paired"</span>
+    <span class="k">if</span> <span class="n">paired</span><span class="p">:</span>
+        <span class="n">path</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">ok</span><span class="p">(</span><span class="s2">"Paired (repeated) measurements"</span><span class="p">))</span>
+        <span class="k">if</span> <span class="n">prep</span><span class="o">.</span><span class="n">paired_length_mismatch</span><span class="p">:</span>
+            <span class="n">path</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">fail</span><span class="p">(</span><span class="s2">"Paired groups must have the same length (</span><span class="si">%s</span><span class="s2">)"</span><span class="p">,</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">n</span><span class="p">)</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">prep</span><span class="o">.</span><span class="n">raw_n</span><span class="p">)))</span>
+            <span class="k">return</span> <span class="n">path</span><span class="p">,</span> <span class="kc">None</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">path</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">ok</span><span class="p">(</span><span class="s2">"Independent groups"</span><span class="p">)</span> <span class="k">if</span> <span class="n">prep</span><span class="o">.</span><span class="n">design_specified</span> <span class="k">else</span> <span class="n">note</span><span class="p">(</span><span class="s2">"Design not specified: treated as independent groups"</span><span class="p">))</span>
+    <span class="n">path</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">ok</span><span class="p">(</span><span class="s2">"Scale: </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">prep</span><span class="o">.</span><span class="n">scale</span><span class="p">))</span>
+
+    <span class="n">norm</span> <span class="o">=</span> <span class="n">checks</span><span class="p">[</span><span class="s2">"normality"</span><span class="p">]</span>
+    <span class="n">parametric</span> <span class="o">=</span> <span class="n">prep</span><span class="o">.</span><span class="n">scale</span> <span class="o">==</span> <span class="s2">"continuous"</span> <span class="ow">and</span> <span class="n">norm</span><span class="p">[</span><span class="s2">"status"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"met"</span>
+    <span class="k">if</span> <span class="n">prep</span><span class="o">.</span><span class="n">scale</span> <span class="o">==</span> <span class="s2">"ordinal"</span><span class="p">:</span>
+        <span class="n">path</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">ok</span><span class="p">(</span><span class="s2">"Ordinal data: rank-based test"</span><span class="p">))</span>
+    <span class="k">elif</span> <span class="n">norm</span><span class="p">[</span><span class="s2">"status"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"met"</span><span class="p">:</span>
+        <span class="n">path</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">ok</span><span class="p">(</span><span class="s2">"Normality not rejected (Shapiro–Wilk, </span><span class="si">%s</span><span class="s2">)"</span><span class="p">,</span> <span class="n">norm</span><span class="p">[</span><span class="s2">"basis"</span><span class="p">]))</span>
+    <span class="k">elif</span> <span class="n">norm</span><span class="p">[</span><span class="s2">"status"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"violated"</span><span class="p">:</span>
+        <span class="n">path</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">fail</span><span class="p">(</span><span class="s2">"Normality rejected (Shapiro–Wilk) in </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">norm</span><span class="p">[</span><span class="s2">"rejected_in"</span><span class="p">])))</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">path</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">fail</span><span class="p">(</span><span class="s2">"Normality cannot be assessed: rank-based test"</span><span class="p">))</span>
+
+    <span class="n">var</span> <span class="o">=</span> <span class="n">checks</span><span class="p">[</span><span class="s2">"equal_variance"</span><span class="p">]</span>
+    <span class="n">bf</span> <span class="o">=</span> <span class="n">var</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"brown_forsythe"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{}</span>
+    <span class="k">if</span> <span class="n">paired</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">k</span> <span class="o">==</span> <span class="mi">2</span><span class="p">:</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">parametric</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">prep</span><span class="o">.</span><span class="n">groups</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="ow">and</span> <span class="p">(</span><span class="n">prep</span><span class="o">.</span><span class="n">groups</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="n">prep</span><span class="o">.</span><span class="n">groups</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span><span class="o">.</span><span class="n">all</span><span class="p">():</span>
+                <span class="n">path</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">fail</span><span class="p">(</span><span class="s2">"All paired differences are zero"</span><span class="p">))</span>
+                <span class="k">return</span> <span class="n">path</span><span class="p">,</span> <span class="kc">None</span>
+            <span class="k">return</span> <span class="n">path</span><span class="p">,</span> <span class="s2">"ttest_rel"</span> <span class="k">if</span> <span class="n">parametric</span> <span class="k">else</span> <span class="s2">"wilcoxon"</span>
+        <span class="k">return</span> <span class="n">path</span><span class="p">,</span> <span class="s2">"anova_rm"</span> <span class="k">if</span> <span class="n">parametric</span> <span class="k">else</span> <span class="s2">"friedman"</span>
+
+    <span class="k">if</span> <span class="n">var</span><span class="p">[</span><span class="s2">"status"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"met"</span><span class="p">:</span>
+        <span class="n">path</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">ok</span><span class="p">(</span><span class="s2">"Equal variances not rejected (Brown–Forsythe p </span><span class="si">%s</span><span class="s2">)"</span><span class="p">,</span> <span class="n">bf</span><span class="p">[</span><span class="s2">"p_apa"</span><span class="p">]))</span>
+    <span class="k">elif</span> <span class="n">var</span><span class="p">[</span><span class="s2">"status"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"violated"</span><span class="p">:</span>
+        <span class="n">path</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">fail</span><span class="p">(</span><span class="s2">"Variances differ (Brown–Forsythe p </span><span class="si">%s</span><span class="s2">)"</span><span class="p">,</span> <span class="n">bf</span><span class="p">[</span><span class="s2">"p_apa"</span><span class="p">]))</span>
+    <span class="k">if</span> <span class="n">k</span> <span class="o">==</span> <span class="mi">2</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">parametric</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">assume_equal_variance</span> <span class="ow">and</span> <span class="n">var</span><span class="p">[</span><span class="s2">"status"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"met"</span><span class="p">:</span>
+                <span class="n">path</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">ok</span><span class="p">(</span><span class="s2">"Equal variances declared in advance (documented reason)"</span><span class="p">))</span>
+                <span class="k">return</span> <span class="n">path</span><span class="p">,</span> <span class="s2">"ttest_ind"</span>
+            <span class="n">path</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">ok</span><span class="p">(</span><span class="s2">"Default: Welch's t-test (no documented reason to assume equal variances)"</span><span class="p">))</span>
+            <span class="k">return</span> <span class="n">path</span><span class="p">,</span> <span class="s2">"ttest_welch"</span>
+        <span class="k">if</span> <span class="n">var</span><span class="p">[</span><span class="s2">"status"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"violated"</span> <span class="ow">and</span> <span class="nb">min</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">g</span><span class="p">)</span> <span class="k">for</span> <span class="n">g</span> <span class="ow">in</span> <span class="n">prep</span><span class="o">.</span><span class="n">groups</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="n">th</span><span class="p">[</span><span class="s2">"brunner_munzel_min_n"</span><span class="p">]:</span>
+            <span class="k">return</span> <span class="n">path</span><span class="p">,</span> <span class="s2">"brunner_munzel"</span>
+        <span class="k">return</span> <span class="n">path</span><span class="p">,</span> <span class="s2">"mannwhitneyu"</span>
+    <span class="k">if</span> <span class="n">parametric</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">assume_equal_variance</span> <span class="ow">and</span> <span class="n">var</span><span class="p">[</span><span class="s2">"status"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"met"</span><span class="p">:</span>
+            <span class="n">path</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">ok</span><span class="p">(</span><span class="s2">"Equal variances declared in advance (documented reason)"</span><span class="p">))</span>
+            <span class="k">return</span> <span class="n">path</span><span class="p">,</span> <span class="s2">"anova"</span>
+        <span class="n">path</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">ok</span><span class="p">(</span><span class="s2">"Default: Welch's ANOVA (no documented reason to assume equal variances)"</span><span class="p">))</span>
+        <span class="k">return</span> <span class="n">path</span><span class="p">,</span> <span class="s2">"welch_anova"</span>
+    <span class="k">return</span> <span class="n">path</span><span class="p">,</span> <span class="s2">"kruskal"</span>
+
+
+<div class="viewcode-block" id="recommend_test">
+<a class="viewcode-back" href="../../../api/index.html#scitex_stats.recommend_test">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">recommend_test</span><span class="p">(</span>
+    <span class="n">data</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+    <span class="n">design</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">scale</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">group_names</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">assume_equal_variance</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+    <span class="n">thresholds</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Recommend ONE primary test, with a plain-language reason and decision path.</span>
+
+<span class="sd">    Parameters are those of :func:`check_applicability`, plus</span>
+<span class="sd">    ``assume_equal_variance`` — the documented reason that switches two</span>
+<span class="sd">    independent normal groups from Welch's to Student's t-test (only when the</span>
+<span class="sd">    data do not reject equal variances).</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    dict</span>
+<span class="sd">        ``primary`` ({test_id, label, reason, reason_item}) or None;</span>
+<span class="sd">        ``summary`` (e.g. "2 independent groups → ... → Welch's t-test");</span>
+<span class="sd">        ``decision_path`` (translatable items); ``alternatives`` (other</span>
+<span class="sd">        applicable tests, each with ``why_secondary``); ``applicability``</span>
+<span class="sd">        (every test, ✓/✗ with reasons); ``checks``; ``thresholds``;</span>
+<span class="sd">        ``data``; ``notes``; ``rules`` (the decision table).</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; rec = recommend_test([[5.1, 4.9, 5.6, 5.8, 6.0], [6.3, 6.8, 6.1, 7.0, 6.6]], design="independent")</span>
+<span class="sd">    &gt;&gt;&gt; rec["primary"]["test_id"]</span>
+<span class="sd">    'ttest_welch'</span>
+<span class="sd">    """</span>
+    <span class="n">report</span> <span class="o">=</span> <span class="n">assess</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">design</span><span class="p">,</span> <span class="n">scale</span><span class="o">=</span><span class="n">scale</span><span class="p">,</span> <span class="n">group_names</span><span class="o">=</span><span class="n">group_names</span><span class="p">,</span> <span class="n">thresholds_override</span><span class="o">=</span><span class="n">thresholds</span><span class="p">)</span>
+    <span class="n">prep</span><span class="p">:</span> <span class="n">Prepared</span> <span class="o">=</span> <span class="n">report</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"_prep"</span><span class="p">)</span>
+    <span class="n">path</span><span class="p">,</span> <span class="n">primary_id</span> <span class="o">=</span> <span class="n">_path_and_primary</span><span class="p">(</span><span class="n">prep</span><span class="p">,</span> <span class="n">report</span><span class="p">[</span><span class="s2">"checks"</span><span class="p">],</span> <span class="n">report</span><span class="p">[</span><span class="s2">"thresholds"</span><span class="p">],</span> <span class="n">assume_equal_variance</span><span class="p">)</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="p">{</span><span class="n">r</span><span class="p">[</span><span class="s2">"test_id"</span><span class="p">]:</span> <span class="n">r</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">report</span><span class="p">[</span><span class="s2">"tests"</span><span class="p">]}</span>
+
+    <span class="k">if</span> <span class="n">primary_id</span> <span class="o">==</span> <span class="s2">"brunner_munzel"</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">rows</span><span class="p">[</span><span class="n">primary_id</span><span class="p">][</span><span class="s2">"applicable"</span><span class="p">]:</span>
+        <span class="n">path</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">note</span><span class="p">(</span><span class="s2">"Brunner–Munzel is undefined for these data (the groups do not overlap): Mann–Whitney U instead"</span><span class="p">))</span>
+        <span class="n">primary_id</span> <span class="o">=</span> <span class="s2">"mannwhitneyu"</span>
+    <span class="k">if</span> <span class="n">primary_id</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">rows</span><span class="p">[</span><span class="n">primary_id</span><span class="p">][</span><span class="s2">"applicable"</span><span class="p">]:</span>
+        <span class="c1"># The decision tree and the applicability table must never disagree.</span>
+        <span class="n">path</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">fail</span><span class="p">(</span><span class="s2">"Internal check: </span><span class="si">%s</span><span class="s2"> is not applicable"</span><span class="p">,</span> <span class="n">SPECS</span><span class="p">[</span><span class="n">primary_id</span><span class="p">]</span><span class="o">.</span><span class="n">label</span><span class="p">))</span>
+        <span class="n">primary_id</span> <span class="o">=</span> <span class="kc">None</span>
+
+    <span class="n">primary</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="k">if</span> <span class="n">primary_id</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">reason</span> <span class="o">=</span> <span class="n">note</span><span class="p">(</span><span class="n">_REASON</span><span class="p">[</span><span class="n">primary_id</span><span class="p">])</span>
+        <span class="n">primary</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"test_id"</span><span class="p">:</span> <span class="n">primary_id</span><span class="p">,</span> <span class="s2">"label"</span><span class="p">:</span> <span class="n">SPECS</span><span class="p">[</span><span class="n">primary_id</span><span class="p">]</span><span class="o">.</span><span class="n">label</span><span class="p">,</span> <span class="s2">"reason"</span><span class="p">:</span> <span class="n">reason</span><span class="p">[</span><span class="s2">"text"</span><span class="p">],</span> <span class="s2">"reason_item"</span><span class="p">:</span> <span class="n">reason</span><span class="p">}</span>
+        <span class="n">path</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">ok</span><span class="p">(</span><span class="s2">"Primary test: </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">SPECS</span><span class="p">[</span><span class="n">primary_id</span><span class="p">]</span><span class="o">.</span><span class="n">label</span><span class="p">))</span>
+
+    <span class="n">alternatives</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">report</span><span class="p">[</span><span class="s2">"tests"</span><span class="p">]:</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">row</span><span class="p">[</span><span class="s2">"applicable"</span><span class="p">]</span> <span class="ow">or</span> <span class="n">row</span><span class="p">[</span><span class="s2">"test_id"</span><span class="p">]</span> <span class="o">==</span> <span class="n">primary_id</span><span class="p">:</span>
+            <span class="k">continue</span>
+        <span class="n">why</span> <span class="o">=</span> <span class="n">_SECONDARY</span><span class="o">.</span><span class="n">get</span><span class="p">((</span><span class="n">primary_id</span><span class="p">,</span> <span class="n">row</span><span class="p">[</span><span class="s2">"test_id"</span><span class="p">]),</span> <span class="s2">"Applicable, but not the pre-specified choice for this design."</span><span class="p">)</span>
+        <span class="n">alternatives</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"test_id"</span><span class="p">:</span> <span class="n">row</span><span class="p">[</span><span class="s2">"test_id"</span><span class="p">],</span> <span class="s2">"label"</span><span class="p">:</span> <span class="n">row</span><span class="p">[</span><span class="s2">"label"</span><span class="p">],</span> <span class="s2">"why_secondary"</span><span class="p">:</span> <span class="n">why</span><span class="p">,</span> <span class="s2">"why_item"</span><span class="p">:</span> <span class="n">note</span><span class="p">(</span><span class="n">why</span><span class="p">)})</span>
+
+    <span class="n">summary</span> <span class="o">=</span> <span class="s2">" → "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">i</span><span class="p">[</span><span class="s2">"text"</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">path</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">{</span>
+        <span class="s2">"primary"</span><span class="p">:</span> <span class="n">primary</span><span class="p">,</span>
+        <span class="s2">"summary"</span><span class="p">:</span> <span class="n">summary</span><span class="p">,</span>
+        <span class="s2">"decision_path"</span><span class="p">:</span> <span class="n">path</span><span class="p">,</span>
+        <span class="s2">"alternatives"</span><span class="p">:</span> <span class="n">alternatives</span><span class="p">,</span>
+        <span class="s2">"applicability"</span><span class="p">:</span> <span class="n">report</span><span class="p">[</span><span class="s2">"tests"</span><span class="p">],</span>
+        <span class="s2">"checks"</span><span class="p">:</span> <span class="n">report</span><span class="p">[</span><span class="s2">"checks"</span><span class="p">],</span>
+        <span class="s2">"thresholds"</span><span class="p">:</span> <span class="n">report</span><span class="p">[</span><span class="s2">"thresholds"</span><span class="p">],</span>
+        <span class="s2">"data"</span><span class="p">:</span> <span class="n">report</span><span class="p">[</span><span class="s2">"data"</span><span class="p">],</span>
+        <span class="s2">"notes"</span><span class="p">:</span> <span class="n">report</span><span class="p">[</span><span class="s2">"notes"</span><span class="p">],</span>
+        <span class="s2">"assumption_checks"</span><span class="p">:</span> <span class="n">assumption_section</span><span class="p">(</span><span class="n">report</span><span class="p">[</span><span class="s2">"checks"</span><span class="p">],</span> <span class="n">primary_id</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"ttest_welch"</span><span class="p">,</span> <span class="s2">"welch_anova"</span><span class="p">)),</span>
+        <span class="s2">"rules"</span><span class="p">:</span> <span class="n">DECISION_RULES</span><span class="p">,</span>
+    <span class="p">}</span></div>
+
+
+
+<span class="c1"># EOF</span>
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2024-2026, Yusuke Watanabe.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

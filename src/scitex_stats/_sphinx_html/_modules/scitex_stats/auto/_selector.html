@@ -5,15 +5,16 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>scitex_stats.auto._selector &mdash; SciTeX Stats v0.2.24</title>
+  <title>scitex_stats.auto._selector &mdash; SciTeX Stats v1.2.1</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/sphinx_autodoc_typehints.css?v=057ac668" />
 
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=dc91f075"></script>
+      <script src="../../../_static/documentation_options.js?v=ca842793"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -105,8 +106,23 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#dependencies">Dependencies</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.run_test"><code class="docutils literal notranslate"><span class="pre">run_test()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.available_tests"><code class="docutils literal notranslate"><span class="pre">available_tests()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.full_report"><code class="docutils literal notranslate"><span class="pre">full_report()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.report"><code class="docutils literal notranslate"><span class="pre">report()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.build_report"><code class="docutils literal notranslate"><span class="pre">build_report()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.run_posthoc"><code class="docutils literal notranslate"><span class="pre">run_posthoc()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.select_posthoc"><code class="docutils literal notranslate"><span class="pre">select_posthoc()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.describe"><code class="docutils literal notranslate"><span class="pre">describe()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.bootstrap_ci"><code class="docutils literal notranslate"><span class="pre">bootstrap_ci()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.to_json_safe"><code class="docutils literal notranslate"><span class="pre">to_json_safe()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.apa_render"><code class="docutils literal notranslate"><span class="pre">apa_render()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.validate_apa"><code class="docutils literal notranslate"><span class="pre">validate_apa()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.verify"><code class="docutils literal notranslate"><span class="pre">verify()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.correct_pvalues"><code class="docutils literal notranslate"><span class="pre">correct_pvalues()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.effect_size"><code class="docutils literal notranslate"><span class="pre">effect_size()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.format_results"><code class="docutils literal notranslate"><span class="pre">format_results()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.normality_test"><code class="docutils literal notranslate"><span class="pre">normality_test()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.posthoc_test"><code class="docutils literal notranslate"><span class="pre">posthoc_test()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.power_analysis"><code class="docutils literal notranslate"><span class="pre">power_analysis()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.Stats"><code class="docutils literal notranslate"><span class="pre">Stats</span></code></a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.Stats.analyses"><code class="docutils literal notranslate"><span class="pre">Stats.analyses</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.Stats.software"><code class="docutils literal notranslate"><span class="pre">Stats.software</span></code></a></li>
@@ -125,6 +141,8 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.to_figrecipe"><code class="docutils literal notranslate"><span class="pre">to_figrecipe()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.annotate"><code class="docutils literal notranslate"><span class="pre">annotate()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.load_and_annotate"><code class="docutils literal notranslate"><span class="pre">load_and_annotate()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.plot"><code class="docutils literal notranslate"><span class="pre">plot()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.plot_spec"><code class="docutils literal notranslate"><span class="pre">plot_spec()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatContext"><code class="docutils literal notranslate"><span class="pre">StatContext</span></code></a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatContext.n_groups"><code class="docutils literal notranslate"><span class="pre">StatContext.n_groups</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatContext.sample_sizes"><code class="docutils literal notranslate"><span class="pre">StatContext.sample_sizes</span></code></a></li>
@@ -191,6 +209,9 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.recommend_tests"><code class="docutils literal notranslate"><span class="pre">recommend_tests()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.check_applicable"><code class="docutils literal notranslate"><span class="pre">check_applicable()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.check_applicability"><code class="docutils literal notranslate"><span class="pre">check_applicability()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.recommend_test"><code class="docutils literal notranslate"><span class="pre">recommend_test()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.run_all_applicable"><code class="docutils literal notranslate"><span class="pre">run_all_applicable()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.get_stat_style"><code class="docutils literal notranslate"><span class="pre">get_stat_style()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.p_to_stars"><code class="docutils literal notranslate"><span class="pre">p_to_stars()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.test_ttest_ind"><code class="docutils literal notranslate"><span class="pre">test_ttest_ind()</span></code></a></li>
@@ -258,10 +279,10 @@
   <h1>Source code for scitex_stats.auto._selector</h1><div class="highlight"><pre>
 <span></span><span class="ch">#!/usr/bin/env python3</span>
 <span class="c1"># -*- coding: utf-8 -*-</span>
-<span class="c1"># Timestamp: &quot;2025-12-10 (ywatanabe)&quot;</span>
+<span class="c1"># Timestamp: "2025-12-10 (ywatanabe)"</span>
 <span class="c1"># File: scitex_stats/auto/_selector.py</span>
 
-<span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">"""</span>
 <span class="sd">Test Selector - Automatic statistical test selection engine.</span>
 
 <span class="sd">This module provides the core logic for determining which statistical tests</span>
@@ -276,7 +297,7 @@
 
 <span class="sd">The Brunner-Munzel test is the recommended default for 2-group comparisons</span>
 <span class="sd">due to its robustness (no normality or equal variance assumptions).</span>
-<span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
@@ -292,49 +313,49 @@
 
 <span class="n">_PRETTY_LABELS</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
     <span class="c1"># Parametric</span>
-    <span class="s2">&quot;ttest_ind&quot;</span><span class="p">:</span> <span class="s2">&quot;t-test (independent)&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;ttest_rel&quot;</span><span class="p">:</span> <span class="s2">&quot;t-test (paired)&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;anova_oneway&quot;</span><span class="p">:</span> <span class="s2">&quot;One-way ANOVA&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;anova_rm_oneway&quot;</span><span class="p">:</span> <span class="s2">&quot;Repeated-measures ANOVA&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;anova_twoway&quot;</span><span class="p">:</span> <span class="s2">&quot;Two-way ANOVA&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;anova_twoway_mixed&quot;</span><span class="p">:</span> <span class="s2">&quot;Mixed-design ANOVA&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;welch_anova&quot;</span><span class="p">:</span> <span class="s2">&quot;Welch&#39;s ANOVA&quot;</span><span class="p">,</span>
+    <span class="s2">"ttest_ind"</span><span class="p">:</span> <span class="s2">"t-test (independent)"</span><span class="p">,</span>
+    <span class="s2">"ttest_rel"</span><span class="p">:</span> <span class="s2">"t-test (paired)"</span><span class="p">,</span>
+    <span class="s2">"anova_oneway"</span><span class="p">:</span> <span class="s2">"One-way ANOVA"</span><span class="p">,</span>
+    <span class="s2">"anova_rm_oneway"</span><span class="p">:</span> <span class="s2">"Repeated-measures ANOVA"</span><span class="p">,</span>
+    <span class="s2">"anova_twoway"</span><span class="p">:</span> <span class="s2">"Two-way ANOVA"</span><span class="p">,</span>
+    <span class="s2">"anova_twoway_mixed"</span><span class="p">:</span> <span class="s2">"Mixed-design ANOVA"</span><span class="p">,</span>
+    <span class="s2">"welch_anova"</span><span class="p">:</span> <span class="s2">"Welch's ANOVA"</span><span class="p">,</span>
     <span class="c1"># Nonparametric</span>
-    <span class="s2">&quot;brunner_munzel&quot;</span><span class="p">:</span> <span class="s2">&quot;Brunner-Munzel test (recommended)&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;mannwhitneyu&quot;</span><span class="p">:</span> <span class="s2">&quot;Mann-Whitney U&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;wilcoxon&quot;</span><span class="p">:</span> <span class="s2">&quot;Wilcoxon signed-rank&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;kruskal&quot;</span><span class="p">:</span> <span class="s2">&quot;Kruskal-Wallis&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;friedman&quot;</span><span class="p">:</span> <span class="s2">&quot;Friedman test&quot;</span><span class="p">,</span>
+    <span class="s2">"brunner_munzel"</span><span class="p">:</span> <span class="s2">"Brunner-Munzel test (recommended)"</span><span class="p">,</span>
+    <span class="s2">"mannwhitneyu"</span><span class="p">:</span> <span class="s2">"Mann-Whitney U"</span><span class="p">,</span>
+    <span class="s2">"wilcoxon"</span><span class="p">:</span> <span class="s2">"Wilcoxon signed-rank"</span><span class="p">,</span>
+    <span class="s2">"kruskal"</span><span class="p">:</span> <span class="s2">"Kruskal-Wallis"</span><span class="p">,</span>
+    <span class="s2">"friedman"</span><span class="p">:</span> <span class="s2">"Friedman test"</span><span class="p">,</span>
     <span class="c1"># Categorical</span>
-    <span class="s2">&quot;chi2_independence&quot;</span><span class="p">:</span> <span class="s2">&quot;Chi-square test&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;fisher_exact&quot;</span><span class="p">:</span> <span class="s2">&quot;Fisher&#39;s exact test&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;mcnemar&quot;</span><span class="p">:</span> <span class="s2">&quot;McNemar&#39;s test&quot;</span><span class="p">,</span>
+    <span class="s2">"chi2_independence"</span><span class="p">:</span> <span class="s2">"Chi-square test"</span><span class="p">,</span>
+    <span class="s2">"fisher_exact"</span><span class="p">:</span> <span class="s2">"Fisher's exact test"</span><span class="p">,</span>
+    <span class="s2">"mcnemar"</span><span class="p">:</span> <span class="s2">"McNemar's test"</span><span class="p">,</span>
     <span class="c1"># Correlation</span>
-    <span class="s2">&quot;pearsonr&quot;</span><span class="p">:</span> <span class="s2">&quot;Pearson correlation&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;spearmanr&quot;</span><span class="p">:</span> <span class="s2">&quot;Spearman correlation&quot;</span><span class="p">,</span>
+    <span class="s2">"pearsonr"</span><span class="p">:</span> <span class="s2">"Pearson correlation"</span><span class="p">,</span>
+    <span class="s2">"spearmanr"</span><span class="p">:</span> <span class="s2">"Spearman correlation"</span><span class="p">,</span>
     <span class="c1"># Normality/Other</span>
-    <span class="s2">&quot;shapiro&quot;</span><span class="p">:</span> <span class="s2">&quot;Shapiro-Wilk (normality)&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;levene&quot;</span><span class="p">:</span> <span class="s2">&quot;Levene&#39;s test (variance)&quot;</span><span class="p">,</span>
+    <span class="s2">"shapiro"</span><span class="p">:</span> <span class="s2">"Shapiro-Wilk (normality)"</span><span class="p">,</span>
+    <span class="s2">"levene"</span><span class="p">:</span> <span class="s2">"Levene's test (variance)"</span><span class="p">,</span>
     <span class="c1"># Posthoc</span>
-    <span class="s2">&quot;tukey_hsd&quot;</span><span class="p">:</span> <span class="s2">&quot;Tukey HSD&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;dunnett&quot;</span><span class="p">:</span> <span class="s2">&quot;Dunnett&#39;s test (vs control)&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;games_howell&quot;</span><span class="p">:</span> <span class="s2">&quot;Games-Howell&quot;</span><span class="p">,</span>
+    <span class="s2">"tukey_hsd"</span><span class="p">:</span> <span class="s2">"Tukey HSD"</span><span class="p">,</span>
+    <span class="s2">"dunnett"</span><span class="p">:</span> <span class="s2">"Dunnett's test (vs control)"</span><span class="p">,</span>
+    <span class="s2">"games_howell"</span><span class="p">:</span> <span class="s2">"Games-Howell"</span><span class="p">,</span>
     <span class="c1"># Effect sizes</span>
-    <span class="s2">&quot;cohens_d_ind&quot;</span><span class="p">:</span> <span class="s2">&quot;Cohen&#39;s d (independent)&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;cohens_d_paired&quot;</span><span class="p">:</span> <span class="s2">&quot;Cohen&#39;s d (paired)&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;hedges_g&quot;</span><span class="p">:</span> <span class="s2">&quot;Hedges&#39; g&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;cliffs_delta&quot;</span><span class="p">:</span> <span class="s2">&quot;Cliff&#39;s delta&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;eta_squared&quot;</span><span class="p">:</span> <span class="s2">&quot;Eta-squared (eta^2)&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;partial_eta_squared&quot;</span><span class="p">:</span> <span class="s2">&quot;Partial eta-squared&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;effect_size_r&quot;</span><span class="p">:</span> <span class="s2">&quot;Effect size r&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;odds_ratio&quot;</span><span class="p">:</span> <span class="s2">&quot;Odds ratio&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;risk_ratio&quot;</span><span class="p">:</span> <span class="s2">&quot;Risk ratio&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;prob_superiority&quot;</span><span class="p">:</span> <span class="s2">&quot;P(X&gt;Y) superiority&quot;</span><span class="p">,</span>
+    <span class="s2">"cohens_d_ind"</span><span class="p">:</span> <span class="s2">"Cohen's d (independent)"</span><span class="p">,</span>
+    <span class="s2">"cohens_d_paired"</span><span class="p">:</span> <span class="s2">"Cohen's d (paired)"</span><span class="p">,</span>
+    <span class="s2">"hedges_g"</span><span class="p">:</span> <span class="s2">"Hedges' g"</span><span class="p">,</span>
+    <span class="s2">"cliffs_delta"</span><span class="p">:</span> <span class="s2">"Cliff's delta"</span><span class="p">,</span>
+    <span class="s2">"eta_squared"</span><span class="p">:</span> <span class="s2">"Eta-squared (eta^2)"</span><span class="p">,</span>
+    <span class="s2">"partial_eta_squared"</span><span class="p">:</span> <span class="s2">"Partial eta-squared"</span><span class="p">,</span>
+    <span class="s2">"effect_size_r"</span><span class="p">:</span> <span class="s2">"Effect size r"</span><span class="p">,</span>
+    <span class="s2">"odds_ratio"</span><span class="p">:</span> <span class="s2">"Odds ratio"</span><span class="p">,</span>
+    <span class="s2">"risk_ratio"</span><span class="p">:</span> <span class="s2">"Risk ratio"</span><span class="p">,</span>
+    <span class="s2">"prob_superiority"</span><span class="p">:</span> <span class="s2">"P(X&gt;Y) superiority"</span><span class="p">,</span>
 <span class="p">}</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_pretty_label</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Get human-readable label for a test name.&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""Get human-readable label for a test name."""</span>
     <span class="k">return</span> <span class="n">_PRETTY_LABELS</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span>
 
 
@@ -349,7 +370,7 @@
     <span class="n">rule</span><span class="p">:</span> <span class="n">TestRule</span><span class="p">,</span>
     <span class="n">ctx</span><span class="p">:</span> <span class="n">StatContext</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">bool</span><span class="p">,</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]]:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Check whether a given statistical test is applicable to the context.</span>
 
 <span class="sd">    This function evaluates all conditions in the TestRule against the</span>
@@ -376,13 +397,13 @@
 <span class="sd">    &gt;&gt;&gt; ctx = StatContext(</span>
 <span class="sd">    ...     n_groups=2,</span>
 <span class="sd">    ...     sample_sizes=[30, 32],</span>
-<span class="sd">    ...     outcome_type=&quot;continuous&quot;,</span>
-<span class="sd">    ...     design=&quot;between&quot;,</span>
+<span class="sd">    ...     outcome_type="continuous",</span>
+<span class="sd">    ...     design="between",</span>
 <span class="sd">    ...     paired=False,</span>
 <span class="sd">    ...     has_control_group=False,</span>
 <span class="sd">    ...     n_factors=1</span>
 <span class="sd">    ... )</span>
-<span class="sd">    &gt;&gt;&gt; rule = TEST_RULES[&quot;ttest_ind&quot;]</span>
+<span class="sd">    &gt;&gt;&gt; rule = TEST_RULES["ttest_ind"]</span>
 <span class="sd">    &gt;&gt;&gt; ok, reasons = check_applicable(rule, ctx)</span>
 <span class="sd">    &gt;&gt;&gt; ok</span>
 <span class="sd">    True</span>
@@ -391,81 +412,81 @@
 <span class="sd">    &gt;&gt;&gt; ok, reasons = check_applicable(rule, ctx)</span>
 <span class="sd">    &gt;&gt;&gt; ok</span>
 <span class="sd">    False</span>
-<span class="sd">    &gt;&gt;&gt; &quot;normality&quot; in reasons[0].lower()</span>
+<span class="sd">    &gt;&gt;&gt; "normality" in reasons[0].lower()</span>
 <span class="sd">    True</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
     <span class="n">reasons</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
 
     <span class="c1"># Number of groups</span>
     <span class="k">if</span> <span class="n">ctx</span><span class="o">.</span><span class="n">n_groups</span> <span class="o">&lt;</span> <span class="n">rule</span><span class="o">.</span><span class="n">min_groups</span><span class="p">:</span>
         <span class="n">reasons</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-            <span class="sa">f</span><span class="s2">&quot;Requires at least </span><span class="si">{</span><span class="n">rule</span><span class="o">.</span><span class="n">min_groups</span><span class="si">}</span><span class="s2"> groups &quot;</span> <span class="sa">f</span><span class="s2">&quot;(current: </span><span class="si">{</span><span class="n">ctx</span><span class="o">.</span><span class="n">n_groups</span><span class="si">}</span><span class="s2">)&quot;</span>
+            <span class="sa">f</span><span class="s2">"Requires at least </span><span class="si">{</span><span class="n">rule</span><span class="o">.</span><span class="n">min_groups</span><span class="si">}</span><span class="s2"> groups "</span> <span class="sa">f</span><span class="s2">"(current: </span><span class="si">{</span><span class="n">ctx</span><span class="o">.</span><span class="n">n_groups</span><span class="si">}</span><span class="s2">)"</span>
         <span class="p">)</span>
     <span class="k">if</span> <span class="n">rule</span><span class="o">.</span><span class="n">max_groups</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">ctx</span><span class="o">.</span><span class="n">n_groups</span> <span class="o">&gt;</span> <span class="n">rule</span><span class="o">.</span><span class="n">max_groups</span><span class="p">:</span>
         <span class="n">reasons</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-            <span class="sa">f</span><span class="s2">&quot;Maximum </span><span class="si">{</span><span class="n">rule</span><span class="o">.</span><span class="n">max_groups</span><span class="si">}</span><span class="s2"> groups allowed &quot;</span> <span class="sa">f</span><span class="s2">&quot;(current: </span><span class="si">{</span><span class="n">ctx</span><span class="o">.</span><span class="n">n_groups</span><span class="si">}</span><span class="s2">)&quot;</span>
+            <span class="sa">f</span><span class="s2">"Maximum </span><span class="si">{</span><span class="n">rule</span><span class="o">.</span><span class="n">max_groups</span><span class="si">}</span><span class="s2"> groups allowed "</span> <span class="sa">f</span><span class="s2">"(current: </span><span class="si">{</span><span class="n">ctx</span><span class="o">.</span><span class="n">n_groups</span><span class="si">}</span><span class="s2">)"</span>
         <span class="p">)</span>
 
     <span class="c1"># Outcome type</span>
     <span class="k">if</span> <span class="n">ctx</span><span class="o">.</span><span class="n">outcome_type</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">rule</span><span class="o">.</span><span class="n">outcome_types</span><span class="p">:</span>
-        <span class="n">allowed</span> <span class="o">=</span> <span class="s2">&quot;, &quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">rule</span><span class="o">.</span><span class="n">outcome_types</span><span class="p">))</span>
+        <span class="n">allowed</span> <span class="o">=</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">rule</span><span class="o">.</span><span class="n">outcome_types</span><span class="p">))</span>
         <span class="n">reasons</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-            <span class="sa">f</span><span class="s2">&quot;This test is for </span><span class="si">{</span><span class="n">allowed</span><span class="si">}</span><span class="s2"> data &quot;</span> <span class="sa">f</span><span class="s2">&quot;(current: </span><span class="si">{</span><span class="n">ctx</span><span class="o">.</span><span class="n">outcome_type</span><span class="si">}</span><span class="s2">)&quot;</span>
+            <span class="sa">f</span><span class="s2">"This test is for </span><span class="si">{</span><span class="n">allowed</span><span class="si">}</span><span class="s2"> data "</span> <span class="sa">f</span><span class="s2">"(current: </span><span class="si">{</span><span class="n">ctx</span><span class="o">.</span><span class="n">outcome_type</span><span class="si">}</span><span class="s2">)"</span>
         <span class="p">)</span>
 
     <span class="c1"># Paired / unpaired</span>
     <span class="n">effective_paired</span> <span class="o">=</span> <span class="n">ctx</span><span class="o">.</span><span class="n">effective_paired</span>
     <span class="k">if</span> <span class="n">effective_paired</span> <span class="ow">is</span> <span class="kc">True</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">rule</span><span class="o">.</span><span class="n">supports_paired</span><span class="p">:</span>
-        <span class="n">reasons</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">&quot;This test does not support paired/repeated measures&quot;</span><span class="p">)</span>
+        <span class="n">reasons</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"This test does not support paired/repeated measures"</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">effective_paired</span> <span class="ow">is</span> <span class="kc">False</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">rule</span><span class="o">.</span><span class="n">supports_unpaired</span><span class="p">:</span>
-        <span class="n">reasons</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">&quot;This test does not support independent groups&quot;</span><span class="p">)</span>
+        <span class="n">reasons</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"This test does not support independent groups"</span><span class="p">)</span>
 
     <span class="c1"># Design</span>
     <span class="k">if</span> <span class="n">ctx</span><span class="o">.</span><span class="n">design</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">rule</span><span class="o">.</span><span class="n">design_allowed</span><span class="p">:</span>
-        <span class="n">allowed</span> <span class="o">=</span> <span class="s2">&quot;, &quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">rule</span><span class="o">.</span><span class="n">design_allowed</span><span class="p">))</span>
-        <span class="n">reasons</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Design &#39;</span><span class="si">{</span><span class="n">ctx</span><span class="o">.</span><span class="n">design</span><span class="si">}</span><span class="s2">&#39; not supported &quot;</span> <span class="sa">f</span><span class="s2">&quot;(allowed: </span><span class="si">{</span><span class="n">allowed</span><span class="si">}</span><span class="s2">)&quot;</span><span class="p">)</span>
+        <span class="n">allowed</span> <span class="o">=</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">rule</span><span class="o">.</span><span class="n">design_allowed</span><span class="p">))</span>
+        <span class="n">reasons</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Design '</span><span class="si">{</span><span class="n">ctx</span><span class="o">.</span><span class="n">design</span><span class="si">}</span><span class="s2">' not supported "</span> <span class="sa">f</span><span class="s2">"(allowed: </span><span class="si">{</span><span class="n">allowed</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
 
     <span class="c1"># Sample sizes</span>
     <span class="k">if</span> <span class="n">rule</span><span class="o">.</span><span class="n">min_n_total</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">n_total</span> <span class="o">=</span> <span class="n">ctx</span><span class="o">.</span><span class="n">n_total</span>
         <span class="k">if</span> <span class="n">n_total</span> <span class="o">&lt;</span> <span class="n">rule</span><span class="o">.</span><span class="n">min_n_total</span><span class="p">:</span>
             <span class="n">reasons</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-                <span class="sa">f</span><span class="s2">&quot;Sample size too small (need &gt;= </span><span class="si">{</span><span class="n">rule</span><span class="o">.</span><span class="n">min_n_total</span><span class="si">}</span><span class="s2">, &quot;</span>
-                <span class="sa">f</span><span class="s2">&quot;current: </span><span class="si">{</span><span class="n">n_total</span><span class="si">}</span><span class="s2">)&quot;</span>
+                <span class="sa">f</span><span class="s2">"Sample size too small (need &gt;= </span><span class="si">{</span><span class="n">rule</span><span class="o">.</span><span class="n">min_n_total</span><span class="si">}</span><span class="s2">, "</span>
+                <span class="sa">f</span><span class="s2">"current: </span><span class="si">{</span><span class="n">n_total</span><span class="si">}</span><span class="s2">)"</span>
             <span class="p">)</span>
 
     <span class="k">if</span> <span class="n">rule</span><span class="o">.</span><span class="n">min_n_per_group</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">min_n</span> <span class="o">=</span> <span class="n">ctx</span><span class="o">.</span><span class="n">min_n_per_group</span>
         <span class="k">if</span> <span class="n">min_n</span> <span class="o">&lt;</span> <span class="n">rule</span><span class="o">.</span><span class="n">min_n_per_group</span><span class="p">:</span>
             <span class="n">reasons</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-                <span class="sa">f</span><span class="s2">&quot;Each group needs n &gt;= </span><span class="si">{</span><span class="n">rule</span><span class="o">.</span><span class="n">min_n_per_group</span><span class="si">}</span><span class="s2"> &quot;</span>
-                <span class="sa">f</span><span class="s2">&quot;(smallest group: </span><span class="si">{</span><span class="n">min_n</span><span class="si">}</span><span class="s2">)&quot;</span>
+                <span class="sa">f</span><span class="s2">"Each group needs n &gt;= </span><span class="si">{</span><span class="n">rule</span><span class="o">.</span><span class="n">min_n_per_group</span><span class="si">}</span><span class="s2"> "</span>
+                <span class="sa">f</span><span class="s2">"(smallest group: </span><span class="si">{</span><span class="n">min_n</span><span class="si">}</span><span class="s2">)"</span>
             <span class="p">)</span>
 
     <span class="c1"># Normality assumption</span>
     <span class="k">if</span> <span class="n">rule</span><span class="o">.</span><span class="n">needs_normality</span> <span class="ow">and</span> <span class="n">ctx</span><span class="o">.</span><span class="n">normality_ok</span> <span class="ow">is</span> <span class="kc">False</span><span class="p">:</span>
-        <span class="n">reasons</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">&quot;Normality assumption not met (consider nonparametric test)&quot;</span><span class="p">)</span>
+        <span class="n">reasons</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"Normality assumption not met (consider nonparametric test)"</span><span class="p">)</span>
 
     <span class="c1"># Equal variance assumption</span>
     <span class="k">if</span> <span class="n">rule</span><span class="o">.</span><span class="n">needs_equal_variance</span> <span class="ow">and</span> <span class="n">ctx</span><span class="o">.</span><span class="n">variance_homogeneity_ok</span> <span class="ow">is</span> <span class="kc">False</span><span class="p">:</span>
         <span class="n">reasons</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-            <span class="s2">&quot;Equal variance assumption not met (consider Welch or nonparametric)&quot;</span>
+            <span class="s2">"Equal variance assumption not met (consider Welch or nonparametric)"</span>
         <span class="p">)</span>
 
     <span class="c1"># Control group requirement</span>
     <span class="k">if</span> <span class="n">rule</span><span class="o">.</span><span class="n">requires_control_group</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">ctx</span><span class="o">.</span><span class="n">has_control_group</span><span class="p">:</span>
-        <span class="n">reasons</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">&quot;This test requires a designated control group&quot;</span><span class="p">)</span>
+        <span class="n">reasons</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"This test requires a designated control group"</span><span class="p">)</span>
 
     <span class="c1"># Factor constraints</span>
     <span class="k">if</span> <span class="n">rule</span><span class="o">.</span><span class="n">min_factors</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">ctx</span><span class="o">.</span><span class="n">n_factors</span> <span class="o">&lt;</span> <span class="n">rule</span><span class="o">.</span><span class="n">min_factors</span><span class="p">:</span>
         <span class="n">reasons</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-            <span class="sa">f</span><span class="s2">&quot;Requires at least </span><span class="si">{</span><span class="n">rule</span><span class="o">.</span><span class="n">min_factors</span><span class="si">}</span><span class="s2"> factor(s) &quot;</span>
-            <span class="sa">f</span><span class="s2">&quot;(current: </span><span class="si">{</span><span class="n">ctx</span><span class="o">.</span><span class="n">n_factors</span><span class="si">}</span><span class="s2">)&quot;</span>
+            <span class="sa">f</span><span class="s2">"Requires at least </span><span class="si">{</span><span class="n">rule</span><span class="o">.</span><span class="n">min_factors</span><span class="si">}</span><span class="s2"> factor(s) "</span>
+            <span class="sa">f</span><span class="s2">"(current: </span><span class="si">{</span><span class="n">ctx</span><span class="o">.</span><span class="n">n_factors</span><span class="si">}</span><span class="s2">)"</span>
         <span class="p">)</span>
     <span class="k">if</span> <span class="n">rule</span><span class="o">.</span><span class="n">max_factors</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">ctx</span><span class="o">.</span><span class="n">n_factors</span> <span class="o">&gt;</span> <span class="n">rule</span><span class="o">.</span><span class="n">max_factors</span><span class="p">:</span>
         <span class="n">reasons</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-            <span class="sa">f</span><span class="s2">&quot;Maximum </span><span class="si">{</span><span class="n">rule</span><span class="o">.</span><span class="n">max_factors</span><span class="si">}</span><span class="s2"> factor(s) allowed &quot;</span>
-            <span class="sa">f</span><span class="s2">&quot;(current: </span><span class="si">{</span><span class="n">ctx</span><span class="o">.</span><span class="n">n_factors</span><span class="si">}</span><span class="s2">)&quot;</span>
+            <span class="sa">f</span><span class="s2">"Maximum </span><span class="si">{</span><span class="n">rule</span><span class="o">.</span><span class="n">max_factors</span><span class="si">}</span><span class="s2"> factor(s) allowed "</span>
+            <span class="sa">f</span><span class="s2">"(current: </span><span class="si">{</span><span class="n">ctx</span><span class="o">.</span><span class="n">n_factors</span><span class="si">}</span><span class="s2">)"</span>
         <span class="p">)</span>
 
     <span class="n">ok</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">reasons</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span>
@@ -483,7 +504,7 @@
     <span class="n">include_families</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">List</span><span class="p">[</span><span class="n">TestFamily</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">exclude_families</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">List</span><span class="p">[</span><span class="n">TestFamily</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Build UI menu items for the given statistical context.</span>
 
 <span class="sd">    Returns a list of menu item dictionaries suitable for right-click</span>
@@ -514,17 +535,17 @@
 <span class="sd">    &gt;&gt;&gt; ctx = StatContext(</span>
 <span class="sd">    ...     n_groups=2,</span>
 <span class="sd">    ...     sample_sizes=[30, 32],</span>
-<span class="sd">    ...     outcome_type=&quot;continuous&quot;,</span>
-<span class="sd">    ...     design=&quot;between&quot;,</span>
+<span class="sd">    ...     outcome_type="continuous",</span>
+<span class="sd">    ...     design="between",</span>
 <span class="sd">    ...     paired=False,</span>
 <span class="sd">    ...     has_control_group=False,</span>
 <span class="sd">    ...     n_factors=1</span>
 <span class="sd">    ... )</span>
 <span class="sd">    &gt;&gt;&gt; items = get_menu_items(ctx)</span>
-<span class="sd">    &gt;&gt;&gt; enabled_items = [i for i in items if i[&quot;enabled&quot;]]</span>
+<span class="sd">    &gt;&gt;&gt; enabled_items = [i for i in items if i["enabled"]]</span>
 <span class="sd">    &gt;&gt;&gt; len(enabled_items) &gt; 0</span>
 <span class="sd">    True</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
     <span class="n">items</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="n">include_set</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">include_families</span> <span class="ow">or</span> <span class="p">[])</span>
     <span class="n">exclude_set</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">exclude_families</span> <span class="ow">or</span> <span class="p">[])</span>
@@ -537,25 +558,25 @@
             <span class="k">continue</span>
 
         <span class="n">ok</span><span class="p">,</span> <span class="n">reasons</span> <span class="o">=</span> <span class="n">check_applicable</span><span class="p">(</span><span class="n">rule</span><span class="p">,</span> <span class="n">ctx</span><span class="p">)</span>
-        <span class="n">tooltip</span> <span class="o">=</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">ok</span> <span class="k">else</span> <span class="s2">&quot;; &quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">reasons</span><span class="p">)</span>
+        <span class="n">tooltip</span> <span class="o">=</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">ok</span> <span class="k">else</span> <span class="s2">"; "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">reasons</span><span class="p">)</span>
 
         <span class="n">items</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
             <span class="p">{</span>
-                <span class="s2">&quot;id&quot;</span><span class="p">:</span> <span class="n">name</span><span class="p">,</span>
-                <span class="s2">&quot;label&quot;</span><span class="p">:</span> <span class="n">_pretty_label</span><span class="p">(</span><span class="n">name</span><span class="p">),</span>
-                <span class="s2">&quot;family&quot;</span><span class="p">:</span> <span class="n">rule</span><span class="o">.</span><span class="n">family</span><span class="p">,</span>
-                <span class="s2">&quot;enabled&quot;</span><span class="p">:</span> <span class="n">ok</span><span class="p">,</span>
-                <span class="s2">&quot;tooltip&quot;</span><span class="p">:</span> <span class="n">tooltip</span><span class="p">,</span>
-                <span class="s2">&quot;priority&quot;</span><span class="p">:</span> <span class="n">rule</span><span class="o">.</span><span class="n">priority</span><span class="p">,</span>
+                <span class="s2">"id"</span><span class="p">:</span> <span class="n">name</span><span class="p">,</span>
+                <span class="s2">"label"</span><span class="p">:</span> <span class="n">_pretty_label</span><span class="p">(</span><span class="n">name</span><span class="p">),</span>
+                <span class="s2">"family"</span><span class="p">:</span> <span class="n">rule</span><span class="o">.</span><span class="n">family</span><span class="p">,</span>
+                <span class="s2">"enabled"</span><span class="p">:</span> <span class="n">ok</span><span class="p">,</span>
+                <span class="s2">"tooltip"</span><span class="p">:</span> <span class="n">tooltip</span><span class="p">,</span>
+                <span class="s2">"priority"</span><span class="p">:</span> <span class="n">rule</span><span class="o">.</span><span class="n">priority</span><span class="p">,</span>
             <span class="p">}</span>
         <span class="p">)</span>
 
     <span class="c1"># Sort: enabled first, then by priority (desc), then label</span>
     <span class="n">items</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span>
         <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">d</span><span class="p">:</span> <span class="p">(</span>
-            <span class="ow">not</span> <span class="n">d</span><span class="p">[</span><span class="s2">&quot;enabled&quot;</span><span class="p">],</span>  <span class="c1"># False (enabled) -&gt; 0 -&gt; top</span>
-            <span class="o">-</span><span class="nb">int</span><span class="p">(</span><span class="n">d</span><span class="p">[</span><span class="s2">&quot;priority&quot;</span><span class="p">]),</span>
-            <span class="n">d</span><span class="p">[</span><span class="s2">&quot;label&quot;</span><span class="p">],</span>
+            <span class="ow">not</span> <span class="n">d</span><span class="p">[</span><span class="s2">"enabled"</span><span class="p">],</span>  <span class="c1"># False (enabled) -&gt; 0 -&gt; top</span>
+            <span class="o">-</span><span class="nb">int</span><span class="p">(</span><span class="n">d</span><span class="p">[</span><span class="s2">"priority"</span><span class="p">]),</span>
+            <span class="n">d</span><span class="p">[</span><span class="s2">"label"</span><span class="p">],</span>
         <span class="p">)</span>
     <span class="p">)</span>
     <span class="k">return</span> <span class="n">items</span>
@@ -573,7 +594,7 @@
     <span class="n">top_k</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">3</span><span class="p">,</span>
     <span class="n">families</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">List</span><span class="p">[</span><span class="n">TestFamily</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Recommend tests for the given context.</span>
 
 <span class="sd">    Returns test names sorted by priority. Brunner-Munzel is the</span>
@@ -599,22 +620,22 @@
 <span class="sd">    &gt;&gt;&gt; ctx = StatContext(</span>
 <span class="sd">    ...     n_groups=2,</span>
 <span class="sd">    ...     sample_sizes=[30, 32],</span>
-<span class="sd">    ...     outcome_type=&quot;continuous&quot;,</span>
-<span class="sd">    ...     design=&quot;between&quot;,</span>
+<span class="sd">    ...     outcome_type="continuous",</span>
+<span class="sd">    ...     design="between",</span>
 <span class="sd">    ...     paired=False,</span>
 <span class="sd">    ...     has_control_group=False,</span>
 <span class="sd">    ...     n_factors=1</span>
 <span class="sd">    ... )</span>
 <span class="sd">    &gt;&gt;&gt; recommended = recommend_tests(ctx, top_k=3)</span>
-<span class="sd">    &gt;&gt;&gt; &quot;brunner_munzel&quot; in recommended</span>
+<span class="sd">    &gt;&gt;&gt; "brunner_munzel" in recommended</span>
 <span class="sd">    True</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
     <span class="k">if</span> <span class="n">families</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">families</span> <span class="o">=</span> <span class="p">[</span>
-            <span class="s2">&quot;parametric&quot;</span><span class="p">,</span>
-            <span class="s2">&quot;nonparametric&quot;</span><span class="p">,</span>
-            <span class="s2">&quot;categorical&quot;</span><span class="p">,</span>
-            <span class="s2">&quot;correlation&quot;</span><span class="p">,</span>
+            <span class="s2">"parametric"</span><span class="p">,</span>
+            <span class="s2">"nonparametric"</span><span class="p">,</span>
+            <span class="s2">"categorical"</span><span class="p">,</span>
+            <span class="s2">"correlation"</span><span class="p">,</span>
         <span class="p">]</span>
 
     <span class="n">families_set</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">families</span><span class="p">)</span>
@@ -641,7 +662,7 @@
     <span class="n">ctx</span><span class="p">:</span> <span class="n">StatContext</span><span class="p">,</span>
     <span class="n">top_k</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">3</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Recommend effect size measures for the given context.</span>
 
 <span class="sd">    Parameters</span>
@@ -655,15 +676,15 @@
 <span class="sd">    -------</span>
 <span class="sd">    effect_names : list of str</span>
 <span class="sd">        Internal names of recommended effect sizes.</span>
-<span class="sd">    &quot;&quot;&quot;</span>
-    <span class="k">return</span> <span class="n">recommend_tests</span><span class="p">(</span><span class="n">ctx</span><span class="p">,</span> <span class="n">top_k</span><span class="o">=</span><span class="n">top_k</span><span class="p">,</span> <span class="n">families</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;effect_size&quot;</span><span class="p">])</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="n">recommend_tests</span><span class="p">(</span><span class="n">ctx</span><span class="p">,</span> <span class="n">top_k</span><span class="o">=</span><span class="n">top_k</span><span class="p">,</span> <span class="n">families</span><span class="o">=</span><span class="p">[</span><span class="s2">"effect_size"</span><span class="p">])</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">recommend_posthoc</span><span class="p">(</span>
     <span class="n">ctx</span><span class="p">:</span> <span class="n">StatContext</span><span class="p">,</span>
     <span class="n">top_k</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">2</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Recommend post-hoc tests for the given context.</span>
 
 <span class="sd">    Parameters</span>
@@ -677,8 +698,8 @@
 <span class="sd">    -------</span>
 <span class="sd">    posthoc_names : list of str</span>
 <span class="sd">        Internal names of recommended post-hoc tests.</span>
-<span class="sd">    &quot;&quot;&quot;</span>
-    <span class="k">return</span> <span class="n">recommend_tests</span><span class="p">(</span><span class="n">ctx</span><span class="p">,</span> <span class="n">top_k</span><span class="o">=</span><span class="n">top_k</span><span class="p">,</span> <span class="n">families</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;posthoc&quot;</span><span class="p">])</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="n">recommend_tests</span><span class="p">(</span><span class="n">ctx</span><span class="p">,</span> <span class="n">top_k</span><span class="o">=</span><span class="n">top_k</span><span class="p">,</span> <span class="n">families</span><span class="o">=</span><span class="p">[</span><span class="s2">"posthoc"</span><span class="p">])</span>
 
 
 <span class="c1"># =============================================================================</span>
@@ -693,7 +714,7 @@
     <span class="n">families</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">List</span><span class="p">[</span><span class="n">TestFamily</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">max_workers</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Run all applicable statistical tests in parallel.</span>
 
 <span class="sd">    Executes all tests that pass check_applicable() using a thread pool,</span>
@@ -717,7 +738,7 @@
 <span class="sd">    -------</span>
 <span class="sd">    results : list of dict</span>
 <span class="sd">        Test results sorted by priority (highest first).</span>
-<span class="sd">        Each result includes at least &#39;test_name&#39; key.</span>
+<span class="sd">        Each result includes at least 'test_name' key.</span>
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
@@ -725,17 +746,17 @@
 <span class="sd">    &gt;&gt;&gt; def ttest_backend(data):</span>
 <span class="sd">    ...     from scipy import stats</span>
 <span class="sd">    ...     stat, p = stats.ttest_ind(data.group1, data.group2)</span>
-<span class="sd">    ...     return {&quot;test_name&quot;: &quot;ttest_ind&quot;, &quot;stat&quot;: stat, &quot;p_raw&quot;: p}</span>
+<span class="sd">    ...     return {"test_name": "ttest_ind", "stat": stat, "p_raw": p}</span>
 <span class="sd">    &gt;&gt;&gt;</span>
-<span class="sd">    &gt;&gt;&gt; backends = {&quot;ttest_ind&quot;: ttest_backend}</span>
+<span class="sd">    &gt;&gt;&gt; backends = {"ttest_ind": ttest_backend}</span>
 <span class="sd">    &gt;&gt;&gt; # results = run_all_applicable_tests(ctx, data, backends)</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
     <span class="k">if</span> <span class="n">families</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">families</span> <span class="o">=</span> <span class="p">[</span>
-            <span class="s2">&quot;parametric&quot;</span><span class="p">,</span>
-            <span class="s2">&quot;nonparametric&quot;</span><span class="p">,</span>
-            <span class="s2">&quot;categorical&quot;</span><span class="p">,</span>
-            <span class="s2">&quot;correlation&quot;</span><span class="p">,</span>
+            <span class="s2">"parametric"</span><span class="p">,</span>
+            <span class="s2">"nonparametric"</span><span class="p">,</span>
+            <span class="s2">"categorical"</span><span class="p">,</span>
+            <span class="s2">"correlation"</span><span class="p">,</span>
         <span class="p">]</span>
 
     <span class="n">families_set</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">families</span><span class="p">)</span>
@@ -758,15 +779,15 @@
     <span class="n">results</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[]</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">run_single</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Run a single test and handle errors.&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""Run a single test and handle errors."""</span>
         <span class="k">try</span><span class="p">:</span>
             <span class="k">return</span> <span class="n">test_backend</span><span class="p">[</span><span class="n">name</span><span class="p">](</span><span class="n">data</span><span class="p">)</span>
         <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
             <span class="k">return</span> <span class="p">{</span>
-                <span class="s2">&quot;test_name&quot;</span><span class="p">:</span> <span class="n">name</span><span class="p">,</span>
-                <span class="s2">&quot;p_raw&quot;</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
-                <span class="s2">&quot;stat&quot;</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
-                <span class="s2">&quot;error&quot;</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">),</span>
+                <span class="s2">"test_name"</span><span class="p">:</span> <span class="n">name</span><span class="p">,</span>
+                <span class="s2">"p_raw"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+                <span class="s2">"stat"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+                <span class="s2">"error"</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">),</span>
             <span class="p">}</span>
 
     <span class="c1"># Run in parallel</span>
@@ -781,7 +802,7 @@
 
     <span class="c1"># Sort by priority (high -&gt; first)</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">get_priority</span><span class="p">(</span><span class="n">r</span><span class="p">:</span> <span class="n">Dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-        <span class="n">test_name</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;test_name&quot;</span><span class="p">,</span> <span class="s2">&quot;&quot;</span><span class="p">)</span>
+        <span class="n">test_name</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"test_name"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span>
         <span class="n">rule</span> <span class="o">=</span> <span class="n">TEST_RULES</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">test_name</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">rule</span><span class="o">.</span><span class="n">priority</span> <span class="k">if</span> <span class="n">rule</span> <span class="k">else</span> <span class="mi">0</span>
 
@@ -794,12 +815,12 @@
 <span class="c1"># =============================================================================</span>
 
 <span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
-    <span class="s2">&quot;check_applicable&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;get_menu_items&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;recommend_tests&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;recommend_effect_sizes&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;recommend_posthoc&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;run_all_applicable_tests&quot;</span><span class="p">,</span>
+    <span class="s2">"check_applicable"</span><span class="p">,</span>
+    <span class="s2">"get_menu_items"</span><span class="p">,</span>
+    <span class="s2">"recommend_tests"</span><span class="p">,</span>
+    <span class="s2">"recommend_effect_sizes"</span><span class="p">,</span>
+    <span class="s2">"recommend_posthoc"</span><span class="p">,</span>
+    <span class="s2">"run_all_applicable_tests"</span><span class="p">,</span>
 <span class="p">]</span>
 
 <span class="c1"># EOF</span>

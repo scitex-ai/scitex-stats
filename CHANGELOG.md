@@ -5,10 +5,21 @@ All notable changes to `scitex-stats` are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.3.0] — 2026-12-17
 
 Stored p-values stay full floats; every place that shows a p-value to a
-reader now goes through one formatter.
+reader now goes through one formatter, and every significance decision uses
+a strict "p < threshold". Minor release because results can change:
+
+- Displayed p-values below .001 read `p < .001`, never `0.0000`.
+- Stars change exactly on the boundaries: p = .05 is `ns`, p = .01 is `*`,
+  p = .001 is `**`.
+- A p-value exactly equal to alpha is no longer rejected (Holm, FDR,
+  `correct_pvalues`, Shapiro).
+- Bonferroni no longer applies the correction twice, so it can reject more
+  tests than 1.2.1 did.
+
+Details:
 
 - Changed: the APA formatter `format_p` (`_utils/_apa/_numbers.py`) is the one
   place p-values are turned into text. It takes `decimals=` and

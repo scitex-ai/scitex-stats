@@ -5,15 +5,16 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>scitex_stats._bundle_io &mdash; SciTeX Stats v0.2.24</title>
+  <title>scitex_stats._bundle_io &mdash; SciTeX Stats v1.2.1</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../_static/sphinx_autodoc_typehints.css?v=057ac668" />
 
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=dc91f075"></script>
+      <script src="../../_static/documentation_options.js?v=ca842793"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -105,8 +106,23 @@
 <li class="toctree-l2"><a class="reference internal" href="../../api/index.html#dependencies">Dependencies</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../api/index.html#scitex_stats.run_test"><code class="docutils literal notranslate"><span class="pre">run_test()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../api/index.html#scitex_stats.available_tests"><code class="docutils literal notranslate"><span class="pre">available_tests()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/index.html#scitex_stats.full_report"><code class="docutils literal notranslate"><span class="pre">full_report()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/index.html#scitex_stats.report"><code class="docutils literal notranslate"><span class="pre">report()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/index.html#scitex_stats.build_report"><code class="docutils literal notranslate"><span class="pre">build_report()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/index.html#scitex_stats.run_posthoc"><code class="docutils literal notranslate"><span class="pre">run_posthoc()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/index.html#scitex_stats.select_posthoc"><code class="docutils literal notranslate"><span class="pre">select_posthoc()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../api/index.html#scitex_stats.describe"><code class="docutils literal notranslate"><span class="pre">describe()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/index.html#scitex_stats.bootstrap_ci"><code class="docutils literal notranslate"><span class="pre">bootstrap_ci()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../api/index.html#scitex_stats.to_json_safe"><code class="docutils literal notranslate"><span class="pre">to_json_safe()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/index.html#scitex_stats.apa_render"><code class="docutils literal notranslate"><span class="pre">apa_render()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/index.html#scitex_stats.validate_apa"><code class="docutils literal notranslate"><span class="pre">validate_apa()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/index.html#scitex_stats.verify"><code class="docutils literal notranslate"><span class="pre">verify()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/index.html#scitex_stats.correct_pvalues"><code class="docutils literal notranslate"><span class="pre">correct_pvalues()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/index.html#scitex_stats.effect_size"><code class="docutils literal notranslate"><span class="pre">effect_size()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/index.html#scitex_stats.format_results"><code class="docutils literal notranslate"><span class="pre">format_results()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/index.html#scitex_stats.normality_test"><code class="docutils literal notranslate"><span class="pre">normality_test()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/index.html#scitex_stats.posthoc_test"><code class="docutils literal notranslate"><span class="pre">posthoc_test()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/index.html#scitex_stats.power_analysis"><code class="docutils literal notranslate"><span class="pre">power_analysis()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../api/index.html#scitex_stats.Stats"><code class="docutils literal notranslate"><span class="pre">Stats</span></code></a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../api/index.html#scitex_stats.Stats.analyses"><code class="docutils literal notranslate"><span class="pre">Stats.analyses</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../api/index.html#scitex_stats.Stats.software"><code class="docutils literal notranslate"><span class="pre">Stats.software</span></code></a></li>
@@ -125,6 +141,8 @@
 <li class="toctree-l2"><a class="reference internal" href="../../api/index.html#scitex_stats.to_figrecipe"><code class="docutils literal notranslate"><span class="pre">to_figrecipe()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../api/index.html#scitex_stats.annotate"><code class="docutils literal notranslate"><span class="pre">annotate()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../api/index.html#scitex_stats.load_and_annotate"><code class="docutils literal notranslate"><span class="pre">load_and_annotate()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/index.html#scitex_stats.plot"><code class="docutils literal notranslate"><span class="pre">plot()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/index.html#scitex_stats.plot_spec"><code class="docutils literal notranslate"><span class="pre">plot_spec()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../api/index.html#scitex_stats.StatContext"><code class="docutils literal notranslate"><span class="pre">StatContext</span></code></a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../api/index.html#scitex_stats.StatContext.n_groups"><code class="docutils literal notranslate"><span class="pre">StatContext.n_groups</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../api/index.html#scitex_stats.StatContext.sample_sizes"><code class="docutils literal notranslate"><span class="pre">StatContext.sample_sizes</span></code></a></li>
@@ -191,6 +209,9 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../../api/index.html#scitex_stats.recommend_tests"><code class="docutils literal notranslate"><span class="pre">recommend_tests()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../api/index.html#scitex_stats.check_applicable"><code class="docutils literal notranslate"><span class="pre">check_applicable()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/index.html#scitex_stats.check_applicability"><code class="docutils literal notranslate"><span class="pre">check_applicability()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/index.html#scitex_stats.recommend_test"><code class="docutils literal notranslate"><span class="pre">recommend_test()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/index.html#scitex_stats.run_all_applicable"><code class="docutils literal notranslate"><span class="pre">run_all_applicable()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../api/index.html#scitex_stats.get_stat_style"><code class="docutils literal notranslate"><span class="pre">get_stat_style()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../api/index.html#scitex_stats.p_to_stars"><code class="docutils literal notranslate"><span class="pre">p_to_stars()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../api/index.html#scitex_stats.test_ttest_ind"><code class="docutils literal notranslate"><span class="pre">test_ttest_ind()</span></code></a></li>
@@ -258,24 +279,24 @@
   <h1>Source code for scitex_stats._bundle_io</h1><div class="highlight"><pre>
 <span></span><span class="ch">#!/usr/bin/env python3</span>
 <span class="c1"># File: src/scitex_stats/_bundle_io.py</span>
-<span class="sd">&quot;&quot;&quot;scitex_stats ↔ SciTeX bundle I/O.</span>
+<span class="sd">"""scitex_stats ↔ SciTeX bundle I/O.</span>
 
 <span class="sd">Convert ``run_test``-shaped result dicts into the canonical</span>
 <span class="sd">``scitex_stats._dataclasses.Stats`` schema, and persist / load them as</span>
-<span class="sd">SciTeX bundles (``kind=&quot;stats&quot;``) via :mod:`scitex_io.bundle`.</span>
+<span class="sd">SciTeX bundles (``kind="stats"``) via :mod:`scitex_io.bundle`.</span>
 
 <span class="sd">``scitex-io`` is an OPTIONAL dependency (extra ``[bundle]``). This module</span>
 <span class="sd">imports cleanly without it; the three public functions raise a clear</span>
 <span class="sd">``ImportError`` when called in an environment that lacks ``scitex-io``::</span>
 
-<span class="sd">    pip install scitex-stats[bundle]   # or: uv pip install &#39;scitex-stats[bundle]&#39;</span>
+<span class="sd">    pip install scitex-stats[bundle]   # or: uv pip install 'scitex-stats[bundle]'</span>
 
 <span class="sd">The statistical dataclasses (``Stats``, ``Analysis``, ``StatMethod``,</span>
 <span class="sd">``StatResult``, ``EffectSize``) live here in ``scitex_stats`` as the single</span>
 <span class="sd">source of truth; ``scitex_io.bundle`` imports them from this package. Hence</span>
 <span class="sd">``test_result_to_stats`` only needs scitex-io for API consistency with the</span>
 <span class="sd">bundle round-trip, not for the conversion itself.</span>
-<span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
@@ -296,7 +317,7 @@
     <span class="n">BUNDLE_AVAILABLE</span> <span class="o">=</span> <span class="kc">False</span>
 
 <span class="n">_MISSING_MSG</span> <span class="o">=</span> <span class="p">(</span>
-    <span class="s2">&quot;scitex-io is required for stats bundle I/O; install scitex-stats[bundle]&quot;</span>
+    <span class="s2">"scitex-io is required for stats bundle I/O; install scitex-stats[bundle]"</span>
 <span class="p">)</span>
 
 
@@ -308,7 +329,7 @@
 <div class="viewcode-block" id="test_result_to_stats">
 <a class="viewcode-back" href="../../api/index.html#scitex_stats.test_result_to_stats">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">test_result_to_stats</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Convert a test-result dict to the canonical ``Stats`` schema.</span>
+<span class="w">    </span><span class="sd">"""Convert a test-result dict to the canonical ``Stats`` schema.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -317,14 +338,14 @@
 
 <span class="sd">        Legacy flat format::</span>
 
-<span class="sd">            {&quot;name&quot;: &quot;Control vs Treatment&quot;, &quot;method&quot;: &quot;t-test&quot;,</span>
-<span class="sd">             &quot;p_value&quot;: 0.003, &quot;effect_size&quot;: 1.21, &quot;ci95&quot;: [0.5, 1.8]}</span>
+<span class="sd">            {"name": "Control vs Treatment", "method": "t-test",</span>
+<span class="sd">             "p_value": 0.003, "effect_size": 1.21, "ci95": [0.5, 1.8]}</span>
 
 <span class="sd">        New nested format (from test functions)::</span>
 
-<span class="sd">            {&quot;method&quot;: {&quot;name&quot;: &quot;t-test&quot;, &quot;variant&quot;: &quot;independent&quot;},</span>
-<span class="sd">             &quot;results&quot;: {&quot;statistic&quot;: 2.5, &quot;statistic_name&quot;: &quot;t&quot;,</span>
-<span class="sd">                         &quot;p_value&quot;: 0.01}}</span>
+<span class="sd">            {"method": {"name": "t-test", "variant": "independent"},</span>
+<span class="sd">             "results": {"statistic": 2.5, "statistic_name": "t",</span>
+<span class="sd">                         "p_value": 0.01}}</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -335,7 +356,7 @@
 <span class="sd">    ------</span>
 <span class="sd">    ImportError</span>
 <span class="sd">        If scitex-io is not installed.</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
     <span class="n">_require_bundle</span><span class="p">()</span>
 
     <span class="kn">from</span><span class="w"> </span><span class="nn">scitex_stats._dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
@@ -346,58 +367,58 @@
         <span class="n">Stats</span><span class="p">,</span>
     <span class="p">)</span>
 
-    <span class="n">method_data</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;method&quot;</span><span class="p">,</span> <span class="p">{})</span>
+    <span class="n">method_data</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"method"</span><span class="p">,</span> <span class="p">{})</span>
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">method_data</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
         <span class="n">method</span> <span class="o">=</span> <span class="n">StatMethod</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="n">method_data</span><span class="p">,</span> <span class="n">variant</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">parameters</span><span class="o">=</span><span class="p">{})</span>
         <span class="n">effect_size</span> <span class="o">=</span> <span class="kc">None</span>
-        <span class="n">es_val</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;effect_size&quot;</span><span class="p">)</span>
+        <span class="n">es_val</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"effect_size"</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">es_val</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">ci</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;ci95&quot;</span><span class="p">,</span> <span class="p">[])</span>
+            <span class="n">ci</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"ci95"</span><span class="p">,</span> <span class="p">[])</span>
             <span class="n">effect_size</span> <span class="o">=</span> <span class="n">EffectSize</span><span class="p">(</span>
-                <span class="n">name</span><span class="o">=</span><span class="s2">&quot;d&quot;</span><span class="p">,</span>
+                <span class="n">name</span><span class="o">=</span><span class="s2">"d"</span><span class="p">,</span>
                 <span class="n">value</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">es_val</span><span class="p">),</span>
                 <span class="n">ci_lower</span><span class="o">=</span><span class="n">ci</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">ci</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
                 <span class="n">ci_upper</span><span class="o">=</span><span class="n">ci</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">ci</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
             <span class="p">)</span>
         <span class="n">stat_result</span> <span class="o">=</span> <span class="n">StatResult</span><span class="p">(</span>
-            <span class="n">statistic</span><span class="o">=</span><span class="n">result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;statistic&quot;</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span>
-            <span class="n">statistic_name</span><span class="o">=</span><span class="n">result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;statistic_name&quot;</span><span class="p">,</span> <span class="s2">&quot;&quot;</span><span class="p">),</span>
-            <span class="n">p_value</span><span class="o">=</span><span class="n">result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;p_value&quot;</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">),</span>
-            <span class="n">df</span><span class="o">=</span><span class="n">result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;df&quot;</span><span class="p">),</span>
+            <span class="n">statistic</span><span class="o">=</span><span class="n">result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"statistic"</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span>
+            <span class="n">statistic_name</span><span class="o">=</span><span class="n">result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"statistic_name"</span><span class="p">,</span> <span class="s2">""</span><span class="p">),</span>
+            <span class="n">p_value</span><span class="o">=</span><span class="n">result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"p_value"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">),</span>
+            <span class="n">df</span><span class="o">=</span><span class="n">result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"df"</span><span class="p">),</span>
             <span class="n">effect_size</span><span class="o">=</span><span class="n">effect_size</span><span class="p">,</span>
-            <span class="n">significant</span><span class="o">=</span><span class="n">result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;p_value&quot;</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">0.05</span><span class="p">,</span>
+            <span class="n">significant</span><span class="o">=</span><span class="n">result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"p_value"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">0.05</span><span class="p">,</span>
             <span class="n">alpha</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span>
         <span class="p">)</span>
-        <span class="n">analysis_name</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;name&quot;</span><span class="p">,</span> <span class="s2">&quot;comparison&quot;</span><span class="p">)</span>
+        <span class="n">analysis_name</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"name"</span><span class="p">,</span> <span class="s2">"comparison"</span><span class="p">)</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="n">method</span> <span class="o">=</span> <span class="n">StatMethod</span><span class="p">(</span>
-            <span class="n">name</span><span class="o">=</span><span class="n">method_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;name&quot;</span><span class="p">,</span> <span class="s2">&quot;unknown&quot;</span><span class="p">),</span>
-            <span class="n">variant</span><span class="o">=</span><span class="n">method_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;variant&quot;</span><span class="p">),</span>
-            <span class="n">parameters</span><span class="o">=</span><span class="n">method_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;parameters&quot;</span><span class="p">,</span> <span class="p">{}),</span>
+            <span class="n">name</span><span class="o">=</span><span class="n">method_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"name"</span><span class="p">,</span> <span class="s2">"unknown"</span><span class="p">),</span>
+            <span class="n">variant</span><span class="o">=</span><span class="n">method_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"variant"</span><span class="p">),</span>
+            <span class="n">parameters</span><span class="o">=</span><span class="n">method_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"parameters"</span><span class="p">,</span> <span class="p">{}),</span>
         <span class="p">)</span>
-        <span class="n">results_data</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;results&quot;</span><span class="p">,</span> <span class="p">{})</span>
+        <span class="n">results_data</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"results"</span><span class="p">,</span> <span class="p">{})</span>
         <span class="n">effect_size</span> <span class="o">=</span> <span class="kc">None</span>
-        <span class="k">if</span> <span class="s2">&quot;effect_size&quot;</span> <span class="ow">in</span> <span class="n">results_data</span><span class="p">:</span>
-            <span class="n">es</span> <span class="o">=</span> <span class="n">results_data</span><span class="p">[</span><span class="s2">&quot;effect_size&quot;</span><span class="p">]</span>
+        <span class="k">if</span> <span class="s2">"effect_size"</span> <span class="ow">in</span> <span class="n">results_data</span><span class="p">:</span>
+            <span class="n">es</span> <span class="o">=</span> <span class="n">results_data</span><span class="p">[</span><span class="s2">"effect_size"</span><span class="p">]</span>
             <span class="n">effect_size</span> <span class="o">=</span> <span class="n">EffectSize</span><span class="p">(</span>
-                <span class="n">name</span><span class="o">=</span><span class="n">es</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;name&quot;</span><span class="p">,</span> <span class="s2">&quot;&quot;</span><span class="p">),</span>
-                <span class="n">value</span><span class="o">=</span><span class="n">es</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;value&quot;</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span>
-                <span class="n">ci_lower</span><span class="o">=</span><span class="n">es</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;ci_lower&quot;</span><span class="p">),</span>
-                <span class="n">ci_upper</span><span class="o">=</span><span class="n">es</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;ci_upper&quot;</span><span class="p">),</span>
+                <span class="n">name</span><span class="o">=</span><span class="n">es</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"name"</span><span class="p">,</span> <span class="s2">""</span><span class="p">),</span>
+                <span class="n">value</span><span class="o">=</span><span class="n">es</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"value"</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span>
+                <span class="n">ci_lower</span><span class="o">=</span><span class="n">es</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"ci_lower"</span><span class="p">),</span>
+                <span class="n">ci_upper</span><span class="o">=</span><span class="n">es</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"ci_upper"</span><span class="p">),</span>
             <span class="p">)</span>
         <span class="n">stat_result</span> <span class="o">=</span> <span class="n">StatResult</span><span class="p">(</span>
-            <span class="n">statistic</span><span class="o">=</span><span class="n">results_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;statistic&quot;</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span>
-            <span class="n">statistic_name</span><span class="o">=</span><span class="n">results_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;statistic_name&quot;</span><span class="p">,</span> <span class="s2">&quot;&quot;</span><span class="p">),</span>
-            <span class="n">p_value</span><span class="o">=</span><span class="n">results_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;p_value&quot;</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">),</span>
-            <span class="n">df</span><span class="o">=</span><span class="n">results_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;df&quot;</span><span class="p">),</span>
+            <span class="n">statistic</span><span class="o">=</span><span class="n">results_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"statistic"</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span>
+            <span class="n">statistic_name</span><span class="o">=</span><span class="n">results_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"statistic_name"</span><span class="p">,</span> <span class="s2">""</span><span class="p">),</span>
+            <span class="n">p_value</span><span class="o">=</span><span class="n">results_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"p_value"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">),</span>
+            <span class="n">df</span><span class="o">=</span><span class="n">results_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"df"</span><span class="p">),</span>
             <span class="n">effect_size</span><span class="o">=</span><span class="n">effect_size</span><span class="p">,</span>
-            <span class="n">significant</span><span class="o">=</span><span class="n">results_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;significant&quot;</span><span class="p">),</span>
-            <span class="n">alpha</span><span class="o">=</span><span class="n">results_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;alpha&quot;</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">),</span>
+            <span class="n">significant</span><span class="o">=</span><span class="n">results_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"significant"</span><span class="p">),</span>
+            <span class="n">alpha</span><span class="o">=</span><span class="n">results_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"alpha"</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">),</span>
         <span class="p">)</span>
-        <span class="n">analysis_name</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;name&quot;</span><span class="p">,</span> <span class="s2">&quot;analysis&quot;</span><span class="p">)</span>
+        <span class="n">analysis_name</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"name"</span><span class="p">,</span> <span class="s2">"analysis"</span><span class="p">)</span>
 
-    <span class="n">inputs</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;inputs&quot;</span><span class="p">,</span> <span class="p">{}))</span>
-    <span class="n">inputs</span><span class="p">[</span><span class="s2">&quot;comparison_name&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">analysis_name</span>
+    <span class="n">inputs</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"inputs"</span><span class="p">,</span> <span class="p">{}))</span>
+    <span class="n">inputs</span><span class="p">[</span><span class="s2">"comparison_name"</span><span class="p">]</span> <span class="o">=</span> <span class="n">analysis_name</span>
     <span class="n">analysis</span> <span class="o">=</span> <span class="n">Analysis</span><span class="p">(</span>
         <span class="n">result_id</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">uuid</span><span class="o">.</span><span class="n">uuid4</span><span class="p">()),</span>
         <span class="n">method</span><span class="o">=</span><span class="n">method</span><span class="p">,</span>
@@ -417,7 +438,7 @@
     <span class="n">metadata</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">as_zip</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Save statistical results as a SciTeX bundle (``kind=&quot;stats&quot;``).</span>
+<span class="w">    </span><span class="sd">"""Save statistical results as a SciTeX bundle (``kind="stats"``).</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -440,16 +461,16 @@
 <span class="sd">    ------</span>
 <span class="sd">    ImportError</span>
 <span class="sd">        If scitex-io is not installed.</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
     <span class="n">_require_bundle</span><span class="p">()</span>
 
     <span class="kn">from</span><span class="w"> </span><span class="nn">scitex_stats._dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">Stats</span>
 
     <span class="n">p</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">as_zip</span> <span class="ow">and</span> <span class="n">p</span><span class="o">.</span><span class="n">suffix</span> <span class="o">!=</span> <span class="s2">&quot;.zip&quot;</span><span class="p">:</span>
-        <span class="n">p</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">with_suffix</span><span class="p">(</span><span class="s2">&quot;.zip&quot;</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">as_zip</span> <span class="ow">and</span> <span class="n">p</span><span class="o">.</span><span class="n">suffix</span> <span class="o">!=</span> <span class="s2">".zip"</span><span class="p">:</span>
+        <span class="n">p</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">with_suffix</span><span class="p">(</span><span class="s2">".zip"</span><span class="p">)</span>
 
-    <span class="n">bundle</span> <span class="o">=</span> <span class="n">_Bundle</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">create</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="s2">&quot;stats&quot;</span><span class="p">)</span>
+    <span class="n">bundle</span> <span class="o">=</span> <span class="n">_Bundle</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">create</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="s2">"stats"</span><span class="p">)</span>
 
     <span class="k">if</span> <span class="n">comparisons</span><span class="p">:</span>
         <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">comparisons</span><span class="p">,</span> <span class="nb">list</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">comparisons</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="nb">dict</span><span class="p">):</span>
@@ -471,7 +492,7 @@
 <div class="viewcode-block" id="load_stats">
 <a class="viewcode-back" href="../../api/index.html#scitex_stats.load_stats">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">load_stats</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Path</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Load a stats bundle into a flat, plot-friendly dict.</span>
+<span class="w">    </span><span class="sd">"""Load a stats bundle into a flat, plot-friendly dict.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -481,14 +502,16 @@
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    dict</span>
-<span class="sd">        ``{&quot;comparisons&quot;: [...], &quot;metadata&quot;: {...}}`` where each comparison</span>
+<span class="sd">        ``{"comparisons": [...], "metadata": {...}}`` where each comparison</span>
 <span class="sd">        is a flat dict (name, method, p_value, effect_size, ci95, formatted).</span>
 
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
 <span class="sd">    ImportError</span>
 <span class="sd">        If scitex-io is not installed.</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">scitex_stats._utils._formatters</span><span class="w"> </span><span class="kn">import</span> <span class="n">p2stars</span>
+
     <span class="n">_require_bundle</span><span class="p">()</span>
 
     <span class="n">bundle</span> <span class="o">=</span> <span class="n">_Bundle</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
@@ -497,44 +520,37 @@
     <span class="k">if</span> <span class="n">bundle</span><span class="o">.</span><span class="n">stats</span> <span class="ow">and</span> <span class="n">bundle</span><span class="o">.</span><span class="n">stats</span><span class="o">.</span><span class="n">analyses</span><span class="p">:</span>
         <span class="k">for</span> <span class="n">analysis</span> <span class="ow">in</span> <span class="n">bundle</span><span class="o">.</span><span class="n">stats</span><span class="o">.</span><span class="n">analyses</span><span class="p">:</span>
             <span class="n">ad</span> <span class="o">=</span> <span class="n">analysis</span><span class="o">.</span><span class="n">to_dict</span><span class="p">()</span>
-            <span class="n">p_val</span> <span class="o">=</span> <span class="n">ad</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;results&quot;</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;p_value&quot;</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>
-            <span class="n">es_data</span> <span class="o">=</span> <span class="n">ad</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;results&quot;</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;effect_size&quot;</span><span class="p">,</span> <span class="p">{})</span>
-            <span class="n">es_val</span> <span class="o">=</span> <span class="n">es_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;value&quot;</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span> <span class="k">if</span> <span class="n">es_data</span> <span class="k">else</span> <span class="mf">0.0</span>
-            <span class="n">ci</span> <span class="o">=</span> <span class="p">[</span><span class="n">es_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;ci_lower&quot;</span><span class="p">),</span> <span class="n">es_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;ci_upper&quot;</span><span class="p">)]</span> <span class="k">if</span> <span class="n">es_data</span> <span class="k">else</span> <span class="p">[]</span>
+            <span class="n">p_val</span> <span class="o">=</span> <span class="n">ad</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"results"</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"p_value"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>
+            <span class="n">es_data</span> <span class="o">=</span> <span class="n">ad</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"results"</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"effect_size"</span><span class="p">,</span> <span class="p">{})</span>
+            <span class="n">es_val</span> <span class="o">=</span> <span class="n">es_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"value"</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span> <span class="k">if</span> <span class="n">es_data</span> <span class="k">else</span> <span class="mf">0.0</span>
+            <span class="n">ci</span> <span class="o">=</span> <span class="p">[</span><span class="n">es_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"ci_lower"</span><span class="p">),</span> <span class="n">es_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"ci_upper"</span><span class="p">)]</span> <span class="k">if</span> <span class="n">es_data</span> <span class="k">else</span> <span class="p">[]</span>
             <span class="n">ci</span> <span class="o">=</span> <span class="p">[</span><span class="n">v</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">ci</span> <span class="k">if</span> <span class="n">v</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">]</span>
 
-            <span class="k">if</span> <span class="n">p_val</span> <span class="o">&lt;</span> <span class="mf">0.001</span><span class="p">:</span>
-                <span class="n">formatted</span> <span class="o">=</span> <span class="s2">&quot;***&quot;</span>
-            <span class="k">elif</span> <span class="n">p_val</span> <span class="o">&lt;</span> <span class="mf">0.01</span><span class="p">:</span>
-                <span class="n">formatted</span> <span class="o">=</span> <span class="s2">&quot;**&quot;</span>
-            <span class="k">elif</span> <span class="n">p_val</span> <span class="o">&lt;</span> <span class="mf">0.05</span><span class="p">:</span>
-                <span class="n">formatted</span> <span class="o">=</span> <span class="s2">&quot;*&quot;</span>
-            <span class="k">else</span><span class="p">:</span>
-                <span class="n">formatted</span> <span class="o">=</span> <span class="s2">&quot;ns&quot;</span>
+            <span class="n">formatted</span> <span class="o">=</span> <span class="n">p2stars</span><span class="p">(</span><span class="n">p_val</span><span class="p">)</span>
 
             <span class="n">comparisons</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
                 <span class="p">{</span>
-                    <span class="s2">&quot;name&quot;</span><span class="p">:</span> <span class="n">ad</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;inputs&quot;</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;comparison_name&quot;</span><span class="p">,</span> <span class="s2">&quot;comparison&quot;</span><span class="p">),</span>
-                    <span class="s2">&quot;method&quot;</span><span class="p">:</span> <span class="n">ad</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;method&quot;</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;name&quot;</span><span class="p">,</span> <span class="s2">&quot;unknown&quot;</span><span class="p">),</span>
-                    <span class="s2">&quot;p_value&quot;</span><span class="p">:</span> <span class="n">p_val</span><span class="p">,</span>
-                    <span class="s2">&quot;effect_size&quot;</span><span class="p">:</span> <span class="n">es_val</span><span class="p">,</span>
-                    <span class="s2">&quot;ci95&quot;</span><span class="p">:</span> <span class="n">ci</span><span class="p">,</span>
-                    <span class="s2">&quot;formatted&quot;</span><span class="p">:</span> <span class="n">formatted</span><span class="p">,</span>
+                    <span class="s2">"name"</span><span class="p">:</span> <span class="n">ad</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"inputs"</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"comparison_name"</span><span class="p">,</span> <span class="s2">"comparison"</span><span class="p">),</span>
+                    <span class="s2">"method"</span><span class="p">:</span> <span class="n">ad</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"method"</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"name"</span><span class="p">,</span> <span class="s2">"unknown"</span><span class="p">),</span>
+                    <span class="s2">"p_value"</span><span class="p">:</span> <span class="n">p_val</span><span class="p">,</span>
+                    <span class="s2">"effect_size"</span><span class="p">:</span> <span class="n">es_val</span><span class="p">,</span>
+                    <span class="s2">"ci95"</span><span class="p">:</span> <span class="n">ci</span><span class="p">,</span>
+                    <span class="s2">"formatted"</span><span class="p">:</span> <span class="n">formatted</span><span class="p">,</span>
                 <span class="p">}</span>
             <span class="p">)</span>
 
     <span class="k">return</span> <span class="p">{</span>
-        <span class="s2">&quot;comparisons&quot;</span><span class="p">:</span> <span class="n">comparisons</span><span class="p">,</span>
-        <span class="s2">&quot;metadata&quot;</span><span class="p">:</span> <span class="n">bundle</span><span class="o">.</span><span class="n">spec</span><span class="o">.</span><span class="n">to_dict</span><span class="p">()</span> <span class="k">if</span> <span class="n">bundle</span><span class="o">.</span><span class="n">spec</span> <span class="k">else</span> <span class="p">{},</span>
+        <span class="s2">"comparisons"</span><span class="p">:</span> <span class="n">comparisons</span><span class="p">,</span>
+        <span class="s2">"metadata"</span><span class="p">:</span> <span class="n">bundle</span><span class="o">.</span><span class="n">spec</span><span class="o">.</span><span class="n">to_dict</span><span class="p">()</span> <span class="k">if</span> <span class="n">bundle</span><span class="o">.</span><span class="n">spec</span> <span class="k">else</span> <span class="p">{},</span>
     <span class="p">}</span></div>
 
 
 
 <span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
-    <span class="s2">&quot;BUNDLE_AVAILABLE&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;test_result_to_stats&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;save_stats&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;load_stats&quot;</span><span class="p">,</span>
+    <span class="s2">"BUNDLE_AVAILABLE"</span><span class="p">,</span>
+    <span class="s2">"test_result_to_stats"</span><span class="p">,</span>
+    <span class="s2">"save_stats"</span><span class="p">,</span>
+    <span class="s2">"load_stats"</span><span class="p">,</span>
 <span class="p">]</span>
 
 <span class="c1"># EOF</span>

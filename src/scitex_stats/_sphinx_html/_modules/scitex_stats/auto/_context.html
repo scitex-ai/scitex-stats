@@ -5,15 +5,16 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>scitex_stats.auto._context &mdash; SciTeX Stats v0.2.24</title>
+  <title>scitex_stats.auto._context &mdash; SciTeX Stats v1.2.1</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/sphinx_autodoc_typehints.css?v=057ac668" />
 
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=dc91f075"></script>
+      <script src="../../../_static/documentation_options.js?v=ca842793"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -105,8 +106,23 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#dependencies">Dependencies</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.run_test"><code class="docutils literal notranslate"><span class="pre">run_test()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.available_tests"><code class="docutils literal notranslate"><span class="pre">available_tests()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.full_report"><code class="docutils literal notranslate"><span class="pre">full_report()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.report"><code class="docutils literal notranslate"><span class="pre">report()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.build_report"><code class="docutils literal notranslate"><span class="pre">build_report()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.run_posthoc"><code class="docutils literal notranslate"><span class="pre">run_posthoc()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.select_posthoc"><code class="docutils literal notranslate"><span class="pre">select_posthoc()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.describe"><code class="docutils literal notranslate"><span class="pre">describe()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.bootstrap_ci"><code class="docutils literal notranslate"><span class="pre">bootstrap_ci()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.to_json_safe"><code class="docutils literal notranslate"><span class="pre">to_json_safe()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.apa_render"><code class="docutils literal notranslate"><span class="pre">apa_render()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.validate_apa"><code class="docutils literal notranslate"><span class="pre">validate_apa()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.verify"><code class="docutils literal notranslate"><span class="pre">verify()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.correct_pvalues"><code class="docutils literal notranslate"><span class="pre">correct_pvalues()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.effect_size"><code class="docutils literal notranslate"><span class="pre">effect_size()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.format_results"><code class="docutils literal notranslate"><span class="pre">format_results()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.normality_test"><code class="docutils literal notranslate"><span class="pre">normality_test()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.posthoc_test"><code class="docutils literal notranslate"><span class="pre">posthoc_test()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.power_analysis"><code class="docutils literal notranslate"><span class="pre">power_analysis()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.Stats"><code class="docutils literal notranslate"><span class="pre">Stats</span></code></a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.Stats.analyses"><code class="docutils literal notranslate"><span class="pre">Stats.analyses</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.Stats.software"><code class="docutils literal notranslate"><span class="pre">Stats.software</span></code></a></li>
@@ -125,6 +141,8 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.to_figrecipe"><code class="docutils literal notranslate"><span class="pre">to_figrecipe()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.annotate"><code class="docutils literal notranslate"><span class="pre">annotate()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.load_and_annotate"><code class="docutils literal notranslate"><span class="pre">load_and_annotate()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.plot"><code class="docutils literal notranslate"><span class="pre">plot()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.plot_spec"><code class="docutils literal notranslate"><span class="pre">plot_spec()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatContext"><code class="docutils literal notranslate"><span class="pre">StatContext</span></code></a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatContext.n_groups"><code class="docutils literal notranslate"><span class="pre">StatContext.n_groups</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatContext.sample_sizes"><code class="docutils literal notranslate"><span class="pre">StatContext.sample_sizes</span></code></a></li>
@@ -191,6 +209,9 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.recommend_tests"><code class="docutils literal notranslate"><span class="pre">recommend_tests()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.check_applicable"><code class="docutils literal notranslate"><span class="pre">check_applicable()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.check_applicability"><code class="docutils literal notranslate"><span class="pre">check_applicability()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.recommend_test"><code class="docutils literal notranslate"><span class="pre">recommend_test()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.run_all_applicable"><code class="docutils literal notranslate"><span class="pre">run_all_applicable()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.get_stat_style"><code class="docutils literal notranslate"><span class="pre">get_stat_style()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.p_to_stars"><code class="docutils literal notranslate"><span class="pre">p_to_stars()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.test_ttest_ind"><code class="docutils literal notranslate"><span class="pre">test_ttest_ind()</span></code></a></li>
@@ -257,10 +278,10 @@
              
   <h1>Source code for scitex_stats.auto._context</h1><div class="highlight"><pre>
 <span></span><span class="ch">#!/usr/bin/env python3</span>
-<span class="c1"># Timestamp: &quot;2025-12-10 (ywatanabe)&quot;</span>
+<span class="c1"># Timestamp: "2025-12-10 (ywatanabe)"</span>
 <span class="c1"># File: scitex_stats/auto/_context.py</span>
 
-<span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">"""</span>
 <span class="sd">Statistical Context - Data structure for automatic test selection.</span>
 
 <span class="sd">This module defines StatContext which captures all relevant information</span>
@@ -269,7 +290,7 @@
 
 <span class="sd">The StatContext is built from figure/axis metadata or directly from data,</span>
 <span class="sd">and is used by the test selection engine to filter applicable tests.</span>
-<span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
@@ -282,8 +303,8 @@
 <span class="c1"># Type Aliases</span>
 <span class="c1"># =============================================================================</span>
 
-<span class="n">OutcomeType</span> <span class="o">=</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">&quot;continuous&quot;</span><span class="p">,</span> <span class="s2">&quot;ordinal&quot;</span><span class="p">,</span> <span class="s2">&quot;binary&quot;</span><span class="p">,</span> <span class="s2">&quot;categorical&quot;</span><span class="p">]</span>
-<span class="n">DesignType</span> <span class="o">=</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">&quot;between&quot;</span><span class="p">,</span> <span class="s2">&quot;within&quot;</span><span class="p">,</span> <span class="s2">&quot;mixed&quot;</span><span class="p">]</span>
+<span class="n">OutcomeType</span> <span class="o">=</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"continuous"</span><span class="p">,</span> <span class="s2">"ordinal"</span><span class="p">,</span> <span class="s2">"binary"</span><span class="p">,</span> <span class="s2">"categorical"</span><span class="p">]</span>
+<span class="n">DesignType</span> <span class="o">=</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"between"</span><span class="p">,</span> <span class="s2">"within"</span><span class="p">,</span> <span class="s2">"mixed"</span><span class="p">]</span>
 
 
 <span class="c1"># =============================================================================</span>
@@ -295,7 +316,7 @@
 <a class="viewcode-back" href="../../../api/index.html#scitex_stats.StatContext">[docs]</a>
 <span class="nd">@dataclass</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">StatContext</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Statistical context for determining which tests are applicable.</span>
 
 <span class="sd">    This dataclass captures all the information needed to decide which</span>
@@ -310,15 +331,15 @@
 <span class="sd">        Sample sizes per group in the same order as the groups.</span>
 <span class="sd">    outcome_type : OutcomeType</span>
 <span class="sd">        Type of outcome variable:</span>
-<span class="sd">        - &quot;continuous&quot;: numeric, interval/ratio scale</span>
-<span class="sd">        - &quot;ordinal&quot;: ordered categories, ranks</span>
-<span class="sd">        - &quot;binary&quot;: 0/1 or yes/no</span>
-<span class="sd">        - &quot;categorical&quot;: nominal with &gt;= 2 categories</span>
+<span class="sd">        - "continuous": numeric, interval/ratio scale</span>
+<span class="sd">        - "ordinal": ordered categories, ranks</span>
+<span class="sd">        - "binary": 0/1 or yes/no</span>
+<span class="sd">        - "categorical": nominal with &gt;= 2 categories</span>
 <span class="sd">    design : DesignType</span>
 <span class="sd">        Overall experimental design:</span>
-<span class="sd">        - &quot;between&quot;: independent groups</span>
-<span class="sd">        - &quot;within&quot;: repeated measures / paired</span>
-<span class="sd">        - &quot;mixed&quot;: mixed design (some within, some between)</span>
+<span class="sd">        - "between": independent groups</span>
+<span class="sd">        - "within": repeated measures / paired</span>
+<span class="sd">        - "mixed": mixed design (some within, some between)</span>
 <span class="sd">    paired : bool or None</span>
 <span class="sd">        Whether the comparison is explicitly paired.</span>
 <span class="sd">        If None, inferred from design.</span>
@@ -345,8 +366,8 @@
 <span class="sd">    &gt;&gt;&gt; ctx = StatContext(</span>
 <span class="sd">    ...     n_groups=2,</span>
 <span class="sd">    ...     sample_sizes=[30, 32],</span>
-<span class="sd">    ...     outcome_type=&quot;continuous&quot;,</span>
-<span class="sd">    ...     design=&quot;between&quot;,</span>
+<span class="sd">    ...     outcome_type="continuous",</span>
+<span class="sd">    ...     design="between",</span>
 <span class="sd">    ...     paired=False,</span>
 <span class="sd">    ...     has_control_group=False,</span>
 <span class="sd">    ...     n_factors=1</span>
@@ -356,18 +377,18 @@
 <span class="sd">    &gt;&gt;&gt; ctx = StatContext(</span>
 <span class="sd">    ...     n_groups=3,</span>
 <span class="sd">    ...     sample_sizes=[20, 20, 20],</span>
-<span class="sd">    ...     outcome_type=&quot;continuous&quot;,</span>
-<span class="sd">    ...     design=&quot;within&quot;,</span>
+<span class="sd">    ...     outcome_type="continuous",</span>
+<span class="sd">    ...     design="within",</span>
 <span class="sd">    ...     paired=True,</span>
 <span class="sd">    ...     has_control_group=True,</span>
 <span class="sd">    ...     n_factors=1,</span>
-<span class="sd">    ...     control_group_name=&quot;baseline&quot;</span>
+<span class="sd">    ...     control_group_name="baseline"</span>
 <span class="sd">    ... )</span>
 
 <span class="sd">    &gt;&gt;&gt; # Check if data appears normal</span>
 <span class="sd">    &gt;&gt;&gt; ctx.normality_ok = True</span>
 <span class="sd">    &gt;&gt;&gt; ctx.variance_homogeneity_ok = True</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
 
     <span class="c1"># Core group information</span>
     <span class="n">n_groups</span><span class="p">:</span> <span class="nb">int</span>
@@ -400,72 +421,72 @@
 <div class="viewcode-block" id="StatContext.__post_init__">
 <a class="viewcode-back" href="../../../api/index.html#scitex_stats.StatContext.__post_init__">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">__post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Validate and set defaults.&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""Validate and set defaults."""</span>
         <span class="c1"># Ensure sample_sizes matches n_groups</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">sample_sizes</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">sample_sizes</span><span class="p">)</span> <span class="o">!=</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_groups</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                <span class="sa">f</span><span class="s2">&quot;sample_sizes length (</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">sample_sizes</span><span class="p">)</span><span class="si">}</span><span class="s2">) must match &quot;</span>
-                <span class="sa">f</span><span class="s2">&quot;n_groups (</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">n_groups</span><span class="si">}</span><span class="s2">)&quot;</span>
+                <span class="sa">f</span><span class="s2">"sample_sizes length (</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">sample_sizes</span><span class="p">)</span><span class="si">}</span><span class="s2">) must match "</span>
+                <span class="sa">f</span><span class="s2">"n_groups (</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">n_groups</span><span class="si">}</span><span class="s2">)"</span>
             <span class="p">)</span>
 
         <span class="c1"># Infer paired from design if not specified</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">paired</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">design</span> <span class="o">==</span> <span class="s2">&quot;within&quot;</span><span class="p">:</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">design</span> <span class="o">==</span> <span class="s2">"within"</span><span class="p">:</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">paired</span> <span class="o">=</span> <span class="kc">True</span>
-            <span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">design</span> <span class="o">==</span> <span class="s2">&quot;between&quot;</span><span class="p">:</span>
+            <span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">design</span> <span class="o">==</span> <span class="s2">"between"</span><span class="p">:</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">paired</span> <span class="o">=</span> <span class="kc">False</span>
             <span class="c1"># mixed design: leave as None, tests must handle both</span>
 
         <span class="c1"># Default group names if not provided</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">group_names</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">group_names</span> <span class="o">=</span> <span class="p">[</span><span class="sa">f</span><span class="s2">&quot;Group_</span><span class="si">{</span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">&quot;</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">n_groups</span><span class="p">)]</span></div>
+            <span class="bp">self</span><span class="o">.</span><span class="n">group_names</span> <span class="o">=</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"Group_</span><span class="si">{</span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">n_groups</span><span class="p">)]</span></div>
 
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">n_total</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Total sample size across all groups.&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""Total sample size across all groups."""</span>
         <span class="k">return</span> <span class="nb">sum</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">sample_sizes</span><span class="p">)</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">sample_sizes</span> <span class="k">else</span> <span class="mi">0</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">min_n_per_group</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Minimum sample size per group.&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""Minimum sample size per group."""</span>
         <span class="k">return</span> <span class="nb">min</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">sample_sizes</span><span class="p">)</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">sample_sizes</span> <span class="k">else</span> <span class="mi">0</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">effective_paired</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">bool</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Effective paired status, considering design.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        bool or None</span>
 <span class="sd">            True if paired/within, False if unpaired/between, None if unknown.</span>
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">paired</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">paired</span>
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">design</span> <span class="o">==</span> <span class="s2">&quot;within&quot;</span><span class="p">:</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">design</span> <span class="o">==</span> <span class="s2">"within"</span><span class="p">:</span>
             <span class="k">return</span> <span class="kc">True</span>
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">design</span> <span class="o">==</span> <span class="s2">&quot;between&quot;</span><span class="p">:</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">design</span> <span class="o">==</span> <span class="s2">"between"</span><span class="p">:</span>
             <span class="k">return</span> <span class="kc">False</span>
         <span class="k">return</span> <span class="kc">None</span>  <span class="c1"># mixed or unknown</span>
 
 <div class="viewcode-block" id="StatContext.to_dict">
 <a class="viewcode-back" href="../../../api/index.html#scitex_stats.StatContext.to_dict">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">to_dict</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Convert to dictionary for JSON serialization.&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""Convert to dictionary for JSON serialization."""</span>
         <span class="k">return</span> <span class="p">{</span>
-            <span class="s2">&quot;n_groups&quot;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_groups</span><span class="p">,</span>
-            <span class="s2">&quot;sample_sizes&quot;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">sample_sizes</span><span class="p">,</span>
-            <span class="s2">&quot;outcome_type&quot;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">outcome_type</span><span class="p">,</span>
-            <span class="s2">&quot;design&quot;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">design</span><span class="p">,</span>
-            <span class="s2">&quot;paired&quot;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">paired</span><span class="p">,</span>
-            <span class="s2">&quot;has_control_group&quot;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">has_control_group</span><span class="p">,</span>
-            <span class="s2">&quot;n_factors&quot;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_factors</span><span class="p">,</span>
-            <span class="s2">&quot;normality_ok&quot;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">normality_ok</span><span class="p">,</span>
-            <span class="s2">&quot;variance_homogeneity_ok&quot;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">variance_homogeneity_ok</span><span class="p">,</span>
-            <span class="s2">&quot;missing_allowed&quot;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">missing_allowed</span><span class="p">,</span>
-            <span class="s2">&quot;group_names&quot;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">group_names</span><span class="p">,</span>
-            <span class="s2">&quot;control_group_name&quot;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">control_group_name</span><span class="p">,</span>
+            <span class="s2">"n_groups"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_groups</span><span class="p">,</span>
+            <span class="s2">"sample_sizes"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">sample_sizes</span><span class="p">,</span>
+            <span class="s2">"outcome_type"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">outcome_type</span><span class="p">,</span>
+            <span class="s2">"design"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">design</span><span class="p">,</span>
+            <span class="s2">"paired"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">paired</span><span class="p">,</span>
+            <span class="s2">"has_control_group"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">has_control_group</span><span class="p">,</span>
+            <span class="s2">"n_factors"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_factors</span><span class="p">,</span>
+            <span class="s2">"normality_ok"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">normality_ok</span><span class="p">,</span>
+            <span class="s2">"variance_homogeneity_ok"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">variance_homogeneity_ok</span><span class="p">,</span>
+            <span class="s2">"missing_allowed"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">missing_allowed</span><span class="p">,</span>
+            <span class="s2">"group_names"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">group_names</span><span class="p">,</span>
+            <span class="s2">"control_group_name"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">control_group_name</span><span class="p">,</span>
         <span class="p">}</span></div>
 
 
@@ -473,7 +494,7 @@
 <a class="viewcode-back" href="../../../api/index.html#scitex_stats.StatContext.from_dict">[docs]</a>
     <span class="nd">@classmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">from_dict</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">StatContext</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Create from dictionary.&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""Create from dictionary."""</span>
         <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span><span class="o">**</span><span class="n">data</span><span class="p">)</span></div>
 
 
@@ -484,11 +505,11 @@
         <span class="bp">cls</span><span class="p">,</span>
         <span class="n">y</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
         <span class="n">group</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
-        <span class="n">design</span><span class="p">:</span> <span class="n">DesignType</span> <span class="o">=</span> <span class="s2">&quot;between&quot;</span><span class="p">,</span>
+        <span class="n">design</span><span class="p">:</span> <span class="n">DesignType</span> <span class="o">=</span> <span class="s2">"between"</span><span class="p">,</span>
         <span class="n">outcome_type</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">OutcomeType</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">StatContext</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Create StatContext from data arrays.</span>
 
 <span class="sd">        Parameters</span>
@@ -512,11 +533,11 @@
 <span class="sd">        Examples</span>
 <span class="sd">        --------</span>
 <span class="sd">        &gt;&gt;&gt; y = np.array([1, 2, 3, 4, 5, 6])</span>
-<span class="sd">        &gt;&gt;&gt; group = np.array([&#39;A&#39;, &#39;A&#39;, &#39;A&#39;, &#39;B&#39;, &#39;B&#39;, &#39;B&#39;])</span>
+<span class="sd">        &gt;&gt;&gt; group = np.array(['A', 'A', 'A', 'B', 'B', 'B'])</span>
 <span class="sd">        &gt;&gt;&gt; ctx = StatContext.from_data(y, group)</span>
 <span class="sd">        &gt;&gt;&gt; ctx.n_groups</span>
 <span class="sd">        2</span>
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="n">y</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">y</span><span class="p">)</span>
         <span class="n">group</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">group</span><span class="p">)</span>
 
@@ -543,7 +564,7 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_infer_outcome_type</span><span class="p">(</span><span class="n">y</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">OutcomeType</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Infer outcome type from data.</span>
 
 <span class="sd">    Parameters</span>
@@ -555,15 +576,15 @@
 <span class="sd">    -------</span>
 <span class="sd">    OutcomeType</span>
 <span class="sd">        Inferred outcome type.</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
     <span class="n">y</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">y</span><span class="p">)</span>
 
     <span class="c1"># Check for categorical first (object dtype like strings)</span>
     <span class="k">if</span> <span class="n">y</span><span class="o">.</span><span class="n">dtype</span> <span class="o">==</span> <span class="nb">object</span><span class="p">:</span>
         <span class="n">unique</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">unique</span><span class="p">(</span><span class="n">y</span><span class="p">)</span>
         <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">unique</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="mi">10</span><span class="p">:</span>
-            <span class="k">return</span> <span class="s2">&quot;categorical&quot;</span>
-        <span class="k">return</span> <span class="s2">&quot;categorical&quot;</span>  <span class="c1"># Object arrays are always categorical</span>
+            <span class="k">return</span> <span class="s2">"categorical"</span>
+        <span class="k">return</span> <span class="s2">"categorical"</span>  <span class="c1"># Object arrays are always categorical</span>
 
     <span class="c1"># For numeric arrays, filter out NaN</span>
     <span class="k">try</span><span class="p">:</span>
@@ -575,18 +596,18 @@
     <span class="c1"># Check for binary</span>
     <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">unique</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span><span class="p">:</span>
         <span class="k">if</span> <span class="nb">set</span><span class="p">(</span><span class="n">unique</span><span class="p">)</span><span class="o">.</span><span class="n">issubset</span><span class="p">({</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">}):</span>
-            <span class="k">return</span> <span class="s2">&quot;binary&quot;</span>
+            <span class="k">return</span> <span class="s2">"binary"</span>
 
     <span class="c1"># Check for categorical (few unique values)</span>
     <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">unique</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="mi">10</span> <span class="ow">and</span> <span class="n">y</span><span class="o">.</span><span class="n">dtype</span> <span class="o">==</span> <span class="nb">object</span><span class="p">:</span>
-        <span class="k">return</span> <span class="s2">&quot;categorical&quot;</span>
+        <span class="k">return</span> <span class="s2">"categorical"</span>
 
     <span class="c1"># Check for ordinal (integer-like with few values)</span>
     <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">unique</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="mi">20</span> <span class="ow">and</span> <span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">y</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">),</span> <span class="n">equal_nan</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
-        <span class="k">return</span> <span class="s2">&quot;ordinal&quot;</span>
+        <span class="k">return</span> <span class="s2">"ordinal"</span>
 
     <span class="c1"># Default to continuous</span>
-    <span class="k">return</span> <span class="s2">&quot;continuous&quot;</span>
+    <span class="k">return</span> <span class="s2">"continuous"</span>
 
 
 <span class="c1"># =============================================================================</span>
@@ -594,9 +615,9 @@
 <span class="c1"># =============================================================================</span>
 
 <span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
-    <span class="s2">&quot;StatContext&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;OutcomeType&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;DesignType&quot;</span><span class="p">,</span>
+    <span class="s2">"StatContext"</span><span class="p">,</span>
+    <span class="s2">"OutcomeType"</span><span class="p">,</span>
+    <span class="s2">"DesignType"</span><span class="p">,</span>
 <span class="p">]</span>
 
 <span class="c1"># EOF</span>
