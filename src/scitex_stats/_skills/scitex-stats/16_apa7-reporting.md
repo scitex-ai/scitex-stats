@@ -52,11 +52,11 @@ MCP: tool `validate_apa(text, html, result)`.
 | Spacing | Spaces around =, <, >. | §6.45 |
 | Decimals | Statistics, effect sizes, CIs, *M*, *SD* to two decimals. | §6.36 |
 | *p* | Three decimals (`p = .032`); `p < .001` below .001; never `p = .000`; `p > .999` at the top. The unrounded value stays in `pvalue` and the table's "Exact *p*" row. | §6.36, §6.43 |
-| Leading zero | Omitted for values that cannot exceed 1 (*p*, *r*, *r*ₛ, τ, η², ε², *V*, Kendall's *W*, Shapiro–Wilk *W*, *D*, *P*(*X* > *Y*), power); kept otherwise (*t*, *d*, *OR*, *M*, *SD*). | §6.36 |
+| Leading zero | Omitted for values that cannot exceed 1 (*p*, *r*, *r*ₛ, τ, η², ε², *V*, Kendall's *W*, Shapiro–Wilk *W*, *D*, *P*(*X* > *Y*), power); kept otherwise (*t*, *d*, *OR*, *M*, *SD*). Default; `format_p(p, leading_zero=True)` / `format_p_text(..., leading_zero=True)` gives `p = 0.012` for journals that want it. | §6.36 |
 | *df* | In parentheses after the symbol; integers as integers; fractional *df* (Welch, Brunner–Munzel) to two decimals; *F*(*df*₁, *df*₂); χ²(*df*, *N* = total). | §6.43 |
 | Effect size | Reported with each test that has one, followed by its CI when the library computes it: `95% CI [lower, upper]`. No CI is invented. | §6.43, §3.7 |
 | Sample size | *n*₁, *n*₂ for two independent groups; *n* for paired/one-sample; *N* for k groups and contingency tables (inside the parentheses for χ²). Correlations carry it in *df* = *N* − 2. | §6.44 (N vs n), §3.6 |
-| Asterisks | Never in the inline line; the table's Significance row may show them. | §6.43, §7.14 |
+| Asterisks | Never in the inline line; the table's Significance row may show them. Strict "less than" (the same rule as "p < .05 is significant"): p < .001 `***`, p < .01 `**`, p < .05 `*`, else `ns`; so p = .05 is `ns`, .01 is `*`, .001 is `**`. One implementation, `p2stars`; `significant` is `p < alpha`. | §6.43, §7.14 |
 | Order | statistic(*df*) = value, [*z*], *p*, effect = value, CI, sample sizes. For correlations the CI follows *r* (the effect is the statistic). | §6.43 examples |
 
 ## Exact output per test

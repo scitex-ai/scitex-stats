@@ -393,21 +393,11 @@ _CATEGORY_MAP = {
     "brunner_munzel": "non-parametric",
 }
 
-# Stars thresholds
-_STARS_MAP = [
-    (0.001, "***"),
-    (0.01, "**"),
-    (0.05, "*"),
-    (1.0, "ns"),
-]
-
-
 def _p_to_stars(p_value: float) -> str:
-    """Convert p-value to stars string."""
-    for threshold, stars in _STARS_MAP:
-        if p_value < threshold:
-            return stars
-    return "ns"
+    """Convert p-value to stars string (delegates to the one implementation)."""
+    from scitex_stats._utils._formatters import p2stars
+
+    return p2stars(p_value)
 
 
 def create_stat_result(

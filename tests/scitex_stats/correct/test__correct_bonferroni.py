@@ -352,8 +352,8 @@ class TestBonferroniComparison:
         corrected = correct_bonferroni(results, alpha=0.05, verbose=False)
         # Act
         n_rejected = sum(r["rejected"] for r in corrected)
-        # Assert
-        assert n_rejected == 1
+        # Assert: adjusted p = .005, .025, .05, .10, .25; strictly below .05: two
+        assert n_rejected == 2
 
 
 class TestBonferroniOutput:

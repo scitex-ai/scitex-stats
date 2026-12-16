@@ -162,6 +162,25 @@ flowchart TB
 
 <p align="center"><sub><b>Figure 1.</b> Data flow and the four surfaces (Python, CLI, MCP, Skills) that share the same <code>run_test</code> engine. Every interface emits the unified result dict, which downstream formatters and corrections consume.</sub></p>
 
+**p-values and stars.** Shown p-values follow APA 7: three decimals and no
+leading zero (`p = .012`, `p < .001`, `p > .999`); the stored `pvalue` stays
+the full float. For journals that want `0.012`, pass `leading_zero=True` to
+`format_p` / `format_p_text` (`scitex_stats._utils._apa`). Significance stars
+use a strict "less than", the same rule as "p < .05 is significant":
+
+| p | stars |
+|---|---|
+| p < .001 | `***` |
+| .001 ≤ p < .01 | `**` |
+| .01 ≤ p < .05 | `*` |
+| p ≥ .05 | `ns` |
+
+So `ss.p_to_stars(0.05)` is `"ns"`, `ss.p_to_stars(0.01)` is `"*"` and
+`ss.p_to_stars(0.001)` is `"**"`. Every star in the package (result dicts,
+post-hoc and correction tables, plot brackets, the MCP tool) comes from one
+function, `scitex_stats._utils.p2stars`, and every `significant` / `rejected`
+flag uses `p < alpha`.
+
 ### 3. Effect sizes, power, corrections
 
 Every numeric result is built from the same primitives. Use them

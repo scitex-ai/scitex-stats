@@ -89,7 +89,7 @@ def correct_fdr(
     For m tests with p-values p₁ ≤ p₂ ≤ ... ≤ pₘ:
 
     1. Order p-values from smallest to largest
-    2. Find largest i such that: p_i ≤ (i/m) × α
+    2. Find largest i such that: p_i < (i/m) × α  (strict, as "p < α")
     3. Reject H₀ for tests 1, 2, ..., i
 
     Adjusted p-values (q-values):
@@ -231,7 +231,8 @@ def correct_fdr(
     df_sorted["alpha_adjusted"] = alpha_adj
 
     # Determine rejections using BH/BY procedure
-    # Find largest i where p_i <= (i/m) * alpha
+    # Find largest i where p_i < (i/m) * alpha (strict, so that a test is
+    # rejected exactly when its adjusted p-value is below alpha)
     if method == "bh":
         threshold = alpha * ranks / m
     else:
@@ -239,7 +240,7 @@ def correct_fdr(
         threshold = alpha * ranks / (m * c_m)
 
     # Find the largest rank where p-value is below threshold
-    significant = pvalues <= threshold
+    significant = pvalues < threshold
     if np.any(significant):
         max_significant_rank = np.max(np.where(significant)[0]) + 1
         df_sorted["rejected"] = np.arange(1, m + 1) <= max_significant_rank

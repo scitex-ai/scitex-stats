@@ -223,6 +223,8 @@ def load_stats(path: Union[str, Path]) -> Dict[str, Any]:
     ImportError
         If scitex-io is not installed.
     """
+    from scitex_stats._utils._formatters import p2stars
+
     _require_bundle()
 
     bundle = _Bundle(path)
@@ -237,14 +239,7 @@ def load_stats(path: Union[str, Path]) -> Dict[str, Any]:
             ci = [es_data.get("ci_lower"), es_data.get("ci_upper")] if es_data else []
             ci = [v for v in ci if v is not None]
 
-            if p_val < 0.001:
-                formatted = "***"
-            elif p_val < 0.01:
-                formatted = "**"
-            elif p_val < 0.05:
-                formatted = "*"
-            else:
-                formatted = "ns"
+            formatted = p2stars(p_val)
 
             comparisons.append(
                 {
