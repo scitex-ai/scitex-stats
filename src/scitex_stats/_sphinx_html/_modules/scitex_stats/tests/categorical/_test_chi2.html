@@ -5,15 +5,16 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>scitex_stats.tests.categorical._test_chi2 &mdash; SciTeX Stats v0.2.24</title>
+  <title>scitex_stats.tests.categorical._test_chi2 &mdash; SciTeX Stats v1.2.1</title>
       <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/sphinx_autodoc_typehints.css?v=057ac668" />
 
   
       <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../../_static/documentation_options.js?v=dc91f075"></script>
+      <script src="../../../../_static/documentation_options.js?v=ca842793"></script>
       <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -105,8 +106,23 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#dependencies">Dependencies</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.run_test"><code class="docutils literal notranslate"><span class="pre">run_test()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.available_tests"><code class="docutils literal notranslate"><span class="pre">available_tests()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.full_report"><code class="docutils literal notranslate"><span class="pre">full_report()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.report"><code class="docutils literal notranslate"><span class="pre">report()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.build_report"><code class="docutils literal notranslate"><span class="pre">build_report()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.run_posthoc"><code class="docutils literal notranslate"><span class="pre">run_posthoc()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.select_posthoc"><code class="docutils literal notranslate"><span class="pre">select_posthoc()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.describe"><code class="docutils literal notranslate"><span class="pre">describe()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.bootstrap_ci"><code class="docutils literal notranslate"><span class="pre">bootstrap_ci()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.to_json_safe"><code class="docutils literal notranslate"><span class="pre">to_json_safe()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.apa_render"><code class="docutils literal notranslate"><span class="pre">apa_render()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.validate_apa"><code class="docutils literal notranslate"><span class="pre">validate_apa()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.verify"><code class="docutils literal notranslate"><span class="pre">verify()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.correct_pvalues"><code class="docutils literal notranslate"><span class="pre">correct_pvalues()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.effect_size"><code class="docutils literal notranslate"><span class="pre">effect_size()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.format_results"><code class="docutils literal notranslate"><span class="pre">format_results()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.normality_test"><code class="docutils literal notranslate"><span class="pre">normality_test()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.posthoc_test"><code class="docutils literal notranslate"><span class="pre">posthoc_test()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.power_analysis"><code class="docutils literal notranslate"><span class="pre">power_analysis()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.Stats"><code class="docutils literal notranslate"><span class="pre">Stats</span></code></a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.Stats.analyses"><code class="docutils literal notranslate"><span class="pre">Stats.analyses</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.Stats.software"><code class="docutils literal notranslate"><span class="pre">Stats.software</span></code></a></li>
@@ -125,6 +141,8 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.to_figrecipe"><code class="docutils literal notranslate"><span class="pre">to_figrecipe()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.annotate"><code class="docutils literal notranslate"><span class="pre">annotate()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.load_and_annotate"><code class="docutils literal notranslate"><span class="pre">load_and_annotate()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.plot"><code class="docutils literal notranslate"><span class="pre">plot()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.plot_spec"><code class="docutils literal notranslate"><span class="pre">plot_spec()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatContext"><code class="docutils literal notranslate"><span class="pre">StatContext</span></code></a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatContext.n_groups"><code class="docutils literal notranslate"><span class="pre">StatContext.n_groups</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatContext.sample_sizes"><code class="docutils literal notranslate"><span class="pre">StatContext.sample_sizes</span></code></a></li>
@@ -191,6 +209,9 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.recommend_tests"><code class="docutils literal notranslate"><span class="pre">recommend_tests()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.check_applicable"><code class="docutils literal notranslate"><span class="pre">check_applicable()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.check_applicability"><code class="docutils literal notranslate"><span class="pre">check_applicability()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.recommend_test"><code class="docutils literal notranslate"><span class="pre">recommend_test()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.run_all_applicable"><code class="docutils literal notranslate"><span class="pre">run_all_applicable()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.get_stat_style"><code class="docutils literal notranslate"><span class="pre">get_stat_style()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.p_to_stars"><code class="docutils literal notranslate"><span class="pre">p_to_stars()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.test_ttest_ind"><code class="docutils literal notranslate"><span class="pre">test_ttest_ind()</span></code></a></li>
@@ -257,15 +278,15 @@
              
   <h1>Source code for scitex_stats.tests.categorical._test_chi2</h1><div class="highlight"><pre>
 <span></span><span class="ch">#!/usr/bin/env python3</span>
-<span class="c1"># Timestamp: &quot;2025-10-01 18:53:25 (ywatanabe)&quot;</span>
+<span class="c1"># Timestamp: "2025-10-01 18:53:25 (ywatanabe)"</span>
 <span class="c1"># File: scitex_stats/tests/categorical/_test_chi2.py</span>
 <span class="c1"># ----------------------------------------</span>
 
-<span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sa">r</span><span class="sd">"""</span>
 <span class="sd">Chi-square test of independence for categorical data.</span>
 
 <span class="sd">Tests association between two categorical variables in a contingency table.</span>
-<span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
@@ -281,6 +302,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">scitex_stats._logging</span><span class="w"> </span><span class="kn">import</span> <span class="n">getLogger</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">scitex_stats._utils._formatters</span><span class="w"> </span><span class="kn">import</span> <span class="n">p2stars</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">scitex_stats._utils._normalizers</span><span class="w"> </span><span class="kn">import</span> <span class="n">convert_results</span><span class="p">,</span> <span class="n">force_dataframe</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scitex_stats._utils._apa._numbers</span><span class="w"> </span><span class="kn">import</span> <span class="n">format_p</span><span class="p">,</span> <span class="n">format_p_text</span>  <span class="c1"># noqa: E402</span>
 
 <span class="n">__FILE__</span> <span class="o">=</span> <span class="vm">__file__</span>
 <span class="n">__DIR__</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">dirname</span><span class="p">(</span><span class="n">__FILE__</span><span class="p">)</span>
@@ -289,8 +311,8 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">cramers_v</span><span class="p">(</span><span class="n">chi2</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">n</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">r</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">c</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
-<span class="sd">    Compute Cramér&#39;s V effect size for chi-square test.</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Compute Cramér's V effect size for chi-square test.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -306,7 +328,7 @@
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    v : float</span>
-<span class="sd">        Cramér&#39;s V (0 to 1)</span>
+<span class="sd">        Cramér's V (0 to 1)</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
@@ -317,7 +339,7 @@
 <span class="sd">    - df*=1: small=0.10, medium=0.30, large=0.50</span>
 <span class="sd">    - df*=2: small=0.07, medium=0.21, large=0.35</span>
 <span class="sd">    - df*=3: small=0.06, medium=0.17, large=0.29</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
     <span class="k">if</span> <span class="n">n</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
         <span class="k">return</span> <span class="mf">0.0</span>
 
@@ -330,21 +352,21 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">interpret_cramers_v</span><span class="p">(</span><span class="n">v</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">df_star</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
-<span class="sd">    Interpret Cramér&#39;s V effect size.</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Interpret Cramér's V effect size.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    v : float</span>
-<span class="sd">        Cramér&#39;s V</span>
+<span class="sd">        Cramér's V</span>
 <span class="sd">    df_star : int</span>
 <span class="sd">        min(rows-1, cols-1)</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    interpretation : str</span>
-<span class="sd">        &#39;negligible&#39;, &#39;small&#39;, &#39;medium&#39;, or &#39;large&#39;</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">        'negligible', 'small', 'medium', or 'large'</span>
+<span class="sd">    """</span>
     <span class="k">if</span> <span class="n">df_star</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
         <span class="n">thresholds</span> <span class="o">=</span> <span class="p">(</span><span class="mf">0.10</span><span class="p">,</span> <span class="mf">0.30</span><span class="p">,</span> <span class="mf">0.50</span><span class="p">)</span>
     <span class="k">elif</span> <span class="n">df_star</span> <span class="o">==</span> <span class="mi">2</span><span class="p">:</span>
@@ -353,13 +375,13 @@
         <span class="n">thresholds</span> <span class="o">=</span> <span class="p">(</span><span class="mf">0.06</span><span class="p">,</span> <span class="mf">0.17</span><span class="p">,</span> <span class="mf">0.29</span><span class="p">)</span>
 
     <span class="k">if</span> <span class="n">v</span> <span class="o">&lt;</span> <span class="n">thresholds</span><span class="p">[</span><span class="mi">0</span><span class="p">]:</span>
-        <span class="k">return</span> <span class="s2">&quot;negligible&quot;</span>
+        <span class="k">return</span> <span class="s2">"negligible"</span>
     <span class="k">elif</span> <span class="n">v</span> <span class="o">&lt;</span> <span class="n">thresholds</span><span class="p">[</span><span class="mi">1</span><span class="p">]:</span>
-        <span class="k">return</span> <span class="s2">&quot;small&quot;</span>
+        <span class="k">return</span> <span class="s2">"small"</span>
     <span class="k">elif</span> <span class="n">v</span> <span class="o">&lt;</span> <span class="n">thresholds</span><span class="p">[</span><span class="mi">2</span><span class="p">]:</span>
-        <span class="k">return</span> <span class="s2">&quot;medium&quot;</span>
+        <span class="k">return</span> <span class="s2">"medium"</span>
     <span class="k">else</span><span class="p">:</span>
-        <span class="k">return</span> <span class="s2">&quot;large&quot;</span>
+        <span class="k">return</span> <span class="s2">"large"</span>
 
 
 <div class="viewcode-block" id="test_chi2">
@@ -372,11 +394,11 @@
     <span class="n">correction</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
     <span class="n">plot</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
     <span class="n">ax</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">matplotlib</span><span class="o">.</span><span class="n">axes</span><span class="o">.</span><span class="n">Axes</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-    <span class="n">return_as</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">&quot;dict&quot;</span><span class="p">,</span> <span class="s2">&quot;dataframe&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="s2">&quot;dict&quot;</span><span class="p">,</span>
+    <span class="n">return_as</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"dict"</span><span class="p">,</span> <span class="s2">"dataframe"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"dict"</span><span class="p">,</span>
     <span class="n">decimals</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">3</span><span class="p">,</span>
     <span class="n">verbose</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Union</span><span class="p">[</span><span class="nb">dict</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Chi-square test of independence for contingency tables.</span>
 
 <span class="sd">    Tests whether two categorical variables are independent.</span>
@@ -387,21 +409,22 @@
 <span class="sd">        Observed frequencies as contingency table (rows × columns)</span>
 <span class="sd">        If DataFrame, row/column names used as variable names</span>
 <span class="sd">    var_row : str, optional</span>
-<span class="sd">        Name of row variable (default: &#39;row_variable&#39;)</span>
+<span class="sd">        Name of row variable (default: 'row_variable')</span>
 <span class="sd">    var_col : str, optional</span>
-<span class="sd">        Name of column variable (default: &#39;col_variable&#39;)</span>
+<span class="sd">        Name of column variable (default: 'col_variable')</span>
 <span class="sd">    alpha : float, default 0.05</span>
 <span class="sd">        Significance level</span>
 <span class="sd">    correction : bool, default True</span>
-<span class="sd">        Apply Yates&#39; continuity correction for 2×2 tables</span>
+<span class="sd">        Apply Yates' continuity correction for 2×2 tables</span>
 <span class="sd">    plot : bool, default False</span>
 <span class="sd">        If True, create mosaic plot visualization</span>
 <span class="sd">    ax : matplotlib.axes.Axes, optional</span>
 <span class="sd">        Axes to plot on. If provided, plot is set to True</span>
-<span class="sd">    return_as : {&#39;dict&#39;, &#39;dataframe&#39;}, default &#39;dict&#39;</span>
+<span class="sd">    return_as : {'dict', 'dataframe'}, default 'dict'</span>
 <span class="sd">        Return format</span>
 <span class="sd">    decimals : int, default 3</span>
-<span class="sd">        Number of decimal places for rounding</span>
+<span class="sd">        Accepted for compatibility; returned values keep full precision</span>
+<span class="sd">        (round only when formatting for display).</span>
 <span class="sd">    verbose : bool, default False</span>
 <span class="sd">        If True, print test results to logger</span>
 
@@ -416,8 +439,8 @@
 <span class="sd">        - alpha: Significance level</span>
 <span class="sd">        - significant: Whether result is significant</span>
 <span class="sd">        - stars: Significance stars</span>
-<span class="sd">        - effect_size: Cramér&#39;s V</span>
-<span class="sd">        - effect_size_metric: &quot;Cramér&#39;s V&quot;</span>
+<span class="sd">        - effect_size: Cramér's V</span>
+<span class="sd">        - effect_size_metric: "Cramér's V"</span>
 <span class="sd">        - effect_size_interpretation: Interpretation</span>
 <span class="sd">        - n: Total sample size</span>
 <span class="sd">        - expected_min: Minimum expected frequency</span>
@@ -439,9 +462,9 @@
 <span class="sd">    2. Expected frequencies ≥ 5 in at least 80% of cells</span>
 <span class="sd">    3. No expected frequencies &lt; 1</span>
 
-<span class="sd">    For 2×2 tables with small expected frequencies, use Fisher&#39;s exact test instead.</span>
+<span class="sd">    For 2×2 tables with small expected frequencies, use Fisher's exact test instead.</span>
 
-<span class="sd">    Cramér&#39;s V measures strength of association (0 to 1):</span>
+<span class="sd">    Cramér's V measures strength of association (0 to 1):</span>
 <span class="sd">    - 0 = no association</span>
 <span class="sd">    - 1 = perfect association</span>
 
@@ -456,14 +479,14 @@
 
 <span class="sd">    # Example 1: 2×2 contingency table (treatment × outcome)</span>
 <span class="sd">    &gt;&gt;&gt; observed = np.array([[30, 10], [20, 40]])</span>
-<span class="sd">    &gt;&gt;&gt; result = test_chi2(observed, var_row=&#39;Treatment&#39;, var_col=&#39;Outcome&#39;, plot=True)</span>
+<span class="sd">    &gt;&gt;&gt; result = test_chi2(observed, var_row='Treatment', var_col='Outcome', plot=True)</span>
 <span class="sd">    &gt;&gt;&gt; print(result)</span>
 
 <span class="sd">    # Example 2: Using DataFrame</span>
 <span class="sd">    &gt;&gt;&gt; import pandas as pd</span>
 <span class="sd">    &gt;&gt;&gt; df = pd.DataFrame([[12, 8, 5], [15, 20, 10]],</span>
-<span class="sd">    ...                    index=[&#39;Group A&#39;, &#39;Group B&#39;],</span>
-<span class="sd">    ...                    columns=[&#39;Low&#39;, &#39;Med&#39;, &#39;High&#39;])</span>
+<span class="sd">    ...                    index=['Group A', 'Group B'],</span>
+<span class="sd">    ...                    columns=['Low', 'Med', 'High'])</span>
 <span class="sd">    &gt;&gt;&gt; result = test_chi2(df, plot=True)</span>
 
 <span class="sd">    # Example 3: Test gender × preference association</span>
@@ -471,48 +494,48 @@
 <span class="sd">    ...     [20, 30, 15],  # Male: product A, B, C</span>
 <span class="sd">    ...     [25, 20, 40]   # Female: product A, B, C</span>
 <span class="sd">    ... ])</span>
-<span class="sd">    &gt;&gt;&gt; result = test_chi2(observed, var_row=&#39;Gender&#39;, var_col=&#39;Product&#39;, plot=True)</span>
-<span class="sd">    &gt;&gt;&gt; print(f&quot;χ² = {result[&#39;statistic&#39;]:.2f}, p = {result[&#39;pvalue&#39;]:.4f}&quot;)</span>
-<span class="sd">    &gt;&gt;&gt; print(f&quot;Cramér&#39;s V = {result[&#39;effect_size&#39;]:.3f} ({result[&#39;effect_size_interpretation&#39;]})&quot;)</span>
+<span class="sd">    &gt;&gt;&gt; result = test_chi2(observed, var_row='Gender', var_col='Product', plot=True)</span>
+<span class="sd">    &gt;&gt;&gt; print(f"χ² = {result['statistic']:.2f}, {format_p_text(result['pvalue'])}")</span>
+<span class="sd">    &gt;&gt;&gt; print(f"Cramér's V = {result['effect_size']:.3f} ({result['effect_size_interpretation']})")</span>
 
 <span class="sd">    # Example 4: Small expected frequencies warning</span>
 <span class="sd">    &gt;&gt;&gt; observed = np.array([[2, 8], [3, 7]])  # Small counts</span>
 <span class="sd">    &gt;&gt;&gt; result = test_chi2(observed)</span>
 
 <span class="sd">    # Example 5: Export to various formats</span>
-<span class="sd">    &gt;&gt;&gt; result = test_chi2(observed, return_as=&#39;dataframe&#39;)</span>
-<span class="sd">    &gt;&gt;&gt; convert_results(result, return_as=&#39;latex&#39;, path=&#39;chi2_test.tex&#39;)</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    &gt;&gt;&gt; result = test_chi2(observed, return_as='dataframe')</span>
+<span class="sd">    &gt;&gt;&gt; convert_results(result, return_as='latex', path='chi2_test.tex')</span>
+<span class="sd">    """</span>
     <span class="c1"># Convert to numpy array</span>
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">observed</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">):</span>
         <span class="k">if</span> <span class="n">var_row</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">var_row</span> <span class="o">=</span> <span class="n">observed</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">name</span> <span class="ow">or</span> <span class="s2">&quot;row_variable&quot;</span>
+            <span class="n">var_row</span> <span class="o">=</span> <span class="n">observed</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">name</span> <span class="ow">or</span> <span class="s2">"row_variable"</span>
         <span class="k">if</span> <span class="n">var_col</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">var_col</span> <span class="o">=</span> <span class="n">observed</span><span class="o">.</span><span class="n">columns</span><span class="o">.</span><span class="n">name</span> <span class="ow">or</span> <span class="s2">&quot;col_variable&quot;</span>
+            <span class="n">var_col</span> <span class="o">=</span> <span class="n">observed</span><span class="o">.</span><span class="n">columns</span><span class="o">.</span><span class="n">name</span> <span class="ow">or</span> <span class="s2">"col_variable"</span>
         <span class="n">observed</span> <span class="o">=</span> <span class="n">observed</span><span class="o">.</span><span class="n">values</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="n">observed</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">observed</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">var_row</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">var_row</span> <span class="o">=</span> <span class="s2">&quot;row_variable&quot;</span>
+            <span class="n">var_row</span> <span class="o">=</span> <span class="s2">"row_variable"</span>
         <span class="k">if</span> <span class="n">var_col</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">var_col</span> <span class="o">=</span> <span class="s2">&quot;col_variable&quot;</span>
+            <span class="n">var_col</span> <span class="o">=</span> <span class="s2">"col_variable"</span>
 
     <span class="c1"># Check dimensions</span>
     <span class="k">if</span> <span class="n">observed</span><span class="o">.</span><span class="n">ndim</span> <span class="o">!=</span> <span class="mi">2</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Contingency table must be 2D (got </span><span class="si">{</span><span class="n">observed</span><span class="o">.</span><span class="n">ndim</span><span class="si">}</span><span class="s2">D)&quot;</span><span class="p">)</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Contingency table must be 2D (got </span><span class="si">{</span><span class="n">observed</span><span class="o">.</span><span class="n">ndim</span><span class="si">}</span><span class="s2">D)"</span><span class="p">)</span>
 
     <span class="n">rows</span><span class="p">,</span> <span class="n">cols</span> <span class="o">=</span> <span class="n">observed</span><span class="o">.</span><span class="n">shape</span>
     <span class="k">if</span> <span class="n">rows</span> <span class="o">&lt;</span> <span class="mi">2</span> <span class="ow">or</span> <span class="n">cols</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Need at least 2×2 table (got </span><span class="si">{</span><span class="n">rows</span><span class="si">}</span><span class="s2">×</span><span class="si">{</span><span class="n">cols</span><span class="si">}</span><span class="s2">)&quot;</span><span class="p">)</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Need at least 2×2 table (got </span><span class="si">{</span><span class="n">rows</span><span class="si">}</span><span class="s2">×</span><span class="si">{</span><span class="n">cols</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
 
     <span class="c1"># Total sample size</span>
     <span class="n">n</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">observed</span><span class="p">))</span>
 
     <span class="k">if</span> <span class="n">n</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;Contingency table is empty (sum = 0)&quot;</span><span class="p">)</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Contingency table is empty (sum = 0)"</span><span class="p">)</span>
 
     <span class="c1"># Perform chi-square test</span>
-    <span class="c1"># For 2×2 tables, apply Yates&#39; correction if requested</span>
+    <span class="c1"># For 2×2 tables, apply Yates' correction if requested</span>
     <span class="k">if</span> <span class="n">rows</span> <span class="o">==</span> <span class="mi">2</span> <span class="ow">and</span> <span class="n">cols</span> <span class="o">==</span> <span class="mi">2</span> <span class="ow">and</span> <span class="n">correction</span><span class="p">:</span>
         <span class="n">chi2_result</span> <span class="o">=</span> <span class="n">stats</span><span class="o">.</span><span class="n">chi2_contingency</span><span class="p">(</span><span class="n">observed</span><span class="p">,</span> <span class="n">correction</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
     <span class="k">else</span><span class="p">:</span>
@@ -523,7 +546,7 @@
     <span class="n">pvalue</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">pvalue</span><span class="p">)</span>
     <span class="n">dof</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">dof</span><span class="p">)</span>
 
-    <span class="c1"># Compute Cramér&#39;s V effect size</span>
+    <span class="c1"># Compute Cramér's V effect size</span>
     <span class="n">v</span> <span class="o">=</span> <span class="n">cramers_v</span><span class="p">(</span><span class="n">chi2_stat</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">rows</span><span class="p">,</span> <span class="n">cols</span><span class="p">)</span>
     <span class="n">df_star</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">rows</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="n">cols</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
     <span class="n">interpretation</span> <span class="o">=</span> <span class="n">interpret_cramers_v</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">df_star</span><span class="p">)</span>
@@ -537,20 +560,20 @@
     <span class="n">assumptions_met</span> <span class="o">=</span> <span class="kc">True</span>
 
     <span class="k">if</span> <span class="n">expected_lt1</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
-        <span class="n">warnings</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">expected_lt1</span><span class="si">}</span><span class="s2"> cells have expected frequency &lt; 1&quot;</span><span class="p">)</span>
+        <span class="n">warnings</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">expected_lt1</span><span class="si">}</span><span class="s2"> cells have expected frequency &lt; 1"</span><span class="p">)</span>
         <span class="n">assumptions_met</span> <span class="o">=</span> <span class="kc">False</span>
 
     <span class="k">if</span> <span class="n">expected_lt5</span> <span class="o">&gt;</span> <span class="mf">0.2</span> <span class="o">*</span> <span class="n">expected</span><span class="o">.</span><span class="n">size</span><span class="p">:</span>
         <span class="n">pct</span> <span class="o">=</span> <span class="mi">100</span> <span class="o">*</span> <span class="n">expected_lt5</span> <span class="o">/</span> <span class="n">expected</span><span class="o">.</span><span class="n">size</span>
         <span class="n">warnings</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-            <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">expected_lt5</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">expected</span><span class="o">.</span><span class="n">size</span><span class="si">}</span><span class="s2"> cells (</span><span class="si">{</span><span class="n">pct</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">%) have expected frequency &lt; 5&quot;</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">expected_lt5</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">expected</span><span class="o">.</span><span class="n">size</span><span class="si">}</span><span class="s2"> cells (</span><span class="si">{</span><span class="n">pct</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">%) have expected frequency &lt; 5"</span>
         <span class="p">)</span>
         <span class="n">assumptions_met</span> <span class="o">=</span> <span class="kc">False</span>
 
     <span class="k">if</span> <span class="ow">not</span> <span class="n">assumptions_met</span><span class="p">:</span>
         <span class="k">if</span> <span class="n">rows</span> <span class="o">==</span> <span class="mi">2</span> <span class="ow">and</span> <span class="n">cols</span> <span class="o">==</span> <span class="mi">2</span><span class="p">:</span>
             <span class="n">warnings</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-                <span class="s2">&quot;Consider using Fisher&#39;s exact test for 2×2 table with small counts&quot;</span>
+                <span class="s2">"Consider using Fisher's exact test for 2×2 table with small counts"</span>
             <span class="p">)</span>
 
     <span class="c1"># Check significance</span>
@@ -559,38 +582,39 @@
 
     <span class="c1"># Build result</span>
     <span class="n">result</span> <span class="o">=</span> <span class="p">{</span>
-        <span class="s2">&quot;test_method&quot;</span><span class="p">:</span> <span class="s2">&quot;Chi-square test of independence&quot;</span><span class="p">,</span>
-        <span class="s2">&quot;statistic&quot;</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">chi2_stat</span><span class="p">,</span> <span class="n">decimals</span><span class="p">),</span>
-        <span class="s2">&quot;stat_symbol&quot;</span><span class="p">:</span> <span class="s2">&quot;χ²&quot;</span><span class="p">,</span>
-        <span class="s2">&quot;pvalue&quot;</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">pvalue</span><span class="p">,</span> <span class="n">decimals</span><span class="p">),</span>
-        <span class="s2">&quot;df&quot;</span><span class="p">:</span> <span class="n">dof</span><span class="p">,</span>
-        <span class="s2">&quot;alpha&quot;</span><span class="p">:</span> <span class="n">alpha</span><span class="p">,</span>
-        <span class="s2">&quot;significant&quot;</span><span class="p">:</span> <span class="n">significant</span><span class="p">,</span>
-        <span class="s2">&quot;stars&quot;</span><span class="p">:</span> <span class="n">stars</span><span class="p">,</span>
-        <span class="s2">&quot;effect_size&quot;</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">decimals</span><span class="p">),</span>
-        <span class="s2">&quot;effect_size_metric&quot;</span><span class="p">:</span> <span class="s2">&quot;Cramér&#39;s V&quot;</span><span class="p">,</span>
-        <span class="s2">&quot;effect_size_interpretation&quot;</span><span class="p">:</span> <span class="n">interpretation</span><span class="p">,</span>
-        <span class="s2">&quot;n&quot;</span><span class="p">:</span> <span class="n">n</span><span class="p">,</span>
-        <span class="s2">&quot;n_rows&quot;</span><span class="p">:</span> <span class="n">rows</span><span class="p">,</span>
-        <span class="s2">&quot;n_cols&quot;</span><span class="p">:</span> <span class="n">cols</span><span class="p">,</span>
-        <span class="s2">&quot;expected_min&quot;</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">expected_min</span><span class="p">,</span> <span class="n">decimals</span><span class="p">),</span>
-        <span class="s2">&quot;assumptions_met&quot;</span><span class="p">:</span> <span class="n">assumptions_met</span><span class="p">,</span>
-        <span class="s2">&quot;var_row&quot;</span><span class="p">:</span> <span class="n">var_row</span><span class="p">,</span>
-        <span class="s2">&quot;var_col&quot;</span><span class="p">:</span> <span class="n">var_col</span><span class="p">,</span>
-        <span class="s2">&quot;H0&quot;</span><span class="p">:</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">var_row</span><span class="si">}</span><span class="s2"> and </span><span class="si">{</span><span class="n">var_col</span><span class="si">}</span><span class="s2"> are independent&quot;</span><span class="p">,</span>
+        <span class="s2">"test_method"</span><span class="p">:</span> <span class="s2">"Chi-square test of independence"</span><span class="p">,</span>
+        <span class="s2">"statistic"</span><span class="p">:</span> <span class="n">chi2_stat</span><span class="p">,</span>
+        <span class="s2">"stat_symbol"</span><span class="p">:</span> <span class="s2">"χ²"</span><span class="p">,</span>
+        <span class="s2">"pvalue"</span><span class="p">:</span> <span class="n">pvalue</span><span class="p">,</span>
+        <span class="s2">"df"</span><span class="p">:</span> <span class="n">dof</span><span class="p">,</span>
+        <span class="s2">"yates_correction"</span><span class="p">:</span> <span class="nb">bool</span><span class="p">(</span><span class="n">rows</span> <span class="o">==</span> <span class="mi">2</span> <span class="ow">and</span> <span class="n">cols</span> <span class="o">==</span> <span class="mi">2</span> <span class="ow">and</span> <span class="n">correction</span><span class="p">),</span>
+        <span class="s2">"alpha"</span><span class="p">:</span> <span class="n">alpha</span><span class="p">,</span>
+        <span class="s2">"significant"</span><span class="p">:</span> <span class="n">significant</span><span class="p">,</span>
+        <span class="s2">"stars"</span><span class="p">:</span> <span class="n">stars</span><span class="p">,</span>
+        <span class="s2">"effect_size"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">v</span><span class="p">),</span>
+        <span class="s2">"effect_size_metric"</span><span class="p">:</span> <span class="s2">"Cramér's V"</span><span class="p">,</span>
+        <span class="s2">"effect_size_interpretation"</span><span class="p">:</span> <span class="n">interpretation</span><span class="p">,</span>
+        <span class="s2">"n"</span><span class="p">:</span> <span class="n">n</span><span class="p">,</span>
+        <span class="s2">"n_rows"</span><span class="p">:</span> <span class="n">rows</span><span class="p">,</span>
+        <span class="s2">"n_cols"</span><span class="p">:</span> <span class="n">cols</span><span class="p">,</span>
+        <span class="s2">"expected_min"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">expected_min</span><span class="p">),</span>
+        <span class="s2">"assumptions_met"</span><span class="p">:</span> <span class="n">assumptions_met</span><span class="p">,</span>
+        <span class="s2">"var_row"</span><span class="p">:</span> <span class="n">var_row</span><span class="p">,</span>
+        <span class="s2">"var_col"</span><span class="p">:</span> <span class="n">var_col</span><span class="p">,</span>
+        <span class="s2">"H0"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">var_row</span><span class="si">}</span><span class="s2"> and </span><span class="si">{</span><span class="n">var_col</span><span class="si">}</span><span class="s2"> are independent"</span><span class="p">,</span>
     <span class="p">}</span>
 
     <span class="k">if</span> <span class="n">warnings</span><span class="p">:</span>
-        <span class="n">result</span><span class="p">[</span><span class="s2">&quot;warnings&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="s2">&quot;; &quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">warnings</span><span class="p">)</span>
+        <span class="n">result</span><span class="p">[</span><span class="s2">"warnings"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"; "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">warnings</span><span class="p">)</span>
 
     <span class="c1"># Log results if verbose</span>
     <span class="k">if</span> <span class="n">verbose</span><span class="p">:</span>
         <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
-            <span class="sa">f</span><span class="s2">&quot;Chi-square: χ² = </span><span class="si">{</span><span class="n">chi2_stat</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">, df = </span><span class="si">{</span><span class="n">dof</span><span class="si">}</span><span class="s2">, p = </span><span class="si">{</span><span class="n">pvalue</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">p2stars</span><span class="p">(</span><span class="n">pvalue</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span>
+            <span class="sa">f</span><span class="s2">"Chi-square: χ² = </span><span class="si">{</span><span class="n">chi2_stat</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">, df = </span><span class="si">{</span><span class="n">dof</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">format_p_text</span><span class="p">(</span><span class="n">pvalue</span><span class="p">)</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">p2stars</span><span class="p">(</span><span class="n">pvalue</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
         <span class="p">)</span>
-        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Cramér&#39;s V = </span><span class="si">{</span><span class="n">v</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">interpretation</span><span class="si">}</span><span class="s2">)&quot;</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Cramér's V = </span><span class="si">{</span><span class="n">v</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">interpretation</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">warnings</span><span class="p">:</span>
-            <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;⚠ </span><span class="si">{</span><span class="s1">&#39;; &#39;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">warnings</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="sa">f</span><span class="s2">"⚠ </span><span class="si">{</span><span class="s1">'; '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">warnings</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
     <span class="c1"># Auto-enable plotting if ax is provided</span>
     <span class="k">if</span> <span class="n">ax</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
@@ -618,9 +642,9 @@
             <span class="p">)</span>
 
     <span class="c1"># Convert to requested format</span>
-    <span class="k">if</span> <span class="n">return_as</span> <span class="o">==</span> <span class="s2">&quot;dataframe&quot;</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">return_as</span> <span class="o">==</span> <span class="s2">"dataframe"</span><span class="p">:</span>
         <span class="n">result</span> <span class="o">=</span> <span class="n">force_dataframe</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>
-    <span class="k">elif</span> <span class="n">return_as</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">&quot;dict&quot;</span><span class="p">,</span> <span class="s2">&quot;dataframe&quot;</span><span class="p">]:</span>
+    <span class="k">elif</span> <span class="n">return_as</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"dict"</span><span class="p">,</span> <span class="s2">"dataframe"</span><span class="p">]:</span>
         <span class="k">return</span> <span class="n">convert_results</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="n">return_as</span><span class="o">=</span><span class="n">return_as</span><span class="p">)</span>
 
     <span class="k">return</span> <span class="n">result</span></div>
@@ -628,42 +652,42 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_plot_chi2_full</span><span class="p">(</span><span class="n">observed</span><span class="p">,</span> <span class="n">expected</span><span class="p">,</span> <span class="n">chi2_stat</span><span class="p">,</span> <span class="n">pvalue</span><span class="p">,</span> <span class="n">v</span><span class="p">,</span> <span class="n">var_row</span><span class="p">,</span> <span class="n">var_col</span><span class="p">,</span> <span class="n">axes</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Create 3-panel visualization for chi-square test.&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""Create 3-panel visualization for chi-square test."""</span>
     <span class="n">rows</span><span class="p">,</span> <span class="n">cols</span> <span class="o">=</span> <span class="n">observed</span><span class="o">.</span><span class="n">shape</span>
 
     <span class="c1"># Panel 1: Observed frequencies heatmap</span>
     <span class="n">ax</span> <span class="o">=</span> <span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-    <span class="n">im1</span> <span class="o">=</span> <span class="n">ax</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">observed</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">&quot;Blues&quot;</span><span class="p">,</span> <span class="n">aspect</span><span class="o">=</span><span class="s2">&quot;auto&quot;</span><span class="p">)</span>
-    <span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">&quot;Observed&quot;</span><span class="p">)</span>
+    <span class="n">im1</span> <span class="o">=</span> <span class="n">ax</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">observed</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">"Blues"</span><span class="p">,</span> <span class="n">aspect</span><span class="o">=</span><span class="s2">"auto"</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">"Observed"</span><span class="p">)</span>
     <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="n">var_col</span><span class="p">)</span>
     <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="n">var_row</span><span class="p">)</span>
     <span class="n">ax</span><span class="o">.</span><span class="n">set_xticks</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="n">cols</span><span class="p">))</span>
     <span class="n">ax</span><span class="o">.</span><span class="n">set_yticks</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="n">rows</span><span class="p">))</span>
-    <span class="n">ax</span><span class="o">.</span><span class="n">set_xticklabels</span><span class="p">([</span><span class="sa">f</span><span class="s2">&quot;C</span><span class="si">{</span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">&quot;</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">cols</span><span class="p">)])</span>
-    <span class="n">ax</span><span class="o">.</span><span class="n">set_yticklabels</span><span class="p">([</span><span class="sa">f</span><span class="s2">&quot;R</span><span class="si">{</span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">&quot;</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">rows</span><span class="p">)])</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_xticklabels</span><span class="p">([</span><span class="sa">f</span><span class="s2">"C</span><span class="si">{</span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">cols</span><span class="p">)])</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_yticklabels</span><span class="p">([</span><span class="sa">f</span><span class="s2">"R</span><span class="si">{</span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">rows</span><span class="p">)])</span>
 
     <span class="c1"># Add values</span>
     <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">rows</span><span class="p">):</span>
         <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">cols</span><span class="p">):</span>
-            <span class="n">ax</span><span class="o">.</span><span class="n">text</span><span class="p">(</span><span class="n">j</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">observed</span><span class="p">[</span><span class="n">i</span><span class="p">,</span><span class="w"> </span><span class="n">j</span><span class="p">]</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">ha</span><span class="o">=</span><span class="s2">&quot;center&quot;</span><span class="p">,</span> <span class="n">va</span><span class="o">=</span><span class="s2">&quot;center&quot;</span><span class="p">)</span>
+            <span class="n">ax</span><span class="o">.</span><span class="n">text</span><span class="p">(</span><span class="n">j</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">observed</span><span class="p">[</span><span class="n">i</span><span class="p">,</span><span class="w"> </span><span class="n">j</span><span class="p">]</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">ha</span><span class="o">=</span><span class="s2">"center"</span><span class="p">,</span> <span class="n">va</span><span class="o">=</span><span class="s2">"center"</span><span class="p">)</span>
 
     <span class="n">_mpl_plt</span><span class="o">.</span><span class="n">colorbar</span><span class="p">(</span><span class="n">im1</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">)</span>
 
     <span class="c1"># Panel 2: Expected frequencies heatmap</span>
     <span class="n">ax</span> <span class="o">=</span> <span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
-    <span class="n">im2</span> <span class="o">=</span> <span class="n">ax</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">expected</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">&quot;Oranges&quot;</span><span class="p">,</span> <span class="n">aspect</span><span class="o">=</span><span class="s2">&quot;auto&quot;</span><span class="p">)</span>
-    <span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">&quot;Expected&quot;</span><span class="p">)</span>
+    <span class="n">im2</span> <span class="o">=</span> <span class="n">ax</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">expected</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">"Oranges"</span><span class="p">,</span> <span class="n">aspect</span><span class="o">=</span><span class="s2">"auto"</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">"Expected"</span><span class="p">)</span>
     <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="n">var_col</span><span class="p">)</span>
     <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="n">var_row</span><span class="p">)</span>
     <span class="n">ax</span><span class="o">.</span><span class="n">set_xticks</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="n">cols</span><span class="p">))</span>
     <span class="n">ax</span><span class="o">.</span><span class="n">set_yticks</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="n">rows</span><span class="p">))</span>
-    <span class="n">ax</span><span class="o">.</span><span class="n">set_xticklabels</span><span class="p">([</span><span class="sa">f</span><span class="s2">&quot;C</span><span class="si">{</span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">&quot;</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">cols</span><span class="p">)])</span>
-    <span class="n">ax</span><span class="o">.</span><span class="n">set_yticklabels</span><span class="p">([</span><span class="sa">f</span><span class="s2">&quot;R</span><span class="si">{</span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">&quot;</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">rows</span><span class="p">)])</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_xticklabels</span><span class="p">([</span><span class="sa">f</span><span class="s2">"C</span><span class="si">{</span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">cols</span><span class="p">)])</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_yticklabels</span><span class="p">([</span><span class="sa">f</span><span class="s2">"R</span><span class="si">{</span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">rows</span><span class="p">)])</span>
 
     <span class="c1"># Add values</span>
     <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">rows</span><span class="p">):</span>
         <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">cols</span><span class="p">):</span>
-            <span class="n">ax</span><span class="o">.</span><span class="n">text</span><span class="p">(</span><span class="n">j</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">expected</span><span class="p">[</span><span class="n">i</span><span class="p">,</span><span class="w"> </span><span class="n">j</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">ha</span><span class="o">=</span><span class="s2">&quot;center&quot;</span><span class="p">,</span> <span class="n">va</span><span class="o">=</span><span class="s2">&quot;center&quot;</span><span class="p">)</span>
+            <span class="n">ax</span><span class="o">.</span><span class="n">text</span><span class="p">(</span><span class="n">j</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">expected</span><span class="p">[</span><span class="n">i</span><span class="p">,</span><span class="w"> </span><span class="n">j</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">ha</span><span class="o">=</span><span class="s2">"center"</span><span class="p">,</span> <span class="n">va</span><span class="o">=</span><span class="s2">"center"</span><span class="p">)</span>
 
     <span class="n">_mpl_plt</span><span class="o">.</span><span class="n">colorbar</span><span class="p">(</span><span class="n">im2</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">)</span>
 
@@ -671,91 +695,91 @@
     <span class="n">ax</span> <span class="o">=</span> <span class="n">axes</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>
     <span class="n">residuals</span> <span class="o">=</span> <span class="p">(</span><span class="n">observed</span> <span class="o">-</span> <span class="n">expected</span><span class="p">)</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">expected</span><span class="p">)</span>
     <span class="n">vmax</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">residuals</span><span class="o">.</span><span class="n">min</span><span class="p">()),</span> <span class="nb">abs</span><span class="p">(</span><span class="n">residuals</span><span class="o">.</span><span class="n">max</span><span class="p">()))</span>
-    <span class="n">im3</span> <span class="o">=</span> <span class="n">ax</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">residuals</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">&quot;RdBu_r&quot;</span><span class="p">,</span> <span class="n">aspect</span><span class="o">=</span><span class="s2">&quot;auto&quot;</span><span class="p">,</span> <span class="n">vmin</span><span class="o">=-</span><span class="n">vmax</span><span class="p">,</span> <span class="n">vmax</span><span class="o">=</span><span class="n">vmax</span><span class="p">)</span>
+    <span class="n">im3</span> <span class="o">=</span> <span class="n">ax</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">residuals</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">"RdBu_r"</span><span class="p">,</span> <span class="n">aspect</span><span class="o">=</span><span class="s2">"auto"</span><span class="p">,</span> <span class="n">vmin</span><span class="o">=-</span><span class="n">vmax</span><span class="p">,</span> <span class="n">vmax</span><span class="o">=</span><span class="n">vmax</span><span class="p">)</span>
 
-    <span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">&quot;Chi-Square Test&quot;</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">"Chi-Square Test"</span><span class="p">)</span>
     <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="n">var_col</span><span class="p">)</span>
     <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="n">var_row</span><span class="p">)</span>
     <span class="n">ax</span><span class="o">.</span><span class="n">set_xticks</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="n">cols</span><span class="p">))</span>
     <span class="n">ax</span><span class="o">.</span><span class="n">set_yticks</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="n">rows</span><span class="p">))</span>
-    <span class="n">ax</span><span class="o">.</span><span class="n">set_xticklabels</span><span class="p">([</span><span class="sa">f</span><span class="s2">&quot;C</span><span class="si">{</span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">&quot;</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">cols</span><span class="p">)])</span>
-    <span class="n">ax</span><span class="o">.</span><span class="n">set_yticklabels</span><span class="p">([</span><span class="sa">f</span><span class="s2">&quot;R</span><span class="si">{</span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">&quot;</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">rows</span><span class="p">)])</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_xticklabels</span><span class="p">([</span><span class="sa">f</span><span class="s2">"C</span><span class="si">{</span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">cols</span><span class="p">)])</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_yticklabels</span><span class="p">([</span><span class="sa">f</span><span class="s2">"R</span><span class="si">{</span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">rows</span><span class="p">)])</span>
 
     <span class="c1"># Add values</span>
     <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">rows</span><span class="p">):</span>
         <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">cols</span><span class="p">):</span>
-            <span class="n">color</span> <span class="o">=</span> <span class="s2">&quot;white&quot;</span> <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">residuals</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">])</span> <span class="o">&gt;</span> <span class="n">vmax</span> <span class="o">/</span> <span class="mi">2</span> <span class="k">else</span> <span class="s2">&quot;black&quot;</span>
+            <span class="n">color</span> <span class="o">=</span> <span class="s2">"white"</span> <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">residuals</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">])</span> <span class="o">&gt;</span> <span class="n">vmax</span> <span class="o">/</span> <span class="mi">2</span> <span class="k">else</span> <span class="s2">"black"</span>
             <span class="n">ax</span><span class="o">.</span><span class="n">text</span><span class="p">(</span>
                 <span class="n">j</span><span class="p">,</span>
                 <span class="n">i</span><span class="p">,</span>
-                <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">residuals</span><span class="p">[</span><span class="n">i</span><span class="p">,</span><span class="w"> </span><span class="n">j</span><span class="p">]</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span>
-                <span class="n">ha</span><span class="o">=</span><span class="s2">&quot;center&quot;</span><span class="p">,</span>
-                <span class="n">va</span><span class="o">=</span><span class="s2">&quot;center&quot;</span><span class="p">,</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">residuals</span><span class="p">[</span><span class="n">i</span><span class="p">,</span><span class="w"> </span><span class="n">j</span><span class="p">]</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+                <span class="n">ha</span><span class="o">=</span><span class="s2">"center"</span><span class="p">,</span>
+                <span class="n">va</span><span class="o">=</span><span class="s2">"center"</span><span class="p">,</span>
                 <span class="n">color</span><span class="o">=</span><span class="n">color</span><span class="p">,</span>
             <span class="p">)</span>
 
     <span class="n">_mpl_plt</span><span class="o">.</span><span class="n">colorbar</span><span class="p">(</span><span class="n">im3</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">)</span>
 
     <span class="c1"># Add stats text box</span>
-    <span class="n">stars_text</span> <span class="o">=</span> <span class="n">p2stars</span><span class="p">(</span><span class="n">pvalue</span><span class="p">)</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">&quot;ns&quot;</span><span class="p">,</span> <span class="s2">&quot;$n$s&quot;</span><span class="p">)</span>
+    <span class="n">stars_text</span> <span class="o">=</span> <span class="n">p2stars</span><span class="p">(</span><span class="n">pvalue</span><span class="p">)</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"ns"</span><span class="p">,</span> <span class="s2">"$n$s"</span><span class="p">)</span>
     <span class="n">text_str</span> <span class="o">=</span> <span class="p">(</span>
-        <span class="sa">f</span><span class="s2">&quot;$</span><span class="se">\\</span><span class="s2">chi^2$ = </span><span class="si">{</span><span class="n">chi2_stat</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="se">\n</span><span class="s2">$p$ = </span><span class="si">{</span><span class="n">pvalue</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">stars_text</span><span class="si">}</span><span class="se">\n</span><span class="s2">$V$ = </span><span class="si">{</span><span class="n">v</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">&quot;</span>
+        <span class="sa">f</span><span class="s2">"$</span><span class="se">\\</span><span class="s2">chi^2$ = </span><span class="si">{</span><span class="n">chi2_stat</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="se">\n</span><span class="s2">$p$ </span><span class="si">{</span><span class="n">format_p</span><span class="p">(</span><span class="n">pvalue</span><span class="p">)</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">stars_text</span><span class="si">}</span><span class="se">\n</span><span class="s2">$V$ = </span><span class="si">{</span><span class="n">v</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span>
     <span class="p">)</span>
     <span class="n">ax</span><span class="o">.</span><span class="n">text</span><span class="p">(</span>
         <span class="mf">0.02</span><span class="p">,</span>
         <span class="mf">0.98</span><span class="p">,</span>
         <span class="n">text_str</span><span class="p">,</span>
         <span class="n">transform</span><span class="o">=</span><span class="n">ax</span><span class="o">.</span><span class="n">transAxes</span><span class="p">,</span>
-        <span class="n">verticalalignment</span><span class="o">=</span><span class="s2">&quot;top&quot;</span><span class="p">,</span>
-        <span class="n">color</span><span class="o">=</span><span class="s2">&quot;black&quot;</span><span class="p">,</span>
+        <span class="n">verticalalignment</span><span class="o">=</span><span class="s2">"top"</span><span class="p">,</span>
+        <span class="n">color</span><span class="o">=</span><span class="s2">"black"</span><span class="p">,</span>
         <span class="n">fontsize</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span>
     <span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_plot_chi2_simple</span><span class="p">(</span><span class="n">observed</span><span class="p">,</span> <span class="n">expected</span><span class="p">,</span> <span class="n">chi2_stat</span><span class="p">,</span> <span class="n">pvalue</span><span class="p">,</span> <span class="n">v</span><span class="p">,</span> <span class="n">var_row</span><span class="p">,</span> <span class="n">var_col</span><span class="p">,</span> <span class="n">ax</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Create simplified single-panel residuals plot on given axes.&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""Create simplified single-panel residuals plot on given axes."""</span>
     <span class="n">rows</span><span class="p">,</span> <span class="n">cols</span> <span class="o">=</span> <span class="n">observed</span><span class="o">.</span><span class="n">shape</span>
 
     <span class="c1"># Show standardized residuals</span>
     <span class="n">residuals</span> <span class="o">=</span> <span class="p">(</span><span class="n">observed</span> <span class="o">-</span> <span class="n">expected</span><span class="p">)</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">expected</span><span class="p">)</span>
     <span class="n">vmax</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">residuals</span><span class="o">.</span><span class="n">min</span><span class="p">()),</span> <span class="nb">abs</span><span class="p">(</span><span class="n">residuals</span><span class="o">.</span><span class="n">max</span><span class="p">()))</span>
-    <span class="n">im</span> <span class="o">=</span> <span class="n">ax</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">residuals</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">&quot;RdBu_r&quot;</span><span class="p">,</span> <span class="n">aspect</span><span class="o">=</span><span class="s2">&quot;auto&quot;</span><span class="p">,</span> <span class="n">vmin</span><span class="o">=-</span><span class="n">vmax</span><span class="p">,</span> <span class="n">vmax</span><span class="o">=</span><span class="n">vmax</span><span class="p">)</span>
+    <span class="n">im</span> <span class="o">=</span> <span class="n">ax</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">residuals</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">"RdBu_r"</span><span class="p">,</span> <span class="n">aspect</span><span class="o">=</span><span class="s2">"auto"</span><span class="p">,</span> <span class="n">vmin</span><span class="o">=-</span><span class="n">vmax</span><span class="p">,</span> <span class="n">vmax</span><span class="o">=</span><span class="n">vmax</span><span class="p">)</span>
 
-    <span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">&quot;Chi-Square Test&quot;</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">"Chi-Square Test"</span><span class="p">)</span>
     <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="n">var_col</span><span class="p">)</span>
     <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="n">var_row</span><span class="p">)</span>
     <span class="n">ax</span><span class="o">.</span><span class="n">set_xticks</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="n">cols</span><span class="p">))</span>
     <span class="n">ax</span><span class="o">.</span><span class="n">set_yticks</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="n">rows</span><span class="p">))</span>
-    <span class="n">ax</span><span class="o">.</span><span class="n">set_xticklabels</span><span class="p">([</span><span class="sa">f</span><span class="s2">&quot;C</span><span class="si">{</span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">&quot;</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">cols</span><span class="p">)])</span>
-    <span class="n">ax</span><span class="o">.</span><span class="n">set_yticklabels</span><span class="p">([</span><span class="sa">f</span><span class="s2">&quot;R</span><span class="si">{</span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">&quot;</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">rows</span><span class="p">)])</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_xticklabels</span><span class="p">([</span><span class="sa">f</span><span class="s2">"C</span><span class="si">{</span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">cols</span><span class="p">)])</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_yticklabels</span><span class="p">([</span><span class="sa">f</span><span class="s2">"R</span><span class="si">{</span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">rows</span><span class="p">)])</span>
 
     <span class="c1"># Add values</span>
     <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">rows</span><span class="p">):</span>
         <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">cols</span><span class="p">):</span>
-            <span class="n">color</span> <span class="o">=</span> <span class="s2">&quot;white&quot;</span> <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">residuals</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">])</span> <span class="o">&gt;</span> <span class="n">vmax</span> <span class="o">/</span> <span class="mi">2</span> <span class="k">else</span> <span class="s2">&quot;black&quot;</span>
+            <span class="n">color</span> <span class="o">=</span> <span class="s2">"white"</span> <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">residuals</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">])</span> <span class="o">&gt;</span> <span class="n">vmax</span> <span class="o">/</span> <span class="mi">2</span> <span class="k">else</span> <span class="s2">"black"</span>
             <span class="n">ax</span><span class="o">.</span><span class="n">text</span><span class="p">(</span>
                 <span class="n">j</span><span class="p">,</span>
                 <span class="n">i</span><span class="p">,</span>
-                <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">residuals</span><span class="p">[</span><span class="n">i</span><span class="p">,</span><span class="w"> </span><span class="n">j</span><span class="p">]</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span>
-                <span class="n">ha</span><span class="o">=</span><span class="s2">&quot;center&quot;</span><span class="p">,</span>
-                <span class="n">va</span><span class="o">=</span><span class="s2">&quot;center&quot;</span><span class="p">,</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">residuals</span><span class="p">[</span><span class="n">i</span><span class="p">,</span><span class="w"> </span><span class="n">j</span><span class="p">]</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+                <span class="n">ha</span><span class="o">=</span><span class="s2">"center"</span><span class="p">,</span>
+                <span class="n">va</span><span class="o">=</span><span class="s2">"center"</span><span class="p">,</span>
                 <span class="n">color</span><span class="o">=</span><span class="n">color</span><span class="p">,</span>
             <span class="p">)</span>
 
     <span class="n">_mpl_plt</span><span class="o">.</span><span class="n">colorbar</span><span class="p">(</span><span class="n">im</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">)</span>
 
     <span class="c1"># Add stats text box</span>
-    <span class="n">stars_text</span> <span class="o">=</span> <span class="n">p2stars</span><span class="p">(</span><span class="n">pvalue</span><span class="p">)</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">&quot;ns&quot;</span><span class="p">,</span> <span class="s2">&quot;$n$s&quot;</span><span class="p">)</span>
+    <span class="n">stars_text</span> <span class="o">=</span> <span class="n">p2stars</span><span class="p">(</span><span class="n">pvalue</span><span class="p">)</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"ns"</span><span class="p">,</span> <span class="s2">"$n$s"</span><span class="p">)</span>
     <span class="n">text_str</span> <span class="o">=</span> <span class="p">(</span>
-        <span class="sa">f</span><span class="s2">&quot;$</span><span class="se">\\</span><span class="s2">chi^2$ = </span><span class="si">{</span><span class="n">chi2_stat</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="se">\n</span><span class="s2">$p$ = </span><span class="si">{</span><span class="n">pvalue</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">stars_text</span><span class="si">}</span><span class="se">\n</span><span class="s2">$V$ = </span><span class="si">{</span><span class="n">v</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">&quot;</span>
+        <span class="sa">f</span><span class="s2">"$</span><span class="se">\\</span><span class="s2">chi^2$ = </span><span class="si">{</span><span class="n">chi2_stat</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="se">\n</span><span class="s2">$p$ </span><span class="si">{</span><span class="n">format_p</span><span class="p">(</span><span class="n">pvalue</span><span class="p">)</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">stars_text</span><span class="si">}</span><span class="se">\n</span><span class="s2">$V$ = </span><span class="si">{</span><span class="n">v</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span>
     <span class="p">)</span>
     <span class="n">ax</span><span class="o">.</span><span class="n">text</span><span class="p">(</span>
         <span class="mf">0.02</span><span class="p">,</span>
         <span class="mf">0.98</span><span class="p">,</span>
         <span class="n">text_str</span><span class="p">,</span>
         <span class="n">transform</span><span class="o">=</span><span class="n">ax</span><span class="o">.</span><span class="n">transAxes</span><span class="p">,</span>
-        <span class="n">verticalalignment</span><span class="o">=</span><span class="s2">&quot;top&quot;</span><span class="p">,</span>
-        <span class="n">color</span><span class="o">=</span><span class="s2">&quot;black&quot;</span><span class="p">,</span>
+        <span class="n">verticalalignment</span><span class="o">=</span><span class="s2">"top"</span><span class="p">,</span>
+        <span class="n">color</span><span class="o">=</span><span class="s2">"black"</span><span class="p">,</span>
         <span class="n">fontsize</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span>
     <span class="p">)</span>
 

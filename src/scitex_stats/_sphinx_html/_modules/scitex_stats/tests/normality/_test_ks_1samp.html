@@ -5,15 +5,16 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>scitex_stats.tests.normality._test_ks_1samp &mdash; SciTeX Stats v0.2.24</title>
+  <title>scitex_stats.tests.normality._test_ks_1samp &mdash; SciTeX Stats v1.2.1</title>
       <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/sphinx_autodoc_typehints.css?v=057ac668" />
 
   
       <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../../_static/documentation_options.js?v=dc91f075"></script>
+      <script src="../../../../_static/documentation_options.js?v=ca842793"></script>
       <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -105,8 +106,23 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#dependencies">Dependencies</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.run_test"><code class="docutils literal notranslate"><span class="pre">run_test()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.available_tests"><code class="docutils literal notranslate"><span class="pre">available_tests()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.full_report"><code class="docutils literal notranslate"><span class="pre">full_report()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.report"><code class="docutils literal notranslate"><span class="pre">report()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.build_report"><code class="docutils literal notranslate"><span class="pre">build_report()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.run_posthoc"><code class="docutils literal notranslate"><span class="pre">run_posthoc()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.select_posthoc"><code class="docutils literal notranslate"><span class="pre">select_posthoc()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.describe"><code class="docutils literal notranslate"><span class="pre">describe()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.bootstrap_ci"><code class="docutils literal notranslate"><span class="pre">bootstrap_ci()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.to_json_safe"><code class="docutils literal notranslate"><span class="pre">to_json_safe()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.apa_render"><code class="docutils literal notranslate"><span class="pre">apa_render()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.validate_apa"><code class="docutils literal notranslate"><span class="pre">validate_apa()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.verify"><code class="docutils literal notranslate"><span class="pre">verify()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.correct_pvalues"><code class="docutils literal notranslate"><span class="pre">correct_pvalues()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.effect_size"><code class="docutils literal notranslate"><span class="pre">effect_size()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.format_results"><code class="docutils literal notranslate"><span class="pre">format_results()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.normality_test"><code class="docutils literal notranslate"><span class="pre">normality_test()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.posthoc_test"><code class="docutils literal notranslate"><span class="pre">posthoc_test()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.power_analysis"><code class="docutils literal notranslate"><span class="pre">power_analysis()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.Stats"><code class="docutils literal notranslate"><span class="pre">Stats</span></code></a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.Stats.analyses"><code class="docutils literal notranslate"><span class="pre">Stats.analyses</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.Stats.software"><code class="docutils literal notranslate"><span class="pre">Stats.software</span></code></a></li>
@@ -125,6 +141,8 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.to_figrecipe"><code class="docutils literal notranslate"><span class="pre">to_figrecipe()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.annotate"><code class="docutils literal notranslate"><span class="pre">annotate()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.load_and_annotate"><code class="docutils literal notranslate"><span class="pre">load_and_annotate()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.plot"><code class="docutils literal notranslate"><span class="pre">plot()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.plot_spec"><code class="docutils literal notranslate"><span class="pre">plot_spec()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatContext"><code class="docutils literal notranslate"><span class="pre">StatContext</span></code></a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatContext.n_groups"><code class="docutils literal notranslate"><span class="pre">StatContext.n_groups</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatContext.sample_sizes"><code class="docutils literal notranslate"><span class="pre">StatContext.sample_sizes</span></code></a></li>
@@ -191,6 +209,9 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.recommend_tests"><code class="docutils literal notranslate"><span class="pre">recommend_tests()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.check_applicable"><code class="docutils literal notranslate"><span class="pre">check_applicable()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.check_applicability"><code class="docutils literal notranslate"><span class="pre">check_applicability()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.recommend_test"><code class="docutils literal notranslate"><span class="pre">recommend_test()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.run_all_applicable"><code class="docutils literal notranslate"><span class="pre">run_all_applicable()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.get_stat_style"><code class="docutils literal notranslate"><span class="pre">get_stat_style()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.p_to_stars"><code class="docutils literal notranslate"><span class="pre">p_to_stars()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.test_ttest_ind"><code class="docutils literal notranslate"><span class="pre">test_ttest_ind()</span></code></a></li>
@@ -257,7 +278,7 @@
              
   <h1>Source code for scitex_stats.tests.normality._test_ks_1samp</h1><div class="highlight"><pre>
 <span></span><span class="ch">#!/usr/bin/env python3</span>
-<span class="c1"># Timestamp: &quot;2025-10-01 17:30:00 (ywatanabe)&quot;</span>
+<span class="c1"># Timestamp: "2025-10-01 17:30:00 (ywatanabe)"</span>
 <span class="c1"># File: scitex_stats/tests/normality/_test_ks_1samp.py</span>
 <span class="c1"># ----------------------------------------</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
@@ -269,7 +290,7 @@
 <span class="c1"># ----------------------------------------</span>
 
 
-<span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sa">r</span><span class="sd">"""</span>
 <span class="sd">Functionalities:</span>
 <span class="sd">  - Perform one-sample Kolmogorov-Smirnov test (compare to reference distribution)</span>
 <span class="sd">  - Generate CDF comparison plots</span>
@@ -281,9 +302,9 @@
 <span class="sd">IO:</span>
 <span class="sd">  - input: One sample (array or Series)</span>
 <span class="sd">  - output: Test results (dict or DataFrame) and optional figure</span>
-<span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">"""</span>
 
-<span class="sd">&quot;&quot;&quot;Imports&quot;&quot;&quot;</span>
+<span class="sd">"""Imports"""</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">argparse</span>  <span class="c1"># noqa: E402</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Literal</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Union</span>  <span class="c1"># noqa: E402</span>
 
@@ -296,44 +317,45 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">scitex_stats._logging</span><span class="w"> </span><span class="kn">import</span> <span class="n">getLogger</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">scitex_stats._utils._formatters</span><span class="w"> </span><span class="kn">import</span> <span class="n">fmt_stat</span><span class="p">,</span> <span class="n">fmt_sym</span>  <span class="c1"># noqa: E402</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scitex_stats._utils._apa._numbers</span><span class="w"> </span><span class="kn">import</span> <span class="n">format_p_text</span>  <span class="c1"># noqa: E402</span>
 
 <span class="n">logger</span> <span class="o">=</span> <span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
 
-<span class="sd">&quot;&quot;&quot;Functions&quot;&quot;&quot;</span>
+<span class="sd">"""Functions"""</span>
 
 
 <div class="viewcode-block" id="test_ks_1samp">
 <a class="viewcode-back" href="../../../../api/index.html#scitex_stats.test_ks_1samp">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">test_ks_1samp</span><span class="p">(</span>  <span class="c1"># noqa: C901</span>
     <span class="n">x</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">,</span> <span class="nb">str</span><span class="p">],</span>
-    <span class="n">cdf</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Callable</span><span class="p">]</span> <span class="o">=</span> <span class="s2">&quot;norm&quot;</span><span class="p">,</span>
+    <span class="n">cdf</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Callable</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"norm"</span><span class="p">,</span>
     <span class="n">args</span><span class="p">:</span> <span class="nb">tuple</span> <span class="o">=</span> <span class="p">(),</span>
-    <span class="n">var_x</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;x&quot;</span><span class="p">,</span>
-    <span class="n">alternative</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">&quot;two-sided&quot;</span><span class="p">,</span> <span class="s2">&quot;less&quot;</span><span class="p">,</span> <span class="s2">&quot;greater&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="s2">&quot;two-sided&quot;</span><span class="p">,</span>
+    <span class="n">var_x</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"x"</span><span class="p">,</span>
+    <span class="n">alternative</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"two-sided"</span><span class="p">,</span> <span class="s2">"less"</span><span class="p">,</span> <span class="s2">"greater"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"two-sided"</span><span class="p">,</span>
     <span class="n">alpha</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.05</span><span class="p">,</span>
     <span class="n">plot</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
     <span class="n">ax</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">matplotlib</span><span class="o">.</span><span class="n">axes</span><span class="o">.</span><span class="n">Axes</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">data</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="nb">str</span><span class="p">,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-    <span class="n">return_as</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">&quot;dict&quot;</span><span class="p">,</span> <span class="s2">&quot;dataframe&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="s2">&quot;dict&quot;</span><span class="p">,</span>
+    <span class="n">return_as</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"dict"</span><span class="p">,</span> <span class="s2">"dataframe"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"dict"</span><span class="p">,</span>
     <span class="n">decimals</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">3</span><span class="p">,</span>
     <span class="n">verbose</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Union</span><span class="p">[</span><span class="nb">dict</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">]:</span>
-<span class="w">    </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
 <span class="sd">    Perform one-sample Kolmogorov-Smirnov test.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    x : array or Series</span>
 <span class="sd">        Sample to test</span>
-<span class="sd">    cdf : str or callable, default &#39;norm&#39;</span>
+<span class="sd">    cdf : str or callable, default 'norm'</span>
 <span class="sd">        Reference distribution. Either:</span>
-<span class="sd">        - String: &#39;norm&#39;, &#39;uniform&#39;, &#39;expon&#39;, etc. (scipy.stats distribution name)</span>
+<span class="sd">        - String: 'norm', 'uniform', 'expon', etc. (scipy.stats distribution name)</span>
 <span class="sd">        - Callable: CDF function</span>
 <span class="sd">    args : tuple, default ()</span>
 <span class="sd">        Distribution parameters (e.g., (loc, scale) for normal)</span>
-<span class="sd">    var_x : str, default &#39;x&#39;</span>
+<span class="sd">    var_x : str, default 'x'</span>
 <span class="sd">        Label for sample</span>
-<span class="sd">    alternative : {&#39;two-sided&#39;, &#39;less&#39;, &#39;greater&#39;}, default &#39;two-sided&#39;</span>
+<span class="sd">    alternative : {'two-sided', 'less', 'greater'}, default 'two-sided'</span>
 <span class="sd">        Alternative hypothesis</span>
 <span class="sd">    alpha : float, default 0.05</span>
 <span class="sd">        Significance level</span>
@@ -342,17 +364,18 @@
 <span class="sd">    data : DataFrame, str, or None, optional</span>
 <span class="sd">        DataFrame or CSV path. When provided, string value for x</span>
 <span class="sd">        is resolved as a column name (seaborn-style).</span>
-<span class="sd">    return_as : {&#39;dict&#39;, &#39;dataframe&#39;}, default &#39;dict&#39;</span>
+<span class="sd">    return_as : {'dict', 'dataframe'}, default 'dict'</span>
 <span class="sd">        Output format</span>
 <span class="sd">    decimals : int, default 3</span>
-<span class="sd">        Number of decimal places for rounding</span>
+<span class="sd">        Accepted for compatibility; returned values keep full precision</span>
+<span class="sd">        (round only when formatting for display).</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    results : dict or DataFrame</span>
 <span class="sd">        Test results including:</span>
-<span class="sd">        - test_method: &#39;Kolmogorov-Smirnov test (1-sample)&#39;</span>
-<span class="sd">        - statistic_name: &#39;D&#39;</span>
+<span class="sd">        - test_method: 'Kolmogorov-Smirnov test (1-sample)'</span>
+<span class="sd">        - statistic_name: 'D'</span>
 <span class="sd">        - statistic: KS D-statistic (maximum CDF difference)</span>
 <span class="sd">        - pvalue: p-value</span>
 <span class="sd">        - pstars: Significance stars</span>
@@ -398,23 +421,26 @@
 
 <span class="sd">    References</span>
 <span class="sd">    ----------</span>
-<span class="sd">    .. [1] Kolmogorov, A. (1933). &quot;Sulla determinazione empirica di una legge</span>
-<span class="sd">           di distribuzione&quot;. Giornale dell&#39;Istituto Italiano degli Attuari, 4, 83-91.</span>
-<span class="sd">    .. [2] Smirnov, N. (1948). &quot;Table for estimating the goodness of fit of</span>
-<span class="sd">           empirical distributions&quot;. Annals of Mathematical Statistics, 19(2), 279-281.</span>
+<span class="sd">    Further reading: [#statstestks1sampref1]_, [#statstestks1sampref2]_.</span>
+
+<span class="sd">    .. [#statstestks1sampref1] Kolmogorov, A. (1933). "Sulla determinazione empirica di una legge</span>
+<span class="sd">           di distribuzione". Giornale dell'Istituto Italiano degli Attuari, 4, 83-91.</span>
+<span class="sd">    .. [#statstestks1sampref2] Smirnov, N. (1948). "Table for estimating the goodness of fit of</span>
+<span class="sd">           empirical distributions". Annals of Mathematical Statistics, 19(2), 279-281.</span>
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
 <span class="sd">    &gt;&gt;&gt; # Test if data are normally distributed</span>
-<span class="sd">    &gt;&gt;&gt; x = np.random.normal(0, 1, 100)</span>
-<span class="sd">    &gt;&gt;&gt; result = test_ks_1samp(x, cdf=&#39;norm&#39;, args=(0, 1))</span>
-<span class="sd">    &gt;&gt;&gt; result[&#39;rejected&#39;]</span>
+<span class="sd">    &gt;&gt;&gt; rng = np.random.default_rng(42)</span>
+<span class="sd">    &gt;&gt;&gt; x = rng.normal(0, 1, 100)</span>
+<span class="sd">    &gt;&gt;&gt; result = test_ks_1samp(x, cdf='norm', args=(0, 1))</span>
+<span class="sd">    &gt;&gt;&gt; result['rejected']</span>
 <span class="sd">    False</span>
 
 <span class="sd">    &gt;&gt;&gt; # Test if data are uniformly distributed</span>
-<span class="sd">    &gt;&gt;&gt; x = np.random.uniform(0, 1, 100)</span>
-<span class="sd">    &gt;&gt;&gt; result = test_ks_1samp(x, cdf=&#39;uniform&#39;, args=(0, 1))</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    &gt;&gt;&gt; x = rng.uniform(0, 1, 100)</span>
+<span class="sd">    &gt;&gt;&gt; result = test_ks_1samp(x, cdf='uniform', args=(0, 1))</span>
+<span class="sd">    """</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">scitex_stats._utils._formatters</span><span class="w"> </span><span class="kn">import</span> <span class="n">p2stars</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">scitex_stats._utils._normalizers</span><span class="w"> </span><span class="kn">import</span> <span class="n">convert_results</span><span class="p">,</span> <span class="n">force_dataframe</span>
 
@@ -423,7 +449,7 @@
         <span class="kn">from</span><span class="w"> </span><span class="nn">scitex_stats._utils._csv_support</span><span class="w"> </span><span class="kn">import</span> <span class="n">resolve_columns</span>
 
         <span class="n">resolved</span> <span class="o">=</span> <span class="n">resolve_columns</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="n">x</span><span class="p">)</span>
-        <span class="n">x</span> <span class="o">=</span> <span class="n">resolved</span><span class="p">[</span><span class="s2">&quot;x&quot;</span><span class="p">]</span>
+        <span class="n">x</span> <span class="o">=</span> <span class="n">resolved</span><span class="p">[</span><span class="s2">"x"</span><span class="p">]</span>
 
     <span class="c1"># Convert to numpy array and remove NaN</span>
     <span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
@@ -432,7 +458,7 @@
 
     <span class="c1"># Check sample size</span>
     <span class="k">if</span> <span class="n">n_x</span> <span class="o">&lt;</span> <span class="mi">3</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;KS test requires at least 3 observations&quot;</span><span class="p">)</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"KS test requires at least 3 observations"</span><span class="p">)</span>
 
     <span class="c1"># Get reference distribution</span>
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">cdf</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
@@ -447,7 +473,7 @@
         <span class="k">else</span><span class="p">:</span>
             <span class="n">cdf_func</span> <span class="o">=</span> <span class="n">ref_dist</span><span class="o">.</span><span class="n">cdf</span>
     <span class="k">else</span><span class="p">:</span>
-        <span class="n">ref_dist_name</span> <span class="o">=</span> <span class="s2">&quot;custom&quot;</span>
+        <span class="n">ref_dist_name</span> <span class="o">=</span> <span class="s2">"custom"</span>
         <span class="n">cdf_func</span> <span class="o">=</span> <span class="n">cdf</span>
 
     <span class="c1"># Perform KS test</span>
@@ -461,26 +487,26 @@
 
     <span class="c1"># Compile results</span>
     <span class="n">result</span> <span class="o">=</span> <span class="p">{</span>
-        <span class="s2">&quot;test_method&quot;</span><span class="p">:</span> <span class="s2">&quot;Kolmogorov-Smirnov test (1-sample)&quot;</span><span class="p">,</span>
-        <span class="s2">&quot;statistic&quot;</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">d_stat</span><span class="p">,</span> <span class="n">decimals</span><span class="p">),</span>
-        <span class="s2">&quot;stat_symbol&quot;</span><span class="p">:</span> <span class="s2">&quot;D&quot;</span><span class="p">,</span>
-        <span class="s2">&quot;n&quot;</span><span class="p">:</span> <span class="n">n_x</span><span class="p">,</span>
-        <span class="s2">&quot;var_x&quot;</span><span class="p">:</span> <span class="n">var_x</span><span class="p">,</span>
-        <span class="s2">&quot;pvalue&quot;</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">pvalue</span><span class="p">,</span> <span class="n">decimals</span><span class="p">),</span>
-        <span class="s2">&quot;stars&quot;</span><span class="p">:</span> <span class="n">p2stars</span><span class="p">(</span><span class="n">pvalue</span><span class="p">),</span>
-        <span class="s2">&quot;alpha&quot;</span><span class="p">:</span> <span class="n">alpha</span><span class="p">,</span>
-        <span class="s2">&quot;significant&quot;</span><span class="p">:</span> <span class="n">rejected</span><span class="p">,</span>
-        <span class="s2">&quot;matches_distribution&quot;</span><span class="p">:</span> <span class="n">matches</span><span class="p">,</span>
-        <span class="s2">&quot;reference_distribution&quot;</span><span class="p">:</span> <span class="n">ref_dist_name</span><span class="p">,</span>
-        <span class="s2">&quot;H0&quot;</span><span class="p">:</span> <span class="sa">f</span><span class="s2">&quot;Data follow </span><span class="si">{</span><span class="n">ref_dist_name</span><span class="si">}</span><span class="s2"> distribution&quot;</span><span class="p">,</span>
+        <span class="s2">"test_method"</span><span class="p">:</span> <span class="s2">"Kolmogorov-Smirnov test (1-sample)"</span><span class="p">,</span>
+        <span class="s2">"statistic"</span><span class="p">:</span> <span class="n">d_stat</span><span class="p">,</span>
+        <span class="s2">"stat_symbol"</span><span class="p">:</span> <span class="s2">"D"</span><span class="p">,</span>
+        <span class="s2">"n"</span><span class="p">:</span> <span class="n">n_x</span><span class="p">,</span>
+        <span class="s2">"var_x"</span><span class="p">:</span> <span class="n">var_x</span><span class="p">,</span>
+        <span class="s2">"pvalue"</span><span class="p">:</span> <span class="n">pvalue</span><span class="p">,</span>
+        <span class="s2">"stars"</span><span class="p">:</span> <span class="n">p2stars</span><span class="p">(</span><span class="n">pvalue</span><span class="p">),</span>
+        <span class="s2">"alpha"</span><span class="p">:</span> <span class="n">alpha</span><span class="p">,</span>
+        <span class="s2">"significant"</span><span class="p">:</span> <span class="n">rejected</span><span class="p">,</span>
+        <span class="s2">"matches_distribution"</span><span class="p">:</span> <span class="n">matches</span><span class="p">,</span>
+        <span class="s2">"reference_distribution"</span><span class="p">:</span> <span class="n">ref_dist_name</span><span class="p">,</span>
+        <span class="s2">"H0"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"Data follow </span><span class="si">{</span><span class="n">ref_dist_name</span><span class="si">}</span><span class="s2"> distribution"</span><span class="p">,</span>
     <span class="p">}</span>
 
     <span class="c1"># Log results if verbose</span>
     <span class="k">if</span> <span class="n">verbose</span><span class="p">:</span>
         <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
-            <span class="sa">f</span><span class="s2">&quot;KS test (1-sample): D = </span><span class="si">{</span><span class="n">d_stat</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">, p = </span><span class="si">{</span><span class="n">pvalue</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">p2stars</span><span class="p">(</span><span class="n">pvalue</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span>
+            <span class="sa">f</span><span class="s2">"KS test (1-sample): D = </span><span class="si">{</span><span class="n">d_stat</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">format_p_text</span><span class="p">(</span><span class="n">pvalue</span><span class="p">)</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">p2stars</span><span class="p">(</span><span class="n">pvalue</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
         <span class="p">)</span>
-        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Matches </span><span class="si">{</span><span class="n">ref_dist_name</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">matches</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Matches </span><span class="si">{</span><span class="n">ref_dist_name</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">matches</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
     <span class="c1"># Auto-enable plotting if ax is provided</span>
     <span class="k">if</span> <span class="n">ax</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
@@ -495,9 +521,9 @@
             <span class="n">_plot_ks_1samp_simple</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">cdf_func</span><span class="p">,</span> <span class="n">var_x</span><span class="p">,</span> <span class="n">result</span><span class="p">,</span> <span class="n">ref_dist_name</span><span class="p">,</span> <span class="n">ax</span><span class="p">)</span>
 
     <span class="c1"># Convert to requested format</span>
-    <span class="k">if</span> <span class="n">return_as</span> <span class="o">==</span> <span class="s2">&quot;dataframe&quot;</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">return_as</span> <span class="o">==</span> <span class="s2">"dataframe"</span><span class="p">:</span>
         <span class="n">result</span> <span class="o">=</span> <span class="n">force_dataframe</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>
-    <span class="k">elif</span> <span class="n">return_as</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">&quot;dict&quot;</span><span class="p">,</span> <span class="s2">&quot;dataframe&quot;</span><span class="p">]:</span>
+    <span class="k">elif</span> <span class="n">return_as</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"dict"</span><span class="p">,</span> <span class="s2">"dataframe"</span><span class="p">]:</span>
         <span class="k">return</span> <span class="n">convert_results</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="n">return_as</span><span class="o">=</span><span class="n">return_as</span><span class="p">)</span>
 
     <span class="k">return</span> <span class="n">result</span></div>
@@ -505,7 +531,7 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_plot_ks_1samp_full</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">cdf_func</span><span class="p">,</span> <span class="n">var_x</span><span class="p">,</span> <span class="n">result</span><span class="p">,</span> <span class="n">ref_dist_name</span><span class="p">,</span> <span class="n">axes</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Create 2-panel CDF comparison plot for one-sample KS test.&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""Create 2-panel CDF comparison plot for one-sample KS test."""</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">scitex_stats._plot_helpers</span><span class="w"> </span><span class="kn">import</span> <span class="n">stats_text_box</span>
 
     <span class="c1"># Plot 1: CDF comparison</span>
@@ -522,13 +548,13 @@
     <span class="n">ax</span><span class="o">.</span><span class="n">step</span><span class="p">(</span>
         <span class="n">x_sorted</span><span class="p">,</span>
         <span class="n">ecdf</span><span class="p">,</span>
-        <span class="n">where</span><span class="o">=</span><span class="s2">&quot;post&quot;</span><span class="p">,</span>
-        <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">&quot;Empirical (</span><span class="si">{</span><span class="n">var_x</span><span class="si">}</span><span class="s2">)&quot;</span><span class="p">,</span>
+        <span class="n">where</span><span class="o">=</span><span class="s2">"post"</span><span class="p">,</span>
+        <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">"Empirical (</span><span class="si">{</span><span class="n">var_x</span><span class="si">}</span><span class="s2">)"</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
         <span class="n">x_sorted</span><span class="p">,</span>
         <span class="n">ref_cdf</span><span class="p">,</span>
-        <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">&quot;Reference (</span><span class="si">{</span><span class="n">ref_dist_name</span><span class="si">}</span><span class="s2">)&quot;</span><span class="p">,</span>
+        <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">"Reference (</span><span class="si">{</span><span class="n">ref_dist_name</span><span class="si">}</span><span class="s2">)"</span><span class="p">,</span>
     <span class="p">)</span>
 
     <span class="c1"># Mark maximum difference</span>
@@ -538,51 +564,51 @@
         <span class="n">x_sorted</span><span class="p">[</span><span class="n">max_idx</span><span class="p">],</span>
         <span class="n">ecdf</span><span class="p">[</span><span class="n">max_idx</span><span class="p">],</span>
         <span class="n">ref_cdf</span><span class="p">[</span><span class="n">max_idx</span><span class="p">],</span>
-        <span class="n">linestyles</span><span class="o">=</span><span class="s2">&quot;dashed&quot;</span><span class="p">,</span>
-        <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">&quot;D = </span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">&#39;statistic&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span>
+        <span class="n">linestyles</span><span class="o">=</span><span class="s2">"dashed"</span><span class="p">,</span>
+        <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">"D = </span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">'statistic'</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
     <span class="p">)</span>
 
-    <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">&quot;Value&quot;</span><span class="p">)</span>
-    <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">&quot;Cumulative Probability&quot;</span><span class="p">)</span>
-    <span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">&quot;KS Test (1-sample)&quot;</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"Value"</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Cumulative Probability"</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">"KS Test (1-sample)"</span><span class="p">)</span>
     <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
 
     <span class="c1"># Add text with results</span>
     <span class="n">stats_text_box</span><span class="p">(</span>
         <span class="n">ax</span><span class="p">,</span>
         <span class="p">[</span>
-            <span class="n">fmt_stat</span><span class="p">(</span><span class="s2">&quot;D&quot;</span><span class="p">,</span> <span class="n">result</span><span class="p">[</span><span class="s2">&quot;statistic&quot;</span><span class="p">]),</span>
-            <span class="n">fmt_stat</span><span class="p">(</span><span class="s2">&quot;p&quot;</span><span class="p">,</span> <span class="n">result</span><span class="p">[</span><span class="s2">&quot;pvalue&quot;</span><span class="p">],</span> <span class="n">fmt</span><span class="o">=</span><span class="s2">&quot;.4f&quot;</span><span class="p">,</span> <span class="n">stars</span><span class="o">=</span><span class="n">result</span><span class="p">[</span><span class="s2">&quot;stars&quot;</span><span class="p">]),</span>
-            <span class="sa">f</span><span class="s2">&quot;Matches: </span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">&#39;matches_distribution&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span>
-            <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">fmt_sym</span><span class="p">(</span><span class="s1">&#39;n&#39;</span><span class="p">)</span><span class="si">}</span><span class="s2"> = </span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">&#39;n&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span>
+            <span class="n">fmt_stat</span><span class="p">(</span><span class="s2">"D"</span><span class="p">,</span> <span class="n">result</span><span class="p">[</span><span class="s2">"statistic"</span><span class="p">]),</span>
+            <span class="n">fmt_stat</span><span class="p">(</span><span class="s2">"p"</span><span class="p">,</span> <span class="n">result</span><span class="p">[</span><span class="s2">"pvalue"</span><span class="p">],</span> <span class="n">fmt</span><span class="o">=</span><span class="s2">".4f"</span><span class="p">,</span> <span class="n">stars</span><span class="o">=</span><span class="n">result</span><span class="p">[</span><span class="s2">"stars"</span><span class="p">]),</span>
+            <span class="sa">f</span><span class="s2">"Matches: </span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">'matches_distribution'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">fmt_sym</span><span class="p">(</span><span class="s1">'n'</span><span class="p">)</span><span class="si">}</span><span class="s2"> = </span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">'n'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
         <span class="p">],</span>
     <span class="p">)</span>
 
     <span class="c1"># Plot 2: Histogram with reference PDF</span>
     <span class="n">ax</span> <span class="o">=</span> <span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
 
-    <span class="n">ax</span><span class="o">.</span><span class="n">hist</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">bins</span><span class="o">=</span><span class="s2">&quot;auto&quot;</span><span class="p">,</span> <span class="n">density</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">&quot;Data&quot;</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">hist</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">bins</span><span class="o">=</span><span class="s2">"auto"</span><span class="p">,</span> <span class="n">density</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"Data"</span><span class="p">)</span>
 
     <span class="c1"># If reference is a known distribution, plot PDF</span>
-    <span class="k">if</span> <span class="n">ref_dist_name</span> <span class="o">!=</span> <span class="s2">&quot;custom&quot;</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">ref_dist_name</span> <span class="o">!=</span> <span class="s2">"custom"</span><span class="p">:</span>
         <span class="n">x_range</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="n">x</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">x</span><span class="p">),</span> <span class="mi">200</span><span class="p">)</span>
         <span class="n">ref_dist</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">stats</span><span class="p">,</span> <span class="n">ref_dist_name</span><span class="p">)</span>
         <span class="c1"># Try to get PDF</span>
         <span class="k">try</span><span class="p">:</span>
-            <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">ref_dist</span><span class="p">,</span> <span class="s2">&quot;pdf&quot;</span><span class="p">):</span>
+            <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">ref_dist</span><span class="p">,</span> <span class="s2">"pdf"</span><span class="p">):</span>
                 <span class="n">pdf_vals</span> <span class="o">=</span> <span class="n">ref_dist</span><span class="o">.</span><span class="n">pdf</span><span class="p">(</span><span class="n">x_range</span><span class="p">)</span>
-                <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">x_range</span><span class="p">,</span> <span class="n">pdf_vals</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">ref_dist_name</span><span class="si">}</span><span class="s2"> PDF&quot;</span><span class="p">)</span>
+                <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">x_range</span><span class="p">,</span> <span class="n">pdf_vals</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">ref_dist_name</span><span class="si">}</span><span class="s2"> PDF"</span><span class="p">)</span>
         <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>  <span class="c1"># noqa: E722</span>
             <span class="k">pass</span>
 
-    <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">&quot;Value&quot;</span><span class="p">)</span>
-    <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">&quot;Density&quot;</span><span class="p">)</span>
-    <span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">&quot;Histogram&quot;</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"Value"</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Density"</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">"Histogram"</span><span class="p">)</span>
     <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_plot_ks_1samp_simple</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">cdf_func</span><span class="p">,</span> <span class="n">var_x</span><span class="p">,</span> <span class="n">result</span><span class="p">,</span> <span class="n">ref_dist_name</span><span class="p">,</span> <span class="n">ax</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Create single CDF comparison plot on provided axes.&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""Create single CDF comparison plot on provided axes."""</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">scitex_stats._plot_helpers</span><span class="w"> </span><span class="kn">import</span> <span class="n">stats_text_box</span>
 
     <span class="c1"># Compute ECDF</span>
@@ -596,13 +622,13 @@
     <span class="n">ax</span><span class="o">.</span><span class="n">step</span><span class="p">(</span>
         <span class="n">x_sorted</span><span class="p">,</span>
         <span class="n">ecdf</span><span class="p">,</span>
-        <span class="n">where</span><span class="o">=</span><span class="s2">&quot;post&quot;</span><span class="p">,</span>
-        <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">&quot;Empirical (</span><span class="si">{</span><span class="n">var_x</span><span class="si">}</span><span class="s2">)&quot;</span><span class="p">,</span>
+        <span class="n">where</span><span class="o">=</span><span class="s2">"post"</span><span class="p">,</span>
+        <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">"Empirical (</span><span class="si">{</span><span class="n">var_x</span><span class="si">}</span><span class="s2">)"</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
         <span class="n">x_sorted</span><span class="p">,</span>
         <span class="n">ref_cdf</span><span class="p">,</span>
-        <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">&quot;Reference (</span><span class="si">{</span><span class="n">ref_dist_name</span><span class="si">}</span><span class="s2">)&quot;</span><span class="p">,</span>
+        <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">"Reference (</span><span class="si">{</span><span class="n">ref_dist_name</span><span class="si">}</span><span class="s2">)"</span><span class="p">,</span>
     <span class="p">)</span>
 
     <span class="c1"># Mark maximum difference</span>
@@ -612,108 +638,108 @@
         <span class="n">x_sorted</span><span class="p">[</span><span class="n">max_idx</span><span class="p">],</span>
         <span class="n">ecdf</span><span class="p">[</span><span class="n">max_idx</span><span class="p">],</span>
         <span class="n">ref_cdf</span><span class="p">[</span><span class="n">max_idx</span><span class="p">],</span>
-        <span class="n">linestyles</span><span class="o">=</span><span class="s2">&quot;dashed&quot;</span><span class="p">,</span>
-        <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">&quot;D = </span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">&#39;statistic&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span>
+        <span class="n">linestyles</span><span class="o">=</span><span class="s2">"dashed"</span><span class="p">,</span>
+        <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">"D = </span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">'statistic'</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
     <span class="p">)</span>
 
-    <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">&quot;Value&quot;</span><span class="p">)</span>
-    <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">&quot;Cumulative Probability&quot;</span><span class="p">)</span>
-    <span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">&quot;KS Test (1-sample)&quot;</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"Value"</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Cumulative Probability"</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">"KS Test (1-sample)"</span><span class="p">)</span>
     <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
 
     <span class="c1"># Add text with results</span>
     <span class="n">stats_text_box</span><span class="p">(</span>
         <span class="n">ax</span><span class="p">,</span>
         <span class="p">[</span>
-            <span class="n">fmt_stat</span><span class="p">(</span><span class="s2">&quot;D&quot;</span><span class="p">,</span> <span class="n">result</span><span class="p">[</span><span class="s2">&quot;statistic&quot;</span><span class="p">]),</span>
-            <span class="n">fmt_stat</span><span class="p">(</span><span class="s2">&quot;p&quot;</span><span class="p">,</span> <span class="n">result</span><span class="p">[</span><span class="s2">&quot;pvalue&quot;</span><span class="p">],</span> <span class="n">fmt</span><span class="o">=</span><span class="s2">&quot;.4f&quot;</span><span class="p">,</span> <span class="n">stars</span><span class="o">=</span><span class="n">result</span><span class="p">[</span><span class="s2">&quot;stars&quot;</span><span class="p">]),</span>
-            <span class="sa">f</span><span class="s2">&quot;Matches: </span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">&#39;matches_distribution&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span>
-            <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">fmt_sym</span><span class="p">(</span><span class="s1">&#39;n&#39;</span><span class="p">)</span><span class="si">}</span><span class="s2"> = </span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">&#39;n&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span>
+            <span class="n">fmt_stat</span><span class="p">(</span><span class="s2">"D"</span><span class="p">,</span> <span class="n">result</span><span class="p">[</span><span class="s2">"statistic"</span><span class="p">]),</span>
+            <span class="n">fmt_stat</span><span class="p">(</span><span class="s2">"p"</span><span class="p">,</span> <span class="n">result</span><span class="p">[</span><span class="s2">"pvalue"</span><span class="p">],</span> <span class="n">fmt</span><span class="o">=</span><span class="s2">".4f"</span><span class="p">,</span> <span class="n">stars</span><span class="o">=</span><span class="n">result</span><span class="p">[</span><span class="s2">"stars"</span><span class="p">]),</span>
+            <span class="sa">f</span><span class="s2">"Matches: </span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">'matches_distribution'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">fmt_sym</span><span class="p">(</span><span class="s1">'n'</span><span class="p">)</span><span class="si">}</span><span class="s2"> = </span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">'n'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
         <span class="p">],</span>
     <span class="p">)</span>
 
 
-<span class="sd">&quot;&quot;&quot;Main function&quot;&quot;&quot;</span>
+<span class="sd">"""Main function"""</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="n">args</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Demonstrate one-sample Kolmogorov-Smirnov test functionality.&quot;&quot;&quot;</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;Demonstrating one-sample Kolmogorov-Smirnov test&quot;</span><span class="p">)</span>
+<span class="w">    </span><span class="sd">"""Demonstrate one-sample Kolmogorov-Smirnov test functionality."""</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Demonstrating one-sample Kolmogorov-Smirnov test"</span><span class="p">)</span>
 
     <span class="c1"># Set random seed</span>
-    <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">seed</span><span class="p">(</span><span class="mi">42</span><span class="p">)</span>
+    <span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">42</span><span class="p">)</span>
 
     <span class="c1"># Example 1: One-sample test - normal data</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">=== Example 1: One-sample KS test (normal data) ===&quot;</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">=== Example 1: One-sample KS test (normal data) ==="</span><span class="p">)</span>
 
-    <span class="n">x_normal</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">100</span><span class="p">)</span>
+    <span class="n">x_normal</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">100</span><span class="p">)</span>
     <span class="n">result1</span> <span class="o">=</span> <span class="n">test_ks_1samp</span><span class="p">(</span>
-        <span class="n">x_normal</span><span class="p">,</span> <span class="n">cdf</span><span class="o">=</span><span class="s2">&quot;norm&quot;</span><span class="p">,</span> <span class="n">args</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="n">var_x</span><span class="o">=</span><span class="s2">&quot;Normal data&quot;</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="kc">True</span>
+        <span class="n">x_normal</span><span class="p">,</span> <span class="n">cdf</span><span class="o">=</span><span class="s2">"norm"</span><span class="p">,</span> <span class="n">args</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="n">var_x</span><span class="o">=</span><span class="s2">"Normal data"</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="kc">True</span>
     <span class="p">)</span>
 
     <span class="c1"># Example 2: One-sample test - exponential data tested against normal</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">=== Example 2: One-sample KS test (exponential data vs normal) ===&quot;</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">=== Example 2: One-sample KS test (exponential data vs normal) ==="</span><span class="p">)</span>
 
-    <span class="n">x_exp</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">exponential</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">100</span><span class="p">)</span>
+    <span class="n">x_exp</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">exponential</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">100</span><span class="p">)</span>
     <span class="n">result2</span> <span class="o">=</span> <span class="n">test_ks_1samp</span><span class="p">(</span>
         <span class="n">x_exp</span><span class="p">,</span>
-        <span class="n">cdf</span><span class="o">=</span><span class="s2">&quot;norm&quot;</span><span class="p">,</span>
+        <span class="n">cdf</span><span class="o">=</span><span class="s2">"norm"</span><span class="p">,</span>
         <span class="n">args</span><span class="o">=</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">x_exp</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">std</span><span class="p">(</span><span class="n">x_exp</span><span class="p">)),</span>
-        <span class="n">var_x</span><span class="o">=</span><span class="s2">&quot;Exponential data&quot;</span><span class="p">,</span>
+        <span class="n">var_x</span><span class="o">=</span><span class="s2">"Exponential data"</span><span class="p">,</span>
         <span class="n">verbose</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
     <span class="p">)</span>
 
     <span class="c1"># Example 3: One-sample test with visualization</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">=== Example 3: One-sample KS test with visualization ===&quot;</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">=== Example 3: One-sample KS test with visualization ==="</span><span class="p">)</span>
 
-    <span class="n">x_mixed</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([</span><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">90</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">10</span><span class="p">)])</span>
+    <span class="n">x_mixed</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([</span><span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">90</span><span class="p">),</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">10</span><span class="p">)])</span>
     <span class="n">result3</span> <span class="o">=</span> <span class="n">test_ks_1samp</span><span class="p">(</span>
         <span class="n">x_mixed</span><span class="p">,</span>
-        <span class="n">cdf</span><span class="o">=</span><span class="s2">&quot;norm&quot;</span><span class="p">,</span>
+        <span class="n">cdf</span><span class="o">=</span><span class="s2">"norm"</span><span class="p">,</span>
         <span class="n">args</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span>
-        <span class="n">var_x</span><span class="o">=</span><span class="s2">&quot;Mixed data&quot;</span><span class="p">,</span>
+        <span class="n">var_x</span><span class="o">=</span><span class="s2">"Mixed data"</span><span class="p">,</span>
         <span class="n">plot</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
         <span class="n">verbose</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
     <span class="p">)</span>
-    <span class="n">plt</span><span class="o">.</span><span class="n">gcf</span><span class="p">()</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="s2">&quot;./ks_1samp_example.jpg&quot;</span><span class="p">)</span>
-    <span class="n">plt</span><span class="o">.</span><span class="n">close</span><span class="p">(</span><span class="s2">&quot;all&quot;</span><span class="p">)</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">gcf</span><span class="p">()</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="s2">"./ks_1samp_example.jpg"</span><span class="p">)</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">close</span><span class="p">(</span><span class="s2">"all"</span><span class="p">)</span>
 
     <span class="c1"># Example 4: Export results</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">=== Example 4: Export results ===&quot;</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">=== Example 4: Export results ==="</span><span class="p">)</span>
 
     <span class="kn">from</span><span class="w"> </span><span class="nn">scitex_stats._utils._normalizers</span><span class="w"> </span><span class="kn">import</span> <span class="n">force_dataframe</span>
 
     <span class="n">test_results</span> <span class="o">=</span> <span class="p">[</span><span class="n">result1</span><span class="p">,</span> <span class="n">result2</span><span class="p">,</span> <span class="n">result3</span><span class="p">]</span>
 
     <span class="n">df</span> <span class="o">=</span> <span class="n">force_dataframe</span><span class="p">(</span><span class="n">test_results</span><span class="p">)</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">DataFrame shape: </span><span class="si">{</span><span class="n">df</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="s2">DataFrame shape: </span><span class="si">{</span><span class="n">df</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
-    <span class="n">df</span><span class="o">.</span><span class="n">to_excel</span><span class="p">(</span><span class="s2">&quot;./ks_1samp_results.xlsx&quot;</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;Results exported to ./ks_1samp_results.xlsx&quot;</span><span class="p">)</span>
+    <span class="n">df</span><span class="o">.</span><span class="n">to_excel</span><span class="p">(</span><span class="s2">"./ks_1samp_results.xlsx"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Results exported to ./ks_1samp_results.xlsx"</span><span class="p">)</span>
 
     <span class="k">return</span> <span class="mi">0</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">parse_args</span><span class="p">():</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Parse command line arguments.&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""Parse command line arguments."""</span>
     <span class="n">parser</span> <span class="o">=</span> <span class="n">argparse</span><span class="o">.</span><span class="n">ArgumentParser</span><span class="p">(</span>
-        <span class="n">description</span><span class="o">=</span><span class="s2">&quot;Demonstrate one-sample Kolmogorov-Smirnov test&quot;</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"Demonstrate one-sample Kolmogorov-Smirnov test"</span>
     <span class="p">)</span>
-    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">&quot;--verbose&quot;</span><span class="p">,</span> <span class="n">action</span><span class="o">=</span><span class="s2">&quot;store_true&quot;</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Enable verbose output&quot;</span><span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--verbose"</span><span class="p">,</span> <span class="n">action</span><span class="o">=</span><span class="s2">"store_true"</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"Enable verbose output"</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">parser</span><span class="o">.</span><span class="n">parse_args</span><span class="p">()</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">run_main</span><span class="p">():</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Run main without the scitex umbrella session helpers.&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""Run main without the scitex umbrella session helpers."""</span>
     <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib</span>
 
-    <span class="n">matplotlib</span><span class="o">.</span><span class="n">use</span><span class="p">(</span><span class="s2">&quot;Agg&quot;</span><span class="p">)</span>
+    <span class="n">matplotlib</span><span class="o">.</span><span class="n">use</span><span class="p">(</span><span class="s2">"Agg"</span><span class="p">)</span>
 
     <span class="n">args</span> <span class="o">=</span> <span class="n">parse_args</span><span class="p">()</span>
     <span class="k">return</span> <span class="n">main</span><span class="p">(</span><span class="n">args</span><span class="p">)</span>
 
 
-<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
     <span class="n">run_main</span><span class="p">()</span>
 
 <span class="c1"># EOF</span>

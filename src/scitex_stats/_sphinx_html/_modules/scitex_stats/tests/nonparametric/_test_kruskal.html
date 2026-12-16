@@ -5,15 +5,16 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>scitex_stats.tests.nonparametric._test_kruskal &mdash; SciTeX Stats v0.2.24</title>
+  <title>scitex_stats.tests.nonparametric._test_kruskal &mdash; SciTeX Stats v1.2.1</title>
       <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/sphinx_autodoc_typehints.css?v=057ac668" />
 
   
       <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../../_static/documentation_options.js?v=dc91f075"></script>
+      <script src="../../../../_static/documentation_options.js?v=ca842793"></script>
       <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -105,8 +106,23 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#dependencies">Dependencies</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.run_test"><code class="docutils literal notranslate"><span class="pre">run_test()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.available_tests"><code class="docutils literal notranslate"><span class="pre">available_tests()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.full_report"><code class="docutils literal notranslate"><span class="pre">full_report()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.report"><code class="docutils literal notranslate"><span class="pre">report()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.build_report"><code class="docutils literal notranslate"><span class="pre">build_report()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.run_posthoc"><code class="docutils literal notranslate"><span class="pre">run_posthoc()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.select_posthoc"><code class="docutils literal notranslate"><span class="pre">select_posthoc()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.describe"><code class="docutils literal notranslate"><span class="pre">describe()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.bootstrap_ci"><code class="docutils literal notranslate"><span class="pre">bootstrap_ci()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.to_json_safe"><code class="docutils literal notranslate"><span class="pre">to_json_safe()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.apa_render"><code class="docutils literal notranslate"><span class="pre">apa_render()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.validate_apa"><code class="docutils literal notranslate"><span class="pre">validate_apa()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.verify"><code class="docutils literal notranslate"><span class="pre">verify()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.correct_pvalues"><code class="docutils literal notranslate"><span class="pre">correct_pvalues()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.effect_size"><code class="docutils literal notranslate"><span class="pre">effect_size()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.format_results"><code class="docutils literal notranslate"><span class="pre">format_results()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.normality_test"><code class="docutils literal notranslate"><span class="pre">normality_test()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.posthoc_test"><code class="docutils literal notranslate"><span class="pre">posthoc_test()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.power_analysis"><code class="docutils literal notranslate"><span class="pre">power_analysis()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.Stats"><code class="docutils literal notranslate"><span class="pre">Stats</span></code></a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.Stats.analyses"><code class="docutils literal notranslate"><span class="pre">Stats.analyses</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.Stats.software"><code class="docutils literal notranslate"><span class="pre">Stats.software</span></code></a></li>
@@ -125,6 +141,8 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.to_figrecipe"><code class="docutils literal notranslate"><span class="pre">to_figrecipe()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.annotate"><code class="docutils literal notranslate"><span class="pre">annotate()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.load_and_annotate"><code class="docutils literal notranslate"><span class="pre">load_and_annotate()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.plot"><code class="docutils literal notranslate"><span class="pre">plot()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.plot_spec"><code class="docutils literal notranslate"><span class="pre">plot_spec()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatContext"><code class="docutils literal notranslate"><span class="pre">StatContext</span></code></a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatContext.n_groups"><code class="docutils literal notranslate"><span class="pre">StatContext.n_groups</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatContext.sample_sizes"><code class="docutils literal notranslate"><span class="pre">StatContext.sample_sizes</span></code></a></li>
@@ -191,6 +209,9 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.recommend_tests"><code class="docutils literal notranslate"><span class="pre">recommend_tests()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.check_applicable"><code class="docutils literal notranslate"><span class="pre">check_applicable()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.check_applicability"><code class="docutils literal notranslate"><span class="pre">check_applicability()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.recommend_test"><code class="docutils literal notranslate"><span class="pre">recommend_test()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.run_all_applicable"><code class="docutils literal notranslate"><span class="pre">run_all_applicable()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.get_stat_style"><code class="docutils literal notranslate"><span class="pre">get_stat_style()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.p_to_stars"><code class="docutils literal notranslate"><span class="pre">p_to_stars()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.test_ttest_ind"><code class="docutils literal notranslate"><span class="pre">test_ttest_ind()</span></code></a></li>
@@ -257,10 +278,10 @@
              
   <h1>Source code for scitex_stats.tests.nonparametric._test_kruskal</h1><div class="highlight"><pre>
 <span></span><span class="ch">#!/usr/bin/env python3</span>
-<span class="c1"># Timestamp: &quot;2025-10-01 18:14:34 (ywatanabe)&quot;</span>
+<span class="c1"># Timestamp: "2025-10-01 18:14:34 (ywatanabe)"</span>
 <span class="c1"># File: scitex_stats/tests/nonparametric/_test_kruskal.py</span>
 
-<span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sa">r</span><span class="sd">"""</span>
 <span class="sd">Kruskal-Wallis H test for independent samples.</span>
 
 <span class="sd">Functionalities:</span>
@@ -276,7 +297,7 @@
 <span class="sd">IO:</span>
 <span class="sd">  - input: Multiple independent samples (arrays or Series)</span>
 <span class="sd">  - output: Test results (dict or DataFrame) and optional figure</span>
-<span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
@@ -293,6 +314,7 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">scitex_stats._logging</span><span class="w"> </span><span class="kn">import</span> <span class="n">getLogger</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">scitex_stats._utils._formatters</span><span class="w"> </span><span class="kn">import</span> <span class="n">fmt_stat</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scitex_stats._utils._apa._numbers</span><span class="w"> </span><span class="kn">import</span> <span class="n">format_p_text</span>  <span class="c1"># noqa: E402</span>
 
 <span class="n">__FILE__</span> <span class="o">=</span> <span class="vm">__file__</span>
 <span class="n">__DIR__</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">dirname</span><span class="p">(</span><span class="n">__FILE__</span><span class="p">)</span>
@@ -311,11 +333,11 @@
     <span class="n">data</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="nb">str</span><span class="p">,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">value_col</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">group_col</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-    <span class="n">return_as</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">&quot;dict&quot;</span><span class="p">,</span> <span class="s2">&quot;dataframe&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="s2">&quot;dict&quot;</span><span class="p">,</span>
+    <span class="n">return_as</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"dict"</span><span class="p">,</span> <span class="s2">"dataframe"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"dict"</span><span class="p">,</span>
     <span class="n">decimals</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">3</span><span class="p">,</span>
     <span class="n">verbose</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Union</span><span class="p">[</span><span class="nb">dict</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">]:</span>
-<span class="w">    </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
 <span class="sd">    Perform Kruskal-Wallis H test for independent samples.</span>
 
 <span class="sd">    Parameters</span>
@@ -323,7 +345,7 @@
 <span class="sd">    groups : list of arrays</span>
 <span class="sd">        List of sample arrays for each group (minimum 2 groups)</span>
 <span class="sd">    var_names : list of str, optional</span>
-<span class="sd">        Names for each group. If None, uses &#39;Group 1&#39;, &#39;Group 2&#39;, etc.</span>
+<span class="sd">        Names for each group. If None, uses 'Group 1', 'Group 2', etc.</span>
 <span class="sd">    alpha : float, default 0.05</span>
 <span class="sd">        Significance level</span>
 <span class="sd">    plot : bool, default False</span>
@@ -338,10 +360,11 @@
 <span class="sd">        Column containing measurement values (used with data=).</span>
 <span class="sd">    group_col : str, optional</span>
 <span class="sd">        Column containing group labels (used with data=).</span>
-<span class="sd">    return_as : {&#39;dict&#39;, &#39;dataframe&#39;}, default &#39;dict&#39;</span>
+<span class="sd">    return_as : {'dict', 'dataframe'}, default 'dict'</span>
 <span class="sd">        Output format</span>
 <span class="sd">    decimals : int, default 3</span>
-<span class="sd">        Number of decimal places for rounding</span>
+<span class="sd">        Accepted for compatibility; returned values keep full precision</span>
+<span class="sd">        (round only when formatting for display).</span>
 <span class="sd">    verbose : bool, default False</span>
 <span class="sd">        Whether to print test results</span>
 
@@ -349,13 +372,13 @@
 <span class="sd">    -------</span>
 <span class="sd">    results : dict or DataFrame</span>
 <span class="sd">        Test results including:</span>
-<span class="sd">        - test_method: &#39;Kruskal-Wallis H test&#39;</span>
+<span class="sd">        - test_method: 'Kruskal-Wallis H test'</span>
 <span class="sd">        - statistic: H-statistic value</span>
 <span class="sd">        - pvalue: p-value</span>
 <span class="sd">        - stars: Significance stars</span>
 <span class="sd">        - significant: Whether null hypothesis is rejected</span>
 <span class="sd">        - effect_size: Epsilon-squared (ε²)</span>
-<span class="sd">        - effect_size_metric: &#39;epsilon-squared&#39;</span>
+<span class="sd">        - effect_size_metric: 'epsilon-squared'</span>
 <span class="sd">        - effect_size_interpretation: Interpretation of epsilon-squared</span>
 <span class="sd">        - n_groups: Number of groups</span>
 <span class="sd">        - n_samples: Sample sizes for each group</span>
@@ -419,35 +442,45 @@
 
 <span class="sd">    References</span>
 <span class="sd">    ----------</span>
-<span class="sd">    .. [1] Kruskal, W. H., &amp; Wallis, W. A. (1952). &quot;Use of ranks in</span>
-<span class="sd">           one-criterion variance analysis&quot;. Journal of the American</span>
+<span class="sd">    Further reading: [#kruskal1952]_, [#kruskalpower]_, and [#kruskaleffect]_.</span>
+
+<span class="sd">    .. [#kruskal1952] Kruskal, W. H., &amp; Wallis, W. A. (1952). "Use of ranks in</span>
+<span class="sd">           one-criterion variance analysis". Journal of the American</span>
 <span class="sd">           Statistical Association, 47(260), 583-621.</span>
-<span class="sd">    .. [2] Hecke, T. V. (2012). &quot;Power study of ANOVA versus Kruskal-Wallis</span>
-<span class="sd">           test&quot;. Journal of Statistics and Management Systems, 15(2-3), 241-247.</span>
-<span class="sd">    .. [3] Tomczak, M., &amp; Tomczak, E. (2014). &quot;The need to report effect size</span>
-<span class="sd">           estimates revisited&quot;. Trends in Sport Sciences, 21(1), 19-25.</span>
+<span class="sd">    .. [#kruskalpower] Hecke, T. V. (2012). "Power study of ANOVA versus Kruskal-Wallis</span>
+<span class="sd">           test". Journal of Statistics and Management Systems, 15(2-3), 241-247.</span>
+<span class="sd">    .. [#kruskaleffect] Tomczak, M., &amp; Tomczak, E. (2014). "The need to report effect size</span>
+<span class="sd">           estimates revisited". Trends in Sport Sciences, 21(1), 19-25.</span>
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; import numpy as np</span>
+<span class="sd">    &gt;&gt;&gt; from scitex_stats import test_kruskal</span>
 <span class="sd">    &gt;&gt;&gt; # Three groups with different medians</span>
 <span class="sd">    &gt;&gt;&gt; group1 = np.array([1, 2, 3, 4, 5])</span>
 <span class="sd">    &gt;&gt;&gt; group2 = np.array([3, 4, 5, 6, 7])</span>
 <span class="sd">    &gt;&gt;&gt; group3 = np.array([5, 6, 7, 8, 9])</span>
 <span class="sd">    &gt;&gt;&gt; result = test_kruskal([group1, group2, group3])</span>
-<span class="sd">    &gt;&gt;&gt; result[&#39;rejected&#39;]</span>
+<span class="sd">    &gt;&gt;&gt; bool(result['significant'])</span>
 <span class="sd">    True</span>
 
-<span class="sd">    &gt;&gt;&gt; # With custom names and plot</span>
-<span class="sd">    &gt;&gt;&gt; result, fig = test_kruskal(</span>
+<span class="sd">    &gt;&gt;&gt; # Plot on explicitly owned axes; the function returns the result dict</span>
+<span class="sd">    &gt;&gt;&gt; import matplotlib.pyplot as plt</span>
+<span class="sd">    &gt;&gt;&gt; fig, ax = plt.subplots()</span>
+<span class="sd">    &gt;&gt;&gt; result = test_kruskal(</span>
 <span class="sd">    ...     [group1, group2, group3],</span>
-<span class="sd">    ...     var_names=[&#39;Control&#39;, &#39;Treatment 1&#39;, &#39;Treatment 2&#39;],</span>
-<span class="sd">    ...     plot=True</span>
+<span class="sd">    ...     var_names=['Control', 'Treatment 1', 'Treatment 2'],</span>
+<span class="sd">    ...     ax=ax</span>
 <span class="sd">    ... )</span>
+<span class="sd">    &gt;&gt;&gt; plt.close(fig)</span>
 
-<span class="sd">    &gt;&gt;&gt; # Export results</span>
-<span class="sd">    &gt;&gt;&gt; from scitex_stats.utils._normalizers import convert_results</span>
-<span class="sd">    &gt;&gt;&gt; convert_results(result, return_as=&#39;excel&#39;, path=&#39;kruskal_results.xlsx&#39;)</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    &gt;&gt;&gt; # Tabular results for downstream export</span>
+<span class="sd">    &gt;&gt;&gt; table = test_kruskal([group1, group2, group3], return_as='dataframe')</span>
+<span class="sd">    &gt;&gt;&gt; 'pvalue' in table.columns</span>
+<span class="sd">    True</span>
+<span class="sd">    &gt;&gt;&gt; bool(table['significant'].iloc[0])</span>
+<span class="sd">    True</span>
+<span class="sd">    """</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">scitex_stats._utils._effect_size</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
         <span class="n">epsilon_squared</span><span class="p">,</span>
         <span class="n">interpret_epsilon_squared</span><span class="p">,</span>
@@ -465,7 +498,7 @@
 
     <span class="c1"># Validate input</span>
     <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">groups</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;Kruskal-Wallis test requires at least 2 groups&quot;</span><span class="p">)</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Kruskal-Wallis test requires at least 2 groups"</span><span class="p">)</span>
 
     <span class="c1"># Convert to numpy arrays and remove NaN</span>
     <span class="n">groups</span> <span class="o">=</span> <span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">g</span><span class="p">)</span> <span class="k">for</span> <span class="n">g</span> <span class="ow">in</span> <span class="n">groups</span><span class="p">]</span>
@@ -475,16 +508,16 @@
     <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">g</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">groups</span><span class="p">):</span>
         <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">g</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">5</span><span class="p">:</span>
             <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
-                <span class="sa">f</span><span class="s2">&quot;Group </span><span class="si">{</span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2"> has only </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">g</span><span class="p">)</span><span class="si">}</span><span class="s2"> observations. &quot;</span>
-                <span class="s2">&quot;Kruskal-Wallis test is most reliable with n ≥ 5 per group.&quot;</span>
+                <span class="sa">f</span><span class="s2">"Group </span><span class="si">{</span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2"> has only </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">g</span><span class="p">)</span><span class="si">}</span><span class="s2"> observations. "</span>
+                <span class="s2">"Kruskal-Wallis test is most reliable with n ≥ 5 per group."</span>
             <span class="p">)</span>
 
     <span class="c1"># Generate default names if not provided</span>
     <span class="k">if</span> <span class="n">var_names</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">var_names</span> <span class="o">=</span> <span class="p">[</span><span class="sa">f</span><span class="s2">&quot;Group </span><span class="si">{</span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">&quot;</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">groups</span><span class="p">))]</span>
+        <span class="n">var_names</span> <span class="o">=</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"Group </span><span class="si">{</span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">groups</span><span class="p">))]</span>
 
     <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">var_names</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="n">groups</span><span class="p">):</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;Number of var_names must match number of groups&quot;</span><span class="p">)</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Number of var_names must match number of groups"</span><span class="p">)</span>
 
     <span class="c1"># Get sample sizes</span>
     <span class="n">n_samples</span> <span class="o">=</span> <span class="p">[</span><span class="nb">len</span><span class="p">(</span><span class="n">g</span><span class="p">)</span> <span class="k">for</span> <span class="n">g</span> <span class="ow">in</span> <span class="n">groups</span><span class="p">]</span>
@@ -504,37 +537,39 @@
 
     <span class="c1"># Compile results</span>
     <span class="n">result</span> <span class="o">=</span> <span class="p">{</span>
-        <span class="s2">&quot;test_method&quot;</span><span class="p">:</span> <span class="s2">&quot;Kruskal-Wallis H test&quot;</span><span class="p">,</span>
-        <span class="s2">&quot;statistic&quot;</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">h_stat</span><span class="p">,</span> <span class="n">decimals</span><span class="p">),</span>
-        <span class="s2">&quot;stat_symbol&quot;</span><span class="p">:</span> <span class="s2">&quot;H&quot;</span><span class="p">,</span>
-        <span class="s2">&quot;n_groups&quot;</span><span class="p">:</span> <span class="n">n_groups</span><span class="p">,</span>
-        <span class="s2">&quot;n_samples&quot;</span><span class="p">:</span> <span class="n">n_samples</span><span class="p">,</span>
-        <span class="s2">&quot;var_names&quot;</span><span class="p">:</span> <span class="n">var_names</span><span class="p">,</span>
-        <span class="s2">&quot;pvalue&quot;</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">pvalue</span><span class="p">,</span> <span class="n">decimals</span><span class="p">),</span>
-        <span class="s2">&quot;stars&quot;</span><span class="p">:</span> <span class="n">p2stars</span><span class="p">(</span><span class="n">pvalue</span><span class="p">),</span>
-        <span class="s2">&quot;alpha&quot;</span><span class="p">:</span> <span class="n">alpha</span><span class="p">,</span>
-        <span class="s2">&quot;significant&quot;</span><span class="p">:</span> <span class="n">rejected</span><span class="p">,</span>
-        <span class="s2">&quot;effect_size&quot;</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">effect_size</span><span class="p">,</span> <span class="n">decimals</span><span class="p">),</span>
-        <span class="s2">&quot;effect_size_metric&quot;</span><span class="p">:</span> <span class="s2">&quot;epsilon-squared&quot;</span><span class="p">,</span>
-        <span class="s2">&quot;effect_size_interpretation&quot;</span><span class="p">:</span> <span class="n">effect_size_interp</span><span class="p">,</span>
-        <span class="s2">&quot;H0&quot;</span><span class="p">:</span> <span class="s2">&quot;All groups have the same population median&quot;</span><span class="p">,</span>
+        <span class="s2">"test_method"</span><span class="p">:</span> <span class="s2">"Kruskal-Wallis H test"</span><span class="p">,</span>
+        <span class="s2">"statistic"</span><span class="p">:</span> <span class="n">h_stat</span><span class="p">,</span>
+        <span class="s2">"stat_symbol"</span><span class="p">:</span> <span class="s2">"H"</span><span class="p">,</span>
+        <span class="s2">"df"</span><span class="p">:</span> <span class="n">n_groups</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span>
+        <span class="s2">"n_groups"</span><span class="p">:</span> <span class="n">n_groups</span><span class="p">,</span>
+        <span class="s2">"n_total"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="nb">sum</span><span class="p">(</span><span class="n">n_samples</span><span class="p">)),</span>
+        <span class="s2">"n_samples"</span><span class="p">:</span> <span class="n">n_samples</span><span class="p">,</span>
+        <span class="s2">"var_names"</span><span class="p">:</span> <span class="n">var_names</span><span class="p">,</span>
+        <span class="s2">"pvalue"</span><span class="p">:</span> <span class="n">pvalue</span><span class="p">,</span>
+        <span class="s2">"stars"</span><span class="p">:</span> <span class="n">p2stars</span><span class="p">(</span><span class="n">pvalue</span><span class="p">),</span>
+        <span class="s2">"alpha"</span><span class="p">:</span> <span class="n">alpha</span><span class="p">,</span>
+        <span class="s2">"significant"</span><span class="p">:</span> <span class="n">rejected</span><span class="p">,</span>
+        <span class="s2">"effect_size"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">effect_size</span><span class="p">),</span>
+        <span class="s2">"effect_size_metric"</span><span class="p">:</span> <span class="s2">"epsilon-squared"</span><span class="p">,</span>
+        <span class="s2">"effect_size_interpretation"</span><span class="p">:</span> <span class="n">effect_size_interp</span><span class="p">,</span>
+        <span class="s2">"H0"</span><span class="p">:</span> <span class="s2">"All groups have the same population median"</span><span class="p">,</span>
     <span class="p">}</span>
 
     <span class="c1"># Add post-hoc recommendation if significant</span>
     <span class="k">if</span> <span class="n">rejected</span><span class="p">:</span>
-        <span class="n">result</span><span class="p">[</span><span class="s2">&quot;recommendation&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
-            <span class="s2">&quot;Significant difference detected. Perform post-hoc pairwise comparisons &quot;</span>
-            <span class="s2">&quot;with test_brunner_munzel() and apply correction (correct_bonferroni or correct_fdr).&quot;</span>
+        <span class="n">result</span><span class="p">[</span><span class="s2">"recommendation"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="s2">"Significant difference detected. Perform post-hoc pairwise comparisons "</span>
+            <span class="s2">"with test_brunner_munzel() and apply correction (correct_bonferroni or correct_fdr)."</span>
         <span class="p">)</span>
     <span class="k">else</span><span class="p">:</span>
-        <span class="n">result</span><span class="p">[</span><span class="s2">&quot;recommendation&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="s2">&quot;No significant difference between groups.&quot;</span>
+        <span class="n">result</span><span class="p">[</span><span class="s2">"recommendation"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"No significant difference between groups."</span>
 
     <span class="c1"># Log results if verbose</span>
     <span class="k">if</span> <span class="n">verbose</span><span class="p">:</span>
         <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
-            <span class="sa">f</span><span class="s2">&quot;Kruskal-Wallis: H = </span><span class="si">{</span><span class="n">h_stat</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">, p = </span><span class="si">{</span><span class="n">pvalue</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">p2stars</span><span class="p">(</span><span class="n">pvalue</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span>
+            <span class="sa">f</span><span class="s2">"Kruskal-Wallis: H = </span><span class="si">{</span><span class="n">h_stat</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">format_p_text</span><span class="p">(</span><span class="n">pvalue</span><span class="p">)</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">p2stars</span><span class="p">(</span><span class="n">pvalue</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
         <span class="p">)</span>
-        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Epsilon-squared = </span><span class="si">{</span><span class="n">effect_size</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">effect_size_interp</span><span class="si">}</span><span class="s2">)&quot;</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Epsilon-squared = </span><span class="si">{</span><span class="n">effect_size</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">effect_size_interp</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
 
     <span class="c1"># Auto-enable plotting if ax is provided</span>
     <span class="k">if</span> <span class="n">ax</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
@@ -547,9 +582,9 @@
         <span class="n">_plot_kruskal</span><span class="p">(</span><span class="n">groups</span><span class="p">,</span> <span class="n">var_names</span><span class="p">,</span> <span class="n">result</span><span class="p">,</span> <span class="n">ax</span><span class="p">)</span>
 
     <span class="c1"># Convert to requested format</span>
-    <span class="k">if</span> <span class="n">return_as</span> <span class="o">==</span> <span class="s2">&quot;dataframe&quot;</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">return_as</span> <span class="o">==</span> <span class="s2">"dataframe"</span><span class="p">:</span>
         <span class="n">result</span> <span class="o">=</span> <span class="n">force_dataframe</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>
-    <span class="k">elif</span> <span class="n">return_as</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">&quot;dict&quot;</span><span class="p">,</span> <span class="s2">&quot;dataframe&quot;</span><span class="p">]:</span>
+    <span class="k">elif</span> <span class="n">return_as</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"dict"</span><span class="p">,</span> <span class="s2">"dataframe"</span><span class="p">]:</span>
         <span class="c1"># Use universal converter for other formats</span>
         <span class="k">return</span> <span class="n">convert_results</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="n">return_as</span><span class="o">=</span><span class="n">return_as</span><span class="p">)</span>
 
@@ -558,7 +593,7 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_plot_kruskal</span><span class="p">(</span><span class="n">groups</span><span class="p">,</span> <span class="n">var_names</span><span class="p">,</span> <span class="n">result</span><span class="p">,</span> <span class="n">ax</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Create violin+swarm visualization on given axes.&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""Create violin+swarm visualization on given axes."""</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">scitex_stats._plot_helpers</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
         <span class="n">significance_bracket</span><span class="p">,</span>
         <span class="n">stats_text_box</span><span class="p">,</span>
@@ -570,132 +605,132 @@
 
     <span class="n">violin_swarm</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">groups</span><span class="p">,</span> <span class="n">positions</span><span class="p">,</span> <span class="n">var_names</span><span class="p">)</span>
 
-    <span class="k">if</span> <span class="n">result</span><span class="p">[</span><span class="s2">&quot;significant&quot;</span><span class="p">]:</span>
-        <span class="n">significance_bracket</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">n_groups</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="n">result</span><span class="p">[</span><span class="s2">&quot;stars&quot;</span><span class="p">],</span> <span class="n">groups</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">result</span><span class="p">[</span><span class="s2">"significant"</span><span class="p">]:</span>
+        <span class="n">significance_bracket</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">n_groups</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="n">result</span><span class="p">[</span><span class="s2">"stars"</span><span class="p">],</span> <span class="n">groups</span><span class="p">)</span>
 
     <span class="n">stats_text_box</span><span class="p">(</span>
         <span class="n">ax</span><span class="p">,</span>
         <span class="p">[</span>
-            <span class="n">fmt_stat</span><span class="p">(</span><span class="s2">&quot;H&quot;</span><span class="p">,</span> <span class="n">result</span><span class="p">[</span><span class="s2">&quot;statistic&quot;</span><span class="p">]),</span>
-            <span class="n">fmt_stat</span><span class="p">(</span><span class="s2">&quot;p&quot;</span><span class="p">,</span> <span class="n">result</span><span class="p">[</span><span class="s2">&quot;pvalue&quot;</span><span class="p">],</span> <span class="n">fmt</span><span class="o">=</span><span class="s2">&quot;.4f&quot;</span><span class="p">,</span> <span class="n">stars</span><span class="o">=</span><span class="n">result</span><span class="p">[</span><span class="s2">&quot;stars&quot;</span><span class="p">]),</span>
-            <span class="n">fmt_stat</span><span class="p">(</span><span class="s2">&quot;epsilon2&quot;</span><span class="p">,</span> <span class="n">result</span><span class="p">[</span><span class="s2">&quot;effect_size&quot;</span><span class="p">]),</span>
+            <span class="n">fmt_stat</span><span class="p">(</span><span class="s2">"H"</span><span class="p">,</span> <span class="n">result</span><span class="p">[</span><span class="s2">"statistic"</span><span class="p">]),</span>
+            <span class="n">fmt_stat</span><span class="p">(</span><span class="s2">"p"</span><span class="p">,</span> <span class="n">result</span><span class="p">[</span><span class="s2">"pvalue"</span><span class="p">],</span> <span class="n">fmt</span><span class="o">=</span><span class="s2">".4f"</span><span class="p">,</span> <span class="n">stars</span><span class="o">=</span><span class="n">result</span><span class="p">[</span><span class="s2">"stars"</span><span class="p">]),</span>
+            <span class="n">fmt_stat</span><span class="p">(</span><span class="s2">"epsilon2"</span><span class="p">,</span> <span class="n">result</span><span class="p">[</span><span class="s2">"effect_size"</span><span class="p">]),</span>
         <span class="p">],</span>
     <span class="p">)</span>
 
-    <span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">&quot;Kruskal-Wallis Test&quot;</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">"Kruskal-Wallis Test"</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="n">args</span><span class="p">):</span>  <span class="c1"># noqa: C901</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Demonstrate Kruskal-Wallis test functionality.&quot;&quot;&quot;</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;Demonstrating Kruskal-Wallis H test&quot;</span><span class="p">)</span>
+<span class="w">    </span><span class="sd">"""Demonstrate Kruskal-Wallis test functionality."""</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Demonstrating Kruskal-Wallis H test"</span><span class="p">)</span>
 
     <span class="c1"># Set random seed</span>
-    <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">seed</span><span class="p">(</span><span class="mi">42</span><span class="p">)</span>
+    <span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">42</span><span class="p">)</span>
 
     <span class="c1"># Example 1: Three groups with clear differences</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">=== Example 1: Three groups with clear differences ===&quot;</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">=== Example 1: Three groups with clear differences ==="</span><span class="p">)</span>
 
-    <span class="n">group1</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">30</span><span class="p">)</span>
-    <span class="n">group2</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">30</span><span class="p">)</span>
-    <span class="n">group3</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">9</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">30</span><span class="p">)</span>
+    <span class="n">group1</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">30</span><span class="p">)</span>
+    <span class="n">group2</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">30</span><span class="p">)</span>
+    <span class="n">group3</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">9</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">30</span><span class="p">)</span>
 
     <span class="n">result1</span> <span class="o">=</span> <span class="n">test_kruskal</span><span class="p">(</span>
         <span class="p">[</span><span class="n">group1</span><span class="p">,</span> <span class="n">group2</span><span class="p">,</span> <span class="n">group3</span><span class="p">],</span>
-        <span class="n">var_names</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;Group A&quot;</span><span class="p">,</span> <span class="s2">&quot;Group B&quot;</span><span class="p">,</span> <span class="s2">&quot;Group C&quot;</span><span class="p">],</span>
+        <span class="n">var_names</span><span class="o">=</span><span class="p">[</span><span class="s2">"Group A"</span><span class="p">,</span> <span class="s2">"Group B"</span><span class="p">,</span> <span class="s2">"Group C"</span><span class="p">],</span>
         <span class="n">verbose</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
     <span class="p">)</span>
 
     <span class="c1"># Example 2: No significant difference</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">=== Example 2: No significant difference ===&quot;</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">=== Example 2: No significant difference ==="</span><span class="p">)</span>
 
-    <span class="n">group1</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">30</span><span class="p">)</span>
-    <span class="n">group2</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mf">5.2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">30</span><span class="p">)</span>
-    <span class="n">group3</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mf">4.9</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">30</span><span class="p">)</span>
+    <span class="n">group1</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">30</span><span class="p">)</span>
+    <span class="n">group2</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mf">5.2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">30</span><span class="p">)</span>
+    <span class="n">group3</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mf">4.9</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">30</span><span class="p">)</span>
 
     <span class="n">result2</span> <span class="o">=</span> <span class="n">test_kruskal</span><span class="p">(</span>
         <span class="p">[</span><span class="n">group1</span><span class="p">,</span> <span class="n">group2</span><span class="p">,</span> <span class="n">group3</span><span class="p">],</span>
-        <span class="n">var_names</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;Control&quot;</span><span class="p">,</span> <span class="s2">&quot;Treatment 1&quot;</span><span class="p">,</span> <span class="s2">&quot;Treatment 2&quot;</span><span class="p">],</span>
+        <span class="n">var_names</span><span class="o">=</span><span class="p">[</span><span class="s2">"Control"</span><span class="p">,</span> <span class="s2">"Treatment 1"</span><span class="p">,</span> <span class="s2">"Treatment 2"</span><span class="p">],</span>
         <span class="n">verbose</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
     <span class="p">)</span>
 
     <span class="c1"># Example 3: Non-normal data with outliers (with visualization)</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">=== Example 3: Non-normal data with outliers ===&quot;</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">=== Example 3: Non-normal data with outliers ==="</span><span class="p">)</span>
 
-    <span class="n">group1</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([</span><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">exponential</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">25</span><span class="p">),</span> <span class="p">[</span><span class="mi">20</span><span class="p">,</span> <span class="mi">22</span><span class="p">]])</span>  <span class="c1"># Outliers</span>
-    <span class="n">group2</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">exponential</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">27</span><span class="p">)</span>
-    <span class="n">group3</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">exponential</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">28</span><span class="p">)</span>
+    <span class="n">group1</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([</span><span class="n">rng</span><span class="o">.</span><span class="n">exponential</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">25</span><span class="p">),</span> <span class="p">[</span><span class="mi">20</span><span class="p">,</span> <span class="mi">22</span><span class="p">]])</span>  <span class="c1"># Outliers</span>
+    <span class="n">group2</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">exponential</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">27</span><span class="p">)</span>
+    <span class="n">group3</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">exponential</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">28</span><span class="p">)</span>
 
     <span class="k">try</span><span class="p">:</span>
         <span class="n">result3</span> <span class="o">=</span> <span class="n">test_kruskal</span><span class="p">(</span>
             <span class="p">[</span><span class="n">group1</span><span class="p">,</span> <span class="n">group2</span><span class="p">,</span> <span class="n">group3</span><span class="p">],</span>
-            <span class="n">var_names</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;Exponential 1&quot;</span><span class="p">,</span> <span class="s2">&quot;Exponential 2&quot;</span><span class="p">,</span> <span class="s2">&quot;Exponential 3&quot;</span><span class="p">],</span>
+            <span class="n">var_names</span><span class="o">=</span><span class="p">[</span><span class="s2">"Exponential 1"</span><span class="p">,</span> <span class="s2">"Exponential 2"</span><span class="p">,</span> <span class="s2">"Exponential 3"</span><span class="p">],</span>
             <span class="n">plot</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
             <span class="n">verbose</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
         <span class="p">)</span>
-        <span class="n">_mpl_plt</span><span class="o">.</span><span class="n">gcf</span><span class="p">()</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="s2">&quot;./kruskal_example3.jpg&quot;</span><span class="p">)</span>
-        <span class="n">_mpl_plt</span><span class="o">.</span><span class="n">close</span><span class="p">(</span><span class="s2">&quot;all&quot;</span><span class="p">)</span>
+        <span class="n">_mpl_plt</span><span class="o">.</span><span class="n">gcf</span><span class="p">()</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="s2">"./kruskal_example3.jpg"</span><span class="p">)</span>
+        <span class="n">_mpl_plt</span><span class="o">.</span><span class="n">close</span><span class="p">(</span><span class="s2">"all"</span><span class="p">)</span>
     <span class="k">except</span> <span class="ne">ModuleNotFoundError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
         <span class="c1"># Plotting helpers depend on optional figrecipe (see [project.optional-dependencies]).</span>
-        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Skipping plot: </span><span class="si">{</span><span class="n">exc</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Skipping plot: </span><span class="si">{</span><span class="n">exc</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
         <span class="n">result3</span> <span class="o">=</span> <span class="n">test_kruskal</span><span class="p">(</span>
             <span class="p">[</span><span class="n">group1</span><span class="p">,</span> <span class="n">group2</span><span class="p">,</span> <span class="n">group3</span><span class="p">],</span>
-            <span class="n">var_names</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;Exponential 1&quot;</span><span class="p">,</span> <span class="s2">&quot;Exponential 2&quot;</span><span class="p">,</span> <span class="s2">&quot;Exponential 3&quot;</span><span class="p">],</span>
+            <span class="n">var_names</span><span class="o">=</span><span class="p">[</span><span class="s2">"Exponential 1"</span><span class="p">,</span> <span class="s2">"Exponential 2"</span><span class="p">,</span> <span class="s2">"Exponential 3"</span><span class="p">],</span>
             <span class="n">verbose</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
         <span class="p">)</span>
 
     <span class="c1"># Example 4: Four groups comparison</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">=== Example 4: Four groups comparison ===&quot;</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">=== Example 4: Four groups comparison ==="</span><span class="p">)</span>
 
-    <span class="n">group1</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">25</span><span class="p">)</span>
-    <span class="n">group2</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">25</span><span class="p">)</span>
-    <span class="n">group3</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">14</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">25</span><span class="p">)</span>
-    <span class="n">group4</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">16</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">25</span><span class="p">)</span>
+    <span class="n">group1</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">25</span><span class="p">)</span>
+    <span class="n">group2</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">25</span><span class="p">)</span>
+    <span class="n">group3</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">14</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">25</span><span class="p">)</span>
+    <span class="n">group4</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">16</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">25</span><span class="p">)</span>
 
     <span class="n">result4</span> <span class="o">=</span> <span class="n">test_kruskal</span><span class="p">(</span>
         <span class="p">[</span><span class="n">group1</span><span class="p">,</span> <span class="n">group2</span><span class="p">,</span> <span class="n">group3</span><span class="p">,</span> <span class="n">group4</span><span class="p">],</span>
-        <span class="n">var_names</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;Dose 0&quot;</span><span class="p">,</span> <span class="s2">&quot;Dose 1&quot;</span><span class="p">,</span> <span class="s2">&quot;Dose 2&quot;</span><span class="p">,</span> <span class="s2">&quot;Dose 3&quot;</span><span class="p">],</span>
+        <span class="n">var_names</span><span class="o">=</span><span class="p">[</span><span class="s2">"Dose 0"</span><span class="p">,</span> <span class="s2">"Dose 1"</span><span class="p">,</span> <span class="s2">"Dose 2"</span><span class="p">,</span> <span class="s2">"Dose 3"</span><span class="p">],</span>
         <span class="n">verbose</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
     <span class="p">)</span>
 
     <span class="c1"># Example 5: Ordinal data (Likert scale)</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">=== Example 5: Ordinal data (Likert scale responses) ===&quot;</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">=== Example 5: Ordinal data (Likert scale responses) ==="</span><span class="p">)</span>
 
     <span class="c1"># Simulated Likert scale data (1-5)</span>
-    <span class="n">likert1</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">choice</span><span class="p">(</span>
+    <span class="n">likert1</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">choice</span><span class="p">(</span>
         <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">],</span> <span class="n">size</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span> <span class="n">p</span><span class="o">=</span><span class="p">[</span><span class="mf">0.05</span><span class="p">,</span> <span class="mf">0.15</span><span class="p">,</span> <span class="mf">0.40</span><span class="p">,</span> <span class="mf">0.30</span><span class="p">,</span> <span class="mf">0.10</span><span class="p">]</span>
     <span class="p">)</span>
-    <span class="n">likert2</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">choice</span><span class="p">(</span>
+    <span class="n">likert2</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">choice</span><span class="p">(</span>
         <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">],</span> <span class="n">size</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span> <span class="n">p</span><span class="o">=</span><span class="p">[</span><span class="mf">0.10</span><span class="p">,</span> <span class="mf">0.20</span><span class="p">,</span> <span class="mf">0.30</span><span class="p">,</span> <span class="mf">0.25</span><span class="p">,</span> <span class="mf">0.15</span><span class="p">]</span>
     <span class="p">)</span>
-    <span class="n">likert3</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">choice</span><span class="p">(</span>
+    <span class="n">likert3</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">choice</span><span class="p">(</span>
         <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">],</span> <span class="n">size</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span> <span class="n">p</span><span class="o">=</span><span class="p">[</span><span class="mf">0.05</span><span class="p">,</span> <span class="mf">0.10</span><span class="p">,</span> <span class="mf">0.25</span><span class="p">,</span> <span class="mf">0.35</span><span class="p">,</span> <span class="mf">0.25</span><span class="p">]</span>
     <span class="p">)</span>
 
     <span class="n">result5</span> <span class="o">=</span> <span class="n">test_kruskal</span><span class="p">(</span>
         <span class="p">[</span><span class="n">likert1</span><span class="p">,</span> <span class="n">likert2</span><span class="p">,</span> <span class="n">likert3</span><span class="p">],</span>
-        <span class="n">var_names</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;Condition A&quot;</span><span class="p">,</span> <span class="s2">&quot;Condition B&quot;</span><span class="p">,</span> <span class="s2">&quot;Condition C&quot;</span><span class="p">],</span>
+        <span class="n">var_names</span><span class="o">=</span><span class="p">[</span><span class="s2">"Condition A"</span><span class="p">,</span> <span class="s2">"Condition B"</span><span class="p">,</span> <span class="s2">"Condition C"</span><span class="p">],</span>
         <span class="n">verbose</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
-        <span class="sa">f</span><span class="s2">&quot;Medians: </span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">likert1</span><span class="p">)</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">likert2</span><span class="p">)</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">likert3</span><span class="p">)</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">&quot;</span>
+        <span class="sa">f</span><span class="s2">"Medians: </span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">likert1</span><span class="p">)</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">likert2</span><span class="p">)</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">likert3</span><span class="p">)</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">"</span>
     <span class="p">)</span>
 
     <span class="c1"># Example 6: Post-hoc pairwise comparisons</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">=== Example 6: Post-hoc pairwise comparisons ===&quot;</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">=== Example 6: Post-hoc pairwise comparisons ==="</span><span class="p">)</span>
 
     <span class="kn">from</span><span class="w"> </span><span class="nn">...correct._correct_bonferroni</span><span class="w"> </span><span class="kn">import</span> <span class="n">correct_bonferroni</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">._test_brunner_munzel</span><span class="w"> </span><span class="kn">import</span> <span class="n">test_brunner_munzel</span>
 
     <span class="c1"># Use data from Example 1</span>
     <span class="n">groups</span> <span class="o">=</span> <span class="p">[</span><span class="n">group1</span><span class="p">,</span> <span class="n">group2</span><span class="p">,</span> <span class="n">group3</span><span class="p">]</span>
-    <span class="n">names</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;Group A&quot;</span><span class="p">,</span> <span class="s2">&quot;Group B&quot;</span><span class="p">,</span> <span class="s2">&quot;Group C&quot;</span><span class="p">]</span>
+    <span class="n">names</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"Group A"</span><span class="p">,</span> <span class="s2">"Group B"</span><span class="p">,</span> <span class="s2">"Group C"</span><span class="p">]</span>
 
     <span class="c1"># Perform overall test</span>
     <span class="n">overall</span> <span class="o">=</span> <span class="n">test_kruskal</span><span class="p">(</span><span class="n">groups</span><span class="p">,</span> <span class="n">var_names</span><span class="o">=</span><span class="n">names</span><span class="p">)</span>
 
-    <span class="k">if</span> <span class="n">overall</span><span class="p">[</span><span class="s2">&quot;significant&quot;</span><span class="p">]:</span>
+    <span class="k">if</span> <span class="n">overall</span><span class="p">[</span><span class="s2">"significant"</span><span class="p">]:</span>
         <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
-            <span class="s2">&quot;Overall test significant. Performing post-hoc pairwise comparisons...&quot;</span>
+            <span class="s2">"Overall test significant. Performing post-hoc pairwise comparisons..."</span>
         <span class="p">)</span>
 
         <span class="c1"># Pairwise comparisons</span>
@@ -707,23 +742,23 @@
                 <span class="p">)</span>
                 <span class="n">pairwise_results</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>
                 <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
-                    <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">names</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="si">}</span><span class="s2"> vs </span><span class="si">{</span><span class="n">names</span><span class="p">[</span><span class="n">j</span><span class="p">]</span><span class="si">}</span><span class="s2">: &quot;</span>
-                    <span class="sa">f</span><span class="s2">&quot;p = </span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">&#39;pvalue&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">&#39;stars&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span>
+                    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">names</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="si">}</span><span class="s2"> vs </span><span class="si">{</span><span class="n">names</span><span class="p">[</span><span class="n">j</span><span class="p">]</span><span class="si">}</span><span class="s2">: "</span>
+                    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">format_p_text</span><span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="s1">'pvalue'</span><span class="p">])</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">'stars'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span>
                 <span class="p">)</span>
 
         <span class="c1"># Apply Bonferroni correction</span>
         <span class="n">corrected</span> <span class="o">=</span> <span class="n">correct_bonferroni</span><span class="p">(</span><span class="n">pairwise_results</span><span class="p">)</span>
 
-        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">After Bonferroni correction:&quot;</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">After Bonferroni correction:"</span><span class="p">)</span>
         <span class="k">for</span> <span class="n">res</span> <span class="ow">in</span> <span class="n">corrected</span><span class="p">:</span>
             <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
-                <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">res</span><span class="p">[</span><span class="s1">&#39;var_x&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2"> vs </span><span class="si">{</span><span class="n">res</span><span class="p">[</span><span class="s1">&#39;var_y&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">: &quot;</span>  <span class="c1"># type: ignore[index]</span>
-                <span class="sa">f</span><span class="s2">&quot;p_adjusted = </span><span class="si">{</span><span class="n">res</span><span class="p">[</span><span class="s1">&#39;pvalue_adjusted&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">, &quot;</span>  <span class="c1"># type: ignore[index]</span>
-                <span class="sa">f</span><span class="s2">&quot;significant = </span><span class="si">{</span><span class="n">res</span><span class="p">[</span><span class="s1">&#39;significant&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span>  <span class="c1"># type: ignore[index]</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">res</span><span class="p">[</span><span class="s1">'var_x'</span><span class="p">]</span><span class="si">}</span><span class="s2"> vs </span><span class="si">{</span><span class="n">res</span><span class="p">[</span><span class="s1">'var_y'</span><span class="p">]</span><span class="si">}</span><span class="s2">: "</span>  <span class="c1"># type: ignore[index]</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">format_p_text</span><span class="p">(</span><span class="n">res</span><span class="p">[</span><span class="s1">'pvalue_adjusted'</span><span class="p">],</span><span class="w"> </span><span class="s1">'p_adjusted'</span><span class="p">)</span><span class="si">}</span><span class="s2">, "</span>  <span class="c1"># type: ignore[index]</span>
+                <span class="sa">f</span><span class="s2">"significant = </span><span class="si">{</span><span class="n">res</span><span class="p">[</span><span class="s1">'significant'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span>  <span class="c1"># type: ignore[index]</span>
             <span class="p">)</span>
 
     <span class="c1"># Example 7: Export results</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">=== Example 7: Export results to multiple formats ===&quot;</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">=== Example 7: Export results to multiple formats ==="</span><span class="p">)</span>
 
     <span class="kn">from</span><span class="w"> </span><span class="nn">scitex_stats._utils._normalizers</span><span class="w"> </span><span class="kn">import</span> <span class="n">force_dataframe</span>
 
@@ -732,36 +767,36 @@
 
     <span class="c1"># Export to DataFrame</span>
     <span class="n">df</span> <span class="o">=</span> <span class="n">force_dataframe</span><span class="p">(</span><span class="n">test_results</span><span class="p">)</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">DataFrame shape: </span><span class="si">{</span><span class="n">df</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Columns: </span><span class="si">{</span><span class="n">df</span><span class="o">.</span><span class="n">columns</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="s2">DataFrame shape: </span><span class="si">{</span><span class="n">df</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Columns: </span><span class="si">{</span><span class="n">df</span><span class="o">.</span><span class="n">columns</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
-    <span class="c1"># Export via pandas — convert_results doesn&#39;t emit Excel/CSV.</span>
-    <span class="n">df</span><span class="o">.</span><span class="n">to_excel</span><span class="p">(</span><span class="s2">&quot;./kruskal_tests.xlsx&quot;</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;Results exported to Excel&quot;</span><span class="p">)</span>
-    <span class="n">df</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="s2">&quot;./kruskal_tests.csv&quot;</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;Results exported to CSV&quot;</span><span class="p">)</span>
+    <span class="c1"># Export via pandas — convert_results doesn't emit Excel/CSV.</span>
+    <span class="n">df</span><span class="o">.</span><span class="n">to_excel</span><span class="p">(</span><span class="s2">"./kruskal_tests.xlsx"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Results exported to Excel"</span><span class="p">)</span>
+    <span class="n">df</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="s2">"./kruskal_tests.csv"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Results exported to CSV"</span><span class="p">)</span>
 
     <span class="k">return</span> <span class="mi">0</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">parse_args</span><span class="p">():</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Parse command line arguments.&quot;&quot;&quot;</span>
-    <span class="n">parser</span> <span class="o">=</span> <span class="n">argparse</span><span class="o">.</span><span class="n">ArgumentParser</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">&quot;Demonstrate Kruskal-Wallis H test&quot;</span><span class="p">)</span>
-    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">&quot;--verbose&quot;</span><span class="p">,</span> <span class="n">action</span><span class="o">=</span><span class="s2">&quot;store_true&quot;</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Enable verbose output&quot;</span><span class="p">)</span>
+<span class="w">    </span><span class="sd">"""Parse command line arguments."""</span>
+    <span class="n">parser</span> <span class="o">=</span> <span class="n">argparse</span><span class="o">.</span><span class="n">ArgumentParser</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">"Demonstrate Kruskal-Wallis H test"</span><span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--verbose"</span><span class="p">,</span> <span class="n">action</span><span class="o">=</span><span class="s2">"store_true"</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"Enable verbose output"</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">parser</span><span class="o">.</span><span class="n">parse_args</span><span class="p">()</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">run_main</span><span class="p">():</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Run main without the scitex umbrella session helpers.&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""Run main without the scitex umbrella session helpers."""</span>
     <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib</span>
 
-    <span class="n">matplotlib</span><span class="o">.</span><span class="n">use</span><span class="p">(</span><span class="s2">&quot;Agg&quot;</span><span class="p">)</span>
+    <span class="n">matplotlib</span><span class="o">.</span><span class="n">use</span><span class="p">(</span><span class="s2">"Agg"</span><span class="p">)</span>
 
     <span class="n">args</span> <span class="o">=</span> <span class="n">parse_args</span><span class="p">()</span>
     <span class="k">return</span> <span class="n">main</span><span class="p">(</span><span class="n">args</span><span class="p">)</span>
 
 
-<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
     <span class="n">run_main</span><span class="p">()</span>
 
 <span class="c1"># EOF</span>
