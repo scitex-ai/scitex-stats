@@ -103,14 +103,12 @@ class StatStyle:
         str
             Formatted p-value string.
         """
-        p_symbol = self.stat_symbol_format.get("p", "p")
-        dp = self.decimal_places_p
+        from scitex_stats._utils._apa._numbers import format_p_text
 
-        if p_value < 0.001:
-            return f"{p_symbol} < 0.001"
-        if p_value < 0.0001:
-            return f"{p_symbol} < 0.0001"
-        return f"{p_symbol} = {p_value:.{dp}f}"
+        p_symbol = self.stat_symbol_format.get("p", "p")
+        return format_p_text(
+            p_value, p_symbol, self.decimal_places_p, leading_zero=True
+        )
 
     def format_effect(self, name: str, value: float) -> str:
         """Format an effect size.

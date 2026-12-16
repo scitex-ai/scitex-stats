@@ -29,15 +29,28 @@ def format_number(value: Any, digits: int = STAT_DECIMALS, leading_zero: bool = 
     return (MINUS if negative else "") + s
 
 
-def format_p(p: Any) -> str:
-    """Relation plus value: ``< .001``, ``= .042``, ``> .999`` (never ``= .000``)."""
+def format_p(p: Any, decimals: int = P_DECIMALS, leading_zero: bool = False) -> str:
+    """Display form of a p-value: relation plus value, e.g. ``< .001``, ``= .042``, ``> .999``.
+
+    This is the single source of truth for showing a p-value to a reader (logs,
+    summaries, plot labels, reports). It never rounds a small p to ``= .000``:
+    anything below ``10**-decimals`` is shown as ``< .001`` (APA 7 §6.36). The
+    stored p-value is untouched; format only at the point of display.
+    """
     if not is_num(p):
         return "= " + MISSING
-    if p < 0.001:
-        return "< .001"
-    if p >= 0.9995:
-        return "> .999"
-    return "= " + format_number(p, P_DECIMALS, leading_zero=False)
+    floor = 10.0 ** -decimals
+    if p < floor:
+        return "< " + format_number(floor, decimals, leading_zero)
+    if p >= 1.0 - floor / 2:
+        return "> " + format_number(1.0 - floor, decimals, leading_zero)
+    return "= " + format_number(p, decimals, leading_zero)
+
+
+def format_p_text(p: Any, symbol: str = "p", decimals: int = P_DECIMALS,
+                  leading_zero: bool = False) -> str:
+    """``format_p`` with the symbol in front: ``p < .001``, ``p = .042``."""
+    return f"{symbol} {format_p(p, decimals, leading_zero)}"
 
 
 def format_p_exact(p: Any) -> str:
@@ -74,7 +87,7 @@ def format_ci(lo: Any, hi: Any, level: Any = 0.95, leading_zero: bool = True) ->
 
 __all__ = [
     "STAT_DECIMALS", "P_DECIMALS", "MISSING", "is_num", "format_number",
-    "format_p", "format_p_exact", "format_df", "format_ci",
+    "format_p", "format_p_text", "format_p_exact", "format_df", "format_ci",
 ]
 
 # EOF

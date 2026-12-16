@@ -38,6 +38,7 @@ from scipy import stats  # noqa: E402
 
 from scitex_stats._logging import getLogger
 from scitex_stats._utils._formatters import fmt_stat, fmt_sym  # noqa: E402
+from scitex_stats._utils._apa._numbers import format_p_text  # noqa: E402
 
 logger = getLogger(__name__)
 
@@ -222,7 +223,7 @@ def test_ks_1samp(  # noqa: C901
     # Log results if verbose
     if verbose:
         logger.info(
-            f"KS test (1-sample): D = {d_stat:.3f}, p = {pvalue:.4f} {p2stars(pvalue)}"
+            f"KS test (1-sample): D = {d_stat:.3f}, {format_p_text(pvalue)} {p2stars(pvalue)}"
         )
         logger.info(f"Matches {ref_dist_name}: {matches}")
 

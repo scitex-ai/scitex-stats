@@ -63,7 +63,7 @@ Quick Example
 
    # APA-formatted output
    print(result["formatted"])
-   # t = -3.210, p = 0.0022, Cohen's d = -0.829, **
+   # t = -3.210, p = .002, Cohen's d = -0.829, **
 
 .. figure:: _static/decision_flowchart.png
    :alt: Statistical test decision flowchart

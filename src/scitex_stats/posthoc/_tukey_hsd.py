@@ -34,6 +34,7 @@ import pandas as pd
 from scipy import stats
 
 from scitex_stats._utils._formatters import p2stars
+from scitex_stats._utils._apa._numbers import format_p_text  # noqa: E402
 
 
 def studentized_range_critical(k: int, df: int, alpha: float = 0.05) -> float:
@@ -313,7 +314,7 @@ if __name__ == "__main__":
     )
 
     logger.info(
-        f"ANOVA: F = {anova_result['statistic']:.3f}, p = {anova_result['pvalue']:.4f}"
+        f"ANOVA: F = {anova_result['statistic']:.3f}, {format_p_text(anova_result['pvalue'])}"
     )
 
     if anova_result["significant"]:

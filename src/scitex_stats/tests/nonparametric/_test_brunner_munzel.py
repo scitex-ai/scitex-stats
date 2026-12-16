@@ -32,6 +32,7 @@ from scipy import stats
 import matplotlib.pyplot as _mpl_plt  # noqa: E402
 from scitex_stats._logging import getLogger
 from scitex_stats._utils._formatters import fmt_stat, fmt_sym
+from scitex_stats._utils._apa._numbers import format_p_text  # noqa: E402
 
 __FILE__ = __file__
 __DIR__ = os.path.dirname(__FILE__)
@@ -250,7 +251,7 @@ def test_brunner_munzel(
     # Log results if verbose
     if verbose:
         logger.info(
-            f"Brunner-Munzel: W = {w_stat:.3f}, p = {pvalue:.4f} {p2stars(pvalue)}"
+            f"Brunner-Munzel: W = {w_stat:.3f}, {format_p_text(pvalue)} {p2stars(pvalue)}"
         )
         logger.info(
             f"P(X>Y) = {prob_xy:.3f} ({prob_interp}), Cliff's δ = {delta:.3f} ({delta_interp})"

@@ -54,7 +54,7 @@ assert result["significant"] is True
 print(result["apa"]["plain"])
 # → t(58) = −2.92, p = .005, d = −0.75, 95% CI [−1.28, −0.23], n₁ = 30, n₂ = 30
 print(result["formatted"])
-# → t = -2.923, p = 0.0049, Cohen's d = -0.755, **
+# → t = -2.923, p = .005, Cohen's d = -0.755, **
 ```
 
 <details>
@@ -79,7 +79,7 @@ print(result["formatted"])
   "effect_size_interpretation": "medium",
   "power": 0.820,
   "H0": "μ(x) = μ(y)",
-  "formatted": "t = -2.923, p = 0.0049, Cohen's d = -0.755, **",
+  "formatted": "t = -2.923, p = .005, Cohen's d = -0.755, **",
   "apa": {"plain": "t(58) = −2.92, p = .005, d = −0.75, 95% CI [−1.28, −0.23], n₁ = 30, n₂ = 30", "...": "html, latex, segments, table"},
   "provenance": {"...": "input hashes, versions; check with ss.verify(result)"}
 }

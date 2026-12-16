@@ -33,6 +33,7 @@ from scipy import stats
 from scitex_stats._logging import getLogger
 from scitex_stats._utils._formatters import p2stars
 from scitex_stats._utils._normalizers import convert_results, force_dataframe
+from scitex_stats._utils._apa._numbers import format_p, format_p_text  # noqa: E402
 
 __FILE__ = __file__
 __DIR__ = os.path.dirname(__FILE__)
@@ -210,7 +211,7 @@ def test_mcnemar(  # noqa: C901
     >>>
     >>> result = test_mcnemar(observed, var_before='Before Treatment',
     ...                       var_after='After Treatment', plot=True)
-    >>> print(f"χ² = {result['statistic']:.2f}, p = {result['pvalue']:.4f}")
+    >>> print(f"χ² = {result['statistic']:.2f}, {format_p_text(result['pvalue'])}")
     >>> print(f"Odds Ratio = {result['odds_ratio']:.2f}")
 
     References
@@ -318,7 +319,7 @@ def test_mcnemar(  # noqa: C901
     # Log results if verbose
     if verbose:
         logger.info(
-            f"McNemar: χ² = {statistic:.3f}, p = {pvalue:.4f} {p2stars(pvalue)}"
+            f"McNemar: χ² = {statistic:.3f}, {format_p_text(pvalue)} {p2stars(pvalue)}"
         )
         logger.info(f"OR = {odds_ratio:.3f}, {or_interpretation} (b={b}, c={c})")
 
@@ -405,14 +406,14 @@ def _plot_mcnemar_full(observed, result, var_before, var_after, axes):
     if np.isfinite(result["odds_ratio"]):
         text_str = (
             f"$\\chi^2$ = {result['statistic']:.3f}\n"
-            f"$p$ = {result['pvalue']:.4f} {stars_text}\n"
+            f"$p$ {format_p(result['pvalue'])} {stars_text}\n"
             f"$b$ = {result['b']}, $c$ = {result['c']}\n"
             f"$OR$ = {result['odds_ratio']:.3f}"
         )
     else:
         text_str = (
             f"$\\chi^2$ = {result['statistic']:.3f}\n"
-            f"$p$ = {result['pvalue']:.4f} {stars_text}\n"
+            f"$p$ {format_p(result['pvalue'])} {stars_text}\n"
             f"$b$ = {result['b']}, $c$ = {result['c']}"
         )
     ax.text(
@@ -458,14 +459,14 @@ def _plot_mcnemar_simple(observed, result, var_before, var_after, ax):
     if np.isfinite(result["odds_ratio"]):
         text_str = (
             f"$\\chi^2$ = {result['statistic']:.3f}\n"
-            f"$p$ = {result['pvalue']:.4f} {stars_text}\n"
+            f"$p$ {format_p(result['pvalue'])} {stars_text}\n"
             f"$b$ = {result['b']}, $c$ = {result['c']}\n"
             f"$OR$ = {result['odds_ratio']:.3f}"
         )
     else:
         text_str = (
             f"$\\chi^2$ = {result['statistic']:.3f}\n"
-            f"$p$ = {result['pvalue']:.4f} {stars_text}\n"
+            f"$p$ {format_p(result['pvalue'])} {stars_text}\n"
             f"$b$ = {result['b']}, $c$ = {result['c']}"
         )
     ax.text(

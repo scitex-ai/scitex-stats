@@ -756,7 +756,7 @@ class TestStatResult:
         # Act
         text = result.format_text(style="detailed")
         # Assert
-        assert "p = 2.000e-03" in text
+        assert "p = .002" in text
 
     def test_format_text_detailed_includes_effect_size(self):
         # Arrange
@@ -813,7 +813,7 @@ class TestStatResult:
         # Act
         p_text = result._format_p_publication()
         # Assert
-        assert p_text == "p < 0.01"
+        assert p_text == "p = 0.005"
 
     def test_format_p_publication_borderline(self):
         # Arrange
@@ -827,7 +827,7 @@ class TestStatResult:
         # Act
         p_text = result._format_p_publication()
         # Assert
-        assert p_text == "p < 0.05"
+        assert p_text == "p = 0.045"
 
     def test_format_p_publication_non_significant(self):
         # Arrange

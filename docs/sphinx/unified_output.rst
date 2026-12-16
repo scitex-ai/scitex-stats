@@ -25,7 +25,7 @@ Result Dictionary
      "effect_size_interpretation": "large",
      "power": 0.884,
      "H0": "μ(x) = μ(y)",
-     "formatted": "t = -3.210, p = 0.0022, Cohen's d = -0.829, **"
+     "formatted": "t = -3.210, p = .002, Cohen's d = -0.829, **"
    }
 
 Key Fields
