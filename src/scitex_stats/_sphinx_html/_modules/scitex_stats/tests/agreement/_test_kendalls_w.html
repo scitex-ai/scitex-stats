@@ -5,15 +5,16 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>scitex_stats.tests.agreement._test_kendalls_w &mdash; SciTeX Stats v0.2.24</title>
+  <title>scitex_stats.tests.agreement._test_kendalls_w &mdash; SciTeX Stats v1.2.1</title>
       <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/sphinx_autodoc_typehints.css?v=057ac668" />
 
   
       <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../../_static/documentation_options.js?v=dc91f075"></script>
+      <script src="../../../../_static/documentation_options.js?v=ca842793"></script>
       <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -105,8 +106,23 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#dependencies">Dependencies</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.run_test"><code class="docutils literal notranslate"><span class="pre">run_test()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.available_tests"><code class="docutils literal notranslate"><span class="pre">available_tests()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.full_report"><code class="docutils literal notranslate"><span class="pre">full_report()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.report"><code class="docutils literal notranslate"><span class="pre">report()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.build_report"><code class="docutils literal notranslate"><span class="pre">build_report()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.run_posthoc"><code class="docutils literal notranslate"><span class="pre">run_posthoc()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.select_posthoc"><code class="docutils literal notranslate"><span class="pre">select_posthoc()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.describe"><code class="docutils literal notranslate"><span class="pre">describe()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.bootstrap_ci"><code class="docutils literal notranslate"><span class="pre">bootstrap_ci()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.to_json_safe"><code class="docutils literal notranslate"><span class="pre">to_json_safe()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.apa_render"><code class="docutils literal notranslate"><span class="pre">apa_render()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.validate_apa"><code class="docutils literal notranslate"><span class="pre">validate_apa()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.verify"><code class="docutils literal notranslate"><span class="pre">verify()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.correct_pvalues"><code class="docutils literal notranslate"><span class="pre">correct_pvalues()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.effect_size"><code class="docutils literal notranslate"><span class="pre">effect_size()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.format_results"><code class="docutils literal notranslate"><span class="pre">format_results()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.normality_test"><code class="docutils literal notranslate"><span class="pre">normality_test()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.posthoc_test"><code class="docutils literal notranslate"><span class="pre">posthoc_test()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.power_analysis"><code class="docutils literal notranslate"><span class="pre">power_analysis()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.Stats"><code class="docutils literal notranslate"><span class="pre">Stats</span></code></a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.Stats.analyses"><code class="docutils literal notranslate"><span class="pre">Stats.analyses</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.Stats.software"><code class="docutils literal notranslate"><span class="pre">Stats.software</span></code></a></li>
@@ -125,6 +141,8 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.to_figrecipe"><code class="docutils literal notranslate"><span class="pre">to_figrecipe()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.annotate"><code class="docutils literal notranslate"><span class="pre">annotate()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.load_and_annotate"><code class="docutils literal notranslate"><span class="pre">load_and_annotate()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.plot"><code class="docutils literal notranslate"><span class="pre">plot()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.plot_spec"><code class="docutils literal notranslate"><span class="pre">plot_spec()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatContext"><code class="docutils literal notranslate"><span class="pre">StatContext</span></code></a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatContext.n_groups"><code class="docutils literal notranslate"><span class="pre">StatContext.n_groups</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatContext.sample_sizes"><code class="docutils literal notranslate"><span class="pre">StatContext.sample_sizes</span></code></a></li>
@@ -191,6 +209,9 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.recommend_tests"><code class="docutils literal notranslate"><span class="pre">recommend_tests()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.check_applicable"><code class="docutils literal notranslate"><span class="pre">check_applicable()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.check_applicability"><code class="docutils literal notranslate"><span class="pre">check_applicability()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.recommend_test"><code class="docutils literal notranslate"><span class="pre">recommend_test()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.run_all_applicable"><code class="docutils literal notranslate"><span class="pre">run_all_applicable()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.get_stat_style"><code class="docutils literal notranslate"><span class="pre">get_stat_style()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.p_to_stars"><code class="docutils literal notranslate"><span class="pre">p_to_stars()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.test_ttest_ind"><code class="docutils literal notranslate"><span class="pre">test_ttest_ind()</span></code></a></li>
@@ -257,14 +278,14 @@
              
   <h1>Source code for scitex_stats.tests.agreement._test_kendalls_w</h1><div class="highlight"><pre>
 <span></span><span class="ch">#!/usr/bin/env python3</span>
-<span class="c1"># Timestamp: &quot;2026-06-03 10:15:00 (ywatanabe)&quot;</span>
+<span class="c1"># Timestamp: "2026-06-03 10:15:00 (ywatanabe)"</span>
 <span class="c1"># File: scitex_stats/tests/agreement/_test_kendalls_w.py</span>
 <span class="c1"># ----------------------------------------</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
-<span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">"""</span>
 <span class="sd">Functionalities:</span>
-<span class="sd">  - Compute Kendall&#39;s coefficient of concordance W (Kendall &amp; Babington</span>
+<span class="sd">  - Compute Kendall's coefficient of concordance W (Kendall &amp; Babington</span>
 <span class="sd">    Smith 1939) on a (n_subjects, k_raters) matrix of scores</span>
 <span class="sd">  - Return W, chi-squared significance approximation, and degrees of</span>
 <span class="sd">    freedom in a uniform result dict / DataFrame</span>
@@ -276,7 +297,7 @@
 <span class="sd">  - input: 2-D matrix of scores (rows = subjects, cols = raters), or a</span>
 <span class="sd">    long-format DataFrame with subj/rater/score columns</span>
 <span class="sd">  - output: result dict / DataFrame with W, chi2, dof, pvalue, n, k</span>
-<span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Literal</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Union</span>
@@ -287,6 +308,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">scipy.stats</span><span class="w"> </span><span class="kn">import</span> <span class="n">rankdata</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">scitex_stats._logging</span><span class="w"> </span><span class="kn">import</span> <span class="n">getLogger</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scitex_stats._utils._apa._numbers</span><span class="w"> </span><span class="kn">import</span> <span class="n">format_p_text</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">scitex_stats._utils._formatters</span><span class="w"> </span><span class="kn">import</span> <span class="n">fmt_stat</span><span class="p">,</span> <span class="n">fmt_sym</span><span class="p">,</span> <span class="n">p2stars</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">scitex_stats._utils._normalizers</span><span class="w"> </span><span class="kn">import</span> <span class="n">convert_results</span><span class="p">,</span> <span class="n">force_dataframe</span>
 
@@ -297,7 +319,7 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">interpret_kendalls_w</span><span class="p">(</span><span class="n">W</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Interpret Kendall&#39;s W magnitude.</span>
+<span class="w">    </span><span class="sd">"""Interpret Kendall's W magnitude.</span>
 
 <span class="sd">    Common rough guideposts (Schmidt 1997, citing Landis &amp; Koch):</span>
 <span class="sd">        W &lt; 0.1   : negligible agreement</span>
@@ -305,17 +327,17 @@
 <span class="sd">        0.3-0.5   : moderate</span>
 <span class="sd">        0.5-0.7   : strong</span>
 <span class="sd">        ≥ 0.7     : very strong / unusually high</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
     <span class="n">w_abs</span> <span class="o">=</span> <span class="nb">abs</span><span class="p">(</span><span class="n">W</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">w_abs</span> <span class="o">&lt;</span> <span class="mf">0.1</span><span class="p">:</span>
-        <span class="k">return</span> <span class="s2">&quot;negligible&quot;</span>
+        <span class="k">return</span> <span class="s2">"negligible"</span>
     <span class="k">if</span> <span class="n">w_abs</span> <span class="o">&lt;</span> <span class="mf">0.3</span><span class="p">:</span>
-        <span class="k">return</span> <span class="s2">&quot;weak&quot;</span>
+        <span class="k">return</span> <span class="s2">"weak"</span>
     <span class="k">if</span> <span class="n">w_abs</span> <span class="o">&lt;</span> <span class="mf">0.5</span><span class="p">:</span>
-        <span class="k">return</span> <span class="s2">&quot;moderate&quot;</span>
+        <span class="k">return</span> <span class="s2">"moderate"</span>
     <span class="k">if</span> <span class="n">w_abs</span> <span class="o">&lt;</span> <span class="mf">0.7</span><span class="p">:</span>
-        <span class="k">return</span> <span class="s2">&quot;strong&quot;</span>
-    <span class="k">return</span> <span class="s2">&quot;very strong&quot;</span>
+        <span class="k">return</span> <span class="s2">"strong"</span>
+    <span class="k">return</span> <span class="s2">"very strong"</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_as_matrix</span><span class="p">(</span>
@@ -325,7 +347,7 @@
     <span class="n">rater_col</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">score_col</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Coerce input to a 2-D (n_subjects, k_raters) ndarray.&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""Coerce input to a 2-D (n_subjects, k_raters) ndarray."""</span>
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">):</span>
         <span class="n">mat</span> <span class="o">=</span> <span class="n">data</span>
     <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">):</span>
@@ -342,8 +364,8 @@
         <span class="n">mat</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">mat</span><span class="o">.</span><span class="n">ndim</span> <span class="o">!=</span> <span class="mi">2</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-            <span class="s2">&quot;Kendall&#39;s W requires a 2-D (n_subjects, k_raters) matrix;&quot;</span>
-            <span class="sa">f</span><span class="s2">&quot; got shape </span><span class="si">{</span><span class="n">mat</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">&quot;</span>
+            <span class="s2">"Kendall's W requires a 2-D (n_subjects, k_raters) matrix;"</span>
+            <span class="sa">f</span><span class="s2">" got shape </span><span class="si">{</span><span class="n">mat</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">"</span>
         <span class="p">)</span>
     <span class="k">return</span> <span class="n">mat</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span>
 
@@ -358,12 +380,12 @@
     <span class="n">score_col</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">use_abs</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
     <span class="n">alpha</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.05</span><span class="p">,</span>
-    <span class="n">return_as</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">&quot;dict&quot;</span><span class="p">,</span> <span class="s2">&quot;dataframe&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="s2">&quot;dict&quot;</span><span class="p">,</span>
+    <span class="n">return_as</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"dict"</span><span class="p">,</span> <span class="s2">"dataframe"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"dict"</span><span class="p">,</span>
     <span class="n">decimals</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">3</span><span class="p">,</span>
     <span class="n">verbose</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Union</span><span class="p">[</span><span class="nb">dict</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
-<span class="sd">    Kendall&#39;s coefficient of concordance W.</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Kendall's coefficient of concordance W.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -377,10 +399,10 @@
 <span class="sd">    use_abs : bool, default False</span>
 <span class="sd">        If True, rank ``|score|`` instead of ``score``. Useful when the</span>
 <span class="sd">        sign of the score is irrelevant to the agreement question</span>
-<span class="sd">        (e.g. ranking channels by |effect size|).</span>
+<span class="sd">        (e.g. ranking channels by absolute effect size).</span>
 <span class="sd">    alpha : float, default 0.05</span>
 <span class="sd">        Significance level (used only for the formatted summary).</span>
-<span class="sd">    return_as : {&quot;dict&quot;, &quot;dataframe&quot;}, default &quot;dict&quot;</span>
+<span class="sd">    return_as : {"dict", "dataframe"}, default "dict"</span>
 <span class="sd">        Output container.</span>
 <span class="sd">    decimals : int, default 3</span>
 <span class="sd">        Rounding for the formatted summary.</span>
@@ -404,7 +426,7 @@
 <span class="sd">        S = \\sum_{i=1}^{n} \\Big(R_i - \\bar{R}\\Big)^2,</span>
 <span class="sd">        \\qquad W = \\frac{12 S}{k^2 (n^3 - n)}</span>
 
-<span class="sd">    The significance approximation uses Friedman&#39;s chi-square statistic</span>
+<span class="sd">    The significance approximation uses Friedman's chi-square statistic</span>
 <span class="sd">    :math:`\\chi^2 = k(n-1) W` with :math:`n-1` degrees of freedom.</span>
 <span class="sd">    The approximation is reasonable for :math:`n \\ge 5`.</span>
 
@@ -416,7 +438,7 @@
 <span class="sd">    Legendre, P. (2005). Species associations: the Kendall coefficient of</span>
 <span class="sd">    concordance revisited. Journal of Agricultural, Biological, and</span>
 <span class="sd">    Environmental Statistics, 10(2), 226-245.</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
     <span class="n">mat</span> <span class="o">=</span> <span class="n">_as_matrix</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">subj_col</span><span class="o">=</span><span class="n">subj_col</span><span class="p">,</span> <span class="n">rater_col</span><span class="o">=</span><span class="n">rater_col</span><span class="p">,</span>
                      <span class="n">score_col</span><span class="o">=</span><span class="n">score_col</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">mat</span><span class="p">)</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
@@ -424,30 +446,30 @@
         <span class="n">dropped</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">mat</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">keep</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
         <span class="k">if</span> <span class="n">verbose</span> <span class="ow">and</span> <span class="n">dropped</span><span class="p">:</span>
             <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
-                <span class="s2">&quot;test_kendalls_w: dropping </span><span class="si">%d</span><span class="s2"> subjects with NaN ratings&quot;</span><span class="p">,</span>
+                <span class="s2">"test_kendalls_w: dropping </span><span class="si">%d</span><span class="s2"> subjects with NaN ratings"</span><span class="p">,</span>
                 <span class="n">dropped</span><span class="p">,</span>
             <span class="p">)</span>
         <span class="n">mat</span> <span class="o">=</span> <span class="n">mat</span><span class="p">[</span><span class="n">keep</span><span class="p">]</span>
     <span class="n">n</span><span class="p">,</span> <span class="n">k</span> <span class="o">=</span> <span class="n">mat</span><span class="o">.</span><span class="n">shape</span>
     <span class="k">if</span> <span class="n">n</span> <span class="o">&lt;</span> <span class="mi">2</span> <span class="ow">or</span> <span class="n">k</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
         <span class="n">result</span> <span class="o">=</span> <span class="p">{</span>
-            <span class="s2">&quot;name&quot;</span><span class="p">:</span> <span class="s2">&quot;Kendall&#39;s W (coefficient of concordance)&quot;</span><span class="p">,</span>
-            <span class="s2">&quot;statistic&quot;</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="s2">&quot;nan&quot;</span><span class="p">),</span>
-            <span class="s2">&quot;W&quot;</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="s2">&quot;nan&quot;</span><span class="p">),</span>
-            <span class="s2">&quot;S&quot;</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="s2">&quot;nan&quot;</span><span class="p">),</span>
-            <span class="s2">&quot;n&quot;</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">n</span><span class="p">),</span>
-            <span class="s2">&quot;k&quot;</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">k</span><span class="p">),</span>
-            <span class="s2">&quot;dof&quot;</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span>
-            <span class="s2">&quot;chi2&quot;</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="s2">&quot;nan&quot;</span><span class="p">),</span>
-            <span class="s2">&quot;pvalue&quot;</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="s2">&quot;nan&quot;</span><span class="p">),</span>
-            <span class="s2">&quot;alpha&quot;</span><span class="p">:</span> <span class="n">alpha</span><span class="p">,</span>
-            <span class="s2">&quot;significant&quot;</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
-            <span class="s2">&quot;formatted&quot;</span><span class="p">:</span> <span class="s2">&quot;Kendall&#39;s W: insufficient data&quot;</span><span class="p">,</span>
-            <span class="s2">&quot;sym&quot;</span><span class="p">:</span> <span class="s2">&quot;&quot;</span><span class="p">,</span>
-            <span class="s2">&quot;stars&quot;</span><span class="p">:</span> <span class="s2">&quot;&quot;</span><span class="p">,</span>
-            <span class="s2">&quot;effect_size&quot;</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="s2">&quot;nan&quot;</span><span class="p">),</span>
-            <span class="s2">&quot;effect_size_label&quot;</span><span class="p">:</span> <span class="s2">&quot;Kendall&#39;s W&quot;</span><span class="p">,</span>
-            <span class="s2">&quot;interpretation&quot;</span><span class="p">:</span> <span class="s2">&quot;n/a (insufficient data)&quot;</span><span class="p">,</span>
+            <span class="s2">"name"</span><span class="p">:</span> <span class="s2">"Kendall's W (coefficient of concordance)"</span><span class="p">,</span>
+            <span class="s2">"statistic"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"nan"</span><span class="p">),</span>
+            <span class="s2">"W"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"nan"</span><span class="p">),</span>
+            <span class="s2">"S"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"nan"</span><span class="p">),</span>
+            <span class="s2">"n"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">n</span><span class="p">),</span>
+            <span class="s2">"k"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">k</span><span class="p">),</span>
+            <span class="s2">"dof"</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span>
+            <span class="s2">"chi2"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"nan"</span><span class="p">),</span>
+            <span class="s2">"pvalue"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"nan"</span><span class="p">),</span>
+            <span class="s2">"alpha"</span><span class="p">:</span> <span class="n">alpha</span><span class="p">,</span>
+            <span class="s2">"significant"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
+            <span class="s2">"formatted"</span><span class="p">:</span> <span class="s2">"Kendall's W: insufficient data"</span><span class="p">,</span>
+            <span class="s2">"sym"</span><span class="p">:</span> <span class="s2">""</span><span class="p">,</span>
+            <span class="s2">"stars"</span><span class="p">:</span> <span class="s2">""</span><span class="p">,</span>
+            <span class="s2">"effect_size"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"nan"</span><span class="p">),</span>
+            <span class="s2">"effect_size_label"</span><span class="p">:</span> <span class="s2">"Kendall's W"</span><span class="p">,</span>
+            <span class="s2">"interpretation"</span><span class="p">:</span> <span class="s2">"n/a (insufficient data)"</span><span class="p">,</span>
         <span class="p">}</span>
         <span class="k">return</span> <span class="n">convert_results</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="n">return_as</span><span class="o">=</span><span class="n">return_as</span><span class="p">)</span>
 
@@ -458,39 +480,39 @@
     <span class="n">W</span> <span class="o">=</span> <span class="mf">12.0</span> <span class="o">*</span> <span class="n">S</span> <span class="o">/</span> <span class="p">(</span><span class="n">k</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">*</span> <span class="p">(</span><span class="n">n</span> <span class="o">**</span> <span class="mi">3</span> <span class="o">-</span> <span class="n">n</span><span class="p">))</span>
     <span class="n">chi2_stat</span> <span class="o">=</span> <span class="n">k</span> <span class="o">*</span> <span class="p">(</span><span class="n">n</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="n">W</span>
     <span class="n">dof</span> <span class="o">=</span> <span class="n">n</span> <span class="o">-</span> <span class="mi">1</span>
-    <span class="n">pvalue</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">_chi2_dist</span><span class="o">.</span><span class="n">cdf</span><span class="p">(</span><span class="n">chi2_stat</span><span class="p">,</span> <span class="n">dof</span><span class="p">))</span>
+    <span class="n">pvalue</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">_chi2_dist</span><span class="o">.</span><span class="n">sf</span><span class="p">(</span><span class="n">chi2_stat</span><span class="p">,</span> <span class="n">dof</span><span class="p">))</span>
 
     <span class="n">interp</span> <span class="o">=</span> <span class="n">interpret_kendalls_w</span><span class="p">(</span><span class="n">W</span><span class="p">)</span>
     <span class="n">significant</span> <span class="o">=</span> <span class="n">pvalue</span> <span class="o">&lt;</span> <span class="n">alpha</span>
     <span class="n">stars</span> <span class="o">=</span> <span class="n">p2stars</span><span class="p">(</span><span class="n">pvalue</span><span class="p">)</span>
-    <span class="n">sym</span> <span class="o">=</span> <span class="n">fmt_sym</span><span class="p">(</span><span class="s2">&quot;W&quot;</span><span class="p">)</span>
-    <span class="n">stat_str</span> <span class="o">=</span> <span class="n">fmt_stat</span><span class="p">(</span><span class="s2">&quot;W&quot;</span><span class="p">,</span> <span class="n">W</span><span class="p">,</span> <span class="n">fmt</span><span class="o">=</span><span class="sa">f</span><span class="s2">&quot;.</span><span class="si">{</span><span class="n">decimals</span><span class="si">}</span><span class="s2">f&quot;</span><span class="p">,</span> <span class="n">stars</span><span class="o">=</span><span class="n">stars</span><span class="p">)</span>
+    <span class="n">sym</span> <span class="o">=</span> <span class="n">fmt_sym</span><span class="p">(</span><span class="s2">"W"</span><span class="p">)</span>
+    <span class="n">stat_str</span> <span class="o">=</span> <span class="n">fmt_stat</span><span class="p">(</span><span class="s2">"W"</span><span class="p">,</span> <span class="n">W</span><span class="p">,</span> <span class="n">fmt</span><span class="o">=</span><span class="sa">f</span><span class="s2">".</span><span class="si">{</span><span class="n">decimals</span><span class="si">}</span><span class="s2">f"</span><span class="p">,</span> <span class="n">stars</span><span class="o">=</span><span class="n">stars</span><span class="p">)</span>
     <span class="n">formatted</span> <span class="o">=</span> <span class="p">(</span>
-        <span class="sa">f</span><span class="s2">&quot;Kendall&#39;s W = </span><span class="si">{</span><span class="n">W</span><span class="si">:</span><span class="s2">.</span><span class="si">{</span><span class="n">decimals</span><span class="si">}</span><span class="s2">f</span><span class="si">}</span><span class="s2">, &quot;</span>
-        <span class="sa">f</span><span class="s2">&quot;χ²(</span><span class="si">{</span><span class="n">dof</span><span class="si">}</span><span class="s2">) = </span><span class="si">{</span><span class="n">chi2_stat</span><span class="si">:</span><span class="s2">.</span><span class="si">{</span><span class="n">decimals</span><span class="si">}</span><span class="s2">f</span><span class="si">}</span><span class="s2">, &quot;</span>
-        <span class="sa">f</span><span class="s2">&quot;p = </span><span class="si">{</span><span class="n">pvalue</span><span class="si">:</span><span class="s2">.</span><span class="si">{</span><span class="n">decimals</span><span class="si">}</span><span class="s2">f</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">stars</span><span class="si">}</span><span class="s2"> &quot;</span>
-        <span class="sa">f</span><span class="s2">&quot;(n = </span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2">, k = </span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">interp</span><span class="si">}</span><span class="s2">)&quot;</span>
+        <span class="sa">f</span><span class="s2">"Kendall's W = </span><span class="si">{</span><span class="n">W</span><span class="si">:</span><span class="s2">.</span><span class="si">{</span><span class="n">decimals</span><span class="si">}</span><span class="s2">f</span><span class="si">}</span><span class="s2">, "</span>
+        <span class="sa">f</span><span class="s2">"χ²(</span><span class="si">{</span><span class="n">dof</span><span class="si">}</span><span class="s2">) = </span><span class="si">{</span><span class="n">chi2_stat</span><span class="si">:</span><span class="s2">.</span><span class="si">{</span><span class="n">decimals</span><span class="si">}</span><span class="s2">f</span><span class="si">}</span><span class="s2">, "</span>
+        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">format_p_text</span><span class="p">(</span><span class="n">pvalue</span><span class="p">,</span><span class="w"> </span><span class="s1">'p'</span><span class="p">,</span><span class="w"> </span><span class="n">decimals</span><span class="p">,</span><span class="w"> </span><span class="n">leading_zero</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">stars</span><span class="si">}</span><span class="s2"> "</span>
+        <span class="sa">f</span><span class="s2">"(n = </span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2">, k = </span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">interp</span><span class="si">}</span><span class="s2">)"</span>
     <span class="p">)</span>
 
     <span class="n">result</span> <span class="o">=</span> <span class="p">{</span>
-        <span class="s2">&quot;name&quot;</span><span class="p">:</span> <span class="s2">&quot;Kendall&#39;s W (coefficient of concordance)&quot;</span><span class="p">,</span>
-        <span class="s2">&quot;statistic&quot;</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">W</span><span class="p">),</span>
-        <span class="s2">&quot;W&quot;</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">W</span><span class="p">),</span>
-        <span class="s2">&quot;S&quot;</span><span class="p">:</span> <span class="n">S</span><span class="p">,</span>
-        <span class="s2">&quot;n&quot;</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">n</span><span class="p">),</span>
-        <span class="s2">&quot;k&quot;</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">k</span><span class="p">),</span>
-        <span class="s2">&quot;dof&quot;</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">dof</span><span class="p">),</span>
-        <span class="s2">&quot;chi2&quot;</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">chi2_stat</span><span class="p">),</span>
-        <span class="s2">&quot;pvalue&quot;</span><span class="p">:</span> <span class="n">pvalue</span><span class="p">,</span>
-        <span class="s2">&quot;alpha&quot;</span><span class="p">:</span> <span class="n">alpha</span><span class="p">,</span>
-        <span class="s2">&quot;significant&quot;</span><span class="p">:</span> <span class="n">significant</span><span class="p">,</span>
-        <span class="s2">&quot;formatted&quot;</span><span class="p">:</span> <span class="n">formatted</span><span class="p">,</span>
-        <span class="s2">&quot;stat_str&quot;</span><span class="p">:</span> <span class="n">stat_str</span><span class="p">,</span>
-        <span class="s2">&quot;sym&quot;</span><span class="p">:</span> <span class="n">sym</span><span class="p">,</span>
-        <span class="s2">&quot;stars&quot;</span><span class="p">:</span> <span class="n">stars</span><span class="p">,</span>
-        <span class="s2">&quot;effect_size&quot;</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">W</span><span class="p">),</span>
-        <span class="s2">&quot;effect_size_label&quot;</span><span class="p">:</span> <span class="s2">&quot;Kendall&#39;s W&quot;</span><span class="p">,</span>
-        <span class="s2">&quot;interpretation&quot;</span><span class="p">:</span> <span class="n">interp</span><span class="p">,</span>
+        <span class="s2">"name"</span><span class="p">:</span> <span class="s2">"Kendall's W (coefficient of concordance)"</span><span class="p">,</span>
+        <span class="s2">"statistic"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">W</span><span class="p">),</span>
+        <span class="s2">"W"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">W</span><span class="p">),</span>
+        <span class="s2">"S"</span><span class="p">:</span> <span class="n">S</span><span class="p">,</span>
+        <span class="s2">"n"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">n</span><span class="p">),</span>
+        <span class="s2">"k"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">k</span><span class="p">),</span>
+        <span class="s2">"dof"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">dof</span><span class="p">),</span>
+        <span class="s2">"chi2"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">chi2_stat</span><span class="p">),</span>
+        <span class="s2">"pvalue"</span><span class="p">:</span> <span class="n">pvalue</span><span class="p">,</span>
+        <span class="s2">"alpha"</span><span class="p">:</span> <span class="n">alpha</span><span class="p">,</span>
+        <span class="s2">"significant"</span><span class="p">:</span> <span class="n">significant</span><span class="p">,</span>
+        <span class="s2">"formatted"</span><span class="p">:</span> <span class="n">formatted</span><span class="p">,</span>
+        <span class="s2">"stat_str"</span><span class="p">:</span> <span class="n">stat_str</span><span class="p">,</span>
+        <span class="s2">"sym"</span><span class="p">:</span> <span class="n">sym</span><span class="p">,</span>
+        <span class="s2">"stars"</span><span class="p">:</span> <span class="n">stars</span><span class="p">,</span>
+        <span class="s2">"effect_size"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">W</span><span class="p">),</span>
+        <span class="s2">"effect_size_label"</span><span class="p">:</span> <span class="s2">"Kendall's W"</span><span class="p">,</span>
+        <span class="s2">"interpretation"</span><span class="p">:</span> <span class="n">interp</span><span class="p">,</span>
     <span class="p">}</span>
     <span class="k">if</span> <span class="n">verbose</span><span class="p">:</span>
         <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="n">formatted</span><span class="p">)</span>

@@ -35,6 +35,7 @@ import numpy as np
 import pandas as pd
 
 from scitex_stats._logging import getLogger
+from scitex_stats._utils._apa._numbers import format_p_text  # noqa: E402
 
 logger = getLogger(__name__)
 
@@ -173,7 +174,7 @@ def correct_sidak(
 
                 logger.info(
                     f"  {comparison}"
-                    f"p = {r['pvalue']:.4f} → p_adj = {r['pvalue_adjusted']:.4f} "
+                    f"{format_p_text(r['pvalue'])} → {format_p_text(r['pvalue_adjusted'], 'p_adj')} "
                     f"{r['pstars']}, rejected = {r['rejected']}"
                 )
 

@@ -35,6 +35,7 @@ import numpy as np
 import pandas as pd
 
 from scitex_stats._logging import getLogger
+from scitex_stats._utils._apa._numbers import format_p_text  # noqa: E402
 
 logger = getLogger(__name__)
 
@@ -184,8 +185,10 @@ def correct_bonferroni(
 
     df["alpha_adjusted"] = alpha_values / m
 
-    # Update rejection decisions based on adjusted values
-    df["rejected"] = df["pvalue_adjusted"] < df["alpha_adjusted"]
+    # Reject when the adjusted p is below the nominal alpha (equivalently,
+    # the raw p below alpha / m). Comparing the adjusted p with the adjusted
+    # alpha would apply the correction twice.
+    df["rejected"] = df["pvalue_adjusted"] < alpha_values
 
     # Update significance stars based on adjusted p-values
     df["pstars"] = df["pvalue_adjusted"].apply(p2stars)
@@ -212,7 +215,7 @@ def correct_bonferroni(
 
                 logger.info(
                     f"  {comparison}"
-                    f"p = {row['pvalue']:.4f} → p_adj = {row['pvalue_adjusted']:.4f} "
+                    f"{format_p_text(row['pvalue'])} → {format_p_text(row['pvalue_adjusted'], 'p_adj')} "
                     f"{row['pstars']}, rejected = {row['rejected']}"
                 )
 

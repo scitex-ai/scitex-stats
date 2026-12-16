@@ -37,6 +37,7 @@ from scipy import stats  # noqa: E402
 
 from scitex_stats._logging import getLogger
 from scitex_stats._utils._formatters import fmt_stat, fmt_sym  # noqa: E402
+from scitex_stats._utils._apa._numbers import format_p_text  # noqa: E402
 
 logger = getLogger(__name__)
 
@@ -102,8 +103,8 @@ def test_shapiro(  # noqa: C901
     - W much less than 1: Data deviate from normality
 
     **p-value interpretation**:
-    - p > α (typically 0.05): Fail to reject H0, data appear normal
-    - p ≤ α: Reject H0, data significantly deviate from normality
+    - p ≥ α (typically 0.05): Fail to reject H0, data appear normal
+    - p < α: Reject H0, data significantly deviate from normality
 
     **Important considerations**:
     - Sensitive to sample size: with n > 50, may detect trivial deviations
@@ -113,8 +114,8 @@ def test_shapiro(  # noqa: C901
     - Small samples: test may lack power to detect non-normality
 
     **Recommendations based on results**:
-    - Normal (p > 0.05): Use parametric tests (t-test, ANOVA, Pearson)
-    - Non-normal (p ≤ 0.05): Use non-parametric tests (Brunner-Munzel, Wilcoxon, Spearman)
+    - Normal (p ≥ 0.05): Use parametric tests (t-test, ANOVA, Pearson)
+    - Non-normal (p < 0.05): Use non-parametric tests (Brunner-Munzel, Wilcoxon, Spearman)
     - Borderline: Check Q-Q plot and consider robustness
 
     References
@@ -177,8 +178,8 @@ def test_shapiro(  # noqa: C901
     pvalue = float(sw_result.pvalue)
 
     # Determine if data appear normal
-    normal = pvalue > alpha
-    rejected = not normal
+    rejected = pvalue < alpha
+    normal = not rejected
 
     # Generate recommendation
     if normal:
@@ -213,7 +214,7 @@ def test_shapiro(  # noqa: C901
     # Log results if verbose
     if verbose:
         logger.info(
-            f"Shapiro-Wilk: W = {w_stat:.4f}, p = {pvalue:.4f} {p2stars(pvalue)}"
+            f"Shapiro-Wilk: W = {w_stat:.4f}, {format_p_text(pvalue)} {p2stars(pvalue)}"
         )
         logger.info(f"Normal: {normal}")
 
@@ -370,7 +371,7 @@ def test_normality(
         if warn and not result["normal"]:
             logger.warning(
                 f"{var_name}: Data deviate from normality "
-                f"(W={result['statistic']:.4f}, p={result['pvalue']:.4f})"
+                f"(W={result['statistic']:.4f}, {format_p_text(result['pvalue'])})"
             )
 
     all_normal = all(r["normal"] for r in results)

@@ -54,7 +54,7 @@ assert result["significant"] is True
 print(result["apa"]["plain"])
 # → t(58) = −2.92, p = .005, d = −0.75, 95% CI [−1.28, −0.23], n₁ = 30, n₂ = 30
 print(result["formatted"])
-# → t = -2.923, p = 0.0049, Cohen's d = -0.755, **
+# → t = -2.923, p = .005, Cohen's d = -0.755, **
 ```
 
 <details>
@@ -79,7 +79,7 @@ print(result["formatted"])
   "effect_size_interpretation": "medium",
   "power": 0.820,
   "H0": "μ(x) = μ(y)",
-  "formatted": "t = -2.923, p = 0.0049, Cohen's d = -0.755, **",
+  "formatted": "t = -2.923, p = .005, Cohen's d = -0.755, **",
   "apa": {"plain": "t(58) = −2.92, p = .005, d = −0.75, 95% CI [−1.28, −0.23], n₁ = 30, n₂ = 30", "...": "html, latex, segments, table"},
   "provenance": {"...": "input hashes, versions; check with ss.verify(result)"}
 }
@@ -161,6 +161,25 @@ flowchart TB
 ```
 
 <p align="center"><sub><b>Figure 1.</b> Data flow and the four surfaces (Python, CLI, MCP, Skills) that share the same <code>run_test</code> engine. Every interface emits the unified result dict, which downstream formatters and corrections consume.</sub></p>
+
+**p-values and stars.** Shown p-values follow APA 7: three decimals and no
+leading zero (`p = .012`, `p < .001`, `p > .999`); the stored `pvalue` stays
+the full float. For journals that want `0.012`, pass `leading_zero=True` to
+`format_p` / `format_p_text` (`scitex_stats._utils._apa`). Significance stars
+use a strict "less than", the same rule as "p < .05 is significant":
+
+| p | stars |
+|---|---|
+| p < .001 | `***` |
+| .001 ≤ p < .01 | `**` |
+| .01 ≤ p < .05 | `*` |
+| p ≥ .05 | `ns` |
+
+So `ss.p_to_stars(0.05)` is `"ns"`, `ss.p_to_stars(0.01)` is `"*"` and
+`ss.p_to_stars(0.001)` is `"**"`. Every star in the package (result dicts,
+post-hoc and correction tables, plot brackets, the MCP tool) comes from one
+function, `scitex_stats._utils.p2stars`, and every `significant` / `rejected`
+flag uses `p < alpha`.
 
 ### 3. Effect sizes, power, corrections
 

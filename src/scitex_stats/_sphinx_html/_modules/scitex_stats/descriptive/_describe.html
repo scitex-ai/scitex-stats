@@ -5,15 +5,16 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>scitex_stats.descriptive._describe &mdash; SciTeX Stats v0.2.24</title>
+  <title>scitex_stats.descriptive._describe &mdash; SciTeX Stats v1.2.1</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/sphinx_autodoc_typehints.css?v=057ac668" />
 
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=dc91f075"></script>
+      <script src="../../../_static/documentation_options.js?v=ca842793"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -105,8 +106,23 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#dependencies">Dependencies</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.run_test"><code class="docutils literal notranslate"><span class="pre">run_test()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.available_tests"><code class="docutils literal notranslate"><span class="pre">available_tests()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.full_report"><code class="docutils literal notranslate"><span class="pre">full_report()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.report"><code class="docutils literal notranslate"><span class="pre">report()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.build_report"><code class="docutils literal notranslate"><span class="pre">build_report()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.run_posthoc"><code class="docutils literal notranslate"><span class="pre">run_posthoc()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.select_posthoc"><code class="docutils literal notranslate"><span class="pre">select_posthoc()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.describe"><code class="docutils literal notranslate"><span class="pre">describe()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.bootstrap_ci"><code class="docutils literal notranslate"><span class="pre">bootstrap_ci()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.to_json_safe"><code class="docutils literal notranslate"><span class="pre">to_json_safe()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.apa_render"><code class="docutils literal notranslate"><span class="pre">apa_render()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.validate_apa"><code class="docutils literal notranslate"><span class="pre">validate_apa()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.verify"><code class="docutils literal notranslate"><span class="pre">verify()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.correct_pvalues"><code class="docutils literal notranslate"><span class="pre">correct_pvalues()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.effect_size"><code class="docutils literal notranslate"><span class="pre">effect_size()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.format_results"><code class="docutils literal notranslate"><span class="pre">format_results()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.normality_test"><code class="docutils literal notranslate"><span class="pre">normality_test()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.posthoc_test"><code class="docutils literal notranslate"><span class="pre">posthoc_test()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.power_analysis"><code class="docutils literal notranslate"><span class="pre">power_analysis()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.Stats"><code class="docutils literal notranslate"><span class="pre">Stats</span></code></a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.Stats.analyses"><code class="docutils literal notranslate"><span class="pre">Stats.analyses</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.Stats.software"><code class="docutils literal notranslate"><span class="pre">Stats.software</span></code></a></li>
@@ -125,6 +141,8 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.to_figrecipe"><code class="docutils literal notranslate"><span class="pre">to_figrecipe()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.annotate"><code class="docutils literal notranslate"><span class="pre">annotate()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.load_and_annotate"><code class="docutils literal notranslate"><span class="pre">load_and_annotate()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.plot"><code class="docutils literal notranslate"><span class="pre">plot()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.plot_spec"><code class="docutils literal notranslate"><span class="pre">plot_spec()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatContext"><code class="docutils literal notranslate"><span class="pre">StatContext</span></code></a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatContext.n_groups"><code class="docutils literal notranslate"><span class="pre">StatContext.n_groups</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatContext.sample_sizes"><code class="docutils literal notranslate"><span class="pre">StatContext.sample_sizes</span></code></a></li>
@@ -191,6 +209,9 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.recommend_tests"><code class="docutils literal notranslate"><span class="pre">recommend_tests()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.check_applicable"><code class="docutils literal notranslate"><span class="pre">check_applicable()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.check_applicability"><code class="docutils literal notranslate"><span class="pre">check_applicability()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.recommend_test"><code class="docutils literal notranslate"><span class="pre">recommend_test()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.run_all_applicable"><code class="docutils literal notranslate"><span class="pre">run_all_applicable()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.get_stat_style"><code class="docutils literal notranslate"><span class="pre">get_stat_style()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.p_to_stars"><code class="docutils literal notranslate"><span class="pre">p_to_stars()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.test_ttest_ind"><code class="docutils literal notranslate"><span class="pre">test_ttest_ind()</span></code></a></li>
@@ -257,13 +278,13 @@
              
   <h1>Source code for scitex_stats.descriptive._describe</h1><div class="highlight"><pre>
 <span></span><span class="ch">#!/usr/bin/env python3</span>
-<span class="c1"># Timestamp: &quot;2025-12-27 (refactored)&quot;</span>
+<span class="c1"># Timestamp: "2025-12-27 (refactored)"</span>
 <span class="c1"># File: scitex/stats/descriptive/_describe.py</span>
-<span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">"""</span>
 <span class="sd">Comprehensive descriptive statistics.</span>
 
 <span class="sd">Uses torch when available (preserves tensor type), falls back to numpy.</span>
-<span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
@@ -277,7 +298,7 @@
 <span class="n">__DIR__</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">dirname</span><span class="p">(</span><span class="n">__FILE__</span><span class="p">)</span>
 
 <span class="c1"># Optional torch support (numpy fallback when absent)</span>
-<span class="n">torch</span> <span class="o">=</span> <span class="n">try_import_optional</span><span class="p">(</span><span class="s2">&quot;torch&quot;</span><span class="p">,</span> <span class="n">extra</span><span class="o">=</span><span class="s2">&quot;all&quot;</span><span class="p">,</span> <span class="n">pkg</span><span class="o">=</span><span class="s2">&quot;scitex-stats&quot;</span><span class="p">)</span>
+<span class="n">torch</span> <span class="o">=</span> <span class="n">try_import_optional</span><span class="p">(</span><span class="s2">"torch"</span><span class="p">,</span> <span class="n">extra</span><span class="o">=</span><span class="s2">"all"</span><span class="p">,</span> <span class="n">pkg</span><span class="o">=</span><span class="s2">"scitex-stats"</span><span class="p">)</span>
 <span class="n">HAS_TORCH</span> <span class="o">=</span> <span class="n">torch</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">._nan</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
@@ -297,12 +318,12 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_is_torch_tensor</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Check if x is a torch tensor.&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""Check if x is a torch tensor."""</span>
     <span class="k">return</span> <span class="n">HAS_TORCH</span> <span class="ow">and</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_normalize_axis</span><span class="p">(</span><span class="n">axis</span><span class="p">,</span> <span class="n">dim</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Normalize axis/dim parameter.&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""Normalize axis/dim parameter."""</span>
     <span class="k">return</span> <span class="n">dim</span> <span class="k">if</span> <span class="n">dim</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">axis</span>
 
 
@@ -310,7 +331,7 @@
     <span class="n">x</span><span class="p">,</span>
     <span class="n">dim</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Union</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="o">...</span><span class="p">]]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Verify that statistics computation doesn&#39;t leak information across samples.</span>
+<span class="w">    </span><span class="sd">"""Verify that statistics computation doesn't leak information across samples.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -323,37 +344,37 @@
 <span class="sd">    -------</span>
 <span class="sd">    bool</span>
 <span class="sd">        True if no leakage detected</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
     <span class="n">described</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">describe</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">dim</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
     <span class="n">x_first</span> <span class="o">=</span> <span class="n">x</span><span class="p">[:</span><span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="n">_is_torch_tensor</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">x</span><span class="p">)[:</span><span class="mi">1</span><span class="p">]</span>
     <span class="n">described_first</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">describe</span><span class="p">(</span><span class="n">x_first</span><span class="p">,</span> <span class="n">dim</span><span class="o">=</span><span class="n">dim</span><span class="p">)</span>
 
     <span class="k">if</span> <span class="n">_is_torch_tensor</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
         <span class="k">assert</span> <span class="n">described_first</span><span class="o">.</span><span class="n">shape</span> <span class="o">==</span> <span class="n">described</span><span class="p">[:</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="p">(</span>
-            <span class="sa">f</span><span class="s2">&quot;Shape mismatch: </span><span class="si">{</span><span class="n">described_first</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2"> != </span><span class="si">{</span><span class="n">described</span><span class="p">[:</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">&quot;</span>
+            <span class="sa">f</span><span class="s2">"Shape mismatch: </span><span class="si">{</span><span class="n">described_first</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2"> != </span><span class="si">{</span><span class="n">described</span><span class="p">[:</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">"</span>
         <span class="p">)</span>
         <span class="n">torch</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_close</span><span class="p">(</span>
             <span class="n">described_first</span><span class="p">,</span>
             <span class="n">described</span><span class="p">[:</span><span class="mi">1</span><span class="p">],</span>
             <span class="n">rtol</span><span class="o">=</span><span class="mf">1e-5</span><span class="p">,</span>
             <span class="n">atol</span><span class="o">=</span><span class="mf">1e-8</span><span class="p">,</span>
-            <span class="n">msg</span><span class="o">=</span><span class="s2">&quot;Statistics leak information across samples&quot;</span><span class="p">,</span>
+            <span class="n">msg</span><span class="o">=</span><span class="s2">"Statistics leak information across samples"</span><span class="p">,</span>
         <span class="p">)</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="k">assert</span> <span class="n">described_first</span><span class="o">.</span><span class="n">shape</span> <span class="o">==</span> <span class="n">described</span><span class="p">[:</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="p">(</span>
-            <span class="sa">f</span><span class="s2">&quot;Shape mismatch: </span><span class="si">{</span><span class="n">described_first</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2"> != </span><span class="si">{</span><span class="n">described</span><span class="p">[:</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">&quot;</span>
+            <span class="sa">f</span><span class="s2">"Shape mismatch: </span><span class="si">{</span><span class="n">described_first</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2"> != </span><span class="si">{</span><span class="n">described</span><span class="p">[:</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">"</span>
         <span class="p">)</span>
         <span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_allclose</span><span class="p">(</span>
             <span class="n">described_first</span><span class="p">,</span>
             <span class="n">described</span><span class="p">[:</span><span class="mi">1</span><span class="p">],</span>
             <span class="n">rtol</span><span class="o">=</span><span class="mf">1e-5</span><span class="p">,</span>
             <span class="n">atol</span><span class="o">=</span><span class="mf">1e-8</span><span class="p">,</span>
-            <span class="n">err_msg</span><span class="o">=</span><span class="s2">&quot;Statistics leak information across samples&quot;</span><span class="p">,</span>
+            <span class="n">err_msg</span><span class="o">=</span><span class="s2">"Statistics leak information across samples"</span><span class="p">,</span>
         <span class="p">)</span>
     <span class="k">return</span> <span class="kc">True</span>
 
 
-<span class="n">_DEFAULT_FUNCS</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;mean&quot;</span><span class="p">,</span> <span class="s2">&quot;std&quot;</span><span class="p">,</span> <span class="s2">&quot;kurtosis&quot;</span><span class="p">,</span> <span class="s2">&quot;skewness&quot;</span><span class="p">,</span> <span class="s2">&quot;q25&quot;</span><span class="p">,</span> <span class="s2">&quot;median&quot;</span><span class="p">,</span> <span class="s2">&quot;q75&quot;</span><span class="p">]</span>
+<span class="n">_DEFAULT_FUNCS</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"mean"</span><span class="p">,</span> <span class="s2">"std"</span><span class="p">,</span> <span class="s2">"kurtosis"</span><span class="p">,</span> <span class="s2">"skewness"</span><span class="p">,</span> <span class="s2">"q25"</span><span class="p">,</span> <span class="s2">"median"</span><span class="p">,</span> <span class="s2">"q75"</span><span class="p">]</span>
 
 
 <div class="viewcode-block" id="describe">
@@ -367,7 +388,7 @@
     <span class="n">device</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
     <span class="n">batch_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]]:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Compute descriptive statistics.</span>
+<span class="w">    </span><span class="sd">"""Compute descriptive statistics.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -379,11 +400,11 @@
 <span class="sd">        Dimension(s) along which to compute statistics</span>
 <span class="sd">    keepdims : bool, default=False</span>
 <span class="sd">        Whether to keep reduced dimensions</span>
-<span class="sd">    funcs : list of str or &quot;all&quot;, optional</span>
+<span class="sd">    funcs : list of str or "all", optional</span>
 <span class="sd">        Statistical functions to compute. Clean names (mean, std, median,</span>
 <span class="sd">        etc.) use nan-safe implementations. Legacy nan-prefixed names</span>
 <span class="sd">        (nanmean, nanstd, etc.) are also accepted. If None, uses default:</span>
-<span class="sd">        [&quot;mean&quot;, &quot;std&quot;, &quot;kurtosis&quot;, &quot;skewness&quot;, &quot;q25&quot;, &quot;median&quot;, &quot;q75&quot;].</span>
+<span class="sd">        ["mean", "std", "kurtosis", "skewness", "q25", "median", "q75"].</span>
 <span class="sd">    device : optional</span>
 <span class="sd">        Device for torch tensors (ignored for numpy)</span>
 <span class="sd">    batch_size : int, default=-1</span>
@@ -393,7 +414,7 @@
 <span class="sd">    -------</span>
 <span class="sd">    Tuple[ndarray or Tensor, List[str]]</span>
 <span class="sd">        Computed statistics stacked along last dimension and their names</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
     <span class="k">if</span> <span class="n">funcs</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">funcs</span> <span class="o">=</span> <span class="n">_DEFAULT_FUNCS</span>
 
@@ -404,54 +425,54 @@
     <span class="c1"># Legacy nan-prefixed names and strict (non-nan) names also available.</span>
     <span class="n">func_candidates</span> <span class="o">=</span> <span class="p">{</span>
         <span class="c1"># Clean names -&gt; nan-safe (default, recommended)</span>
-        <span class="s2">&quot;mean&quot;</span><span class="p">:</span> <span class="n">nanmean</span><span class="p">,</span>
-        <span class="s2">&quot;std&quot;</span><span class="p">:</span> <span class="n">nanstd</span><span class="p">,</span>
-        <span class="s2">&quot;var&quot;</span><span class="p">:</span> <span class="n">nanvar</span><span class="p">,</span>
-        <span class="s2">&quot;kurtosis&quot;</span><span class="p">:</span> <span class="n">nankurtosis</span><span class="p">,</span>
-        <span class="s2">&quot;skewness&quot;</span><span class="p">:</span> <span class="n">nanskewness</span><span class="p">,</span>
-        <span class="s2">&quot;q25&quot;</span><span class="p">:</span> <span class="n">nanq25</span><span class="p">,</span>
-        <span class="s2">&quot;median&quot;</span><span class="p">:</span> <span class="n">nanq50</span><span class="p">,</span>
-        <span class="s2">&quot;q75&quot;</span><span class="p">:</span> <span class="n">nanq75</span><span class="p">,</span>
-        <span class="s2">&quot;max&quot;</span><span class="p">:</span> <span class="n">nanmax</span><span class="p">,</span>
-        <span class="s2">&quot;min&quot;</span><span class="p">:</span> <span class="n">nanmin</span><span class="p">,</span>
-        <span class="s2">&quot;count&quot;</span><span class="p">:</span> <span class="n">nancount</span><span class="p">,</span>
+        <span class="s2">"mean"</span><span class="p">:</span> <span class="n">nanmean</span><span class="p">,</span>
+        <span class="s2">"std"</span><span class="p">:</span> <span class="n">nanstd</span><span class="p">,</span>
+        <span class="s2">"var"</span><span class="p">:</span> <span class="n">nanvar</span><span class="p">,</span>
+        <span class="s2">"kurtosis"</span><span class="p">:</span> <span class="n">nankurtosis</span><span class="p">,</span>
+        <span class="s2">"skewness"</span><span class="p">:</span> <span class="n">nanskewness</span><span class="p">,</span>
+        <span class="s2">"q25"</span><span class="p">:</span> <span class="n">nanq25</span><span class="p">,</span>
+        <span class="s2">"median"</span><span class="p">:</span> <span class="n">nanq50</span><span class="p">,</span>
+        <span class="s2">"q75"</span><span class="p">:</span> <span class="n">nanq75</span><span class="p">,</span>
+        <span class="s2">"max"</span><span class="p">:</span> <span class="n">nanmax</span><span class="p">,</span>
+        <span class="s2">"min"</span><span class="p">:</span> <span class="n">nanmin</span><span class="p">,</span>
+        <span class="s2">"count"</span><span class="p">:</span> <span class="n">nancount</span><span class="p">,</span>
         <span class="c1"># Strict (non-nan-safe) variants</span>
-        <span class="s2">&quot;mean_strict&quot;</span><span class="p">:</span> <span class="n">mean</span><span class="p">,</span>
-        <span class="s2">&quot;std_strict&quot;</span><span class="p">:</span> <span class="n">std</span><span class="p">,</span>
-        <span class="s2">&quot;kurtosis_strict&quot;</span><span class="p">:</span> <span class="n">kurtosis</span><span class="p">,</span>
-        <span class="s2">&quot;skewness_strict&quot;</span><span class="p">:</span> <span class="n">skewness</span><span class="p">,</span>
-        <span class="s2">&quot;q25_strict&quot;</span><span class="p">:</span> <span class="n">q25</span><span class="p">,</span>
-        <span class="s2">&quot;q50_strict&quot;</span><span class="p">:</span> <span class="n">q50</span><span class="p">,</span>
-        <span class="s2">&quot;q75_strict&quot;</span><span class="p">:</span> <span class="n">q75</span><span class="p">,</span>
+        <span class="s2">"mean_strict"</span><span class="p">:</span> <span class="n">mean</span><span class="p">,</span>
+        <span class="s2">"std_strict"</span><span class="p">:</span> <span class="n">std</span><span class="p">,</span>
+        <span class="s2">"kurtosis_strict"</span><span class="p">:</span> <span class="n">kurtosis</span><span class="p">,</span>
+        <span class="s2">"skewness_strict"</span><span class="p">:</span> <span class="n">skewness</span><span class="p">,</span>
+        <span class="s2">"q25_strict"</span><span class="p">:</span> <span class="n">q25</span><span class="p">,</span>
+        <span class="s2">"q50_strict"</span><span class="p">:</span> <span class="n">q50</span><span class="p">,</span>
+        <span class="s2">"q75_strict"</span><span class="p">:</span> <span class="n">q75</span><span class="p">,</span>
         <span class="c1"># Legacy nan-prefixed names (backward compat)</span>
-        <span class="s2">&quot;nanmean&quot;</span><span class="p">:</span> <span class="n">nanmean</span><span class="p">,</span>
-        <span class="s2">&quot;nanstd&quot;</span><span class="p">:</span> <span class="n">nanstd</span><span class="p">,</span>
-        <span class="s2">&quot;nanvar&quot;</span><span class="p">:</span> <span class="n">nanvar</span><span class="p">,</span>
-        <span class="s2">&quot;nankurtosis&quot;</span><span class="p">:</span> <span class="n">nankurtosis</span><span class="p">,</span>
-        <span class="s2">&quot;nanskewness&quot;</span><span class="p">:</span> <span class="n">nanskewness</span><span class="p">,</span>
-        <span class="s2">&quot;nanq25&quot;</span><span class="p">:</span> <span class="n">nanq25</span><span class="p">,</span>
-        <span class="s2">&quot;nanq50&quot;</span><span class="p">:</span> <span class="n">nanq50</span><span class="p">,</span>
-        <span class="s2">&quot;nanq75&quot;</span><span class="p">:</span> <span class="n">nanq75</span><span class="p">,</span>
-        <span class="s2">&quot;nanmax&quot;</span><span class="p">:</span> <span class="n">nanmax</span><span class="p">,</span>
-        <span class="s2">&quot;nanmin&quot;</span><span class="p">:</span> <span class="n">nanmin</span><span class="p">,</span>
-        <span class="s2">&quot;nancount&quot;</span><span class="p">:</span> <span class="n">nancount</span><span class="p">,</span>
+        <span class="s2">"nanmean"</span><span class="p">:</span> <span class="n">nanmean</span><span class="p">,</span>
+        <span class="s2">"nanstd"</span><span class="p">:</span> <span class="n">nanstd</span><span class="p">,</span>
+        <span class="s2">"nanvar"</span><span class="p">:</span> <span class="n">nanvar</span><span class="p">,</span>
+        <span class="s2">"nankurtosis"</span><span class="p">:</span> <span class="n">nankurtosis</span><span class="p">,</span>
+        <span class="s2">"nanskewness"</span><span class="p">:</span> <span class="n">nanskewness</span><span class="p">,</span>
+        <span class="s2">"nanq25"</span><span class="p">:</span> <span class="n">nanq25</span><span class="p">,</span>
+        <span class="s2">"nanq50"</span><span class="p">:</span> <span class="n">nanq50</span><span class="p">,</span>
+        <span class="s2">"nanq75"</span><span class="p">:</span> <span class="n">nanq75</span><span class="p">,</span>
+        <span class="s2">"nanmax"</span><span class="p">:</span> <span class="n">nanmax</span><span class="p">,</span>
+        <span class="s2">"nanmin"</span><span class="p">:</span> <span class="n">nanmin</span><span class="p">,</span>
+        <span class="s2">"nancount"</span><span class="p">:</span> <span class="n">nancount</span><span class="p">,</span>
     <span class="p">}</span>
 
     <span class="n">func_names</span> <span class="o">=</span> <span class="n">funcs</span>
-    <span class="k">if</span> <span class="n">funcs</span> <span class="o">==</span> <span class="s2">&quot;all&quot;</span><span class="p">:</span>
-        <span class="c1"># Use clean names for &quot;all&quot; mode</span>
+    <span class="k">if</span> <span class="n">funcs</span> <span class="o">==</span> <span class="s2">"all"</span><span class="p">:</span>
+        <span class="c1"># Use clean names for "all" mode</span>
         <span class="n">all_clean</span> <span class="o">=</span> <span class="p">[</span>
-            <span class="s2">&quot;mean&quot;</span><span class="p">,</span>
-            <span class="s2">&quot;std&quot;</span><span class="p">,</span>
-            <span class="s2">&quot;var&quot;</span><span class="p">,</span>
-            <span class="s2">&quot;kurtosis&quot;</span><span class="p">,</span>
-            <span class="s2">&quot;skewness&quot;</span><span class="p">,</span>
-            <span class="s2">&quot;q25&quot;</span><span class="p">,</span>
-            <span class="s2">&quot;median&quot;</span><span class="p">,</span>
-            <span class="s2">&quot;q75&quot;</span><span class="p">,</span>
-            <span class="s2">&quot;max&quot;</span><span class="p">,</span>
-            <span class="s2">&quot;min&quot;</span><span class="p">,</span>
-            <span class="s2">&quot;count&quot;</span><span class="p">,</span>
+            <span class="s2">"mean"</span><span class="p">,</span>
+            <span class="s2">"std"</span><span class="p">,</span>
+            <span class="s2">"var"</span><span class="p">,</span>
+            <span class="s2">"kurtosis"</span><span class="p">,</span>
+            <span class="s2">"skewness"</span><span class="p">,</span>
+            <span class="s2">"q25"</span><span class="p">,</span>
+            <span class="s2">"median"</span><span class="p">,</span>
+            <span class="s2">"q75"</span><span class="p">,</span>
+            <span class="s2">"max"</span><span class="p">,</span>
+            <span class="s2">"min"</span><span class="p">,</span>
+            <span class="s2">"count"</span><span class="p">,</span>
         <span class="p">]</span>
         <span class="n">_funcs</span> <span class="o">=</span> <span class="p">[</span><span class="n">func_candidates</span><span class="p">[</span><span class="n">f</span><span class="p">]</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">all_clean</span><span class="p">]</span>
         <span class="n">func_names</span> <span class="o">=</span> <span class="n">all_clean</span>

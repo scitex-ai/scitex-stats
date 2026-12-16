@@ -27,7 +27,7 @@ Python API
 
    # Step 3: APA-formatted output
    print(result["formatted"])
-   # t = -2.923, p = 0.0049, Cohen's d = -0.755, **
+   # t = -2.923, p = .005, Cohen's d = -0.755, **
 
    # Access individual fields
    print(f"H0: {result['H0']}")           # μ(x) = μ(y)

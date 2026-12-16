@@ -35,6 +35,7 @@ import numpy as np
 import pandas as pd
 
 from scitex_stats._logging import getLogger
+from scitex_stats._utils._apa._numbers import format_p_text  # noqa: E402
 
 logger = getLogger(__name__)
 
@@ -83,8 +84,8 @@ def correct_holm(
     1. Order p-values from smallest to largest: p₁ ≤ p₂ ≤ ... ≤ pₘ
     2. For each i = 1, 2, ..., m:
        - Compare pᵢ with α/(m - i + 1)
-       - Reject H₀ᵢ if pᵢ ≤ α/(m - i + 1)
-       - Stop at the first i where pᵢ > α/(m - i + 1)
+       - Reject H₀ᵢ if pᵢ < α/(m - i + 1)  (strict, as "p < α")
+       - Stop at the first i where pᵢ ≥ α/(m - i + 1)
        - Reject all H₀₁, ..., H₀ᵢ₋₁; accept all others
 
     **Adjusted p-values**:
@@ -196,7 +197,7 @@ def correct_holm(
         corrected = result.copy()
         corrected["pvalue_adjusted"] = float(adjusted_pvalues[i])
         corrected["alpha_adjusted"] = float(alpha / (m - i))  # For reference
-        corrected["rejected"] = adjusted_pvalues[i] <= alpha
+        corrected["rejected"] = adjusted_pvalues[i] < alpha
 
         # Add original index for restoration
         corrected["_orig_idx"] = orig_idx
@@ -230,7 +231,7 @@ def correct_holm(
 
                 logger.info(
                     f"  {comparison}"
-                    f"p = {r['pvalue']:.4f} → p_adj = {r['pvalue_adjusted']:.4f}, "
+                    f"{format_p_text(r['pvalue'])} → {format_p_text(r['pvalue_adjusted'], 'p_adj')}, "
                     f"rejected = {r['rejected']}"
                 )
 

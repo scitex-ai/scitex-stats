@@ -103,14 +103,12 @@ class StatStyle:
         str
             Formatted p-value string.
         """
-        p_symbol = self.stat_symbol_format.get("p", "p")
-        dp = self.decimal_places_p
+        from scitex_stats._utils._apa._numbers import format_p_text
 
-        if p_value < 0.001:
-            return f"{p_symbol} < 0.001"
-        if p_value < 0.0001:
-            return f"{p_symbol} < 0.0001"
-        return f"{p_symbol} = {p_value:.{dp}f}"
+        p_symbol = self.stat_symbol_format.get("p", "p")
+        return format_p_text(
+            p_value, p_symbol, self.decimal_places_p, leading_zero=True
+        )
 
     def format_effect(self, name: str, value: float) -> str:
         """Format an effect size.
@@ -161,15 +159,20 @@ class StatStyle:
         Returns
         -------
         str
-            Stars string ("***", "**", "*", or "ns").
+            Stars string ("***", "**", "*", or "ns"). A p-value exactly
+            on a threshold falls in the weaker band (strict "<").
         """
+        from scitex_stats._utils._formatters import p2stars
+
         if p_value is None:
             return "ns"
 
-        for threshold, stars in self.alpha_thresholds:
-            if p_value < threshold:
-                return stars
-        return "ns"
+        ordered = sorted(self.alpha_thresholds)
+        return p2stars(
+            p_value,
+            thresholds=tuple(t for t, _ in ordered),
+            symbols=tuple(s for _, s in ordered) + ("ns",),
+        )
 
 
 # EOF

@@ -1,0 +1,837 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>scitex_stats.posthoc._auto &mdash; SciTeX Stats v1.2.1</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/sphinx_autodoc_typehints.css?v=057ac668" />
+
+  
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=ca842793"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=f281be69"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            SciTeX Stats
+              <img src="../../../_static/scitex-logo-banner.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting Started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../installation.html">Installation</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../installation.html#basic-installation">Basic Installation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../installation.html#optional-dependencies">Optional Dependencies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../installation.html#development-installation">Development Installation</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../quickstart.html">Quick Start</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../quickstart.html#python-api">Python API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../quickstart.html#effect-sizes">Effect Sizes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../quickstart.html#power-analysis">Power Analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../quickstart.html#multiple-comparison-correction">Multiple Comparison Correction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../quickstart.html#post-hoc-tests">Post-hoc Tests</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../quickstart.html#cli">CLI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../quickstart.html#mcp-server">MCP Server</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">User Guide</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../choosing_tests.html">Choosing the Right Test</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../choosing_tests.html#decision-flowchart">Decision Flowchart</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../choosing_tests.html#step-1-what-type-of-data">Step 1: What Type of Data?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../choosing_tests.html#step-2-how-many-groups">Step 2: How Many Groups?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../choosing_tests.html#step-3-check-assumptions">Step 3: Check Assumptions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../choosing_tests.html#automatic-recommendation">Automatic Recommendation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../choosing_tests.html#correlation-tests">Correlation Tests</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../choosing_tests.html#categorical-tests">Categorical Tests</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../unified_output.html">Unified Output Format</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../unified_output.html#result-dictionary">Result Dictionary</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../unified_output.html#key-fields">Key Fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../unified_output.html#null-hypotheses">Null Hypotheses</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../unified_output.html#significance-stars">Significance Stars</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../unified_output.html#working-with-results">Working with Results</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../cli.html">CLI Reference</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../cli.html#overview">Overview</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../cli.html#core-commands">Core Commands</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../cli.html#mcp-subcommands">MCP Subcommands</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../mcp.html">MCP Server</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../mcp.html#installation">Installation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../mcp.html#starting-the-server">Starting the Server</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../mcp.html#mcp-client-configuration">MCP Client Configuration</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../mcp.html#available-tools">Available Tools</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../mcp.html#diagnostics">Diagnostics</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">API Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../api/index.html">API Reference</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#functionalities">Functionalities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#io">IO</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#dependencies">Dependencies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.run_test"><code class="docutils literal notranslate"><span class="pre">run_test()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.available_tests"><code class="docutils literal notranslate"><span class="pre">available_tests()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.full_report"><code class="docutils literal notranslate"><span class="pre">full_report()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.report"><code class="docutils literal notranslate"><span class="pre">report()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.build_report"><code class="docutils literal notranslate"><span class="pre">build_report()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.run_posthoc"><code class="docutils literal notranslate"><span class="pre">run_posthoc()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.select_posthoc"><code class="docutils literal notranslate"><span class="pre">select_posthoc()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.describe"><code class="docutils literal notranslate"><span class="pre">describe()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.bootstrap_ci"><code class="docutils literal notranslate"><span class="pre">bootstrap_ci()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.to_json_safe"><code class="docutils literal notranslate"><span class="pre">to_json_safe()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.apa_render"><code class="docutils literal notranslate"><span class="pre">apa_render()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.validate_apa"><code class="docutils literal notranslate"><span class="pre">validate_apa()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.verify"><code class="docutils literal notranslate"><span class="pre">verify()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.correct_pvalues"><code class="docutils literal notranslate"><span class="pre">correct_pvalues()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.effect_size"><code class="docutils literal notranslate"><span class="pre">effect_size()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.format_results"><code class="docutils literal notranslate"><span class="pre">format_results()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.normality_test"><code class="docutils literal notranslate"><span class="pre">normality_test()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.posthoc_test"><code class="docutils literal notranslate"><span class="pre">posthoc_test()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.power_analysis"><code class="docutils literal notranslate"><span class="pre">power_analysis()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.Stats"><code class="docutils literal notranslate"><span class="pre">Stats</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.Stats.analyses"><code class="docutils literal notranslate"><span class="pre">Stats.analyses</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.Stats.software"><code class="docutils literal notranslate"><span class="pre">Stats.software</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.Stats.schema_name"><code class="docutils literal notranslate"><span class="pre">Stats.schema_name</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.Stats.schema_version"><code class="docutils literal notranslate"><span class="pre">Stats.schema_version</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.Stats.to_dict"><code class="docutils literal notranslate"><span class="pre">Stats.to_dict()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.Stats.to_json"><code class="docutils literal notranslate"><span class="pre">Stats.to_json()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.Stats.from_dict"><code class="docutils literal notranslate"><span class="pre">Stats.from_dict()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.Stats.from_json"><code class="docutils literal notranslate"><span class="pre">Stats.from_json()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.Stats.__init__"><code class="docutils literal notranslate"><span class="pre">Stats.__init__()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.test_result_to_stats"><code class="docutils literal notranslate"><span class="pre">test_result_to_stats()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.save_stats"><code class="docutils literal notranslate"><span class="pre">save_stats()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.load_stats"><code class="docutils literal notranslate"><span class="pre">load_stats()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.to_figrecipe"><code class="docutils literal notranslate"><span class="pre">to_figrecipe()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.annotate"><code class="docutils literal notranslate"><span class="pre">annotate()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.load_and_annotate"><code class="docutils literal notranslate"><span class="pre">load_and_annotate()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.plot"><code class="docutils literal notranslate"><span class="pre">plot()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.plot_spec"><code class="docutils literal notranslate"><span class="pre">plot_spec()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatContext"><code class="docutils literal notranslate"><span class="pre">StatContext</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatContext.n_groups"><code class="docutils literal notranslate"><span class="pre">StatContext.n_groups</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatContext.sample_sizes"><code class="docutils literal notranslate"><span class="pre">StatContext.sample_sizes</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatContext.outcome_type"><code class="docutils literal notranslate"><span class="pre">StatContext.outcome_type</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatContext.design"><code class="docutils literal notranslate"><span class="pre">StatContext.design</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatContext.paired"><code class="docutils literal notranslate"><span class="pre">StatContext.paired</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatContext.has_control_group"><code class="docutils literal notranslate"><span class="pre">StatContext.has_control_group</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatContext.n_factors"><code class="docutils literal notranslate"><span class="pre">StatContext.n_factors</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatContext.normality_ok"><code class="docutils literal notranslate"><span class="pre">StatContext.normality_ok</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatContext.variance_homogeneity_ok"><code class="docutils literal notranslate"><span class="pre">StatContext.variance_homogeneity_ok</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatContext.missing_allowed"><code class="docutils literal notranslate"><span class="pre">StatContext.missing_allowed</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatContext.group_names"><code class="docutils literal notranslate"><span class="pre">StatContext.group_names</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatContext.control_group_name"><code class="docutils literal notranslate"><span class="pre">StatContext.control_group_name</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatContext.__post_init__"><code class="docutils literal notranslate"><span class="pre">StatContext.__post_init__()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatContext.n_total"><code class="docutils literal notranslate"><span class="pre">StatContext.n_total</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatContext.min_n_per_group"><code class="docutils literal notranslate"><span class="pre">StatContext.min_n_per_group</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatContext.effective_paired"><code class="docutils literal notranslate"><span class="pre">StatContext.effective_paired</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatContext.to_dict"><code class="docutils literal notranslate"><span class="pre">StatContext.to_dict()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatContext.from_dict"><code class="docutils literal notranslate"><span class="pre">StatContext.from_dict()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatContext.from_data"><code class="docutils literal notranslate"><span class="pre">StatContext.from_data()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatContext.__init__"><code class="docutils literal notranslate"><span class="pre">StatContext.__init__()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.TestRule"><code class="docutils literal notranslate"><span class="pre">TestRule</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.TestRule.name"><code class="docutils literal notranslate"><span class="pre">TestRule.name</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.TestRule.family"><code class="docutils literal notranslate"><span class="pre">TestRule.family</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.TestRule.min_groups"><code class="docutils literal notranslate"><span class="pre">TestRule.min_groups</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.TestRule.max_groups"><code class="docutils literal notranslate"><span class="pre">TestRule.max_groups</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.TestRule.outcome_types"><code class="docutils literal notranslate"><span class="pre">TestRule.outcome_types</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.TestRule.supports_paired"><code class="docutils literal notranslate"><span class="pre">TestRule.supports_paired</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.TestRule.supports_unpaired"><code class="docutils literal notranslate"><span class="pre">TestRule.supports_unpaired</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.TestRule.design_allowed"><code class="docutils literal notranslate"><span class="pre">TestRule.design_allowed</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.TestRule.requires_control_group"><code class="docutils literal notranslate"><span class="pre">TestRule.requires_control_group</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.TestRule.min_n_total"><code class="docutils literal notranslate"><span class="pre">TestRule.min_n_total</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.TestRule.min_n_per_group"><code class="docutils literal notranslate"><span class="pre">TestRule.min_n_per_group</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.TestRule.needs_normality"><code class="docutils literal notranslate"><span class="pre">TestRule.needs_normality</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.TestRule.needs_equal_variance"><code class="docutils literal notranslate"><span class="pre">TestRule.needs_equal_variance</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.TestRule.min_factors"><code class="docutils literal notranslate"><span class="pre">TestRule.min_factors</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.TestRule.max_factors"><code class="docutils literal notranslate"><span class="pre">TestRule.max_factors</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.TestRule.priority"><code class="docutils literal notranslate"><span class="pre">TestRule.priority</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.TestRule.description"><code class="docutils literal notranslate"><span class="pre">TestRule.description</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.TestRule.__init__"><code class="docutils literal notranslate"><span class="pre">TestRule.__init__()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatStyle"><code class="docutils literal notranslate"><span class="pre">StatStyle</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatStyle.id"><code class="docutils literal notranslate"><span class="pre">StatStyle.id</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatStyle.label"><code class="docutils literal notranslate"><span class="pre">StatStyle.label</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatStyle.target"><code class="docutils literal notranslate"><span class="pre">StatStyle.target</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatStyle.stat_symbol_format"><code class="docutils literal notranslate"><span class="pre">StatStyle.stat_symbol_format</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatStyle.p_format"><code class="docutils literal notranslate"><span class="pre">StatStyle.p_format</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatStyle.alpha_thresholds"><code class="docutils literal notranslate"><span class="pre">StatStyle.alpha_thresholds</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatStyle.effect_label_format"><code class="docutils literal notranslate"><span class="pre">StatStyle.effect_label_format</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatStyle.n_format"><code class="docutils literal notranslate"><span class="pre">StatStyle.n_format</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatStyle.decimal_places_p"><code class="docutils literal notranslate"><span class="pre">StatStyle.decimal_places_p</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatStyle.decimal_places_stat"><code class="docutils literal notranslate"><span class="pre">StatStyle.decimal_places_stat</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatStyle.decimal_places_effect"><code class="docutils literal notranslate"><span class="pre">StatStyle.decimal_places_effect</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatStyle.format_stat"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_stat()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatStyle.format_p"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_p()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatStyle.format_effect"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_effect()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatStyle.format_n"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_n()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatStyle.p_to_stars"><code class="docutils literal notranslate"><span class="pre">StatStyle.p_to_stars()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatStyle.__init__"><code class="docutils literal notranslate"><span class="pre">StatStyle.__init__()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.recommend_tests"><code class="docutils literal notranslate"><span class="pre">recommend_tests()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.check_applicable"><code class="docutils literal notranslate"><span class="pre">check_applicable()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.check_applicability"><code class="docutils literal notranslate"><span class="pre">check_applicability()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.recommend_test"><code class="docutils literal notranslate"><span class="pre">recommend_test()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.run_all_applicable"><code class="docutils literal notranslate"><span class="pre">run_all_applicable()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.get_stat_style"><code class="docutils literal notranslate"><span class="pre">get_stat_style()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.p_to_stars"><code class="docutils literal notranslate"><span class="pre">p_to_stars()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.test_ttest_ind"><code class="docutils literal notranslate"><span class="pre">test_ttest_ind()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.test_ttest_rel"><code class="docutils literal notranslate"><span class="pre">test_ttest_rel()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.test_ttest_1samp"><code class="docutils literal notranslate"><span class="pre">test_ttest_1samp()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.test_anova"><code class="docutils literal notranslate"><span class="pre">test_anova()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.test_anova_rm"><code class="docutils literal notranslate"><span class="pre">test_anova_rm()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.test_anova_2way"><code class="docutils literal notranslate"><span class="pre">test_anova_2way()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.test_brunner_munzel"><code class="docutils literal notranslate"><span class="pre">test_brunner_munzel()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.test_wilcoxon"><code class="docutils literal notranslate"><span class="pre">test_wilcoxon()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.test_kruskal"><code class="docutils literal notranslate"><span class="pre">test_kruskal()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.test_mannwhitneyu"><code class="docutils literal notranslate"><span class="pre">test_mannwhitneyu()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.test_friedman"><code class="docutils literal notranslate"><span class="pre">test_friedman()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.test_pearson"><code class="docutils literal notranslate"><span class="pre">test_pearson()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.test_spearman"><code class="docutils literal notranslate"><span class="pre">test_spearman()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.test_kendall"><code class="docutils literal notranslate"><span class="pre">test_kendall()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.test_theilsen"><code class="docutils literal notranslate"><span class="pre">test_theilsen()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.test_chi2"><code class="docutils literal notranslate"><span class="pre">test_chi2()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.test_fisher"><code class="docutils literal notranslate"><span class="pre">test_fisher()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.test_mcnemar"><code class="docutils literal notranslate"><span class="pre">test_mcnemar()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.test_cochran_q"><code class="docutils literal notranslate"><span class="pre">test_cochran_q()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.test_shapiro"><code class="docutils literal notranslate"><span class="pre">test_shapiro()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.test_normality"><code class="docutils literal notranslate"><span class="pre">test_normality()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.test_ks_1samp"><code class="docutils literal notranslate"><span class="pre">test_ks_1samp()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.test_ks_2samp"><code class="docutils literal notranslate"><span class="pre">test_ks_2samp()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.test_kendalls_w"><code class="docutils literal notranslate"><span class="pre">test_kendalls_w()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.test_icc"><code class="docutils literal notranslate"><span class="pre">test_icc()</span></code></a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../examples.html">Examples</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples.html#example-1-basic-t-test">Example 1 — Basic t-test</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples.html#example-2-automatic-test-recommendation">Example 2 — Automatic test recommendation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples.html#example-3-multiple-comparison-correction">Example 3 — Multiple comparison correction</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">SciTeX Stats</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">scitex_stats.posthoc._auto</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for scitex_stats.posthoc._auto</h1><div class="highlight"><pre>
+<span></span><span class="ch">#!/usr/bin/env python3</span>
+<span class="c1"># File: src/scitex_stats/posthoc/_auto.py</span>
+<span class="sd">"""Deterministic post-hoc selection and pairwise comparisons after an omnibus test.</span>
+
+<span class="sd">Selection (3 or more groups only):</span>
+
+<span class="sd">- one-way ANOVA  -&gt; Tukey HSD when Brown–Forsythe (median-centred Levene)</span>
+<span class="sd">  p &gt;= alpha, else Games–Howell;</span>
+<span class="sd">- Welch's ANOVA  -&gt; Games–Howell;</span>
+<span class="sd">- Kruskal–Wallis -&gt; Dunn's test, Holm-adjusted;</span>
+<span class="sd">- Friedman       -&gt; Nemenyi (default) or pairwise Wilcoxon signed-rank, Holm-adjusted;</span>
+<span class="sd">- repeated-measures ANOVA -&gt; pairwise paired t-tests, Holm-adjusted.</span>
+
+<span class="sd">Every comparison carries the unadjusted and adjusted p (APA formatted), a</span>
+<span class="sd">pairwise effect size, and a 95% CI where one is computable. p values for</span>
+<span class="sd">Tukey, Games–Howell and Nemenyi come from the exact studentized range</span>
+<span class="sd">distribution (``scipy.stats.studentized_range``). Bootstrap CIs for rank</span>
+<span class="sd">effect sizes use ``numpy.random.default_rng(seed)`` so repeated runs match.</span>
+<span class="sd">"""</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Dict</span><span class="p">,</span> <span class="n">List</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Sequence</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy</span><span class="w"> </span><span class="kn">import</span> <span class="n">stats</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">scitex_stats._utils._apa</span><span class="w"> </span><span class="kn">import</span> <span class="n">format_ci</span><span class="p">,</span> <span class="n">format_number</span><span class="p">,</span> <span class="n">format_p</span><span class="p">,</span> <span class="n">format_p_exact</span>
+
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"select_posthoc"</span><span class="p">,</span> <span class="s2">"run_posthoc"</span><span class="p">,</span> <span class="s2">"OMNIBUS_TESTS"</span><span class="p">,</span> <span class="s2">"POSTHOC_REFERENCES"</span><span class="p">]</span>
+
+<span class="n">OMNIBUS_TESTS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"anova"</span><span class="p">,</span> <span class="s2">"welch_anova"</span><span class="p">,</span> <span class="s2">"kruskal"</span><span class="p">,</span> <span class="s2">"friedman"</span><span class="p">,</span> <span class="s2">"anova_rm"</span><span class="p">)</span>
+<span class="n">_ALIASES</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"one_way_anova"</span><span class="p">:</span> <span class="s2">"anova"</span><span class="p">,</span> <span class="s2">"f_oneway"</span><span class="p">:</span> <span class="s2">"anova"</span><span class="p">,</span> <span class="s2">"kruskal_wallis"</span><span class="p">:</span> <span class="s2">"kruskal"</span><span class="p">,</span> <span class="s2">"rm_anova"</span><span class="p">:</span> <span class="s2">"anova_rm"</span><span class="p">}</span>
+<span class="n">_BLOCKED</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"friedman"</span><span class="p">,</span> <span class="s2">"anova_rm"</span><span class="p">)</span>
+<span class="n">_N_BOOT</span> <span class="o">=</span> <span class="mi">2000</span>
+<span class="n">_Q_DF_INF</span> <span class="o">=</span> <span class="mf">1e7</span>  <span class="c1"># studentized_range with an effectively infinite df (Nemenyi)</span>
+
+<span class="n">POSTHOC_REFERENCES</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"tukey"</span><span class="p">:</span> <span class="s2">"Tukey, J. W. (1949). Comparing individual means in the analysis of variance. Biometrics, 5(2), 99–114. https://doi.org/10.2307/3001913"</span><span class="p">,</span>
+    <span class="s2">"games_howell"</span><span class="p">:</span> <span class="s2">"Games, P. A., &amp; Howell, J. F. (1976). Pairwise multiple comparison procedures with unequal n's and/or variances: A Monte Carlo study. Journal of Educational Statistics, 1(2), 113–125. https://doi.org/10.3102/10769986001002113"</span><span class="p">,</span>
+    <span class="s2">"dunn"</span><span class="p">:</span> <span class="s2">"Dunn, O. J. (1964). Multiple comparisons using rank sums. Technometrics, 6(3), 241–252. https://doi.org/10.1080/00401706.1964.10490181"</span><span class="p">,</span>
+    <span class="s2">"holm"</span><span class="p">:</span> <span class="s2">"Holm, S. (1979). A simple sequentially rejective multiple test procedure. Scandinavian Journal of Statistics, 6(2), 65–70."</span><span class="p">,</span>
+    <span class="s2">"nemenyi"</span><span class="p">:</span> <span class="s2">"Nemenyi, P. B. (1963). Distribution-free multiple comparisons [Doctoral dissertation, Princeton University]."</span><span class="p">,</span>
+    <span class="s2">"wilcoxon"</span><span class="p">:</span> <span class="s2">"Wilcoxon, F. (1945). Individual comparisons by ranking methods. Biometrics Bulletin, 1(6), 80–83. https://doi.org/10.2307/3001968"</span><span class="p">,</span>
+    <span class="s2">"brown_forsythe"</span><span class="p">:</span> <span class="s2">"Brown, M. B., &amp; Forsythe, A. B. (1974). Robust tests for the equality of variances. Journal of the American Statistical Association, 69(346), 364–367. https://doi.org/10.1080/01621459.1974.10482955"</span><span class="p">,</span>
+    <span class="s2">"hedges"</span><span class="p">:</span> <span class="s2">"Hedges, L. V., &amp; Olkin, I. (1985). Statistical methods for meta-analysis. Academic Press."</span><span class="p">,</span>
+    <span class="s2">"cliff"</span><span class="p">:</span> <span class="s2">"Cliff, N. (1993). Dominance statistics: Ordinal analyses to answer ordinal questions. Psychological Bulletin, 114(3), 494–509. https://doi.org/10.1037/0033-2909.114.3.494"</span><span class="p">,</span>
+    <span class="s2">"lakens"</span><span class="p">:</span> <span class="s2">"Lakens, D. (2013). Calculating and reporting effect sizes to facilitate cumulative science: A practical primer for t-tests and ANOVAs. Frontiers in Psychology, 4, 863. https://doi.org/10.3389/fpsyg.2013.00863"</span><span class="p">,</span>
+<span class="p">}</span>
+
+<span class="n">_LABELS</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"tukey"</span><span class="p">:</span> <span class="s2">"Tukey HSD"</span><span class="p">,</span>
+    <span class="s2">"games_howell"</span><span class="p">:</span> <span class="s2">"Games–Howell"</span><span class="p">,</span>
+    <span class="s2">"dunn"</span><span class="p">:</span> <span class="s2">"Dunn's test"</span><span class="p">,</span>
+    <span class="s2">"nemenyi"</span><span class="p">:</span> <span class="s2">"Nemenyi test"</span><span class="p">,</span>
+    <span class="s2">"wilcoxon"</span><span class="p">:</span> <span class="s2">"Pairwise Wilcoxon signed-rank tests"</span><span class="p">,</span>
+    <span class="s2">"paired_t"</span><span class="p">:</span> <span class="s2">"Pairwise paired t-tests"</span><span class="p">,</span>
+<span class="p">}</span>
+<span class="n">_CORRECTIONS</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"tukey"</span><span class="p">:</span> <span class="s2">"Tukey (studentized range, family-wise)"</span><span class="p">,</span>
+    <span class="s2">"games_howell"</span><span class="p">:</span> <span class="s2">"Games–Howell (studentized range with Welch df, family-wise)"</span><span class="p">,</span>
+    <span class="s2">"dunn"</span><span class="p">:</span> <span class="s2">"Holm"</span><span class="p">,</span>
+    <span class="s2">"nemenyi"</span><span class="p">:</span> <span class="s2">"Nemenyi (studentized range, family-wise)"</span><span class="p">,</span>
+    <span class="s2">"wilcoxon"</span><span class="p">:</span> <span class="s2">"Holm"</span><span class="p">,</span>
+    <span class="s2">"paired_t"</span><span class="p">:</span> <span class="s2">"Holm"</span><span class="p">,</span>
+<span class="p">}</span>
+<span class="n">RANK_METHODS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"dunn"</span><span class="p">,</span> <span class="s2">"nemenyi"</span><span class="p">,</span> <span class="s2">"wilcoxon"</span><span class="p">)</span>
+<span class="n">SIMULTANEOUS_CI</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"tukey"</span><span class="p">,</span> <span class="s2">"games_howell"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_canonical</span><span class="p">(</span><span class="n">omnibus</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="n">key</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">omnibus</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">)</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"-"</span><span class="p">,</span> <span class="s2">"_"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">_ALIASES</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">key</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="select_posthoc">
+<a class="viewcode-back" href="../../../api/index.html#scitex_stats.select_posthoc">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">select_posthoc</span><span class="p">(</span>
+    <span class="n">omnibus</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">n_groups</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">equal_variances</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">bool</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">friedman_method</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"nemenyi"</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Pick the post-hoc for an omnibus test; pure, no data access.</span>
+
+<span class="sd">    Returns ``{"method", "label", "correction", "reason", "applicable"}``.</span>
+<span class="sd">    ``applicable`` is False (with a reason) for fewer than 3 groups or an</span>
+<span class="sd">    omnibus test that has no pairwise follow-up here.</span>
+<span class="sd">    """</span>
+    <span class="n">test</span> <span class="o">=</span> <span class="n">_canonical</span><span class="p">(</span><span class="n">omnibus</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">n_groups</span> <span class="o">&lt;</span> <span class="mi">3</span><span class="p">:</span>
+        <span class="k">return</span> <span class="p">{</span><span class="s2">"method"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">"label"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">"correction"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">"applicable"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
+                <span class="s2">"reason"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"Post-hoc comparisons need 3 or more groups (got </span><span class="si">{</span><span class="n">n_groups</span><span class="si">}</span><span class="s2">)."</span><span class="p">}</span>
+    <span class="k">if</span> <span class="n">test</span> <span class="o">==</span> <span class="s2">"anova"</span><span class="p">:</span>
+        <span class="c1"># Tukey requires the equal-variance assumption to have been DECLARED in</span>
+        <span class="c1"># advance. It is never chosen because the sample happens to look</span>
+        <span class="c1"># homogeneous: an undeclared design stays on Games–Howell, which assumes</span>
+        <span class="c1"># nothing. (The Brown–Forsythe result is still reported as a diagnostic;</span>
+        <span class="c1"># it is not allowed to make this choice.)</span>
+        <span class="k">if</span> <span class="n">equal_variances</span> <span class="ow">is</span> <span class="kc">True</span><span class="p">:</span>
+            <span class="n">method</span><span class="p">,</span> <span class="n">reason</span> <span class="o">=</span> <span class="s2">"tukey"</span><span class="p">,</span> <span class="s2">"Equal variances were declared in advance, so Tukey HSD."</span>
+        <span class="k">elif</span> <span class="n">equal_variances</span> <span class="ow">is</span> <span class="kc">False</span><span class="p">:</span>
+            <span class="n">method</span><span class="p">,</span> <span class="n">reason</span> <span class="o">=</span> <span class="s2">"games_howell"</span><span class="p">,</span> <span class="s2">"Variances were declared unequal in advance, so Games–Howell, which does not assume equal variances."</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">method</span><span class="p">,</span> <span class="n">reason</span> <span class="o">=</span> <span class="s2">"games_howell"</span><span class="p">,</span> <span class="s2">"Equal variances were not declared in advance, so Games–Howell, which does not assume equal variances."</span>
+    <span class="k">elif</span> <span class="n">test</span> <span class="o">==</span> <span class="s2">"welch_anova"</span><span class="p">:</span>
+        <span class="n">method</span><span class="p">,</span> <span class="n">reason</span> <span class="o">=</span> <span class="s2">"games_howell"</span><span class="p">,</span> <span class="s2">"Welch's ANOVA was used because variances differ, so Games–Howell, which does not assume equal variances."</span>
+    <span class="k">elif</span> <span class="n">test</span> <span class="o">==</span> <span class="s2">"anova_rm"</span><span class="p">:</span>
+        <span class="n">method</span><span class="p">,</span> <span class="n">reason</span> <span class="o">=</span> <span class="s2">"paired_t"</span><span class="p">,</span> <span class="s2">"Repeated-measures ANOVA, so pairwise paired t-tests with Holm adjustment."</span>
+    <span class="k">elif</span> <span class="n">test</span> <span class="o">==</span> <span class="s2">"kruskal"</span><span class="p">:</span>
+        <span class="n">method</span><span class="p">,</span> <span class="n">reason</span> <span class="o">=</span> <span class="s2">"dunn"</span><span class="p">,</span> <span class="s2">"Rank-based omnibus test, so Dunn's test on the joint ranks with Holm adjustment."</span>
+    <span class="k">elif</span> <span class="n">test</span> <span class="o">==</span> <span class="s2">"friedman"</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">friedman_method</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"nemenyi"</span><span class="p">,</span> <span class="s2">"wilcoxon"</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"friedman_method must be 'nemenyi' or 'wilcoxon'"</span><span class="p">)</span>
+        <span class="n">method</span> <span class="o">=</span> <span class="n">friedman_method</span>
+        <span class="n">reason</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"Repeated-measures rank test, so the Nemenyi test on within-subject mean ranks."</span>
+                  <span class="k">if</span> <span class="n">method</span> <span class="o">==</span> <span class="s2">"nemenyi"</span> <span class="k">else</span>
+                  <span class="s2">"Repeated-measures rank test, so pairwise Wilcoxon signed-rank tests with Holm adjustment."</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">return</span> <span class="p">{</span><span class="s2">"method"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">"label"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">"correction"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">"applicable"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
+                <span class="s2">"reason"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"No post-hoc procedure defined for '</span><span class="si">{</span><span class="n">omnibus</span><span class="si">}</span><span class="s2">'."</span><span class="p">}</span>
+    <span class="k">return</span> <span class="p">{</span><span class="s2">"method"</span><span class="p">:</span> <span class="n">method</span><span class="p">,</span> <span class="s2">"label"</span><span class="p">:</span> <span class="n">_LABELS</span><span class="p">[</span><span class="n">method</span><span class="p">],</span> <span class="s2">"correction"</span><span class="p">:</span> <span class="n">_CORRECTIONS</span><span class="p">[</span><span class="n">method</span><span class="p">],</span>
+            <span class="s2">"applicable"</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span> <span class="s2">"reason"</span><span class="p">:</span> <span class="n">reason</span><span class="p">}</span></div>
+
+
+
+<span class="c1"># ---------------------------------------------------------------------------</span>
+<span class="c1"># Effect sizes</span>
+<span class="c1"># ---------------------------------------------------------------------------</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_hedges_g</span><span class="p">(</span><span class="n">x</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">y</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">level</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.95</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+    <span class="n">n1</span><span class="p">,</span> <span class="n">n2</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">x</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">y</span><span class="p">)</span>
+    <span class="n">df</span> <span class="o">=</span> <span class="n">n1</span> <span class="o">+</span> <span class="n">n2</span> <span class="o">-</span> <span class="mi">2</span>
+    <span class="n">sp</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(((</span><span class="n">n1</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">var</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">ddof</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">+</span> <span class="p">(</span><span class="n">n2</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">var</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">ddof</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span> <span class="o">/</span> <span class="n">df</span><span class="p">)</span> <span class="k">if</span> <span class="n">df</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">sp</span><span class="p">)</span> <span class="ow">or</span> <span class="n">sp</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">return</span> <span class="p">{</span><span class="s2">"effect_size"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">"effect_size_metric"</span><span class="p">:</span> <span class="s2">"Hedges' g"</span><span class="p">,</span> <span class="s2">"effect_ci"</span><span class="p">:</span> <span class="kc">None</span><span class="p">}</span>
+    <span class="n">d</span> <span class="o">=</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">y</span><span class="p">))</span> <span class="o">/</span> <span class="n">sp</span>
+    <span class="n">j</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">-</span> <span class="mi">3</span> <span class="o">/</span> <span class="p">(</span><span class="mi">4</span> <span class="o">*</span> <span class="n">df</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="n">g</span> <span class="o">=</span> <span class="n">j</span> <span class="o">*</span> <span class="n">d</span>
+    <span class="n">se</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">((</span><span class="n">n1</span> <span class="o">+</span> <span class="n">n2</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">n1</span> <span class="o">*</span> <span class="n">n2</span><span class="p">)</span> <span class="o">+</span> <span class="n">g</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">/</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="p">(</span><span class="n">n1</span> <span class="o">+</span> <span class="n">n2</span><span class="p">)))</span>
+    <span class="n">z</span> <span class="o">=</span> <span class="n">stats</span><span class="o">.</span><span class="n">norm</span><span class="o">.</span><span class="n">ppf</span><span class="p">(</span><span class="mf">0.5</span> <span class="o">+</span> <span class="n">level</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">{</span><span class="s2">"effect_size"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">g</span><span class="p">),</span> <span class="s2">"effect_size_metric"</span><span class="p">:</span> <span class="s2">"Hedges' g"</span><span class="p">,</span>
+            <span class="s2">"effect_ci"</span><span class="p">:</span> <span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">g</span> <span class="o">-</span> <span class="n">z</span> <span class="o">*</span> <span class="n">se</span><span class="p">),</span> <span class="nb">float</span><span class="p">(</span><span class="n">g</span> <span class="o">+</span> <span class="n">z</span> <span class="o">*</span> <span class="n">se</span><span class="p">))}</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_boot_ci</span><span class="p">(</span><span class="n">stat_fn</span><span class="p">,</span> <span class="n">arrays</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">],</span> <span class="n">seed</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">level</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">paired</span><span class="p">:</span> <span class="nb">bool</span><span class="p">):</span>
+    <span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="n">seed</span><span class="p">)</span>
+    <span class="n">values</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="n">_N_BOOT</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">paired</span><span class="p">:</span>
+        <span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">arrays</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+        <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">_N_BOOT</span><span class="p">):</span>
+            <span class="n">idx</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">integers</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span>
+            <span class="n">values</span><span class="p">[</span><span class="n">b</span><span class="p">]</span> <span class="o">=</span> <span class="n">stat_fn</span><span class="p">(</span><span class="o">*</span><span class="p">(</span><span class="n">a</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">arrays</span><span class="p">))</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">_N_BOOT</span><span class="p">):</span>
+            <span class="n">values</span><span class="p">[</span><span class="n">b</span><span class="p">]</span> <span class="o">=</span> <span class="n">stat_fn</span><span class="p">(</span><span class="o">*</span><span class="p">(</span><span class="n">a</span><span class="p">[</span><span class="n">rng</span><span class="o">.</span><span class="n">integers</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">a</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">a</span><span class="p">))]</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">arrays</span><span class="p">))</span>
+    <span class="n">values</span> <span class="o">=</span> <span class="n">values</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">values</span><span class="p">)]</span>
+    <span class="k">if</span> <span class="n">values</span><span class="o">.</span><span class="n">size</span> <span class="o">&lt;</span> <span class="n">_N_BOOT</span> <span class="o">//</span> <span class="mi">2</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="n">lo</span><span class="p">,</span> <span class="n">hi</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">percentile</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="p">[</span><span class="mi">50</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">level</span><span class="p">),</span> <span class="mi">50</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">level</span><span class="p">)])</span>
+    <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">lo</span><span class="p">),</span> <span class="nb">float</span><span class="p">(</span><span class="n">hi</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_cliffs_delta</span><span class="p">(</span><span class="n">x</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">y</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+    <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sign</span><span class="p">(</span><span class="n">x</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">-</span> <span class="n">y</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="p">:])))</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_matched_rank_biserial</span><span class="p">(</span><span class="n">x</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">y</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+    <span class="n">d</span> <span class="o">=</span> <span class="n">x</span> <span class="o">-</span> <span class="n">y</span>
+    <span class="n">d</span> <span class="o">=</span> <span class="n">d</span><span class="p">[</span><span class="n">d</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">d</span><span class="o">.</span><span class="n">size</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">return</span> <span class="mf">0.0</span>
+    <span class="n">ranks</span> <span class="o">=</span> <span class="n">stats</span><span class="o">.</span><span class="n">rankdata</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">d</span><span class="p">))</span>
+    <span class="k">return</span> <span class="nb">float</span><span class="p">((</span><span class="n">ranks</span><span class="p">[</span><span class="n">d</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">-</span> <span class="n">ranks</span><span class="p">[</span><span class="n">d</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span> <span class="o">/</span> <span class="n">ranks</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+
+
+<span class="c1"># ---------------------------------------------------------------------------</span>
+<span class="c1"># Procedures</span>
+<span class="c1"># ---------------------------------------------------------------------------</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_holm</span><span class="p">(</span><span class="n">pvalues</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">float</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
+    <span class="n">p</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">pvalues</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+    <span class="n">m</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">size</span>
+    <span class="n">order</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">argsort</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="s2">"mergesort"</span><span class="p">)</span>
+    <span class="n">adj</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="n">m</span><span class="p">)</span>
+    <span class="n">running</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="k">for</span> <span class="n">rank</span><span class="p">,</span> <span class="n">idx</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">order</span><span class="p">):</span>
+        <span class="n">running</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">running</span><span class="p">,</span> <span class="nb">min</span><span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="p">(</span><span class="n">m</span> <span class="o">-</span> <span class="n">rank</span><span class="p">)</span> <span class="o">*</span> <span class="n">p</span><span class="p">[</span><span class="n">idx</span><span class="p">]))</span>
+        <span class="n">adj</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span> <span class="o">=</span> <span class="n">running</span>
+    <span class="k">return</span> <span class="n">adj</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_pairs</span><span class="p">(</span><span class="n">k</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
+    <span class="k">return</span> <span class="p">[(</span><span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">k</span><span class="p">)</span> <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">k</span><span class="p">)]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_tukey</span><span class="p">(</span><span class="n">groups</span><span class="p">,</span> <span class="n">alpha</span><span class="p">,</span> <span class="n">level</span><span class="p">):</span>
+    <span class="n">k</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">groups</span><span class="p">)</span>
+    <span class="n">ns</span> <span class="o">=</span> <span class="p">[</span><span class="nb">len</span><span class="p">(</span><span class="n">g</span><span class="p">)</span> <span class="k">for</span> <span class="n">g</span> <span class="ow">in</span> <span class="n">groups</span><span class="p">]</span>
+    <span class="n">df</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">ns</span><span class="p">)</span> <span class="o">-</span> <span class="n">k</span>
+    <span class="n">mse</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(((</span><span class="n">g</span> <span class="o">-</span> <span class="n">g</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="k">for</span> <span class="n">g</span> <span class="ow">in</span> <span class="n">groups</span><span class="p">)</span> <span class="o">/</span> <span class="n">df</span>
+    <span class="n">q_crit</span> <span class="o">=</span> <span class="n">stats</span><span class="o">.</span><span class="n">studentized_range</span><span class="o">.</span><span class="n">ppf</span><span class="p">(</span><span class="n">level</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">df</span><span class="p">)</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">j</span> <span class="ow">in</span> <span class="n">_pairs</span><span class="p">(</span><span class="n">k</span><span class="p">):</span>
+        <span class="n">diff</span> <span class="o">=</span> <span class="n">groups</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">-</span> <span class="n">groups</span><span class="p">[</span><span class="n">j</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+        <span class="n">se</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">mse</span> <span class="o">/</span> <span class="mi">2</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">/</span> <span class="n">ns</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">+</span> <span class="mi">1</span> <span class="o">/</span> <span class="n">ns</span><span class="p">[</span><span class="n">j</span><span class="p">]))</span>
+        <span class="n">q</span> <span class="o">=</span> <span class="nb">abs</span><span class="p">(</span><span class="n">diff</span><span class="p">)</span> <span class="o">/</span> <span class="n">se</span> <span class="k">if</span> <span class="n">se</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="mf">0.0</span>
+        <span class="n">p</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">stats</span><span class="o">.</span><span class="n">studentized_range</span><span class="o">.</span><span class="n">sf</span><span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">df</span><span class="p">))</span> <span class="k">if</span> <span class="n">se</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="mf">1.0</span>
+        <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"i"</span><span class="p">:</span> <span class="n">i</span><span class="p">,</span> <span class="s2">"j"</span><span class="p">:</span> <span class="n">j</span><span class="p">,</span> <span class="s2">"statistic"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">q</span><span class="p">),</span> <span class="s2">"stat_symbol"</span><span class="p">:</span> <span class="s2">"q"</span><span class="p">,</span> <span class="s2">"df"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">df</span><span class="p">),</span>
+                    <span class="s2">"p_unadjusted"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">"p_adjusted"</span><span class="p">:</span> <span class="nb">min</span><span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">p</span><span class="p">),</span> <span class="s2">"mean_diff"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">diff</span><span class="p">),</span>
+                    <span class="s2">"diff_ci"</span><span class="p">:</span> <span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">diff</span> <span class="o">-</span> <span class="n">q_crit</span> <span class="o">*</span> <span class="n">se</span><span class="p">),</span> <span class="nb">float</span><span class="p">(</span><span class="n">diff</span> <span class="o">+</span> <span class="n">q_crit</span> <span class="o">*</span> <span class="n">se</span><span class="p">))})</span>
+    <span class="k">return</span> <span class="n">out</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_games_howell</span><span class="p">(</span><span class="n">groups</span><span class="p">,</span> <span class="n">alpha</span><span class="p">,</span> <span class="n">level</span><span class="p">):</span>
+    <span class="n">k</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">groups</span><span class="p">)</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">j</span> <span class="ow">in</span> <span class="n">_pairs</span><span class="p">(</span><span class="n">k</span><span class="p">):</span>
+        <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="n">groups</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">groups</span><span class="p">[</span><span class="n">j</span><span class="p">]</span>
+        <span class="n">vx</span><span class="p">,</span> <span class="n">vy</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">var</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">ddof</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">x</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">var</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">ddof</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">y</span><span class="p">)</span>
+        <span class="n">se</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">vx</span> <span class="o">+</span> <span class="n">vy</span><span class="p">)</span>
+        <span class="n">df</span> <span class="o">=</span> <span class="p">(</span><span class="n">vx</span> <span class="o">+</span> <span class="n">vy</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">/</span> <span class="p">(</span><span class="n">vx</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">/</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">+</span> <span class="n">vy</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">/</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">y</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">))</span> <span class="k">if</span> <span class="n">se</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span>
+        <span class="n">diff</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">-</span> <span class="n">y</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">se</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">q</span> <span class="o">=</span> <span class="nb">abs</span><span class="p">(</span><span class="n">diff</span><span class="p">)</span> <span class="o">/</span> <span class="n">se</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+            <span class="n">p</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">stats</span><span class="o">.</span><span class="n">studentized_range</span><span class="o">.</span><span class="n">sf</span><span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">df</span><span class="p">))</span>
+            <span class="n">margin</span> <span class="o">=</span> <span class="n">stats</span><span class="o">.</span><span class="n">studentized_range</span><span class="o">.</span><span class="n">ppf</span><span class="p">(</span><span class="n">level</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">df</span><span class="p">)</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span> <span class="o">*</span> <span class="n">se</span>
+            <span class="n">ci</span> <span class="o">=</span> <span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">diff</span> <span class="o">-</span> <span class="n">margin</span><span class="p">),</span> <span class="nb">float</span><span class="p">(</span><span class="n">diff</span> <span class="o">+</span> <span class="n">margin</span><span class="p">))</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">q</span><span class="p">,</span> <span class="n">p</span><span class="p">,</span> <span class="n">ci</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="kc">None</span>
+        <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"i"</span><span class="p">:</span> <span class="n">i</span><span class="p">,</span> <span class="s2">"j"</span><span class="p">:</span> <span class="n">j</span><span class="p">,</span> <span class="s2">"statistic"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">q</span><span class="p">),</span> <span class="s2">"stat_symbol"</span><span class="p">:</span> <span class="s2">"q"</span><span class="p">,</span>
+                    <span class="s2">"df"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">df</span><span class="p">)</span> <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">df</span><span class="p">)</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">"p_unadjusted"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+                    <span class="s2">"p_adjusted"</span><span class="p">:</span> <span class="nb">min</span><span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">p</span><span class="p">),</span> <span class="s2">"mean_diff"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">diff</span><span class="p">),</span> <span class="s2">"diff_ci"</span><span class="p">:</span> <span class="n">ci</span><span class="p">})</span>
+    <span class="k">return</span> <span class="n">out</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_dunn</span><span class="p">(</span><span class="n">groups</span><span class="p">,</span> <span class="n">alpha</span><span class="p">,</span> <span class="n">level</span><span class="p">):</span>
+    <span class="n">k</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">groups</span><span class="p">)</span>
+    <span class="n">pooled</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">(</span><span class="n">groups</span><span class="p">)</span>
+    <span class="n">n_total</span> <span class="o">=</span> <span class="n">pooled</span><span class="o">.</span><span class="n">size</span>
+    <span class="n">ranks</span> <span class="o">=</span> <span class="n">stats</span><span class="o">.</span><span class="n">rankdata</span><span class="p">(</span><span class="n">pooled</span><span class="p">)</span>
+    <span class="n">_</span><span class="p">,</span> <span class="n">counts</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">unique</span><span class="p">(</span><span class="n">pooled</span><span class="p">,</span> <span class="n">return_counts</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">ties</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(((</span><span class="n">counts</span> <span class="o">**</span> <span class="mi">3</span><span class="p">)</span> <span class="o">-</span> <span class="n">counts</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+    <span class="n">sigma2</span> <span class="o">=</span> <span class="n">n_total</span> <span class="o">*</span> <span class="p">(</span><span class="n">n_total</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="mi">12</span> <span class="o">-</span> <span class="n">ties</span> <span class="o">/</span> <span class="p">(</span><span class="mi">12</span> <span class="o">*</span> <span class="p">(</span><span class="n">n_total</span> <span class="o">-</span> <span class="mi">1</span><span class="p">))</span>
+    <span class="n">bounds</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">cumsum</span><span class="p">([</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="p">[</span><span class="nb">len</span><span class="p">(</span><span class="n">g</span><span class="p">)</span> <span class="k">for</span> <span class="n">g</span> <span class="ow">in</span> <span class="n">groups</span><span class="p">])</span>
+    <span class="n">mean_ranks</span> <span class="o">=</span> <span class="p">[</span><span class="n">ranks</span><span class="p">[</span><span class="n">bounds</span><span class="p">[</span><span class="n">g</span><span class="p">]:</span><span class="n">bounds</span><span class="p">[</span><span class="n">g</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="k">for</span> <span class="n">g</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">k</span><span class="p">)]</span>
+    <span class="n">out</span><span class="p">,</span> <span class="n">raw</span> <span class="o">=</span> <span class="p">[],</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">j</span> <span class="ow">in</span> <span class="n">_pairs</span><span class="p">(</span><span class="n">k</span><span class="p">):</span>
+        <span class="n">se</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">sigma2</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">groups</span><span class="p">[</span><span class="n">i</span><span class="p">])</span> <span class="o">+</span> <span class="mi">1</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">groups</span><span class="p">[</span><span class="n">j</span><span class="p">])))</span>
+        <span class="n">z</span> <span class="o">=</span> <span class="p">(</span><span class="n">mean_ranks</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">-</span> <span class="n">mean_ranks</span><span class="p">[</span><span class="n">j</span><span class="p">])</span> <span class="o">/</span> <span class="n">se</span> <span class="k">if</span> <span class="n">se</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="mf">0.0</span>
+        <span class="n">p</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">stats</span><span class="o">.</span><span class="n">norm</span><span class="o">.</span><span class="n">sf</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">z</span><span class="p">)))</span>
+        <span class="n">raw</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">p</span><span class="p">)</span>
+        <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"i"</span><span class="p">:</span> <span class="n">i</span><span class="p">,</span> <span class="s2">"j"</span><span class="p">:</span> <span class="n">j</span><span class="p">,</span> <span class="s2">"statistic"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">z</span><span class="p">),</span> <span class="s2">"stat_symbol"</span><span class="p">:</span> <span class="s2">"z"</span><span class="p">,</span> <span class="s2">"df"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+                    <span class="s2">"p_unadjusted"</span><span class="p">:</span> <span class="n">p</span><span class="p">,</span> <span class="s2">"mean_rank_diff"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">mean_ranks</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">-</span> <span class="n">mean_ranks</span><span class="p">[</span><span class="n">j</span><span class="p">])})</span>
+    <span class="k">for</span> <span class="n">row</span><span class="p">,</span> <span class="n">adj</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">out</span><span class="p">,</span> <span class="n">_holm</span><span class="p">(</span><span class="n">raw</span><span class="p">)):</span>
+        <span class="n">row</span><span class="p">[</span><span class="s2">"p_adjusted"</span><span class="p">]</span> <span class="o">=</span> <span class="n">adj</span>
+    <span class="k">return</span> <span class="n">out</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_nemenyi</span><span class="p">(</span><span class="n">blocks</span><span class="p">,</span> <span class="n">alpha</span><span class="p">,</span> <span class="n">level</span><span class="p">):</span>
+    <span class="n">n</span><span class="p">,</span> <span class="n">k</span> <span class="o">=</span> <span class="n">blocks</span><span class="o">.</span><span class="n">shape</span>
+    <span class="n">ranks</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">apply_along_axis</span><span class="p">(</span><span class="n">stats</span><span class="o">.</span><span class="n">rankdata</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">blocks</span><span class="p">)</span>
+    <span class="n">mean_ranks</span> <span class="o">=</span> <span class="n">ranks</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">se</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">k</span> <span class="o">*</span> <span class="p">(</span><span class="n">k</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="mi">6</span> <span class="o">*</span> <span class="n">n</span><span class="p">))</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">j</span> <span class="ow">in</span> <span class="n">_pairs</span><span class="p">(</span><span class="n">k</span><span class="p">):</span>
+        <span class="n">diff</span> <span class="o">=</span> <span class="n">mean_ranks</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">-</span> <span class="n">mean_ranks</span><span class="p">[</span><span class="n">j</span><span class="p">]</span>
+        <span class="n">q</span> <span class="o">=</span> <span class="nb">abs</span><span class="p">(</span><span class="n">diff</span><span class="p">)</span> <span class="o">/</span> <span class="n">se</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+        <span class="n">p</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">stats</span><span class="o">.</span><span class="n">studentized_range</span><span class="o">.</span><span class="n">sf</span><span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">_Q_DF_INF</span><span class="p">))</span>
+        <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"i"</span><span class="p">:</span> <span class="n">i</span><span class="p">,</span> <span class="s2">"j"</span><span class="p">:</span> <span class="n">j</span><span class="p">,</span> <span class="s2">"statistic"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">q</span><span class="p">),</span> <span class="s2">"stat_symbol"</span><span class="p">:</span> <span class="s2">"q"</span><span class="p">,</span> <span class="s2">"df"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+                    <span class="s2">"p_unadjusted"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">"p_adjusted"</span><span class="p">:</span> <span class="nb">min</span><span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">p</span><span class="p">),</span> <span class="s2">"mean_rank_diff"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">diff</span><span class="p">)})</span>
+    <span class="k">return</span> <span class="n">out</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_wilcoxon_holm</span><span class="p">(</span><span class="n">blocks</span><span class="p">,</span> <span class="n">alpha</span><span class="p">,</span> <span class="n">level</span><span class="p">):</span>
+    <span class="n">k</span> <span class="o">=</span> <span class="n">blocks</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+    <span class="n">out</span><span class="p">,</span> <span class="n">raw</span> <span class="o">=</span> <span class="p">[],</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">j</span> <span class="ow">in</span> <span class="n">_pairs</span><span class="p">(</span><span class="n">k</span><span class="p">):</span>
+        <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="n">blocks</span><span class="p">[:,</span> <span class="n">i</span><span class="p">],</span> <span class="n">blocks</span><span class="p">[:,</span> <span class="n">j</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">x</span> <span class="o">==</span> <span class="n">y</span><span class="p">):</span>
+            <span class="n">w</span><span class="p">,</span> <span class="n">p</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">res</span> <span class="o">=</span> <span class="n">stats</span><span class="o">.</span><span class="n">wilcoxon</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span>
+            <span class="n">w</span><span class="p">,</span> <span class="n">p</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">statistic</span><span class="p">),</span> <span class="nb">float</span><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">pvalue</span><span class="p">)</span>
+        <span class="n">raw</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">p</span><span class="p">)</span>
+        <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"i"</span><span class="p">:</span> <span class="n">i</span><span class="p">,</span> <span class="s2">"j"</span><span class="p">:</span> <span class="n">j</span><span class="p">,</span> <span class="s2">"statistic"</span><span class="p">:</span> <span class="n">w</span><span class="p">,</span> <span class="s2">"stat_symbol"</span><span class="p">:</span> <span class="s2">"W"</span><span class="p">,</span> <span class="s2">"df"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">"p_unadjusted"</span><span class="p">:</span> <span class="n">p</span><span class="p">})</span>
+    <span class="k">for</span> <span class="n">row</span><span class="p">,</span> <span class="n">adj</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">out</span><span class="p">,</span> <span class="n">_holm</span><span class="p">(</span><span class="n">raw</span><span class="p">)):</span>
+        <span class="n">row</span><span class="p">[</span><span class="s2">"p_adjusted"</span><span class="p">]</span> <span class="o">=</span> <span class="n">adj</span>
+    <span class="k">return</span> <span class="n">out</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_paired_t_holm</span><span class="p">(</span><span class="n">blocks</span><span class="p">,</span> <span class="n">alpha</span><span class="p">,</span> <span class="n">level</span><span class="p">):</span>
+    <span class="n">k</span> <span class="o">=</span> <span class="n">blocks</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+    <span class="n">out</span><span class="p">,</span> <span class="n">raw</span> <span class="o">=</span> <span class="p">[],</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">j</span> <span class="ow">in</span> <span class="n">_pairs</span><span class="p">(</span><span class="n">k</span><span class="p">):</span>
+        <span class="n">d</span> <span class="o">=</span> <span class="n">blocks</span><span class="p">[:,</span> <span class="n">i</span><span class="p">]</span> <span class="o">-</span> <span class="n">blocks</span><span class="p">[:,</span> <span class="n">j</span><span class="p">]</span>
+        <span class="n">n</span> <span class="o">=</span> <span class="n">d</span><span class="o">.</span><span class="n">size</span>
+        <span class="n">sd</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">std</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">ddof</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">sd</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="c1"># A constant difference has no variability to test, so no t and no p</span>
+            <span class="c1"># exist. The old code reported t=0, p=1, i.e. it called a constant</span>
+            <span class="c1"># difference of 1 "no effect" - the opposite of what the data say.</span>
+            <span class="c1"># Undefined is the honest answer, and it is labelled as such instead of</span>
+            <span class="c1"># being given a number nobody can compute.</span>
+            <span class="n">mean_diff</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span>
+            <span class="n">raw</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="kc">None</span><span class="p">)</span>
+            <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"i"</span><span class="p">:</span> <span class="n">i</span><span class="p">,</span> <span class="s2">"j"</span><span class="p">:</span> <span class="n">j</span><span class="p">,</span> <span class="s2">"statistic"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">"stat_symbol"</span><span class="p">:</span> <span class="s2">"t"</span><span class="p">,</span> <span class="s2">"df"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">n</span> <span class="o">-</span> <span class="mi">1</span><span class="p">),</span>
+                        <span class="s2">"p_unadjusted"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">"mean_diff"</span><span class="p">:</span> <span class="n">mean_diff</span><span class="p">,</span> <span class="s2">"diff_ci"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+                        <span class="s2">"undefined"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"every paired difference is zero: the paired test is undefined "</span>
+                                      <span class="s2">"(there is no variability to test)"</span>
+                                      <span class="k">if</span> <span class="n">mean_diff</span> <span class="o">==</span> <span class="mi">0</span> <span class="k">else</span>
+                                      <span class="s2">"the paired difference is constant and non-zero: the paired test is "</span>
+                                      <span class="s2">"undefined (zero standard error), so no t and no p exist"</span><span class="p">)})</span>
+            <span class="k">continue</span>
+        <span class="k">if</span> <span class="kc">True</span><span class="p">:</span>
+            <span class="n">se</span> <span class="o">=</span> <span class="n">sd</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>
+            <span class="n">t</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">/</span> <span class="n">se</span><span class="p">)</span>
+            <span class="n">p</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">stats</span><span class="o">.</span><span class="n">t</span><span class="o">.</span><span class="n">sf</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">t</span><span class="p">),</span> <span class="n">n</span> <span class="o">-</span> <span class="mi">1</span><span class="p">))</span>
+            <span class="n">half</span> <span class="o">=</span> <span class="n">stats</span><span class="o">.</span><span class="n">t</span><span class="o">.</span><span class="n">ppf</span><span class="p">(</span><span class="mf">0.5</span> <span class="o">+</span> <span class="n">level</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="n">n</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="n">se</span>
+            <span class="n">ci</span> <span class="o">=</span> <span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">-</span> <span class="n">half</span><span class="p">),</span> <span class="nb">float</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">+</span> <span class="n">half</span><span class="p">))</span>
+        <span class="n">raw</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">p</span><span class="p">)</span>
+        <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"i"</span><span class="p">:</span> <span class="n">i</span><span class="p">,</span> <span class="s2">"j"</span><span class="p">:</span> <span class="n">j</span><span class="p">,</span> <span class="s2">"statistic"</span><span class="p">:</span> <span class="n">t</span><span class="p">,</span> <span class="s2">"stat_symbol"</span><span class="p">:</span> <span class="s2">"t"</span><span class="p">,</span> <span class="s2">"df"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">n</span> <span class="o">-</span> <span class="mi">1</span><span class="p">),</span>
+                    <span class="s2">"p_unadjusted"</span><span class="p">:</span> <span class="n">p</span><span class="p">,</span> <span class="s2">"mean_diff"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">mean</span><span class="p">()),</span> <span class="s2">"diff_ci"</span><span class="p">:</span> <span class="n">ci</span><span class="p">})</span>
+    <span class="c1"># Holm over the DEFINED p-values only: an undefined pair has no p to adjust, and</span>
+    <span class="c1"># inventing one would put it in the family-wise budget it never entered.</span>
+    <span class="n">defined</span> <span class="o">=</span> <span class="p">[</span><span class="n">index</span> <span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span> <span class="k">if</span> <span class="n">value</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">]</span>
+    <span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="n">adj</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">defined</span><span class="p">,</span> <span class="n">_holm</span><span class="p">([</span><span class="n">raw</span><span class="p">[</span><span class="n">index</span><span class="p">]</span> <span class="k">for</span> <span class="n">index</span> <span class="ow">in</span> <span class="n">defined</span><span class="p">])):</span>
+        <span class="n">out</span><span class="p">[</span><span class="n">index</span><span class="p">][</span><span class="s2">"p_adjusted"</span><span class="p">]</span> <span class="o">=</span> <span class="n">adj</span>
+    <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">out</span><span class="p">:</span>
+        <span class="n">row</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">"p_adjusted"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">out</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_cohens_dz</span><span class="p">(</span><span class="n">x</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">y</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">level</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+    <span class="n">d</span> <span class="o">=</span> <span class="n">x</span> <span class="o">-</span> <span class="n">y</span>
+    <span class="n">n</span><span class="p">,</span> <span class="n">sd</span> <span class="o">=</span> <span class="n">d</span><span class="o">.</span><span class="n">size</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">std</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">ddof</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">sd</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">return</span> <span class="p">{</span><span class="s2">"effect_size"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">"effect_size_metric"</span><span class="p">:</span> <span class="s2">"Cohen's d_z"</span><span class="p">,</span> <span class="s2">"effect_ci"</span><span class="p">:</span> <span class="kc">None</span><span class="p">}</span>
+    <span class="n">dz</span> <span class="o">=</span> <span class="n">d</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">/</span> <span class="n">sd</span>
+    <span class="n">se</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">1</span> <span class="o">/</span> <span class="n">n</span> <span class="o">+</span> <span class="n">dz</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">/</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">n</span><span class="p">))</span>
+    <span class="n">z</span> <span class="o">=</span> <span class="n">stats</span><span class="o">.</span><span class="n">norm</span><span class="o">.</span><span class="n">ppf</span><span class="p">(</span><span class="mf">0.5</span> <span class="o">+</span> <span class="n">level</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">{</span><span class="s2">"effect_size"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">dz</span><span class="p">),</span> <span class="s2">"effect_size_metric"</span><span class="p">:</span> <span class="s2">"Cohen's d_z"</span><span class="p">,</span> <span class="s2">"effect_ci"</span><span class="p">:</span> <span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">dz</span> <span class="o">-</span> <span class="n">z</span> <span class="o">*</span> <span class="n">se</span><span class="p">),</span> <span class="nb">float</span><span class="p">(</span><span class="n">dz</span> <span class="o">+</span> <span class="n">z</span> <span class="o">*</span> <span class="n">se</span><span class="p">))}</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_omnibus</span><span class="p">(</span><span class="n">test</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">groups</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+    <span class="n">names</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"anova"</span><span class="p">:</span> <span class="s2">"One-way ANOVA"</span><span class="p">,</span> <span class="s2">"welch_anova"</span><span class="p">:</span> <span class="s2">"Welch's ANOVA"</span><span class="p">,</span> <span class="s2">"kruskal"</span><span class="p">:</span> <span class="s2">"Kruskal–Wallis test"</span><span class="p">,</span>
+             <span class="s2">"friedman"</span><span class="p">:</span> <span class="s2">"Friedman test"</span><span class="p">,</span> <span class="s2">"anova_rm"</span><span class="p">:</span> <span class="s2">"Repeated-measures ANOVA"</span><span class="p">}</span>
+    <span class="k">if</span> <span class="n">test</span> <span class="o">==</span> <span class="s2">"anova"</span><span class="p">:</span>
+        <span class="n">res</span> <span class="o">=</span> <span class="n">stats</span><span class="o">.</span><span class="n">f_oneway</span><span class="p">(</span><span class="o">*</span><span class="n">groups</span><span class="p">)</span>
+        <span class="n">stat</span><span class="p">,</span> <span class="n">p</span> <span class="o">=</span> <span class="n">res</span><span class="o">.</span><span class="n">statistic</span><span class="p">,</span> <span class="n">res</span><span class="o">.</span><span class="n">pvalue</span>
+    <span class="k">elif</span> <span class="n">test</span> <span class="o">==</span> <span class="s2">"kruskal"</span><span class="p">:</span>
+        <span class="n">res</span> <span class="o">=</span> <span class="n">stats</span><span class="o">.</span><span class="n">kruskal</span><span class="p">(</span><span class="o">*</span><span class="n">groups</span><span class="p">)</span>
+        <span class="n">stat</span><span class="p">,</span> <span class="n">p</span> <span class="o">=</span> <span class="n">res</span><span class="o">.</span><span class="n">statistic</span><span class="p">,</span> <span class="n">res</span><span class="o">.</span><span class="n">pvalue</span>
+    <span class="k">elif</span> <span class="n">test</span> <span class="o">==</span> <span class="s2">"friedman"</span><span class="p">:</span>
+        <span class="n">res</span> <span class="o">=</span> <span class="n">stats</span><span class="o">.</span><span class="n">friedmanchisquare</span><span class="p">(</span><span class="o">*</span><span class="n">groups</span><span class="p">)</span>
+        <span class="n">stat</span><span class="p">,</span> <span class="n">p</span> <span class="o">=</span> <span class="n">res</span><span class="o">.</span><span class="n">statistic</span><span class="p">,</span> <span class="n">res</span><span class="o">.</span><span class="n">pvalue</span>
+    <span class="k">elif</span> <span class="n">test</span> <span class="o">==</span> <span class="s2">"welch_anova"</span><span class="p">:</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">scitex_stats._recommend._applicability</span><span class="w"> </span><span class="kn">import</span> <span class="n">welch_anova</span>
+
+        <span class="n">res</span> <span class="o">=</span> <span class="n">welch_anova</span><span class="p">(</span><span class="n">groups</span><span class="p">)</span>
+        <span class="n">stat</span><span class="p">,</span> <span class="n">p</span> <span class="o">=</span> <span class="n">res</span><span class="p">[</span><span class="s2">"statistic"</span><span class="p">],</span> <span class="n">res</span><span class="p">[</span><span class="s2">"pvalue"</span><span class="p">]</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+
+        <span class="kn">from</span><span class="w"> </span><span class="nn">scitex_stats.tests</span><span class="w"> </span><span class="kn">import</span> <span class="n">test_anova_rm</span>
+
+        <span class="n">res</span> <span class="o">=</span> <span class="n">test_anova_rm</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">(</span><span class="n">groups</span><span class="p">)))</span>
+        <span class="n">stat</span><span class="p">,</span> <span class="n">p</span> <span class="o">=</span> <span class="n">res</span><span class="p">[</span><span class="s2">"statistic"</span><span class="p">],</span> <span class="n">res</span><span class="p">[</span><span class="s2">"pvalue"</span><span class="p">]</span>
+    <span class="k">return</span> <span class="p">{</span><span class="s2">"test"</span><span class="p">:</span> <span class="n">test</span><span class="p">,</span> <span class="s2">"name"</span><span class="p">:</span> <span class="n">names</span><span class="p">[</span><span class="n">test</span><span class="p">],</span> <span class="s2">"statistic"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">stat</span><span class="p">),</span> <span class="s2">"pvalue"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">p</span><span class="p">)}</span>
+
+
+<div class="viewcode-block" id="run_posthoc">
+<a class="viewcode-back" href="../../../api/index.html#scitex_stats.run_posthoc">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">run_posthoc</span><span class="p">(</span>
+    <span class="n">groups</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Sequence</span><span class="p">[</span><span class="nb">float</span><span class="p">]],</span>
+    <span class="n">omnibus</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"anova"</span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">group_names</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">alpha</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.05</span><span class="p">,</span>
+    <span class="n">omnibus_pvalue</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">equal_variances</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">bool</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">friedman_method</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"nemenyi"</span><span class="p">,</span>
+    <span class="n">when</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"significant"</span><span class="p">,</span>
+    <span class="n">seed</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">42</span><span class="p">,</span>
+    <span class="n">confidence</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.95</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Run the post-hoc that :func:`select_posthoc` picks for ``omnibus``.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    groups : list of array-like</span>
+<span class="sd">        One array per group. For ``"friedman"`` and ``"anova_rm"`` every group</span>
+<span class="sd">        is one condition over the same subjects (equal lengths, row-aligned).</span>
+<span class="sd">    omnibus : {"anova", "welch_anova", "kruskal", "friedman", "anova_rm"}</span>
+<span class="sd">    group_names : list of str, optional</span>
+<span class="sd">    alpha : float</span>
+<span class="sd">        Significance level for the omnibus decision and the ``significant`` flag.</span>
+<span class="sd">    omnibus_pvalue : float, optional</span>
+<span class="sd">        The omnibus p already computed; recomputed with scipy when omitted.</span>
+<span class="sd">    equal_variances : bool, optional</span>
+<span class="sd">        ANOVA only, and it is the caller's ADVANCE DECLARATION — never inferred from</span>
+<span class="sd">        the data. Omitted (or ``None``) means "not declared", which keeps the</span>
+<span class="sd">        post-hoc on Games–Howell instead of granting Tukey on the strength of a</span>
+<span class="sd">        sample that merely looks homogeneous.</span>
+<span class="sd">    friedman_method : {"nemenyi", "wilcoxon"}</span>
+<span class="sd">    when : {"significant", "always"}</span>
+<span class="sd">        ``"significant"`` runs comparisons only after a significant omnibus;</span>
+<span class="sd">        ``"always"`` runs them regardless and flags a non-significant omnibus.</span>
+<span class="sd">    seed : int</span>
+<span class="sd">        Seed for the bootstrap CIs of rank effect sizes.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    dict</span>
+<span class="sd">        ``ran``, ``method``, ``label``, ``correction``, ``reason``,</span>
+<span class="sd">        ``omnibus`` (name, statistic, pvalue, significant), ``flags``,</span>
+<span class="sd">        ``variance_check`` (ANOVA), ``comparisons`` and ``references``.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">when</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"significant"</span><span class="p">,</span> <span class="s2">"always"</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"when must be 'significant' or 'always'"</span><span class="p">)</span>
+    <span class="n">test</span> <span class="o">=</span> <span class="n">_canonical</span><span class="p">(</span><span class="n">omnibus</span><span class="p">)</span>
+    <span class="n">arrays</span> <span class="o">=</span> <span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">g</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span> <span class="k">for</span> <span class="n">g</span> <span class="ow">in</span> <span class="n">groups</span><span class="p">]</span>
+    <span class="n">arrays</span> <span class="o">=</span> <span class="p">[</span><span class="n">a</span><span class="p">[</span><span class="o">~</span><span class="n">np</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">a</span><span class="p">)]</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">arrays</span><span class="p">]</span> <span class="k">if</span> <span class="n">test</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">_BLOCKED</span> <span class="k">else</span> <span class="n">arrays</span>
+    <span class="n">k</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">arrays</span><span class="p">)</span>
+    <span class="n">names</span> <span class="o">=</span> <span class="p">[</span><span class="nb">str</span><span class="p">(</span><span class="n">n</span><span class="p">)</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">group_names</span><span class="p">]</span> <span class="k">if</span> <span class="n">group_names</span> <span class="k">else</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"Group </span><span class="si">{</span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">k</span><span class="p">)]</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">names</span><span class="p">)</span> <span class="o">!=</span> <span class="n">k</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Expected </span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2"> group names, got </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">names</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+    <span class="n">variance_check</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="k">if</span> <span class="n">test</span> <span class="o">==</span> <span class="s2">"anova"</span> <span class="ow">and</span> <span class="n">k</span> <span class="o">&gt;=</span> <span class="mi">3</span><span class="p">:</span>
+        <span class="c1"># REPORTED, never decisive: the equal-variance assumption must come from the</span>
+        <span class="c1"># caller's advance declaration (`equal_variances`), not from the data this</span>
+        <span class="c1"># run happens to have drawn. Deciding from it is the data-dependent choice</span>
+        <span class="c1"># the report doctrine forbids.</span>
+        <span class="n">bf</span> <span class="o">=</span> <span class="n">stats</span><span class="o">.</span><span class="n">levene</span><span class="p">(</span><span class="o">*</span><span class="n">arrays</span><span class="p">,</span> <span class="n">center</span><span class="o">=</span><span class="s2">"median"</span><span class="p">)</span>
+        <span class="n">variance_check</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"test"</span><span class="p">:</span> <span class="s2">"Brown–Forsythe (Levene, median-centred)"</span><span class="p">,</span> <span class="s2">"statistic"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">bf</span><span class="o">.</span><span class="n">statistic</span><span class="p">),</span>
+                          <span class="s2">"pvalue"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">bf</span><span class="o">.</span><span class="n">pvalue</span><span class="p">),</span> <span class="s2">"alpha"</span><span class="p">:</span> <span class="n">alpha</span><span class="p">,</span> <span class="s2">"equal_variances"</span><span class="p">:</span> <span class="nb">bool</span><span class="p">(</span><span class="n">bf</span><span class="o">.</span><span class="n">pvalue</span> <span class="o">&gt;=</span> <span class="n">alpha</span><span class="p">)}</span>
+    <span class="n">choice</span> <span class="o">=</span> <span class="n">select_posthoc</span><span class="p">(</span><span class="n">test</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">equal_variances</span><span class="o">=</span><span class="n">equal_variances</span><span class="p">,</span> <span class="n">friedman_method</span><span class="o">=</span><span class="n">friedman_method</span><span class="p">)</span>
+    <span class="n">base</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="o">**</span><span class="n">choice</span><span class="p">,</span> <span class="s2">"ran"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span> <span class="s2">"alpha"</span><span class="p">:</span> <span class="n">alpha</span><span class="p">,</span> <span class="s2">"group_names"</span><span class="p">:</span> <span class="n">names</span><span class="p">,</span>
+                            <span class="s2">"variance_check"</span><span class="p">:</span> <span class="n">variance_check</span><span class="p">,</span> <span class="s2">"flags"</span><span class="p">:</span> <span class="p">[],</span> <span class="s2">"comparisons"</span><span class="p">:</span> <span class="p">[],</span>
+                            <span class="s2">"omnibus"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">"references"</span><span class="p">:</span> <span class="p">[]}</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">choice</span><span class="p">[</span><span class="s2">"applicable"</span><span class="p">]:</span>
+        <span class="k">return</span> <span class="n">base</span>
+
+    <span class="n">blocks</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="k">if</span> <span class="n">test</span> <span class="ow">in</span> <span class="n">_BLOCKED</span><span class="p">:</span>
+        <span class="n">lengths</span> <span class="o">=</span> <span class="p">{</span><span class="nb">len</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">arrays</span><span class="p">}</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">lengths</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Repeated-measures post-hoc needs equal-length, row-aligned groups"</span><span class="p">)</span>
+        <span class="n">blocks</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">(</span><span class="n">arrays</span><span class="p">)</span>
+        <span class="n">blocks</span> <span class="o">=</span> <span class="n">blocks</span><span class="p">[</span><span class="o">~</span><span class="n">np</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">blocks</span><span class="p">)</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)]</span>
+        <span class="n">arrays</span> <span class="o">=</span> <span class="p">[</span><span class="n">blocks</span><span class="p">[:,</span> <span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">k</span><span class="p">)]</span>
+
+    <span class="n">omni</span> <span class="o">=</span> <span class="n">_omnibus</span><span class="p">(</span><span class="n">test</span><span class="p">,</span> <span class="n">arrays</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">omnibus_pvalue</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">omni</span><span class="p">[</span><span class="s2">"pvalue"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">omnibus_pvalue</span><span class="p">)</span>
+    <span class="n">omni</span><span class="p">[</span><span class="s2">"significant"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">bool</span><span class="p">(</span><span class="n">omni</span><span class="p">[</span><span class="s2">"pvalue"</span><span class="p">]</span> <span class="o">&lt;</span> <span class="n">alpha</span><span class="p">)</span>
+    <span class="n">omni</span><span class="p">[</span><span class="s2">"p_apa"</span><span class="p">]</span> <span class="o">=</span> <span class="n">format_p</span><span class="p">(</span><span class="n">omni</span><span class="p">[</span><span class="s2">"pvalue"</span><span class="p">])</span>
+    <span class="n">base</span><span class="p">[</span><span class="s2">"omnibus"</span><span class="p">]</span> <span class="o">=</span> <span class="n">omni</span>
+
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">omni</span><span class="p">[</span><span class="s2">"significant"</span><span class="p">]:</span>
+        <span class="k">if</span> <span class="n">when</span> <span class="o">==</span> <span class="s2">"significant"</span><span class="p">:</span>
+            <span class="n">base</span><span class="p">[</span><span class="s2">"reason"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">choice</span><span class="p">[</span><span class="s1">'reason'</span><span class="p">]</span><span class="si">}</span><span class="s2"> Not run: the omnibus test was not significant "</span>
+                              <span class="sa">f</span><span class="s2">"(p </span><span class="si">{</span><span class="n">omni</span><span class="p">[</span><span class="s1">'p_apa'</span><span class="p">]</span><span class="si">}</span><span class="s2">, α = </span><span class="si">{</span><span class="n">format_number</span><span class="p">(</span><span class="n">alpha</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="kc">False</span><span class="p">)</span><span class="si">}</span><span class="s2">)."</span><span class="p">)</span>
+            <span class="k">return</span> <span class="n">base</span>
+        <span class="n">base</span><span class="p">[</span><span class="s2">"flags"</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"omnibus_not_significant"</span><span class="p">)</span>
+        <span class="n">base</span><span class="p">[</span><span class="s2">"note"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"The omnibus test was not significant; these comparisons were requested anyway "</span>
+                        <span class="s2">"and should be read as exploratory."</span><span class="p">)</span>
+
+    <span class="n">method</span> <span class="o">=</span> <span class="n">choice</span><span class="p">[</span><span class="s2">"method"</span><span class="p">]</span>
+    <span class="n">runner</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"tukey"</span><span class="p">:</span> <span class="n">_tukey</span><span class="p">,</span> <span class="s2">"games_howell"</span><span class="p">:</span> <span class="n">_games_howell</span><span class="p">,</span> <span class="s2">"dunn"</span><span class="p">:</span> <span class="n">_dunn</span><span class="p">}</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">method</span><span class="p">)</span>
+    <span class="n">block_runner</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"nemenyi"</span><span class="p">:</span> <span class="n">_nemenyi</span><span class="p">,</span> <span class="s2">"wilcoxon"</span><span class="p">:</span> <span class="n">_wilcoxon_holm</span><span class="p">,</span> <span class="s2">"paired_t"</span><span class="p">:</span> <span class="n">_paired_t_holm</span><span class="p">}</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">method</span><span class="p">)</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="n">runner</span><span class="p">(</span><span class="n">arrays</span><span class="p">,</span> <span class="n">alpha</span><span class="p">,</span> <span class="n">confidence</span><span class="p">)</span> <span class="k">if</span> <span class="n">runner</span> <span class="k">else</span> <span class="n">block_runner</span><span class="p">(</span><span class="n">blocks</span><span class="p">,</span> <span class="n">alpha</span><span class="p">,</span> <span class="n">confidence</span><span class="p">)</span>
+
+    <span class="n">comparisons</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">n</span><span class="p">,</span> <span class="n">row</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">rows</span><span class="p">):</span>
+        <span class="n">i</span><span class="p">,</span> <span class="n">j</span> <span class="o">=</span> <span class="n">row</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"i"</span><span class="p">),</span> <span class="n">row</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"j"</span><span class="p">)</span>
+        <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="n">arrays</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">arrays</span><span class="p">[</span><span class="n">j</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">method</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"tukey"</span><span class="p">,</span> <span class="s2">"games_howell"</span><span class="p">):</span>
+            <span class="n">eff</span> <span class="o">=</span> <span class="n">_hedges_g</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">confidence</span><span class="p">)</span>
+            <span class="n">eff_ci_method</span> <span class="o">=</span> <span class="s2">"analytic (Hedges &amp; Olkin)"</span>
+        <span class="k">elif</span> <span class="n">method</span> <span class="o">==</span> <span class="s2">"paired_t"</span><span class="p">:</span>
+            <span class="n">eff</span> <span class="o">=</span> <span class="n">_cohens_dz</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">confidence</span><span class="p">)</span>
+            <span class="n">eff_ci_method</span> <span class="o">=</span> <span class="s2">"analytic (normal approximation)"</span>
+        <span class="k">elif</span> <span class="n">method</span> <span class="o">==</span> <span class="s2">"dunn"</span><span class="p">:</span>
+            <span class="n">eff</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"effect_size"</span><span class="p">:</span> <span class="n">_cliffs_delta</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">),</span> <span class="s2">"effect_size_metric"</span><span class="p">:</span> <span class="s2">"Cliff's delta"</span><span class="p">,</span>
+                   <span class="s2">"effect_ci"</span><span class="p">:</span> <span class="n">_boot_ci</span><span class="p">(</span><span class="n">_cliffs_delta</span><span class="p">,</span> <span class="p">[</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">],</span> <span class="n">seed</span> <span class="o">+</span> <span class="n">n</span><span class="p">,</span> <span class="n">confidence</span><span class="p">,</span> <span class="n">paired</span><span class="o">=</span><span class="kc">False</span><span class="p">)}</span>
+            <span class="n">eff_ci_method</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"percentile bootstrap (</span><span class="si">{</span><span class="n">_N_BOOT</span><span class="si">}</span><span class="s2"> resamples, seed </span><span class="si">{</span><span class="n">seed</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">n</span><span class="si">}</span><span class="s2">)"</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">eff</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"effect_size"</span><span class="p">:</span> <span class="n">_matched_rank_biserial</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">),</span> <span class="s2">"effect_size_metric"</span><span class="p">:</span> <span class="s2">"matched-pairs rank-biserial r"</span><span class="p">,</span>
+                   <span class="s2">"effect_ci"</span><span class="p">:</span> <span class="n">_boot_ci</span><span class="p">(</span><span class="n">_matched_rank_biserial</span><span class="p">,</span> <span class="p">[</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">],</span> <span class="n">seed</span> <span class="o">+</span> <span class="n">n</span><span class="p">,</span> <span class="n">confidence</span><span class="p">,</span> <span class="n">paired</span><span class="o">=</span><span class="kc">True</span><span class="p">)}</span>
+            <span class="n">eff_ci_method</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"percentile bootstrap over subjects (</span><span class="si">{</span><span class="n">_N_BOOT</span><span class="si">}</span><span class="s2"> resamples, seed </span><span class="si">{</span><span class="n">seed</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">n</span><span class="si">}</span><span class="s2">)"</span>
+        <span class="n">p_adj</span> <span class="o">=</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">row</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"p_adjusted"</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"p_adjusted"</span><span class="p">])</span>
+        <span class="n">diff_ci</span> <span class="o">=</span> <span class="n">row</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"diff_ci"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+        <span class="n">eff_ci</span> <span class="o">=</span> <span class="n">eff</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"effect_ci"</span><span class="p">)</span>
+        <span class="n">bounded</span> <span class="o">=</span> <span class="n">method</span> <span class="ow">in</span> <span class="n">RANK_METHODS</span>
+        <span class="n">comparisons</span><span class="o">.</span><span class="n">append</span><span class="p">({</span>
+            <span class="s2">"group_i"</span><span class="p">:</span> <span class="n">names</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="s2">"group_j"</span><span class="p">:</span> <span class="n">names</span><span class="p">[</span><span class="n">j</span><span class="p">],</span> <span class="s2">"n_i"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">x</span><span class="p">)),</span> <span class="s2">"n_j"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">y</span><span class="p">)),</span>
+            <span class="o">**</span><span class="n">row</span><span class="p">,</span> <span class="o">**</span><span class="n">eff</span><span class="p">,</span>
+            <span class="s2">"p_adjusted"</span><span class="p">:</span> <span class="n">p_adj</span><span class="p">,</span>
+            <span class="s2">"p_apa"</span><span class="p">:</span> <span class="n">format_p</span><span class="p">(</span><span class="n">p_adj</span><span class="p">),</span>
+            <span class="s2">"p_adjusted_exact"</span><span class="p">:</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">p_adj</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">format_p_exact</span><span class="p">(</span><span class="n">p_adj</span><span class="p">),</span>
+            <span class="s2">"p_unadjusted_apa"</span><span class="p">:</span> <span class="n">format_p</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"p_unadjusted"</span><span class="p">])</span> <span class="k">if</span> <span class="n">row</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"p_unadjusted"</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+            <span class="s2">"significant"</span><span class="p">:</span> <span class="nb">bool</span><span class="p">(</span><span class="n">p_adj</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">p_adj</span> <span class="o">&lt;</span> <span class="n">alpha</span><span class="p">),</span>
+            <span class="s2">"effect_ci_lower"</span><span class="p">:</span> <span class="n">eff_ci</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="n">eff_ci</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+            <span class="s2">"effect_ci_upper"</span><span class="p">:</span> <span class="n">eff_ci</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="n">eff_ci</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+            <span class="s2">"effect_ci_apa"</span><span class="p">:</span> <span class="n">format_ci</span><span class="p">(</span><span class="o">*</span><span class="n">eff_ci</span><span class="p">,</span> <span class="n">confidence</span><span class="p">,</span> <span class="n">leading_zero</span><span class="o">=</span><span class="ow">not</span> <span class="n">bounded</span><span class="p">)</span> <span class="k">if</span> <span class="n">eff_ci</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+            <span class="s2">"effect_ci_method"</span><span class="p">:</span> <span class="n">eff_ci_method</span> <span class="k">if</span> <span class="n">eff_ci</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+            <span class="s2">"mean_diff_ci_lower"</span><span class="p">:</span> <span class="n">diff_ci</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="n">diff_ci</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+            <span class="s2">"mean_diff_ci_upper"</span><span class="p">:</span> <span class="n">diff_ci</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="n">diff_ci</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+            <span class="s2">"mean_diff_ci_apa"</span><span class="p">:</span> <span class="n">format_ci</span><span class="p">(</span><span class="o">*</span><span class="n">diff_ci</span><span class="p">,</span> <span class="n">confidence</span><span class="p">)</span> <span class="k">if</span> <span class="n">diff_ci</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+            <span class="s2">"mean_diff_ci_kind"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"simultaneous"</span> <span class="k">if</span> <span class="n">method</span> <span class="ow">in</span> <span class="n">SIMULTANEOUS_CI</span> <span class="k">else</span> <span class="s2">"per-comparison"</span><span class="p">)</span> <span class="k">if</span> <span class="n">diff_ci</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+            <span class="s2">"ci_level"</span><span class="p">:</span> <span class="n">confidence</span><span class="p">,</span>
+        <span class="p">})</span>
+    <span class="n">base</span><span class="p">[</span><span class="s2">"comparisons"</span><span class="p">]</span> <span class="o">=</span> <span class="n">comparisons</span>
+    <span class="n">base</span><span class="p">[</span><span class="s2">"ran"</span><span class="p">]</span> <span class="o">=</span> <span class="kc">True</span>
+    <span class="n">refs</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"tukey"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"tukey"</span><span class="p">,</span> <span class="s2">"brown_forsythe"</span><span class="p">,</span> <span class="s2">"hedges"</span><span class="p">],</span> <span class="s2">"games_howell"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"games_howell"</span><span class="p">,</span> <span class="s2">"brown_forsythe"</span><span class="p">,</span> <span class="s2">"hedges"</span><span class="p">],</span>
+            <span class="s2">"dunn"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"dunn"</span><span class="p">,</span> <span class="s2">"holm"</span><span class="p">,</span> <span class="s2">"cliff"</span><span class="p">],</span> <span class="s2">"nemenyi"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"nemenyi"</span><span class="p">],</span> <span class="s2">"wilcoxon"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"wilcoxon"</span><span class="p">,</span> <span class="s2">"holm"</span><span class="p">],</span>
+            <span class="s2">"paired_t"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"holm"</span><span class="p">,</span> <span class="s2">"lakens"</span><span class="p">]}[</span><span class="n">method</span><span class="p">]</span>
+    <span class="n">base</span><span class="p">[</span><span class="s2">"references"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="n">POSTHOC_REFERENCES</span><span class="p">[</span><span class="n">r</span><span class="p">]</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">refs</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">base</span></div>
+
+
+
+<span class="c1"># EOF</span>
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2024-2026, Yusuke Watanabe.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

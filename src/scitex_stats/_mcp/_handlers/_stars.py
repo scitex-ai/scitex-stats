@@ -15,22 +15,15 @@ async def p_to_stars_handler(
     p_value: float,
     thresholds: list[float] | None = None,
 ) -> dict:
-    """Convert p-value to significance stars."""
+    """Convert p-value to significance stars (strict "<" at each threshold)."""
     try:
-        thresh = thresholds or [0.001, 0.01, 0.05]
+        from scitex_stats._utils._formatters import p2stars
 
-        if p_value < thresh[0]:
-            stars = "***"
-            significance = f"p < {thresh[0]}"
-        elif p_value < thresh[1]:
-            stars = "**"
-            significance = f"p < {thresh[1]}"
-        elif p_value < thresh[2]:
-            stars = "*"
-            significance = f"p < {thresh[2]}"
-        else:
-            stars = "ns"
-            significance = f"p >= {thresh[2]} (not significant)"
+        thresh = list(thresholds or [0.001, 0.01, 0.05])
+        symbols = ("***", "**", "*", "ns")
+        stars = p2stars(p_value, thresholds=tuple(thresh), symbols=symbols)
+        bands = {sym: f"p < {t}" for sym, t in zip(symbols, thresh)}
+        significance = bands.get(stars, f"p >= {thresh[-1]} (not significant)")
 
         return {
             "success": True,

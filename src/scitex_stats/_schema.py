@@ -15,6 +15,8 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Any, Dict, Literal, Optional
 
+from scitex_stats._utils._apa._numbers import format_p_exact, format_p_text
+
 # Type aliases
 PositionMode = Literal[
     "auto", "absolute", "relative_to_plot", "above_whisker", "below_whisker"
@@ -300,9 +302,9 @@ class StatResult:
         elif style == "asterisk":
             return self.stars
         elif style == "text":
-            return f"p = {self.p_value:.3f}"
+            return format_p_text(self.p_value, leading_zero=True)
         elif style == "detailed":
-            p_str = f"{self.p_value:.3e}"
+            p_str = format_p_exact(self.p_value)
             result = f"{stat_name} = {stat_val:.3f}, p = {p_str}"
             if self.effect_size:
                 es_name = self.effect_size.get("name", "effect")
@@ -316,15 +318,7 @@ class StatResult:
 
     def _format_p_publication(self) -> str:
         """Format p-value in publication style."""
-        p = self.p_value
-        if p < 0.001:
-            return "p < 0.001"
-        elif p < 0.01:
-            return "p < 0.01"
-        elif p < 0.05:
-            return "p < 0.05"
-        else:
-            return f"p = {p:.3f}"
+        return format_p_text(self.p_value, leading_zero=True)
 
     def get_interpretation(self) -> str:
         """Get human-readable interpretation of the result."""
@@ -351,7 +345,7 @@ class StatResult:
         else:
             stat_name = self.statistic.get("name", "stat")
             stat_val = self.statistic.get("value", 0.0)
-            return f"Significant difference ({stat_name}={stat_val:.2f}, p={self.p_value:.3f})"
+            return f"Significant difference ({stat_name}={stat_val:.2f}, {format_p_text(self.p_value, leading_zero=True)})"
 
     def to_annotation_dict(self) -> Dict[str, Any]:
         """Convert to annotation dictionary for GUI use."""
@@ -399,21 +393,11 @@ _CATEGORY_MAP = {
     "brunner_munzel": "non-parametric",
 }
 
-# Stars thresholds
-_STARS_MAP = [
-    (0.001, "***"),
-    (0.01, "**"),
-    (0.05, "*"),
-    (1.0, "ns"),
-]
-
-
 def _p_to_stars(p_value: float) -> str:
-    """Convert p-value to stars string."""
-    for threshold, stars in _STARS_MAP:
-        if p_value < threshold:
-            return stars
-    return "ns"
+    """Convert p-value to stars string (delegates to the one implementation)."""
+    from scitex_stats._utils._formatters import p2stars
+
+    return p2stars(p_value)
 
 
 def create_stat_result(

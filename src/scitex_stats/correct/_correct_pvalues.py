@@ -47,11 +47,15 @@ def correct_pvalues(
         # surface from the call as well as from the import.
         from statsmodels.stats.multitest import multipletests
 
-        reject, corrected, _, _ = multipletests(
+        _, corrected, _, _ = multipletests(
             np.array(pvalues), alpha=alpha, method=sm_method
         )
     except ImportError:
         return _correct_without_statsmodels(pvalues, method, alpha)
+
+    # statsmodels rejects at p_adj <= alpha; scitex-stats uses a strict
+    # "p < alpha" everywhere, so the decision is made on the adjusted p.
+    reject = np.asarray(corrected) < alpha
 
     return {
         "method": method,
@@ -104,7 +108,7 @@ def _correct_without_statsmodels(
         not_one = pvals != 1.0
         corrected[not_one] = -np.expm1(n * np.log1p(-pvals[not_one]))
 
-    reject_null = corrected <= alpha
+    reject_null = corrected < alpha
     return {
         "method": method,
         "alpha": alpha,

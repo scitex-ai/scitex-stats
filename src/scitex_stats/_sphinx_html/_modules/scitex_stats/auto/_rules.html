@@ -5,15 +5,16 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>scitex_stats.auto._rules &mdash; SciTeX Stats v0.2.24</title>
+  <title>scitex_stats.auto._rules &mdash; SciTeX Stats v1.2.1</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/sphinx_autodoc_typehints.css?v=057ac668" />
 
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=dc91f075"></script>
+      <script src="../../../_static/documentation_options.js?v=ca842793"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -105,8 +106,23 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#dependencies">Dependencies</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.run_test"><code class="docutils literal notranslate"><span class="pre">run_test()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.available_tests"><code class="docutils literal notranslate"><span class="pre">available_tests()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.full_report"><code class="docutils literal notranslate"><span class="pre">full_report()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.report"><code class="docutils literal notranslate"><span class="pre">report()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.build_report"><code class="docutils literal notranslate"><span class="pre">build_report()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.run_posthoc"><code class="docutils literal notranslate"><span class="pre">run_posthoc()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.select_posthoc"><code class="docutils literal notranslate"><span class="pre">select_posthoc()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.describe"><code class="docutils literal notranslate"><span class="pre">describe()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.bootstrap_ci"><code class="docutils literal notranslate"><span class="pre">bootstrap_ci()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.to_json_safe"><code class="docutils literal notranslate"><span class="pre">to_json_safe()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.apa_render"><code class="docutils literal notranslate"><span class="pre">apa_render()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.validate_apa"><code class="docutils literal notranslate"><span class="pre">validate_apa()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.verify"><code class="docutils literal notranslate"><span class="pre">verify()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.correct_pvalues"><code class="docutils literal notranslate"><span class="pre">correct_pvalues()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.effect_size"><code class="docutils literal notranslate"><span class="pre">effect_size()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.format_results"><code class="docutils literal notranslate"><span class="pre">format_results()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.normality_test"><code class="docutils literal notranslate"><span class="pre">normality_test()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.posthoc_test"><code class="docutils literal notranslate"><span class="pre">posthoc_test()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.power_analysis"><code class="docutils literal notranslate"><span class="pre">power_analysis()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.Stats"><code class="docutils literal notranslate"><span class="pre">Stats</span></code></a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.Stats.analyses"><code class="docutils literal notranslate"><span class="pre">Stats.analyses</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.Stats.software"><code class="docutils literal notranslate"><span class="pre">Stats.software</span></code></a></li>
@@ -125,6 +141,8 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.to_figrecipe"><code class="docutils literal notranslate"><span class="pre">to_figrecipe()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.annotate"><code class="docutils literal notranslate"><span class="pre">annotate()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.load_and_annotate"><code class="docutils literal notranslate"><span class="pre">load_and_annotate()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.plot"><code class="docutils literal notranslate"><span class="pre">plot()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.plot_spec"><code class="docutils literal notranslate"><span class="pre">plot_spec()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatContext"><code class="docutils literal notranslate"><span class="pre">StatContext</span></code></a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatContext.n_groups"><code class="docutils literal notranslate"><span class="pre">StatContext.n_groups</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatContext.sample_sizes"><code class="docutils literal notranslate"><span class="pre">StatContext.sample_sizes</span></code></a></li>
@@ -191,6 +209,9 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.recommend_tests"><code class="docutils literal notranslate"><span class="pre">recommend_tests()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.check_applicable"><code class="docutils literal notranslate"><span class="pre">check_applicable()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.check_applicability"><code class="docutils literal notranslate"><span class="pre">check_applicability()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.recommend_test"><code class="docutils literal notranslate"><span class="pre">recommend_test()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.run_all_applicable"><code class="docutils literal notranslate"><span class="pre">run_all_applicable()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.get_stat_style"><code class="docutils literal notranslate"><span class="pre">get_stat_style()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.p_to_stars"><code class="docutils literal notranslate"><span class="pre">p_to_stars()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.test_ttest_ind"><code class="docutils literal notranslate"><span class="pre">test_ttest_ind()</span></code></a></li>
@@ -258,10 +279,10 @@
   <h1>Source code for scitex_stats.auto._rules</h1><div class="highlight"><pre>
 <span></span><span class="ch">#!/usr/bin/env python3</span>
 <span class="c1"># -*- coding: utf-8 -*-</span>
-<span class="c1"># Timestamp: &quot;2025-12-10 (ywatanabe)&quot;</span>
+<span class="c1"># Timestamp: "2025-12-10 (ywatanabe)"</span>
 <span class="c1"># File: scitex_stats/auto/_rules.py</span>
 
-<span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">"""</span>
 <span class="sd">Test Rules - Applicability rules for statistical tests.</span>
 
 <span class="sd">This module defines TestRule dataclass and the TEST_RULES registry that</span>
@@ -270,7 +291,7 @@
 
 <span class="sd">The priority field is used for test recommendation - higher priority tests</span>
 <span class="sd">are recommended first when multiple tests are applicable.</span>
-<span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
@@ -282,14 +303,14 @@
 <span class="c1"># =============================================================================</span>
 
 <span class="n">TestFamily</span> <span class="o">=</span> <span class="n">Literal</span><span class="p">[</span>
-    <span class="s2">&quot;parametric&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;nonparametric&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;categorical&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;correlation&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;normality&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;effect_size&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;posthoc&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;other&quot;</span><span class="p">,</span>
+    <span class="s2">"parametric"</span><span class="p">,</span>
+    <span class="s2">"nonparametric"</span><span class="p">,</span>
+    <span class="s2">"categorical"</span><span class="p">,</span>
+    <span class="s2">"correlation"</span><span class="p">,</span>
+    <span class="s2">"normality"</span><span class="p">,</span>
+    <span class="s2">"effect_size"</span><span class="p">,</span>
+    <span class="s2">"posthoc"</span><span class="p">,</span>
+    <span class="s2">"other"</span><span class="p">,</span>
 <span class="p">]</span>
 
 
@@ -302,7 +323,7 @@
 <a class="viewcode-back" href="../../../api/index.html#scitex_stats.TestRule">[docs]</a>
 <span class="nd">@dataclass</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">TestRule</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Applicability rule for a specific statistical test.</span>
 
 <span class="sd">    Each TestRule defines the conditions under which a test is applicable.</span>
@@ -312,17 +333,17 @@
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    name : str</span>
-<span class="sd">        Internal name of the test (e.g., &quot;ttest_ind&quot;, &quot;brunner_munzel&quot;).</span>
+<span class="sd">        Internal name of the test (e.g., "ttest_ind", "brunner_munzel").</span>
 <span class="sd">    family : TestFamily</span>
 <span class="sd">        High-level family of the test:</span>
-<span class="sd">        - &quot;parametric&quot;: t-test, ANOVA, etc.</span>
-<span class="sd">        - &quot;nonparametric&quot;: Mann-Whitney, Kruskal-Wallis, etc.</span>
-<span class="sd">        - &quot;categorical&quot;: Chi-square, Fisher&#39;s exact, etc.</span>
-<span class="sd">        - &quot;correlation&quot;: Pearson, Spearman, etc.</span>
-<span class="sd">        - &quot;normality&quot;: Shapiro-Wilk, etc.</span>
-<span class="sd">        - &quot;effect_size&quot;: Cohen&#39;s d, eta-squared, etc.</span>
-<span class="sd">        - &quot;posthoc&quot;: Tukey, Dunnett, etc.</span>
-<span class="sd">        - &quot;other&quot;: Other tests (Levene, etc.)</span>
+<span class="sd">        - "parametric": t-test, ANOVA, etc.</span>
+<span class="sd">        - "nonparametric": Mann-Whitney, Kruskal-Wallis, etc.</span>
+<span class="sd">        - "categorical": Chi-square, Fisher's exact, etc.</span>
+<span class="sd">        - "correlation": Pearson, Spearman, etc.</span>
+<span class="sd">        - "normality": Shapiro-Wilk, etc.</span>
+<span class="sd">        - "effect_size": Cohen's d, eta-squared, etc.</span>
+<span class="sd">        - "posthoc": Tukey, Dunnett, etc.</span>
+<span class="sd">        - "other": Other tests (Levene, etc.)</span>
 <span class="sd">    min_groups : int</span>
 <span class="sd">        Minimum required number of groups.</span>
 <span class="sd">    max_groups : int or None</span>
@@ -334,7 +355,7 @@
 <span class="sd">    supports_unpaired : bool</span>
 <span class="sd">        Whether the test supports independent groups.</span>
 <span class="sd">    design_allowed : set of str</span>
-<span class="sd">        Allowed designs, e.g., {&quot;between&quot;, &quot;within&quot;}.</span>
+<span class="sd">        Allowed designs, e.g., {"between", "within"}.</span>
 <span class="sd">    requires_control_group : bool</span>
 <span class="sd">        Whether a dedicated control group is required (e.g., Dunnett).</span>
 <span class="sd">    min_n_total : int or None</span>
@@ -358,14 +379,14 @@
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
 <span class="sd">    &gt;&gt;&gt; rule = TestRule(</span>
-<span class="sd">    ...     name=&quot;ttest_ind&quot;,</span>
-<span class="sd">    ...     family=&quot;parametric&quot;,</span>
+<span class="sd">    ...     name="ttest_ind",</span>
+<span class="sd">    ...     family="parametric",</span>
 <span class="sd">    ...     min_groups=2,</span>
 <span class="sd">    ...     max_groups=2,</span>
-<span class="sd">    ...     outcome_types={&quot;continuous&quot;},</span>
+<span class="sd">    ...     outcome_types={"continuous"},</span>
 <span class="sd">    ...     supports_paired=False,</span>
 <span class="sd">    ...     supports_unpaired=True,</span>
-<span class="sd">    ...     design_allowed={&quot;between&quot;},</span>
+<span class="sd">    ...     design_allowed={"between"},</span>
 <span class="sd">    ...     requires_control_group=False,</span>
 <span class="sd">    ...     min_n_total=4,</span>
 <span class="sd">    ...     min_n_per_group=2,</span>
@@ -374,9 +395,9 @@
 <span class="sd">    ...     min_factors=1,</span>
 <span class="sd">    ...     max_factors=1,</span>
 <span class="sd">    ...     priority=90,</span>
-<span class="sd">    ...     description=&quot;Independent samples t-test (Welch)&quot;</span>
+<span class="sd">    ...     description="Independent samples t-test (Welch)"</span>
 <span class="sd">    ... )</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
 
     <span class="n">name</span><span class="p">:</span> <span class="nb">str</span>
     <span class="n">family</span><span class="p">:</span> <span class="n">TestFamily</span>
@@ -394,7 +415,7 @@
     <span class="n">min_factors</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span>
     <span class="n">max_factors</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span>
     <span class="n">priority</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
-    <span class="n">description</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;&quot;</span></div>
+    <span class="n">description</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span></div>
 
 
 
@@ -407,35 +428,35 @@
     <span class="c1"># Parametric Tests - Mean Comparisons</span>
     <span class="c1"># =========================================================================</span>
     <span class="c1"># Independent 2-sample t-test (Welch)</span>
-    <span class="s2">&quot;ttest_ind&quot;</span><span class="p">:</span> <span class="n">TestRule</span><span class="p">(</span>
-        <span class="n">name</span><span class="o">=</span><span class="s2">&quot;ttest_ind&quot;</span><span class="p">,</span>
-        <span class="n">family</span><span class="o">=</span><span class="s2">&quot;parametric&quot;</span><span class="p">,</span>
+    <span class="s2">"ttest_ind"</span><span class="p">:</span> <span class="n">TestRule</span><span class="p">(</span>
+        <span class="n">name</span><span class="o">=</span><span class="s2">"ttest_ind"</span><span class="p">,</span>
+        <span class="n">family</span><span class="o">=</span><span class="s2">"parametric"</span><span class="p">,</span>
         <span class="n">min_groups</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
         <span class="n">max_groups</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
-        <span class="n">outcome_types</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;continuous&quot;</span><span class="p">},</span>
+        <span class="n">outcome_types</span><span class="o">=</span><span class="p">{</span><span class="s2">"continuous"</span><span class="p">},</span>
         <span class="n">supports_paired</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
         <span class="n">supports_unpaired</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-        <span class="n">design_allowed</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;between&quot;</span><span class="p">},</span>
+        <span class="n">design_allowed</span><span class="o">=</span><span class="p">{</span><span class="s2">"between"</span><span class="p">},</span>
         <span class="n">requires_control_group</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
         <span class="n">min_n_total</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span>
         <span class="n">min_n_per_group</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
         <span class="n">needs_normality</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-        <span class="n">needs_equal_variance</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>  <span class="c1"># Welch doesn&#39;t require equal variance</span>
+        <span class="n">needs_equal_variance</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>  <span class="c1"># Welch doesn't require equal variance</span>
         <span class="n">min_factors</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
         <span class="n">max_factors</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
         <span class="n">priority</span><span class="o">=</span><span class="mi">90</span><span class="p">,</span>
-        <span class="n">description</span><span class="o">=</span><span class="s2">&quot;Independent samples t-test (Welch)&quot;</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"Independent samples t-test (Welch)"</span><span class="p">,</span>
     <span class="p">),</span>
     <span class="c1"># Paired t-test</span>
-    <span class="s2">&quot;ttest_rel&quot;</span><span class="p">:</span> <span class="n">TestRule</span><span class="p">(</span>
-        <span class="n">name</span><span class="o">=</span><span class="s2">&quot;ttest_rel&quot;</span><span class="p">,</span>
-        <span class="n">family</span><span class="o">=</span><span class="s2">&quot;parametric&quot;</span><span class="p">,</span>
+    <span class="s2">"ttest_rel"</span><span class="p">:</span> <span class="n">TestRule</span><span class="p">(</span>
+        <span class="n">name</span><span class="o">=</span><span class="s2">"ttest_rel"</span><span class="p">,</span>
+        <span class="n">family</span><span class="o">=</span><span class="s2">"parametric"</span><span class="p">,</span>
         <span class="n">min_groups</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
         <span class="n">max_groups</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
-        <span class="n">outcome_types</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;continuous&quot;</span><span class="p">},</span>
+        <span class="n">outcome_types</span><span class="o">=</span><span class="p">{</span><span class="s2">"continuous"</span><span class="p">},</span>
         <span class="n">supports_paired</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
         <span class="n">supports_unpaired</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
-        <span class="n">design_allowed</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;within&quot;</span><span class="p">},</span>
+        <span class="n">design_allowed</span><span class="o">=</span><span class="p">{</span><span class="s2">"within"</span><span class="p">},</span>
         <span class="n">requires_control_group</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
         <span class="n">min_n_total</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span>
         <span class="n">min_n_per_group</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
@@ -444,18 +465,18 @@
         <span class="n">min_factors</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
         <span class="n">max_factors</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
         <span class="n">priority</span><span class="o">=</span><span class="mi">95</span><span class="p">,</span>
-        <span class="n">description</span><span class="o">=</span><span class="s2">&quot;Paired samples t-test&quot;</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"Paired samples t-test"</span><span class="p">,</span>
     <span class="p">),</span>
     <span class="c1"># One-way ANOVA (between)</span>
-    <span class="s2">&quot;anova_oneway&quot;</span><span class="p">:</span> <span class="n">TestRule</span><span class="p">(</span>
-        <span class="n">name</span><span class="o">=</span><span class="s2">&quot;anova_oneway&quot;</span><span class="p">,</span>
-        <span class="n">family</span><span class="o">=</span><span class="s2">&quot;parametric&quot;</span><span class="p">,</span>
+    <span class="s2">"anova_oneway"</span><span class="p">:</span> <span class="n">TestRule</span><span class="p">(</span>
+        <span class="n">name</span><span class="o">=</span><span class="s2">"anova_oneway"</span><span class="p">,</span>
+        <span class="n">family</span><span class="o">=</span><span class="s2">"parametric"</span><span class="p">,</span>
         <span class="n">min_groups</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
         <span class="n">max_groups</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
-        <span class="n">outcome_types</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;continuous&quot;</span><span class="p">},</span>
+        <span class="n">outcome_types</span><span class="o">=</span><span class="p">{</span><span class="s2">"continuous"</span><span class="p">},</span>
         <span class="n">supports_paired</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
         <span class="n">supports_unpaired</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-        <span class="n">design_allowed</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;between&quot;</span><span class="p">},</span>
+        <span class="n">design_allowed</span><span class="o">=</span><span class="p">{</span><span class="s2">"between"</span><span class="p">},</span>
         <span class="n">requires_control_group</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
         <span class="n">min_n_total</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span>
         <span class="n">min_n_per_group</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
@@ -464,18 +485,18 @@
         <span class="n">min_factors</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
         <span class="n">max_factors</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
         <span class="n">priority</span><span class="o">=</span><span class="mi">80</span><span class="p">,</span>
-        <span class="n">description</span><span class="o">=</span><span class="s2">&quot;One-way ANOVA (between subjects)&quot;</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"One-way ANOVA (between subjects)"</span><span class="p">,</span>
     <span class="p">),</span>
     <span class="c1"># Repeated-measures one-way ANOVA</span>
-    <span class="s2">&quot;anova_rm_oneway&quot;</span><span class="p">:</span> <span class="n">TestRule</span><span class="p">(</span>
-        <span class="n">name</span><span class="o">=</span><span class="s2">&quot;anova_rm_oneway&quot;</span><span class="p">,</span>
-        <span class="n">family</span><span class="o">=</span><span class="s2">&quot;parametric&quot;</span><span class="p">,</span>
+    <span class="s2">"anova_rm_oneway"</span><span class="p">:</span> <span class="n">TestRule</span><span class="p">(</span>
+        <span class="n">name</span><span class="o">=</span><span class="s2">"anova_rm_oneway"</span><span class="p">,</span>
+        <span class="n">family</span><span class="o">=</span><span class="s2">"parametric"</span><span class="p">,</span>
         <span class="n">min_groups</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
         <span class="n">max_groups</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
-        <span class="n">outcome_types</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;continuous&quot;</span><span class="p">},</span>
+        <span class="n">outcome_types</span><span class="o">=</span><span class="p">{</span><span class="s2">"continuous"</span><span class="p">},</span>
         <span class="n">supports_paired</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
         <span class="n">supports_unpaired</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
-        <span class="n">design_allowed</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;within&quot;</span><span class="p">},</span>
+        <span class="n">design_allowed</span><span class="o">=</span><span class="p">{</span><span class="s2">"within"</span><span class="p">},</span>
         <span class="n">requires_control_group</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
         <span class="n">min_n_total</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span>
         <span class="n">min_n_per_group</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
@@ -484,38 +505,38 @@
         <span class="n">min_factors</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
         <span class="n">max_factors</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
         <span class="n">priority</span><span class="o">=</span><span class="mi">85</span><span class="p">,</span>
-        <span class="n">description</span><span class="o">=</span><span class="s2">&quot;Repeated-measures one-way ANOVA&quot;</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"Repeated-measures one-way ANOVA"</span><span class="p">,</span>
     <span class="p">),</span>
     <span class="c1"># Welch ANOVA (unequal variances)</span>
-    <span class="s2">&quot;welch_anova&quot;</span><span class="p">:</span> <span class="n">TestRule</span><span class="p">(</span>
-        <span class="n">name</span><span class="o">=</span><span class="s2">&quot;welch_anova&quot;</span><span class="p">,</span>
-        <span class="n">family</span><span class="o">=</span><span class="s2">&quot;parametric&quot;</span><span class="p">,</span>
+    <span class="s2">"welch_anova"</span><span class="p">:</span> <span class="n">TestRule</span><span class="p">(</span>
+        <span class="n">name</span><span class="o">=</span><span class="s2">"welch_anova"</span><span class="p">,</span>
+        <span class="n">family</span><span class="o">=</span><span class="s2">"parametric"</span><span class="p">,</span>
         <span class="n">min_groups</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
         <span class="n">max_groups</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
-        <span class="n">outcome_types</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;continuous&quot;</span><span class="p">},</span>
+        <span class="n">outcome_types</span><span class="o">=</span><span class="p">{</span><span class="s2">"continuous"</span><span class="p">},</span>
         <span class="n">supports_paired</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
         <span class="n">supports_unpaired</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-        <span class="n">design_allowed</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;between&quot;</span><span class="p">},</span>
+        <span class="n">design_allowed</span><span class="o">=</span><span class="p">{</span><span class="s2">"between"</span><span class="p">},</span>
         <span class="n">requires_control_group</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
         <span class="n">min_n_total</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span>
         <span class="n">min_n_per_group</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
         <span class="n">needs_normality</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-        <span class="n">needs_equal_variance</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>  <span class="c1"># Welch doesn&#39;t require equal variance</span>
+        <span class="n">needs_equal_variance</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>  <span class="c1"># Welch doesn't require equal variance</span>
         <span class="n">min_factors</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
         <span class="n">max_factors</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
         <span class="n">priority</span><span class="o">=</span><span class="mi">82</span><span class="p">,</span>
-        <span class="n">description</span><span class="o">=</span><span class="s2">&quot;Welch&#39;s ANOVA (heterogeneous variances)&quot;</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"Welch's ANOVA (heterogeneous variances)"</span><span class="p">,</span>
     <span class="p">),</span>
     <span class="c1"># Two-way ANOVA (between)</span>
-    <span class="s2">&quot;anova_twoway&quot;</span><span class="p">:</span> <span class="n">TestRule</span><span class="p">(</span>
-        <span class="n">name</span><span class="o">=</span><span class="s2">&quot;anova_twoway&quot;</span><span class="p">,</span>
-        <span class="n">family</span><span class="o">=</span><span class="s2">&quot;parametric&quot;</span><span class="p">,</span>
+    <span class="s2">"anova_twoway"</span><span class="p">:</span> <span class="n">TestRule</span><span class="p">(</span>
+        <span class="n">name</span><span class="o">=</span><span class="s2">"anova_twoway"</span><span class="p">,</span>
+        <span class="n">family</span><span class="o">=</span><span class="s2">"parametric"</span><span class="p">,</span>
         <span class="n">min_groups</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
         <span class="n">max_groups</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
-        <span class="n">outcome_types</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;continuous&quot;</span><span class="p">},</span>
+        <span class="n">outcome_types</span><span class="o">=</span><span class="p">{</span><span class="s2">"continuous"</span><span class="p">},</span>
         <span class="n">supports_paired</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
         <span class="n">supports_unpaired</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-        <span class="n">design_allowed</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;between&quot;</span><span class="p">},</span>
+        <span class="n">design_allowed</span><span class="o">=</span><span class="p">{</span><span class="s2">"between"</span><span class="p">},</span>
         <span class="n">requires_control_group</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
         <span class="n">min_n_total</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span>
         <span class="n">min_n_per_group</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
@@ -524,18 +545,18 @@
         <span class="n">min_factors</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
         <span class="n">max_factors</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
         <span class="n">priority</span><span class="o">=</span><span class="mi">78</span><span class="p">,</span>
-        <span class="n">description</span><span class="o">=</span><span class="s2">&quot;Two-way ANOVA (between subjects)&quot;</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"Two-way ANOVA (between subjects)"</span><span class="p">,</span>
     <span class="p">),</span>
     <span class="c1"># Two-way ANOVA (mixed)</span>
-    <span class="s2">&quot;anova_twoway_mixed&quot;</span><span class="p">:</span> <span class="n">TestRule</span><span class="p">(</span>
-        <span class="n">name</span><span class="o">=</span><span class="s2">&quot;anova_twoway_mixed&quot;</span><span class="p">,</span>
-        <span class="n">family</span><span class="o">=</span><span class="s2">&quot;parametric&quot;</span><span class="p">,</span>
+    <span class="s2">"anova_twoway_mixed"</span><span class="p">:</span> <span class="n">TestRule</span><span class="p">(</span>
+        <span class="n">name</span><span class="o">=</span><span class="s2">"anova_twoway_mixed"</span><span class="p">,</span>
+        <span class="n">family</span><span class="o">=</span><span class="s2">"parametric"</span><span class="p">,</span>
         <span class="n">min_groups</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
         <span class="n">max_groups</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
-        <span class="n">outcome_types</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;continuous&quot;</span><span class="p">},</span>
+        <span class="n">outcome_types</span><span class="o">=</span><span class="p">{</span><span class="s2">"continuous"</span><span class="p">},</span>
         <span class="n">supports_paired</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
         <span class="n">supports_unpaired</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-        <span class="n">design_allowed</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;mixed&quot;</span><span class="p">,</span> <span class="s2">&quot;within&quot;</span><span class="p">},</span>
+        <span class="n">design_allowed</span><span class="o">=</span><span class="p">{</span><span class="s2">"mixed"</span><span class="p">,</span> <span class="s2">"within"</span><span class="p">},</span>
         <span class="n">requires_control_group</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
         <span class="n">min_n_total</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span>
         <span class="n">min_n_per_group</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
@@ -544,21 +565,21 @@
         <span class="n">min_factors</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
         <span class="n">max_factors</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
         <span class="n">priority</span><span class="o">=</span><span class="mi">80</span><span class="p">,</span>
-        <span class="n">description</span><span class="o">=</span><span class="s2">&quot;Two-way mixed-design ANOVA&quot;</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"Two-way mixed-design ANOVA"</span><span class="p">,</span>
     <span class="p">),</span>
     <span class="c1"># =========================================================================</span>
     <span class="c1"># Nonparametric Tests - Rank Comparisons</span>
     <span class="c1"># =========================================================================</span>
     <span class="c1"># Brunner-Munzel test (RECOMMENDED DEFAULT for 2 groups)</span>
-    <span class="s2">&quot;brunner_munzel&quot;</span><span class="p">:</span> <span class="n">TestRule</span><span class="p">(</span>
-        <span class="n">name</span><span class="o">=</span><span class="s2">&quot;brunner_munzel&quot;</span><span class="p">,</span>
-        <span class="n">family</span><span class="o">=</span><span class="s2">&quot;nonparametric&quot;</span><span class="p">,</span>
+    <span class="s2">"brunner_munzel"</span><span class="p">:</span> <span class="n">TestRule</span><span class="p">(</span>
+        <span class="n">name</span><span class="o">=</span><span class="s2">"brunner_munzel"</span><span class="p">,</span>
+        <span class="n">family</span><span class="o">=</span><span class="s2">"nonparametric"</span><span class="p">,</span>
         <span class="n">min_groups</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
         <span class="n">max_groups</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
-        <span class="n">outcome_types</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;continuous&quot;</span><span class="p">,</span> <span class="s2">&quot;ordinal&quot;</span><span class="p">},</span>
+        <span class="n">outcome_types</span><span class="o">=</span><span class="p">{</span><span class="s2">"continuous"</span><span class="p">,</span> <span class="s2">"ordinal"</span><span class="p">},</span>
         <span class="n">supports_paired</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
         <span class="n">supports_unpaired</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-        <span class="n">design_allowed</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;between&quot;</span><span class="p">},</span>
+        <span class="n">design_allowed</span><span class="o">=</span><span class="p">{</span><span class="s2">"between"</span><span class="p">},</span>
         <span class="n">requires_control_group</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
         <span class="n">min_n_total</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span>
         <span class="n">min_n_per_group</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
@@ -567,18 +588,18 @@
         <span class="n">min_factors</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
         <span class="n">max_factors</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
         <span class="n">priority</span><span class="o">=</span><span class="mi">110</span><span class="p">,</span>  <span class="c1"># HIGHEST PRIORITY - recommended default</span>
-        <span class="n">description</span><span class="o">=</span><span class="s2">&quot;Brunner-Munzel test (most robust, recommended)&quot;</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"Brunner-Munzel test (most robust, recommended)"</span><span class="p">,</span>
     <span class="p">),</span>
     <span class="c1"># Mann-Whitney U test</span>
-    <span class="s2">&quot;mannwhitneyu&quot;</span><span class="p">:</span> <span class="n">TestRule</span><span class="p">(</span>
-        <span class="n">name</span><span class="o">=</span><span class="s2">&quot;mannwhitneyu&quot;</span><span class="p">,</span>
-        <span class="n">family</span><span class="o">=</span><span class="s2">&quot;nonparametric&quot;</span><span class="p">,</span>
+    <span class="s2">"mannwhitneyu"</span><span class="p">:</span> <span class="n">TestRule</span><span class="p">(</span>
+        <span class="n">name</span><span class="o">=</span><span class="s2">"mannwhitneyu"</span><span class="p">,</span>
+        <span class="n">family</span><span class="o">=</span><span class="s2">"nonparametric"</span><span class="p">,</span>
         <span class="n">min_groups</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
         <span class="n">max_groups</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
-        <span class="n">outcome_types</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;continuous&quot;</span><span class="p">,</span> <span class="s2">&quot;ordinal&quot;</span><span class="p">},</span>
+        <span class="n">outcome_types</span><span class="o">=</span><span class="p">{</span><span class="s2">"continuous"</span><span class="p">,</span> <span class="s2">"ordinal"</span><span class="p">},</span>
         <span class="n">supports_paired</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
         <span class="n">supports_unpaired</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-        <span class="n">design_allowed</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;between&quot;</span><span class="p">},</span>
+        <span class="n">design_allowed</span><span class="o">=</span><span class="p">{</span><span class="s2">"between"</span><span class="p">},</span>
         <span class="n">requires_control_group</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
         <span class="n">min_n_total</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span>
         <span class="n">min_n_per_group</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
@@ -587,18 +608,18 @@
         <span class="n">min_factors</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
         <span class="n">max_factors</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
         <span class="n">priority</span><span class="o">=</span><span class="mi">85</span><span class="p">,</span>
-        <span class="n">description</span><span class="o">=</span><span class="s2">&quot;Mann-Whitney U test (rank-sum)&quot;</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"Mann-Whitney U test (rank-sum)"</span><span class="p">,</span>
     <span class="p">),</span>
     <span class="c1"># Wilcoxon signed-rank test (paired)</span>
-    <span class="s2">&quot;wilcoxon&quot;</span><span class="p">:</span> <span class="n">TestRule</span><span class="p">(</span>
-        <span class="n">name</span><span class="o">=</span><span class="s2">&quot;wilcoxon&quot;</span><span class="p">,</span>
-        <span class="n">family</span><span class="o">=</span><span class="s2">&quot;nonparametric&quot;</span><span class="p">,</span>
+    <span class="s2">"wilcoxon"</span><span class="p">:</span> <span class="n">TestRule</span><span class="p">(</span>
+        <span class="n">name</span><span class="o">=</span><span class="s2">"wilcoxon"</span><span class="p">,</span>
+        <span class="n">family</span><span class="o">=</span><span class="s2">"nonparametric"</span><span class="p">,</span>
         <span class="n">min_groups</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
         <span class="n">max_groups</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
-        <span class="n">outcome_types</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;continuous&quot;</span><span class="p">,</span> <span class="s2">&quot;ordinal&quot;</span><span class="p">},</span>
+        <span class="n">outcome_types</span><span class="o">=</span><span class="p">{</span><span class="s2">"continuous"</span><span class="p">,</span> <span class="s2">"ordinal"</span><span class="p">},</span>
         <span class="n">supports_paired</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
         <span class="n">supports_unpaired</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
-        <span class="n">design_allowed</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;within&quot;</span><span class="p">},</span>
+        <span class="n">design_allowed</span><span class="o">=</span><span class="p">{</span><span class="s2">"within"</span><span class="p">},</span>
         <span class="n">requires_control_group</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
         <span class="n">min_n_total</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span>
         <span class="n">min_n_per_group</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
@@ -607,18 +628,18 @@
         <span class="n">min_factors</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
         <span class="n">max_factors</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
         <span class="n">priority</span><span class="o">=</span><span class="mi">90</span><span class="p">,</span>
-        <span class="n">description</span><span class="o">=</span><span class="s2">&quot;Wilcoxon signed-rank test (paired)&quot;</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"Wilcoxon signed-rank test (paired)"</span><span class="p">,</span>
     <span class="p">),</span>
     <span class="c1"># Kruskal-Wallis (3+ groups, between)</span>
-    <span class="s2">&quot;kruskal&quot;</span><span class="p">:</span> <span class="n">TestRule</span><span class="p">(</span>
-        <span class="n">name</span><span class="o">=</span><span class="s2">&quot;kruskal&quot;</span><span class="p">,</span>
-        <span class="n">family</span><span class="o">=</span><span class="s2">&quot;nonparametric&quot;</span><span class="p">,</span>
+    <span class="s2">"kruskal"</span><span class="p">:</span> <span class="n">TestRule</span><span class="p">(</span>
+        <span class="n">name</span><span class="o">=</span><span class="s2">"kruskal"</span><span class="p">,</span>
+        <span class="n">family</span><span class="o">=</span><span class="s2">"nonparametric"</span><span class="p">,</span>
         <span class="n">min_groups</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
         <span class="n">max_groups</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
-        <span class="n">outcome_types</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;continuous&quot;</span><span class="p">,</span> <span class="s2">&quot;ordinal&quot;</span><span class="p">},</span>
+        <span class="n">outcome_types</span><span class="o">=</span><span class="p">{</span><span class="s2">"continuous"</span><span class="p">,</span> <span class="s2">"ordinal"</span><span class="p">},</span>
         <span class="n">supports_paired</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
         <span class="n">supports_unpaired</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-        <span class="n">design_allowed</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;between&quot;</span><span class="p">},</span>
+        <span class="n">design_allowed</span><span class="o">=</span><span class="p">{</span><span class="s2">"between"</span><span class="p">},</span>
         <span class="n">requires_control_group</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
         <span class="n">min_n_total</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span>
         <span class="n">min_n_per_group</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
@@ -627,18 +648,18 @@
         <span class="n">min_factors</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
         <span class="n">max_factors</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
         <span class="n">priority</span><span class="o">=</span><span class="mi">75</span><span class="p">,</span>
-        <span class="n">description</span><span class="o">=</span><span class="s2">&quot;Kruskal-Wallis H test&quot;</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"Kruskal-Wallis H test"</span><span class="p">,</span>
     <span class="p">),</span>
     <span class="c1"># Friedman test (3+ groups, within)</span>
-    <span class="s2">&quot;friedman&quot;</span><span class="p">:</span> <span class="n">TestRule</span><span class="p">(</span>
-        <span class="n">name</span><span class="o">=</span><span class="s2">&quot;friedman&quot;</span><span class="p">,</span>
-        <span class="n">family</span><span class="o">=</span><span class="s2">&quot;nonparametric&quot;</span><span class="p">,</span>
+    <span class="s2">"friedman"</span><span class="p">:</span> <span class="n">TestRule</span><span class="p">(</span>
+        <span class="n">name</span><span class="o">=</span><span class="s2">"friedman"</span><span class="p">,</span>
+        <span class="n">family</span><span class="o">=</span><span class="s2">"nonparametric"</span><span class="p">,</span>
         <span class="n">min_groups</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
         <span class="n">max_groups</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
-        <span class="n">outcome_types</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;continuous&quot;</span><span class="p">,</span> <span class="s2">&quot;ordinal&quot;</span><span class="p">},</span>
+        <span class="n">outcome_types</span><span class="o">=</span><span class="p">{</span><span class="s2">"continuous"</span><span class="p">,</span> <span class="s2">"ordinal"</span><span class="p">},</span>
         <span class="n">supports_paired</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
         <span class="n">supports_unpaired</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
-        <span class="n">design_allowed</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;within&quot;</span><span class="p">},</span>
+        <span class="n">design_allowed</span><span class="o">=</span><span class="p">{</span><span class="s2">"within"</span><span class="p">},</span>
         <span class="n">requires_control_group</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
         <span class="n">min_n_total</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span>
         <span class="n">min_n_per_group</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
@@ -647,21 +668,21 @@
         <span class="n">min_factors</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
         <span class="n">max_factors</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
         <span class="n">priority</span><span class="o">=</span><span class="mi">80</span><span class="p">,</span>
-        <span class="n">description</span><span class="o">=</span><span class="s2">&quot;Friedman test (repeated measures)&quot;</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"Friedman test (repeated measures)"</span><span class="p">,</span>
     <span class="p">),</span>
     <span class="c1"># =========================================================================</span>
     <span class="c1"># Categorical Tests</span>
     <span class="c1"># =========================================================================</span>
     <span class="c1"># Chi-square test of independence</span>
-    <span class="s2">&quot;chi2_independence&quot;</span><span class="p">:</span> <span class="n">TestRule</span><span class="p">(</span>
-        <span class="n">name</span><span class="o">=</span><span class="s2">&quot;chi2_independence&quot;</span><span class="p">,</span>
-        <span class="n">family</span><span class="o">=</span><span class="s2">&quot;categorical&quot;</span><span class="p">,</span>
+    <span class="s2">"chi2_independence"</span><span class="p">:</span> <span class="n">TestRule</span><span class="p">(</span>
+        <span class="n">name</span><span class="o">=</span><span class="s2">"chi2_independence"</span><span class="p">,</span>
+        <span class="n">family</span><span class="o">=</span><span class="s2">"categorical"</span><span class="p">,</span>
         <span class="n">min_groups</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
         <span class="n">max_groups</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
-        <span class="n">outcome_types</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;binary&quot;</span><span class="p">,</span> <span class="s2">&quot;categorical&quot;</span><span class="p">},</span>
+        <span class="n">outcome_types</span><span class="o">=</span><span class="p">{</span><span class="s2">"binary"</span><span class="p">,</span> <span class="s2">"categorical"</span><span class="p">},</span>
         <span class="n">supports_paired</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
         <span class="n">supports_unpaired</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-        <span class="n">design_allowed</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;between&quot;</span><span class="p">},</span>
+        <span class="n">design_allowed</span><span class="o">=</span><span class="p">{</span><span class="s2">"between"</span><span class="p">},</span>
         <span class="n">requires_control_group</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
         <span class="n">min_n_total</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span>
         <span class="n">min_n_per_group</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>  <span class="c1"># Uses expected counts</span>
@@ -670,18 +691,18 @@
         <span class="n">min_factors</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
         <span class="n">max_factors</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
         <span class="n">priority</span><span class="o">=</span><span class="mi">80</span><span class="p">,</span>
-        <span class="n">description</span><span class="o">=</span><span class="s2">&quot;Chi-square test of independence&quot;</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"Chi-square test of independence"</span><span class="p">,</span>
     <span class="p">),</span>
-    <span class="c1"># Fisher&#39;s exact test (2x2)</span>
-    <span class="s2">&quot;fisher_exact&quot;</span><span class="p">:</span> <span class="n">TestRule</span><span class="p">(</span>
-        <span class="n">name</span><span class="o">=</span><span class="s2">&quot;fisher_exact&quot;</span><span class="p">,</span>
-        <span class="n">family</span><span class="o">=</span><span class="s2">&quot;categorical&quot;</span><span class="p">,</span>
+    <span class="c1"># Fisher's exact test (2x2)</span>
+    <span class="s2">"fisher_exact"</span><span class="p">:</span> <span class="n">TestRule</span><span class="p">(</span>
+        <span class="n">name</span><span class="o">=</span><span class="s2">"fisher_exact"</span><span class="p">,</span>
+        <span class="n">family</span><span class="o">=</span><span class="s2">"categorical"</span><span class="p">,</span>
         <span class="n">min_groups</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
         <span class="n">max_groups</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
-        <span class="n">outcome_types</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;binary&quot;</span><span class="p">},</span>
+        <span class="n">outcome_types</span><span class="o">=</span><span class="p">{</span><span class="s2">"binary"</span><span class="p">},</span>
         <span class="n">supports_paired</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
         <span class="n">supports_unpaired</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-        <span class="n">design_allowed</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;between&quot;</span><span class="p">},</span>
+        <span class="n">design_allowed</span><span class="o">=</span><span class="p">{</span><span class="s2">"between"</span><span class="p">},</span>
         <span class="n">requires_control_group</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
         <span class="n">min_n_total</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
         <span class="n">min_n_per_group</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
@@ -690,18 +711,18 @@
         <span class="n">min_factors</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
         <span class="n">max_factors</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
         <span class="n">priority</span><span class="o">=</span><span class="mi">90</span><span class="p">,</span>
-        <span class="n">description</span><span class="o">=</span><span class="s2">&quot;Fisher&#39;s exact test (2x2)&quot;</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"Fisher's exact test (2x2)"</span><span class="p">,</span>
     <span class="p">),</span>
-    <span class="c1"># McNemar&#39;s test (paired binary)</span>
-    <span class="s2">&quot;mcnemar&quot;</span><span class="p">:</span> <span class="n">TestRule</span><span class="p">(</span>
-        <span class="n">name</span><span class="o">=</span><span class="s2">&quot;mcnemar&quot;</span><span class="p">,</span>
-        <span class="n">family</span><span class="o">=</span><span class="s2">&quot;categorical&quot;</span><span class="p">,</span>
+    <span class="c1"># McNemar's test (paired binary)</span>
+    <span class="s2">"mcnemar"</span><span class="p">:</span> <span class="n">TestRule</span><span class="p">(</span>
+        <span class="n">name</span><span class="o">=</span><span class="s2">"mcnemar"</span><span class="p">,</span>
+        <span class="n">family</span><span class="o">=</span><span class="s2">"categorical"</span><span class="p">,</span>
         <span class="n">min_groups</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
         <span class="n">max_groups</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
-        <span class="n">outcome_types</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;binary&quot;</span><span class="p">},</span>
+        <span class="n">outcome_types</span><span class="o">=</span><span class="p">{</span><span class="s2">"binary"</span><span class="p">},</span>
         <span class="n">supports_paired</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
         <span class="n">supports_unpaired</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
-        <span class="n">design_allowed</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;within&quot;</span><span class="p">},</span>
+        <span class="n">design_allowed</span><span class="o">=</span><span class="p">{</span><span class="s2">"within"</span><span class="p">},</span>
         <span class="n">requires_control_group</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
         <span class="n">min_n_total</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span>
         <span class="n">min_n_per_group</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
@@ -710,21 +731,21 @@
         <span class="n">min_factors</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
         <span class="n">max_factors</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
         <span class="n">priority</span><span class="o">=</span><span class="mi">85</span><span class="p">,</span>
-        <span class="n">description</span><span class="o">=</span><span class="s2">&quot;McNemar&#39;s test (paired binary)&quot;</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"McNemar's test (paired binary)"</span><span class="p">,</span>
     <span class="p">),</span>
     <span class="c1"># =========================================================================</span>
     <span class="c1"># Correlation Tests</span>
     <span class="c1"># =========================================================================</span>
     <span class="c1"># Pearson correlation</span>
-    <span class="s2">&quot;pearsonr&quot;</span><span class="p">:</span> <span class="n">TestRule</span><span class="p">(</span>
-        <span class="n">name</span><span class="o">=</span><span class="s2">&quot;pearsonr&quot;</span><span class="p">,</span>
-        <span class="n">family</span><span class="o">=</span><span class="s2">&quot;correlation&quot;</span><span class="p">,</span>
+    <span class="s2">"pearsonr"</span><span class="p">:</span> <span class="n">TestRule</span><span class="p">(</span>
+        <span class="n">name</span><span class="o">=</span><span class="s2">"pearsonr"</span><span class="p">,</span>
+        <span class="n">family</span><span class="o">=</span><span class="s2">"correlation"</span><span class="p">,</span>
         <span class="n">min_groups</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
         <span class="n">max_groups</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
-        <span class="n">outcome_types</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;continuous&quot;</span><span class="p">},</span>
+        <span class="n">outcome_types</span><span class="o">=</span><span class="p">{</span><span class="s2">"continuous"</span><span class="p">},</span>
         <span class="n">supports_paired</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
         <span class="n">supports_unpaired</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-        <span class="n">design_allowed</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;between&quot;</span><span class="p">,</span> <span class="s2">&quot;within&quot;</span><span class="p">,</span> <span class="s2">&quot;mixed&quot;</span><span class="p">},</span>
+        <span class="n">design_allowed</span><span class="o">=</span><span class="p">{</span><span class="s2">"between"</span><span class="p">,</span> <span class="s2">"within"</span><span class="p">,</span> <span class="s2">"mixed"</span><span class="p">},</span>
         <span class="n">requires_control_group</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
         <span class="n">min_n_total</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
         <span class="n">min_n_per_group</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
@@ -733,18 +754,18 @@
         <span class="n">min_factors</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
         <span class="n">max_factors</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
         <span class="n">priority</span><span class="o">=</span><span class="mi">80</span><span class="p">,</span>
-        <span class="n">description</span><span class="o">=</span><span class="s2">&quot;Pearson correlation coefficient&quot;</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"Pearson correlation coefficient"</span><span class="p">,</span>
     <span class="p">),</span>
     <span class="c1"># Spearman correlation</span>
-    <span class="s2">&quot;spearmanr&quot;</span><span class="p">:</span> <span class="n">TestRule</span><span class="p">(</span>
-        <span class="n">name</span><span class="o">=</span><span class="s2">&quot;spearmanr&quot;</span><span class="p">,</span>
-        <span class="n">family</span><span class="o">=</span><span class="s2">&quot;correlation&quot;</span><span class="p">,</span>
+    <span class="s2">"spearmanr"</span><span class="p">:</span> <span class="n">TestRule</span><span class="p">(</span>
+        <span class="n">name</span><span class="o">=</span><span class="s2">"spearmanr"</span><span class="p">,</span>
+        <span class="n">family</span><span class="o">=</span><span class="s2">"correlation"</span><span class="p">,</span>
         <span class="n">min_groups</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
         <span class="n">max_groups</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
-        <span class="n">outcome_types</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;continuous&quot;</span><span class="p">,</span> <span class="s2">&quot;ordinal&quot;</span><span class="p">},</span>
+        <span class="n">outcome_types</span><span class="o">=</span><span class="p">{</span><span class="s2">"continuous"</span><span class="p">,</span> <span class="s2">"ordinal"</span><span class="p">},</span>
         <span class="n">supports_paired</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
         <span class="n">supports_unpaired</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-        <span class="n">design_allowed</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;between&quot;</span><span class="p">,</span> <span class="s2">&quot;within&quot;</span><span class="p">,</span> <span class="s2">&quot;mixed&quot;</span><span class="p">},</span>
+        <span class="n">design_allowed</span><span class="o">=</span><span class="p">{</span><span class="s2">"between"</span><span class="p">,</span> <span class="s2">"within"</span><span class="p">,</span> <span class="s2">"mixed"</span><span class="p">},</span>
         <span class="n">requires_control_group</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
         <span class="n">min_n_total</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
         <span class="n">min_n_per_group</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
@@ -753,21 +774,21 @@
         <span class="n">min_factors</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
         <span class="n">max_factors</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
         <span class="n">priority</span><span class="o">=</span><span class="mi">85</span><span class="p">,</span>
-        <span class="n">description</span><span class="o">=</span><span class="s2">&quot;Spearman rank correlation&quot;</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"Spearman rank correlation"</span><span class="p">,</span>
     <span class="p">),</span>
     <span class="c1"># =========================================================================</span>
     <span class="c1"># Normality Tests</span>
     <span class="c1"># =========================================================================</span>
     <span class="c1"># Shapiro-Wilk test</span>
-    <span class="s2">&quot;shapiro&quot;</span><span class="p">:</span> <span class="n">TestRule</span><span class="p">(</span>
-        <span class="n">name</span><span class="o">=</span><span class="s2">&quot;shapiro&quot;</span><span class="p">,</span>
-        <span class="n">family</span><span class="o">=</span><span class="s2">&quot;normality&quot;</span><span class="p">,</span>
+    <span class="s2">"shapiro"</span><span class="p">:</span> <span class="n">TestRule</span><span class="p">(</span>
+        <span class="n">name</span><span class="o">=</span><span class="s2">"shapiro"</span><span class="p">,</span>
+        <span class="n">family</span><span class="o">=</span><span class="s2">"normality"</span><span class="p">,</span>
         <span class="n">min_groups</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
         <span class="n">max_groups</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
-        <span class="n">outcome_types</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;continuous&quot;</span><span class="p">},</span>
+        <span class="n">outcome_types</span><span class="o">=</span><span class="p">{</span><span class="s2">"continuous"</span><span class="p">},</span>
         <span class="n">supports_paired</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
         <span class="n">supports_unpaired</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-        <span class="n">design_allowed</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;between&quot;</span><span class="p">,</span> <span class="s2">&quot;within&quot;</span><span class="p">,</span> <span class="s2">&quot;mixed&quot;</span><span class="p">},</span>
+        <span class="n">design_allowed</span><span class="o">=</span><span class="p">{</span><span class="s2">"between"</span><span class="p">,</span> <span class="s2">"within"</span><span class="p">,</span> <span class="s2">"mixed"</span><span class="p">},</span>
         <span class="n">requires_control_group</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
         <span class="n">min_n_total</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
         <span class="n">min_n_per_group</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
@@ -776,18 +797,18 @@
         <span class="n">min_factors</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
         <span class="n">max_factors</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
         <span class="n">priority</span><span class="o">=</span><span class="mi">60</span><span class="p">,</span>
-        <span class="n">description</span><span class="o">=</span><span class="s2">&quot;Shapiro-Wilk normality test&quot;</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"Shapiro-Wilk normality test"</span><span class="p">,</span>
     <span class="p">),</span>
-    <span class="c1"># Levene&#39;s test for homogeneity of variance</span>
-    <span class="s2">&quot;levene&quot;</span><span class="p">:</span> <span class="n">TestRule</span><span class="p">(</span>
-        <span class="n">name</span><span class="o">=</span><span class="s2">&quot;levene&quot;</span><span class="p">,</span>
-        <span class="n">family</span><span class="o">=</span><span class="s2">&quot;other&quot;</span><span class="p">,</span>
+    <span class="c1"># Levene's test for homogeneity of variance</span>
+    <span class="s2">"levene"</span><span class="p">:</span> <span class="n">TestRule</span><span class="p">(</span>
+        <span class="n">name</span><span class="o">=</span><span class="s2">"levene"</span><span class="p">,</span>
+        <span class="n">family</span><span class="o">=</span><span class="s2">"other"</span><span class="p">,</span>
         <span class="n">min_groups</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
         <span class="n">max_groups</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
-        <span class="n">outcome_types</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;continuous&quot;</span><span class="p">},</span>
+        <span class="n">outcome_types</span><span class="o">=</span><span class="p">{</span><span class="s2">"continuous"</span><span class="p">},</span>
         <span class="n">supports_paired</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
         <span class="n">supports_unpaired</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-        <span class="n">design_allowed</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;between&quot;</span><span class="p">},</span>
+        <span class="n">design_allowed</span><span class="o">=</span><span class="p">{</span><span class="s2">"between"</span><span class="p">},</span>
         <span class="n">requires_control_group</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
         <span class="n">min_n_total</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span>
         <span class="n">min_n_per_group</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
@@ -796,21 +817,21 @@
         <span class="n">min_factors</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
         <span class="n">max_factors</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
         <span class="n">priority</span><span class="o">=</span><span class="mi">70</span><span class="p">,</span>
-        <span class="n">description</span><span class="o">=</span><span class="s2">&quot;Levene&#39;s test for homogeneity of variance&quot;</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"Levene's test for homogeneity of variance"</span><span class="p">,</span>
     <span class="p">),</span>
     <span class="c1"># =========================================================================</span>
     <span class="c1"># Post-hoc Tests</span>
     <span class="c1"># =========================================================================</span>
     <span class="c1"># Tukey HSD</span>
-    <span class="s2">&quot;tukey_hsd&quot;</span><span class="p">:</span> <span class="n">TestRule</span><span class="p">(</span>
-        <span class="n">name</span><span class="o">=</span><span class="s2">&quot;tukey_hsd&quot;</span><span class="p">,</span>
-        <span class="n">family</span><span class="o">=</span><span class="s2">&quot;posthoc&quot;</span><span class="p">,</span>
+    <span class="s2">"tukey_hsd"</span><span class="p">:</span> <span class="n">TestRule</span><span class="p">(</span>
+        <span class="n">name</span><span class="o">=</span><span class="s2">"tukey_hsd"</span><span class="p">,</span>
+        <span class="n">family</span><span class="o">=</span><span class="s2">"posthoc"</span><span class="p">,</span>
         <span class="n">min_groups</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
         <span class="n">max_groups</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
-        <span class="n">outcome_types</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;continuous&quot;</span><span class="p">},</span>
+        <span class="n">outcome_types</span><span class="o">=</span><span class="p">{</span><span class="s2">"continuous"</span><span class="p">},</span>
         <span class="n">supports_paired</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
         <span class="n">supports_unpaired</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-        <span class="n">design_allowed</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;between&quot;</span><span class="p">},</span>
+        <span class="n">design_allowed</span><span class="o">=</span><span class="p">{</span><span class="s2">"between"</span><span class="p">},</span>
         <span class="n">requires_control_group</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
         <span class="n">min_n_total</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span>
         <span class="n">min_n_per_group</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
@@ -819,18 +840,18 @@
         <span class="n">min_factors</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
         <span class="n">max_factors</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
         <span class="n">priority</span><span class="o">=</span><span class="mi">88</span><span class="p">,</span>
-        <span class="n">description</span><span class="o">=</span><span class="s2">&quot;Tukey HSD post-hoc test&quot;</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"Tukey HSD post-hoc test"</span><span class="p">,</span>
     <span class="p">),</span>
     <span class="c1"># Dunnett (control vs treatments)</span>
-    <span class="s2">&quot;dunnett&quot;</span><span class="p">:</span> <span class="n">TestRule</span><span class="p">(</span>
-        <span class="n">name</span><span class="o">=</span><span class="s2">&quot;dunnett&quot;</span><span class="p">,</span>
-        <span class="n">family</span><span class="o">=</span><span class="s2">&quot;posthoc&quot;</span><span class="p">,</span>
+    <span class="s2">"dunnett"</span><span class="p">:</span> <span class="n">TestRule</span><span class="p">(</span>
+        <span class="n">name</span><span class="o">=</span><span class="s2">"dunnett"</span><span class="p">,</span>
+        <span class="n">family</span><span class="o">=</span><span class="s2">"posthoc"</span><span class="p">,</span>
         <span class="n">min_groups</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
         <span class="n">max_groups</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
-        <span class="n">outcome_types</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;continuous&quot;</span><span class="p">},</span>
+        <span class="n">outcome_types</span><span class="o">=</span><span class="p">{</span><span class="s2">"continuous"</span><span class="p">},</span>
         <span class="n">supports_paired</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
         <span class="n">supports_unpaired</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-        <span class="n">design_allowed</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;between&quot;</span><span class="p">},</span>
+        <span class="n">design_allowed</span><span class="o">=</span><span class="p">{</span><span class="s2">"between"</span><span class="p">},</span>
         <span class="n">requires_control_group</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>  <span class="c1"># REQUIRES control group</span>
         <span class="n">min_n_total</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span>
         <span class="n">min_n_per_group</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
@@ -839,18 +860,18 @@
         <span class="n">min_factors</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
         <span class="n">max_factors</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
         <span class="n">priority</span><span class="o">=</span><span class="mi">86</span><span class="p">,</span>
-        <span class="n">description</span><span class="o">=</span><span class="s2">&quot;Dunnett&#39;s test (control vs treatments)&quot;</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"Dunnett's test (control vs treatments)"</span><span class="p">,</span>
     <span class="p">),</span>
     <span class="c1"># Games-Howell (unequal variances)</span>
-    <span class="s2">&quot;games_howell&quot;</span><span class="p">:</span> <span class="n">TestRule</span><span class="p">(</span>
-        <span class="n">name</span><span class="o">=</span><span class="s2">&quot;games_howell&quot;</span><span class="p">,</span>
-        <span class="n">family</span><span class="o">=</span><span class="s2">&quot;posthoc&quot;</span><span class="p">,</span>
+    <span class="s2">"games_howell"</span><span class="p">:</span> <span class="n">TestRule</span><span class="p">(</span>
+        <span class="n">name</span><span class="o">=</span><span class="s2">"games_howell"</span><span class="p">,</span>
+        <span class="n">family</span><span class="o">=</span><span class="s2">"posthoc"</span><span class="p">,</span>
         <span class="n">min_groups</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
         <span class="n">max_groups</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
-        <span class="n">outcome_types</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;continuous&quot;</span><span class="p">},</span>
+        <span class="n">outcome_types</span><span class="o">=</span><span class="p">{</span><span class="s2">"continuous"</span><span class="p">},</span>
         <span class="n">supports_paired</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
         <span class="n">supports_unpaired</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-        <span class="n">design_allowed</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;between&quot;</span><span class="p">},</span>
+        <span class="n">design_allowed</span><span class="o">=</span><span class="p">{</span><span class="s2">"between"</span><span class="p">},</span>
         <span class="n">requires_control_group</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
         <span class="n">min_n_total</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span>
         <span class="n">min_n_per_group</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
@@ -859,21 +880,21 @@
         <span class="n">min_factors</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
         <span class="n">max_factors</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
         <span class="n">priority</span><span class="o">=</span><span class="mi">89</span><span class="p">,</span>
-        <span class="n">description</span><span class="o">=</span><span class="s2">&quot;Games-Howell post-hoc (unequal variances)&quot;</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"Games-Howell post-hoc (unequal variances)"</span><span class="p">,</span>
     <span class="p">),</span>
     <span class="c1"># =========================================================================</span>
     <span class="c1"># Effect Size Measures</span>
     <span class="c1"># =========================================================================</span>
-    <span class="c1"># Cohen&#39;s d (independent)</span>
-    <span class="s2">&quot;cohens_d_ind&quot;</span><span class="p">:</span> <span class="n">TestRule</span><span class="p">(</span>
-        <span class="n">name</span><span class="o">=</span><span class="s2">&quot;cohens_d_ind&quot;</span><span class="p">,</span>
-        <span class="n">family</span><span class="o">=</span><span class="s2">&quot;effect_size&quot;</span><span class="p">,</span>
+    <span class="c1"># Cohen's d (independent)</span>
+    <span class="s2">"cohens_d_ind"</span><span class="p">:</span> <span class="n">TestRule</span><span class="p">(</span>
+        <span class="n">name</span><span class="o">=</span><span class="s2">"cohens_d_ind"</span><span class="p">,</span>
+        <span class="n">family</span><span class="o">=</span><span class="s2">"effect_size"</span><span class="p">,</span>
         <span class="n">min_groups</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
         <span class="n">max_groups</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
-        <span class="n">outcome_types</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;continuous&quot;</span><span class="p">},</span>
+        <span class="n">outcome_types</span><span class="o">=</span><span class="p">{</span><span class="s2">"continuous"</span><span class="p">},</span>
         <span class="n">supports_paired</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
         <span class="n">supports_unpaired</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-        <span class="n">design_allowed</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;between&quot;</span><span class="p">},</span>
+        <span class="n">design_allowed</span><span class="o">=</span><span class="p">{</span><span class="s2">"between"</span><span class="p">},</span>
         <span class="n">requires_control_group</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
         <span class="n">min_n_total</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span>
         <span class="n">min_n_per_group</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
@@ -882,18 +903,18 @@
         <span class="n">min_factors</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
         <span class="n">max_factors</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
         <span class="n">priority</span><span class="o">=</span><span class="mi">90</span><span class="p">,</span>
-        <span class="n">description</span><span class="o">=</span><span class="s2">&quot;Cohen&#39;s d (independent samples)&quot;</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"Cohen's d (independent samples)"</span><span class="p">,</span>
     <span class="p">),</span>
-    <span class="c1"># Cohen&#39;s d (paired)</span>
-    <span class="s2">&quot;cohens_d_paired&quot;</span><span class="p">:</span> <span class="n">TestRule</span><span class="p">(</span>
-        <span class="n">name</span><span class="o">=</span><span class="s2">&quot;cohens_d_paired&quot;</span><span class="p">,</span>
-        <span class="n">family</span><span class="o">=</span><span class="s2">&quot;effect_size&quot;</span><span class="p">,</span>
+    <span class="c1"># Cohen's d (paired)</span>
+    <span class="s2">"cohens_d_paired"</span><span class="p">:</span> <span class="n">TestRule</span><span class="p">(</span>
+        <span class="n">name</span><span class="o">=</span><span class="s2">"cohens_d_paired"</span><span class="p">,</span>
+        <span class="n">family</span><span class="o">=</span><span class="s2">"effect_size"</span><span class="p">,</span>
         <span class="n">min_groups</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
         <span class="n">max_groups</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
-        <span class="n">outcome_types</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;continuous&quot;</span><span class="p">},</span>
+        <span class="n">outcome_types</span><span class="o">=</span><span class="p">{</span><span class="s2">"continuous"</span><span class="p">},</span>
         <span class="n">supports_paired</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
         <span class="n">supports_unpaired</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
-        <span class="n">design_allowed</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;within&quot;</span><span class="p">},</span>
+        <span class="n">design_allowed</span><span class="o">=</span><span class="p">{</span><span class="s2">"within"</span><span class="p">},</span>
         <span class="n">requires_control_group</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
         <span class="n">min_n_total</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span>
         <span class="n">min_n_per_group</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
@@ -902,18 +923,18 @@
         <span class="n">min_factors</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
         <span class="n">max_factors</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
         <span class="n">priority</span><span class="o">=</span><span class="mi">92</span><span class="p">,</span>
-        <span class="n">description</span><span class="o">=</span><span class="s2">&quot;Cohen&#39;s d (paired samples)&quot;</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"Cohen's d (paired samples)"</span><span class="p">,</span>
     <span class="p">),</span>
-    <span class="c1"># Hedges&#39; g</span>
-    <span class="s2">&quot;hedges_g&quot;</span><span class="p">:</span> <span class="n">TestRule</span><span class="p">(</span>
-        <span class="n">name</span><span class="o">=</span><span class="s2">&quot;hedges_g&quot;</span><span class="p">,</span>
-        <span class="n">family</span><span class="o">=</span><span class="s2">&quot;effect_size&quot;</span><span class="p">,</span>
+    <span class="c1"># Hedges' g</span>
+    <span class="s2">"hedges_g"</span><span class="p">:</span> <span class="n">TestRule</span><span class="p">(</span>
+        <span class="n">name</span><span class="o">=</span><span class="s2">"hedges_g"</span><span class="p">,</span>
+        <span class="n">family</span><span class="o">=</span><span class="s2">"effect_size"</span><span class="p">,</span>
         <span class="n">min_groups</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
         <span class="n">max_groups</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
-        <span class="n">outcome_types</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;continuous&quot;</span><span class="p">},</span>
+        <span class="n">outcome_types</span><span class="o">=</span><span class="p">{</span><span class="s2">"continuous"</span><span class="p">},</span>
         <span class="n">supports_paired</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
         <span class="n">supports_unpaired</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-        <span class="n">design_allowed</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;between&quot;</span><span class="p">},</span>
+        <span class="n">design_allowed</span><span class="o">=</span><span class="p">{</span><span class="s2">"between"</span><span class="p">},</span>
         <span class="n">requires_control_group</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
         <span class="n">min_n_total</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span>
         <span class="n">min_n_per_group</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
@@ -922,18 +943,18 @@
         <span class="n">min_factors</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
         <span class="n">max_factors</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
         <span class="n">priority</span><span class="o">=</span><span class="mi">88</span><span class="p">,</span>
-        <span class="n">description</span><span class="o">=</span><span class="s2">&quot;Hedges&#39; g (bias-corrected effect size)&quot;</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"Hedges' g (bias-corrected effect size)"</span><span class="p">,</span>
     <span class="p">),</span>
-    <span class="c1"># Cliff&#39;s delta</span>
-    <span class="s2">&quot;cliffs_delta&quot;</span><span class="p">:</span> <span class="n">TestRule</span><span class="p">(</span>
-        <span class="n">name</span><span class="o">=</span><span class="s2">&quot;cliffs_delta&quot;</span><span class="p">,</span>
-        <span class="n">family</span><span class="o">=</span><span class="s2">&quot;effect_size&quot;</span><span class="p">,</span>
+    <span class="c1"># Cliff's delta</span>
+    <span class="s2">"cliffs_delta"</span><span class="p">:</span> <span class="n">TestRule</span><span class="p">(</span>
+        <span class="n">name</span><span class="o">=</span><span class="s2">"cliffs_delta"</span><span class="p">,</span>
+        <span class="n">family</span><span class="o">=</span><span class="s2">"effect_size"</span><span class="p">,</span>
         <span class="n">min_groups</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
         <span class="n">max_groups</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
-        <span class="n">outcome_types</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;continuous&quot;</span><span class="p">,</span> <span class="s2">&quot;ordinal&quot;</span><span class="p">},</span>
+        <span class="n">outcome_types</span><span class="o">=</span><span class="p">{</span><span class="s2">"continuous"</span><span class="p">,</span> <span class="s2">"ordinal"</span><span class="p">},</span>
         <span class="n">supports_paired</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
         <span class="n">supports_unpaired</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-        <span class="n">design_allowed</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;between&quot;</span><span class="p">},</span>
+        <span class="n">design_allowed</span><span class="o">=</span><span class="p">{</span><span class="s2">"between"</span><span class="p">},</span>
         <span class="n">requires_control_group</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
         <span class="n">min_n_total</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span>
         <span class="n">min_n_per_group</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
@@ -942,18 +963,18 @@
         <span class="n">min_factors</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
         <span class="n">max_factors</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
         <span class="n">priority</span><span class="o">=</span><span class="mi">86</span><span class="p">,</span>
-        <span class="n">description</span><span class="o">=</span><span class="s2">&quot;Cliff&#39;s delta (nonparametric effect size)&quot;</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"Cliff's delta (nonparametric effect size)"</span><span class="p">,</span>
     <span class="p">),</span>
     <span class="c1"># Eta-squared</span>
-    <span class="s2">&quot;eta_squared&quot;</span><span class="p">:</span> <span class="n">TestRule</span><span class="p">(</span>
-        <span class="n">name</span><span class="o">=</span><span class="s2">&quot;eta_squared&quot;</span><span class="p">,</span>
-        <span class="n">family</span><span class="o">=</span><span class="s2">&quot;effect_size&quot;</span><span class="p">,</span>
+    <span class="s2">"eta_squared"</span><span class="p">:</span> <span class="n">TestRule</span><span class="p">(</span>
+        <span class="n">name</span><span class="o">=</span><span class="s2">"eta_squared"</span><span class="p">,</span>
+        <span class="n">family</span><span class="o">=</span><span class="s2">"effect_size"</span><span class="p">,</span>
         <span class="n">min_groups</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
         <span class="n">max_groups</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
-        <span class="n">outcome_types</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;continuous&quot;</span><span class="p">},</span>
+        <span class="n">outcome_types</span><span class="o">=</span><span class="p">{</span><span class="s2">"continuous"</span><span class="p">},</span>
         <span class="n">supports_paired</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
         <span class="n">supports_unpaired</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-        <span class="n">design_allowed</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;between&quot;</span><span class="p">,</span> <span class="s2">&quot;within&quot;</span><span class="p">},</span>
+        <span class="n">design_allowed</span><span class="o">=</span><span class="p">{</span><span class="s2">"between"</span><span class="p">,</span> <span class="s2">"within"</span><span class="p">},</span>
         <span class="n">requires_control_group</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
         <span class="n">min_n_total</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span>
         <span class="n">min_n_per_group</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
@@ -962,18 +983,18 @@
         <span class="n">min_factors</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
         <span class="n">max_factors</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
         <span class="n">priority</span><span class="o">=</span><span class="mi">80</span><span class="p">,</span>
-        <span class="n">description</span><span class="o">=</span><span class="s2">&quot;Eta-squared (variance explained)&quot;</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"Eta-squared (variance explained)"</span><span class="p">,</span>
     <span class="p">),</span>
     <span class="c1"># Partial eta-squared</span>
-    <span class="s2">&quot;partial_eta_squared&quot;</span><span class="p">:</span> <span class="n">TestRule</span><span class="p">(</span>
-        <span class="n">name</span><span class="o">=</span><span class="s2">&quot;partial_eta_squared&quot;</span><span class="p">,</span>
-        <span class="n">family</span><span class="o">=</span><span class="s2">&quot;effect_size&quot;</span><span class="p">,</span>
+    <span class="s2">"partial_eta_squared"</span><span class="p">:</span> <span class="n">TestRule</span><span class="p">(</span>
+        <span class="n">name</span><span class="o">=</span><span class="s2">"partial_eta_squared"</span><span class="p">,</span>
+        <span class="n">family</span><span class="o">=</span><span class="s2">"effect_size"</span><span class="p">,</span>
         <span class="n">min_groups</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
         <span class="n">max_groups</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
-        <span class="n">outcome_types</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;continuous&quot;</span><span class="p">},</span>
+        <span class="n">outcome_types</span><span class="o">=</span><span class="p">{</span><span class="s2">"continuous"</span><span class="p">},</span>
         <span class="n">supports_paired</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
         <span class="n">supports_unpaired</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-        <span class="n">design_allowed</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;between&quot;</span><span class="p">,</span> <span class="s2">&quot;within&quot;</span><span class="p">,</span> <span class="s2">&quot;mixed&quot;</span><span class="p">},</span>
+        <span class="n">design_allowed</span><span class="o">=</span><span class="p">{</span><span class="s2">"between"</span><span class="p">,</span> <span class="s2">"within"</span><span class="p">,</span> <span class="s2">"mixed"</span><span class="p">},</span>
         <span class="n">requires_control_group</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
         <span class="n">min_n_total</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span>
         <span class="n">min_n_per_group</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
@@ -982,18 +1003,18 @@
         <span class="n">min_factors</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
         <span class="n">max_factors</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
         <span class="n">priority</span><span class="o">=</span><span class="mi">85</span><span class="p">,</span>
-        <span class="n">description</span><span class="o">=</span><span class="s2">&quot;Partial eta-squared (multi-factor designs)&quot;</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"Partial eta-squared (multi-factor designs)"</span><span class="p">,</span>
     <span class="p">),</span>
     <span class="c1"># Effect size r (for correlations)</span>
-    <span class="s2">&quot;effect_size_r&quot;</span><span class="p">:</span> <span class="n">TestRule</span><span class="p">(</span>
-        <span class="n">name</span><span class="o">=</span><span class="s2">&quot;effect_size_r&quot;</span><span class="p">,</span>
-        <span class="n">family</span><span class="o">=</span><span class="s2">&quot;effect_size&quot;</span><span class="p">,</span>
+    <span class="s2">"effect_size_r"</span><span class="p">:</span> <span class="n">TestRule</span><span class="p">(</span>
+        <span class="n">name</span><span class="o">=</span><span class="s2">"effect_size_r"</span><span class="p">,</span>
+        <span class="n">family</span><span class="o">=</span><span class="s2">"effect_size"</span><span class="p">,</span>
         <span class="n">min_groups</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
         <span class="n">max_groups</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
-        <span class="n">outcome_types</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;continuous&quot;</span><span class="p">,</span> <span class="s2">&quot;ordinal&quot;</span><span class="p">},</span>
+        <span class="n">outcome_types</span><span class="o">=</span><span class="p">{</span><span class="s2">"continuous"</span><span class="p">,</span> <span class="s2">"ordinal"</span><span class="p">},</span>
         <span class="n">supports_paired</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
         <span class="n">supports_unpaired</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-        <span class="n">design_allowed</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;between&quot;</span><span class="p">,</span> <span class="s2">&quot;within&quot;</span><span class="p">,</span> <span class="s2">&quot;mixed&quot;</span><span class="p">},</span>
+        <span class="n">design_allowed</span><span class="o">=</span><span class="p">{</span><span class="s2">"between"</span><span class="p">,</span> <span class="s2">"within"</span><span class="p">,</span> <span class="s2">"mixed"</span><span class="p">},</span>
         <span class="n">requires_control_group</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
         <span class="n">min_n_total</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
         <span class="n">min_n_per_group</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
@@ -1002,18 +1023,18 @@
         <span class="n">min_factors</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
         <span class="n">max_factors</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
         <span class="n">priority</span><span class="o">=</span><span class="mi">80</span><span class="p">,</span>
-        <span class="n">description</span><span class="o">=</span><span class="s2">&quot;Effect size r (correlation)&quot;</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"Effect size r (correlation)"</span><span class="p">,</span>
     <span class="p">),</span>
     <span class="c1"># Odds ratio</span>
-    <span class="s2">&quot;odds_ratio&quot;</span><span class="p">:</span> <span class="n">TestRule</span><span class="p">(</span>
-        <span class="n">name</span><span class="o">=</span><span class="s2">&quot;odds_ratio&quot;</span><span class="p">,</span>
-        <span class="n">family</span><span class="o">=</span><span class="s2">&quot;effect_size&quot;</span><span class="p">,</span>
+    <span class="s2">"odds_ratio"</span><span class="p">:</span> <span class="n">TestRule</span><span class="p">(</span>
+        <span class="n">name</span><span class="o">=</span><span class="s2">"odds_ratio"</span><span class="p">,</span>
+        <span class="n">family</span><span class="o">=</span><span class="s2">"effect_size"</span><span class="p">,</span>
         <span class="n">min_groups</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
         <span class="n">max_groups</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
-        <span class="n">outcome_types</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;binary&quot;</span><span class="p">},</span>
+        <span class="n">outcome_types</span><span class="o">=</span><span class="p">{</span><span class="s2">"binary"</span><span class="p">},</span>
         <span class="n">supports_paired</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
         <span class="n">supports_unpaired</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-        <span class="n">design_allowed</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;between&quot;</span><span class="p">},</span>
+        <span class="n">design_allowed</span><span class="o">=</span><span class="p">{</span><span class="s2">"between"</span><span class="p">},</span>
         <span class="n">requires_control_group</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
         <span class="n">min_n_total</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
         <span class="n">min_n_per_group</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
@@ -1022,18 +1043,18 @@
         <span class="n">min_factors</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
         <span class="n">max_factors</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
         <span class="n">priority</span><span class="o">=</span><span class="mi">88</span><span class="p">,</span>
-        <span class="n">description</span><span class="o">=</span><span class="s2">&quot;Odds ratio (2x2 table)&quot;</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"Odds ratio (2x2 table)"</span><span class="p">,</span>
     <span class="p">),</span>
     <span class="c1"># Risk ratio</span>
-    <span class="s2">&quot;risk_ratio&quot;</span><span class="p">:</span> <span class="n">TestRule</span><span class="p">(</span>
-        <span class="n">name</span><span class="o">=</span><span class="s2">&quot;risk_ratio&quot;</span><span class="p">,</span>
-        <span class="n">family</span><span class="o">=</span><span class="s2">&quot;effect_size&quot;</span><span class="p">,</span>
+    <span class="s2">"risk_ratio"</span><span class="p">:</span> <span class="n">TestRule</span><span class="p">(</span>
+        <span class="n">name</span><span class="o">=</span><span class="s2">"risk_ratio"</span><span class="p">,</span>
+        <span class="n">family</span><span class="o">=</span><span class="s2">"effect_size"</span><span class="p">,</span>
         <span class="n">min_groups</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
         <span class="n">max_groups</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
-        <span class="n">outcome_types</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;binary&quot;</span><span class="p">},</span>
+        <span class="n">outcome_types</span><span class="o">=</span><span class="p">{</span><span class="s2">"binary"</span><span class="p">},</span>
         <span class="n">supports_paired</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
         <span class="n">supports_unpaired</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-        <span class="n">design_allowed</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;between&quot;</span><span class="p">},</span>
+        <span class="n">design_allowed</span><span class="o">=</span><span class="p">{</span><span class="s2">"between"</span><span class="p">},</span>
         <span class="n">requires_control_group</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
         <span class="n">min_n_total</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
         <span class="n">min_n_per_group</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
@@ -1042,18 +1063,18 @@
         <span class="n">min_factors</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
         <span class="n">max_factors</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
         <span class="n">priority</span><span class="o">=</span><span class="mi">86</span><span class="p">,</span>
-        <span class="n">description</span><span class="o">=</span><span class="s2">&quot;Risk ratio (relative risk)&quot;</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"Risk ratio (relative risk)"</span><span class="p">,</span>
     <span class="p">),</span>
     <span class="c1"># Probability of superiority P(X&gt;Y)</span>
-    <span class="s2">&quot;prob_superiority&quot;</span><span class="p">:</span> <span class="n">TestRule</span><span class="p">(</span>
-        <span class="n">name</span><span class="o">=</span><span class="s2">&quot;prob_superiority&quot;</span><span class="p">,</span>
-        <span class="n">family</span><span class="o">=</span><span class="s2">&quot;effect_size&quot;</span><span class="p">,</span>
+    <span class="s2">"prob_superiority"</span><span class="p">:</span> <span class="n">TestRule</span><span class="p">(</span>
+        <span class="n">name</span><span class="o">=</span><span class="s2">"prob_superiority"</span><span class="p">,</span>
+        <span class="n">family</span><span class="o">=</span><span class="s2">"effect_size"</span><span class="p">,</span>
         <span class="n">min_groups</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
         <span class="n">max_groups</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
-        <span class="n">outcome_types</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;continuous&quot;</span><span class="p">,</span> <span class="s2">&quot;ordinal&quot;</span><span class="p">},</span>
+        <span class="n">outcome_types</span><span class="o">=</span><span class="p">{</span><span class="s2">"continuous"</span><span class="p">,</span> <span class="s2">"ordinal"</span><span class="p">},</span>
         <span class="n">supports_paired</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
         <span class="n">supports_unpaired</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-        <span class="n">design_allowed</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;between&quot;</span><span class="p">},</span>
+        <span class="n">design_allowed</span><span class="o">=</span><span class="p">{</span><span class="s2">"between"</span><span class="p">},</span>
         <span class="n">requires_control_group</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
         <span class="n">min_n_total</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span>
         <span class="n">min_n_per_group</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
@@ -1062,7 +1083,7 @@
         <span class="n">min_factors</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
         <span class="n">max_factors</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
         <span class="n">priority</span><span class="o">=</span><span class="mi">84</span><span class="p">,</span>
-        <span class="n">description</span><span class="o">=</span><span class="s2">&quot;Probability of superiority P(X&gt;Y)&quot;</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"Probability of superiority P(X&gt;Y)"</span><span class="p">,</span>
     <span class="p">),</span>
 <span class="p">}</span>
 
@@ -1073,24 +1094,24 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">get_test_rule</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">TestRule</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Get a TestRule by name.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    name : str</span>
-<span class="sd">        Test name (e.g., &quot;ttest_ind&quot;, &quot;brunner_munzel&quot;).</span>
+<span class="sd">        Test name (e.g., "ttest_ind", "brunner_munzel").</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    TestRule or None</span>
 <span class="sd">        The TestRule if found, else None.</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
     <span class="k">return</span> <span class="n">TEST_RULES</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">list_tests_by_family</span><span class="p">(</span><span class="n">family</span><span class="p">:</span> <span class="n">TestFamily</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">TestRule</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Get all tests in a specific family.</span>
 
 <span class="sd">    Parameters</span>
@@ -1102,7 +1123,7 @@
 <span class="sd">    -------</span>
 <span class="sd">    dict</span>
 <span class="sd">        Dictionary of test name -&gt; TestRule for the family.</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
     <span class="k">return</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="n">rule</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">rule</span> <span class="ow">in</span> <span class="n">TEST_RULES</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">rule</span><span class="o">.</span><span class="n">family</span> <span class="o">==</span> <span class="n">family</span><span class="p">}</span>
 
 
@@ -1111,11 +1132,11 @@
 <span class="c1"># =============================================================================</span>
 
 <span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
-    <span class="s2">&quot;TestRule&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;TestFamily&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;TEST_RULES&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;get_test_rule&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;list_tests_by_family&quot;</span><span class="p">,</span>
+    <span class="s2">"TestRule"</span><span class="p">,</span>
+    <span class="s2">"TestFamily"</span><span class="p">,</span>
+    <span class="s2">"TEST_RULES"</span><span class="p">,</span>
+    <span class="s2">"get_test_rule"</span><span class="p">,</span>
+    <span class="s2">"list_tests_by_family"</span><span class="p">,</span>
 <span class="p">]</span>
 
 <span class="c1"># EOF</span>

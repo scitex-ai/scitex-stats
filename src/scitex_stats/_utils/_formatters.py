@@ -22,10 +22,10 @@ import argparse  # noqa: E402
 import re  # noqa: E402
 from typing import Union  # noqa: E402
 
+import matplotlib.pyplot as _mpl_plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
-import matplotlib.pyplot as _mpl_plt  # noqa: E402
 from scitex_stats._logging import getLogger
 
 logger = getLogger(__name__)
@@ -242,6 +242,14 @@ def p2stars(
     """
     Convert p-values to significance stars.
 
+    This is the single star implementation in scitex-stats; every other
+    place that shows stars (result dicts, posthoc/correction tables, the
+    MCP tool, StatStyle, plot brackets, bundles, reports) calls it.
+
+    The comparison is a strict "less than", matching "p < .05 is
+    significant": a p-value exactly on a threshold falls in the weaker
+    band (0.05 -> 'ns', 0.01 -> '*', 0.001 -> '**').
+
     Parameters
     ----------
     pvalue : float, array, Series, or DataFrame
@@ -249,8 +257,8 @@ def p2stars(
     thresholds : tuple of float, default (0.001, 0.01, 0.05)
         Significance thresholds (must be in ascending order)
     symbols : tuple of str, default ('***', '**', '*', 'ns')
-        Symbols for each threshold level
-        Length must be len(thresholds) + 1
+        Symbols for each threshold level; the last one is used when p is
+        not below any threshold. Length must be len(thresholds) + 1
     ns_symbol : bool, default True
         Whether to include 'ns' for non-significant results
         If False, returns empty string for non-significant
@@ -270,8 +278,12 @@ def p2stars(
 
     Examples
     --------
-    >>> p2stars(0.001)
+    >>> p2stars(0.0009)
     '***'
+
+    >>> # Boundaries belong to the weaker band (strict "<")
+    >>> p2stars(0.001), p2stars(0.01), p2stars(0.05)
+    ('**', '*', 'ns')
 
     >>> p2stars(0.023)
     '*'
@@ -289,7 +301,8 @@ def p2stars(
 
     >>> # Works with DataFrames
     >>> df = pd.DataFrame({'pvalue': [0.001, 0.05, 0.15]})
-    >>> df['pstars'] = p2stars(df['pvalue'])
+    >>> p2stars(df['pvalue']).tolist()
+    ['**', 'ns', 'ns']
     """
     # Validate inputs
     if len(symbols) != len(thresholds) + 1:
@@ -301,20 +314,21 @@ def p2stars(
     if not all(thresholds[i] < thresholds[i + 1] for i in range(len(thresholds) - 1)):
         raise ValueError("thresholds must be in ascending order")
 
+    def one(p):
+        return _p2stars_scalar(p, thresholds, symbols, ns_symbol)
+
     # Handle different input types
-    if isinstance(pvalue, (pd.DataFrame, pd.Series)):
-        # Apply to DataFrame/Series
-        return pvalue.apply(
-            lambda p: _p2stars_scalar(p, thresholds, symbols, ns_symbol)
-        )
-    elif isinstance(pvalue, np.ndarray):
-        # Vectorized for numpy arrays
-        return np.vectorize(
-            lambda p: _p2stars_scalar(p, thresholds, symbols, ns_symbol)
-        )(pvalue)
-    else:
-        # Single value
-        return _p2stars_scalar(pvalue, thresholds, symbols, ns_symbol)
+    if isinstance(pvalue, pd.DataFrame):
+        # Element-wise (DataFrame.apply would pass whole columns)
+        return pvalue.apply(lambda col: col.map(one))
+    if isinstance(pvalue, pd.Series):
+        return pvalue.map(one)
+    if isinstance(pvalue, np.ndarray):
+        if pvalue.size == 0:
+            return np.array([], dtype=str).reshape(pvalue.shape)
+        return np.vectorize(one)(pvalue)
+    # Single value
+    return one(pvalue)
 
 
 def _p2stars_scalar(
@@ -330,9 +344,9 @@ def _p2stars_scalar(
         logger.warning(f"Invalid p-value: {pvalue}. Should be between 0 and 1.")
         return "invalid"
 
-    # Find appropriate symbol (use <= to include boundary values)
+    # Strict "<": p exactly on a threshold is not below it ("p < .05").
     for i, threshold in enumerate(thresholds):
-        if pvalue <= threshold:
+        if pvalue < threshold:
             return symbols[i]
 
     # Non-significant
@@ -344,6 +358,8 @@ def _p2stars_scalar(
 
 def main(args):
     """Demonstrate p2stars functionality."""
+    from ._apa._numbers import format_p_text
+
     logger.info("Demonstrating p2stars functionality")
 
     # Example 1: Single p-values
@@ -352,7 +368,7 @@ def main(args):
 
     for p in test_pvalues:
         stars = p2stars(p)
-        logger.info(f"p = {p:6.4f} → {stars:3s}")
+        logger.info(f"{format_p_text(p)} → {stars:3s}")
 
     # Example 2: Array of p-values
     logger.info("\n=== Example 2: Array of p-values ===")
@@ -385,7 +401,7 @@ def main(args):
     logger.info("\n=== Example 5: Without 'ns' symbol ===")
     for p in [0.001, 0.05, 0.15]:
         stars = p2stars(p, ns_symbol=False)
-        logger.info(f"p = {p:6.4f} → '{stars}'")
+        logger.info(f"{format_p_text(p)} → '{stars}'")
 
     # Create visualization
     logger.info("\n=== Creating visualization ===")

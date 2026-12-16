@@ -5,15 +5,16 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>scitex_stats.tests.agreement._test_icc &mdash; SciTeX Stats v0.2.24</title>
+  <title>scitex_stats.tests.agreement._test_icc &mdash; SciTeX Stats v1.2.1</title>
       <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/sphinx_autodoc_typehints.css?v=057ac668" />
 
   
       <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../../_static/documentation_options.js?v=dc91f075"></script>
+      <script src="../../../../_static/documentation_options.js?v=ca842793"></script>
       <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -105,8 +106,23 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#dependencies">Dependencies</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.run_test"><code class="docutils literal notranslate"><span class="pre">run_test()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.available_tests"><code class="docutils literal notranslate"><span class="pre">available_tests()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.full_report"><code class="docutils literal notranslate"><span class="pre">full_report()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.report"><code class="docutils literal notranslate"><span class="pre">report()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.build_report"><code class="docutils literal notranslate"><span class="pre">build_report()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.run_posthoc"><code class="docutils literal notranslate"><span class="pre">run_posthoc()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.select_posthoc"><code class="docutils literal notranslate"><span class="pre">select_posthoc()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.describe"><code class="docutils literal notranslate"><span class="pre">describe()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.bootstrap_ci"><code class="docutils literal notranslate"><span class="pre">bootstrap_ci()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.to_json_safe"><code class="docutils literal notranslate"><span class="pre">to_json_safe()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.apa_render"><code class="docutils literal notranslate"><span class="pre">apa_render()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.validate_apa"><code class="docutils literal notranslate"><span class="pre">validate_apa()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.verify"><code class="docutils literal notranslate"><span class="pre">verify()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.correct_pvalues"><code class="docutils literal notranslate"><span class="pre">correct_pvalues()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.effect_size"><code class="docutils literal notranslate"><span class="pre">effect_size()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.format_results"><code class="docutils literal notranslate"><span class="pre">format_results()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.normality_test"><code class="docutils literal notranslate"><span class="pre">normality_test()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.posthoc_test"><code class="docutils literal notranslate"><span class="pre">posthoc_test()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.power_analysis"><code class="docutils literal notranslate"><span class="pre">power_analysis()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.Stats"><code class="docutils literal notranslate"><span class="pre">Stats</span></code></a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.Stats.analyses"><code class="docutils literal notranslate"><span class="pre">Stats.analyses</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.Stats.software"><code class="docutils literal notranslate"><span class="pre">Stats.software</span></code></a></li>
@@ -125,6 +141,8 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.to_figrecipe"><code class="docutils literal notranslate"><span class="pre">to_figrecipe()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.annotate"><code class="docutils literal notranslate"><span class="pre">annotate()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.load_and_annotate"><code class="docutils literal notranslate"><span class="pre">load_and_annotate()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.plot"><code class="docutils literal notranslate"><span class="pre">plot()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.plot_spec"><code class="docutils literal notranslate"><span class="pre">plot_spec()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatContext"><code class="docutils literal notranslate"><span class="pre">StatContext</span></code></a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatContext.n_groups"><code class="docutils literal notranslate"><span class="pre">StatContext.n_groups</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatContext.sample_sizes"><code class="docutils literal notranslate"><span class="pre">StatContext.sample_sizes</span></code></a></li>
@@ -191,6 +209,9 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.recommend_tests"><code class="docutils literal notranslate"><span class="pre">recommend_tests()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.check_applicable"><code class="docutils literal notranslate"><span class="pre">check_applicable()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.check_applicability"><code class="docutils literal notranslate"><span class="pre">check_applicability()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.recommend_test"><code class="docutils literal notranslate"><span class="pre">recommend_test()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.run_all_applicable"><code class="docutils literal notranslate"><span class="pre">run_all_applicable()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.get_stat_style"><code class="docutils literal notranslate"><span class="pre">get_stat_style()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.p_to_stars"><code class="docutils literal notranslate"><span class="pre">p_to_stars()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.test_ttest_ind"><code class="docutils literal notranslate"><span class="pre">test_ttest_ind()</span></code></a></li>
@@ -257,12 +278,12 @@
              
   <h1>Source code for scitex_stats.tests.agreement._test_icc</h1><div class="highlight"><pre>
 <span></span><span class="ch">#!/usr/bin/env python3</span>
-<span class="c1"># Timestamp: &quot;2026-06-03 10:18:00 (ywatanabe)&quot;</span>
+<span class="c1"># Timestamp: "2026-06-03 10:18:00 (ywatanabe)"</span>
 <span class="c1"># File: scitex_stats/tests/agreement/_test_icc.py</span>
 <span class="c1"># ----------------------------------------</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
-<span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">"""</span>
 <span class="sd">Functionalities:</span>
 <span class="sd">  - Compute the six classical intraclass correlations (Shrout &amp; Fleiss</span>
 <span class="sd">    1979) on a (n_subjects, k_raters) matrix of continuous scores:</span>
@@ -279,7 +300,7 @@
 <span class="sd">    long-format DataFrame with (subj, rater, score) triples</span>
 <span class="sd">  - output: result dict / DataFrame with the six ICCs + a default</span>
 <span class="sd">    selection (configurable via ``form``)</span>
-<span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Literal</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Union</span>
@@ -289,6 +310,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">scipy.stats</span><span class="w"> </span><span class="kn">import</span> <span class="n">f</span> <span class="k">as</span> <span class="n">_f_dist</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">scitex_stats._logging</span><span class="w"> </span><span class="kn">import</span> <span class="n">getLogger</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scitex_stats._utils._apa._numbers</span><span class="w"> </span><span class="kn">import</span> <span class="n">format_p_text</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">scitex_stats._utils._formatters</span><span class="w"> </span><span class="kn">import</span> <span class="n">fmt_stat</span><span class="p">,</span> <span class="n">fmt_sym</span><span class="p">,</span> <span class="n">p2stars</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">scitex_stats._utils._normalizers</span><span class="w"> </span><span class="kn">import</span> <span class="n">convert_results</span>
 
@@ -299,25 +321,25 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">interpret_icc</span><span class="p">(</span><span class="n">icc</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Interpret ICC magnitude (Koo &amp; Li 2016).</span>
+<span class="w">    </span><span class="sd">"""Interpret ICC magnitude (Koo &amp; Li 2016).</span>
 
 <span class="sd">        ICC &lt; 0.50  : poor reliability</span>
 <span class="sd">        0.50-0.75   : moderate</span>
 <span class="sd">        0.75-0.90   : good</span>
 <span class="sd">        ICC ≥ 0.90  : excellent</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
     <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">icc</span><span class="p">):</span>
-        <span class="k">return</span> <span class="s2">&quot;n/a&quot;</span>
+        <span class="k">return</span> <span class="s2">"n/a"</span>
     <span class="k">if</span> <span class="n">icc</span> <span class="o">&lt;</span> <span class="mf">0.50</span><span class="p">:</span>
-        <span class="k">return</span> <span class="s2">&quot;poor&quot;</span>
+        <span class="k">return</span> <span class="s2">"poor"</span>
     <span class="k">if</span> <span class="n">icc</span> <span class="o">&lt;</span> <span class="mf">0.75</span><span class="p">:</span>
-        <span class="k">return</span> <span class="s2">&quot;moderate&quot;</span>
+        <span class="k">return</span> <span class="s2">"moderate"</span>
     <span class="k">if</span> <span class="n">icc</span> <span class="o">&lt;</span> <span class="mf">0.90</span><span class="p">:</span>
-        <span class="k">return</span> <span class="s2">&quot;good&quot;</span>
-    <span class="k">return</span> <span class="s2">&quot;excellent&quot;</span>
+        <span class="k">return</span> <span class="s2">"good"</span>
+    <span class="k">return</span> <span class="s2">"excellent"</span>
 
 
-<span class="n">ICCForm</span> <span class="o">=</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">&quot;1,1&quot;</span><span class="p">,</span> <span class="s2">&quot;2,1&quot;</span><span class="p">,</span> <span class="s2">&quot;3,1&quot;</span><span class="p">,</span> <span class="s2">&quot;1,k&quot;</span><span class="p">,</span> <span class="s2">&quot;2,k&quot;</span><span class="p">,</span> <span class="s2">&quot;3,k&quot;</span><span class="p">]</span>
+<span class="n">ICCForm</span> <span class="o">=</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"1,1"</span><span class="p">,</span> <span class="s2">"2,1"</span><span class="p">,</span> <span class="s2">"3,1"</span><span class="p">,</span> <span class="s2">"1,k"</span><span class="p">,</span> <span class="s2">"2,k"</span><span class="p">,</span> <span class="s2">"3,k"</span><span class="p">]</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_as_matrix</span><span class="p">(</span>
@@ -343,18 +365,18 @@
         <span class="n">mat</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">mat</span><span class="o">.</span><span class="n">ndim</span> <span class="o">!=</span> <span class="mi">2</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-            <span class="s2">&quot;ICC requires a 2-D (n_subjects, k_raters) matrix;&quot;</span>
-            <span class="sa">f</span><span class="s2">&quot; got shape </span><span class="si">{</span><span class="n">mat</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">&quot;</span>
+            <span class="s2">"ICC requires a 2-D (n_subjects, k_raters) matrix;"</span>
+            <span class="sa">f</span><span class="s2">" got shape </span><span class="si">{</span><span class="n">mat</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">"</span>
         <span class="p">)</span>
     <span class="k">return</span> <span class="n">mat</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_compute_iccs</span><span class="p">(</span><span class="n">mat</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Compute the six Shrout-Fleiss 1979 ICCs from one matrix.</span>
+<span class="w">    </span><span class="sd">"""Compute the six Shrout-Fleiss 1979 ICCs from one matrix.</span>
 
 <span class="sd">    Variance-component derivation follows McGraw &amp; Wong 1996 (the</span>
 <span class="sd">    canonical exposition still used by pingouin and SPSS).</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
     <span class="n">n</span><span class="p">,</span> <span class="n">k</span> <span class="o">=</span> <span class="n">mat</span><span class="o">.</span><span class="n">shape</span>
     <span class="n">grand</span> <span class="o">=</span> <span class="n">mat</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
     <span class="n">subj_means</span> <span class="o">=</span> <span class="n">mat</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
@@ -366,37 +388,37 @@
     <span class="n">ss_residual</span> <span class="o">=</span> <span class="n">ss_total</span> <span class="o">-</span> <span class="n">ss_between_subj</span> <span class="o">-</span> <span class="n">ss_between_rate</span>
 
     <span class="n">ms_between_subj</span> <span class="o">=</span> <span class="n">ss_between_subj</span> <span class="o">/</span> <span class="p">(</span><span class="n">n</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
-    <span class="n">ms_between_rate</span> <span class="o">=</span> <span class="n">ss_between_rate</span> <span class="o">/</span> <span class="p">(</span><span class="n">k</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="k">if</span> <span class="n">k</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="k">else</span> <span class="nb">float</span><span class="p">(</span><span class="s2">&quot;nan&quot;</span><span class="p">)</span>
-    <span class="n">ms_residual</span> <span class="o">=</span> <span class="n">ss_residual</span> <span class="o">/</span> <span class="p">((</span><span class="n">n</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">k</span> <span class="o">-</span> <span class="mi">1</span><span class="p">))</span> <span class="k">if</span> <span class="p">(</span><span class="n">n</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">k</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="nb">float</span><span class="p">(</span><span class="s2">&quot;nan&quot;</span><span class="p">)</span>
-    <span class="n">ms_within</span> <span class="o">=</span> <span class="p">(</span><span class="n">ss_between_rate</span> <span class="o">+</span> <span class="n">ss_residual</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">n</span> <span class="o">*</span> <span class="p">(</span><span class="n">k</span> <span class="o">-</span> <span class="mi">1</span><span class="p">))</span> <span class="k">if</span> <span class="n">n</span> <span class="o">*</span> <span class="p">(</span><span class="n">k</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="nb">float</span><span class="p">(</span><span class="s2">&quot;nan&quot;</span><span class="p">)</span>
+    <span class="n">ms_between_rate</span> <span class="o">=</span> <span class="n">ss_between_rate</span> <span class="o">/</span> <span class="p">(</span><span class="n">k</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="k">if</span> <span class="n">k</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="k">else</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"nan"</span><span class="p">)</span>
+    <span class="n">ms_residual</span> <span class="o">=</span> <span class="n">ss_residual</span> <span class="o">/</span> <span class="p">((</span><span class="n">n</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">k</span> <span class="o">-</span> <span class="mi">1</span><span class="p">))</span> <span class="k">if</span> <span class="p">(</span><span class="n">n</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">k</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"nan"</span><span class="p">)</span>
+    <span class="n">ms_within</span> <span class="o">=</span> <span class="p">(</span><span class="n">ss_between_rate</span> <span class="o">+</span> <span class="n">ss_residual</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">n</span> <span class="o">*</span> <span class="p">(</span><span class="n">k</span> <span class="o">-</span> <span class="mi">1</span><span class="p">))</span> <span class="k">if</span> <span class="n">n</span> <span class="o">*</span> <span class="p">(</span><span class="n">k</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"nan"</span><span class="p">)</span>
 
     <span class="c1"># ICC(1, 1)  one-way random, single</span>
     <span class="n">icc_1_1</span> <span class="o">=</span> <span class="p">(</span><span class="n">ms_between_subj</span> <span class="o">-</span> <span class="n">ms_within</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span>
         <span class="n">ms_between_subj</span> <span class="o">+</span> <span class="p">(</span><span class="n">k</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="n">ms_within</span>
     <span class="p">)</span>
-    <span class="n">f_1_1</span> <span class="o">=</span> <span class="n">ms_between_subj</span> <span class="o">/</span> <span class="n">ms_within</span> <span class="k">if</span> <span class="n">ms_within</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="nb">float</span><span class="p">(</span><span class="s2">&quot;nan&quot;</span><span class="p">)</span>
+    <span class="n">f_1_1</span> <span class="o">=</span> <span class="n">ms_between_subj</span> <span class="o">/</span> <span class="n">ms_within</span> <span class="k">if</span> <span class="n">ms_within</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"nan"</span><span class="p">)</span>
     <span class="n">df1_1</span><span class="p">,</span> <span class="n">df2_1</span> <span class="o">=</span> <span class="n">n</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="n">n</span> <span class="o">*</span> <span class="p">(</span><span class="n">k</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
 
     <span class="c1"># ICC(2, 1)  two-way random, single, absolute agreement</span>
     <span class="n">denom2</span> <span class="o">=</span> <span class="p">(</span><span class="n">ms_between_subj</span>
               <span class="o">+</span> <span class="p">(</span><span class="n">k</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="n">ms_residual</span>
               <span class="o">+</span> <span class="n">k</span> <span class="o">*</span> <span class="p">(</span><span class="n">ms_between_rate</span> <span class="o">-</span> <span class="n">ms_residual</span><span class="p">)</span> <span class="o">/</span> <span class="n">n</span><span class="p">)</span>
-    <span class="n">icc_2_1</span> <span class="o">=</span> <span class="p">(</span><span class="n">ms_between_subj</span> <span class="o">-</span> <span class="n">ms_residual</span><span class="p">)</span> <span class="o">/</span> <span class="n">denom2</span> <span class="k">if</span> <span class="n">denom2</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="nb">float</span><span class="p">(</span><span class="s2">&quot;nan&quot;</span><span class="p">)</span>
-    <span class="n">f_2_1</span> <span class="o">=</span> <span class="n">ms_between_subj</span> <span class="o">/</span> <span class="n">ms_residual</span> <span class="k">if</span> <span class="n">ms_residual</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="nb">float</span><span class="p">(</span><span class="s2">&quot;nan&quot;</span><span class="p">)</span>
+    <span class="n">icc_2_1</span> <span class="o">=</span> <span class="p">(</span><span class="n">ms_between_subj</span> <span class="o">-</span> <span class="n">ms_residual</span><span class="p">)</span> <span class="o">/</span> <span class="n">denom2</span> <span class="k">if</span> <span class="n">denom2</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"nan"</span><span class="p">)</span>
+    <span class="n">f_2_1</span> <span class="o">=</span> <span class="n">ms_between_subj</span> <span class="o">/</span> <span class="n">ms_residual</span> <span class="k">if</span> <span class="n">ms_residual</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"nan"</span><span class="p">)</span>
     <span class="n">df1_2</span><span class="p">,</span> <span class="n">df2_2</span> <span class="o">=</span> <span class="n">n</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="p">(</span><span class="n">n</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">k</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
 
     <span class="c1"># ICC(3, 1)  two-way mixed, single, consistency</span>
     <span class="n">icc_3_1</span> <span class="o">=</span> <span class="p">(</span><span class="n">ms_between_subj</span> <span class="o">-</span> <span class="n">ms_residual</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span>
         <span class="n">ms_between_subj</span> <span class="o">+</span> <span class="p">(</span><span class="n">k</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="n">ms_residual</span>
-    <span class="p">)</span> <span class="k">if</span> <span class="p">(</span><span class="n">ms_between_subj</span> <span class="o">+</span> <span class="p">(</span><span class="n">k</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="n">ms_residual</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="nb">float</span><span class="p">(</span><span class="s2">&quot;nan&quot;</span><span class="p">)</span>
+    <span class="p">)</span> <span class="k">if</span> <span class="p">(</span><span class="n">ms_between_subj</span> <span class="o">+</span> <span class="p">(</span><span class="n">k</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="n">ms_residual</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"nan"</span><span class="p">)</span>
     <span class="n">f_3_1</span> <span class="o">=</span> <span class="n">f_2_1</span>
     <span class="n">df1_3</span><span class="p">,</span> <span class="n">df2_3</span> <span class="o">=</span> <span class="n">df1_2</span><span class="p">,</span> <span class="n">df2_2</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_avg</span><span class="p">(</span><span class="n">icc_single</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">kk</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
         <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">icc_single</span><span class="p">):</span>
-            <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="s2">&quot;nan&quot;</span><span class="p">)</span>
+            <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"nan"</span><span class="p">)</span>
         <span class="n">denom</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">+</span> <span class="p">(</span><span class="n">kk</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="n">icc_single</span>
-        <span class="k">return</span> <span class="n">kk</span> <span class="o">*</span> <span class="n">icc_single</span> <span class="o">/</span> <span class="n">denom</span> <span class="k">if</span> <span class="n">denom</span> <span class="o">!=</span> <span class="mi">0</span> <span class="k">else</span> <span class="nb">float</span><span class="p">(</span><span class="s2">&quot;nan&quot;</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">kk</span> <span class="o">*</span> <span class="n">icc_single</span> <span class="o">/</span> <span class="n">denom</span> <span class="k">if</span> <span class="n">denom</span> <span class="o">!=</span> <span class="mi">0</span> <span class="k">else</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"nan"</span><span class="p">)</span>
 
     <span class="n">icc_1_k</span> <span class="o">=</span> <span class="n">_avg</span><span class="p">(</span><span class="n">icc_1_1</span><span class="p">,</span> <span class="n">k</span><span class="p">)</span>
     <span class="n">icc_2_k</span> <span class="o">=</span> <span class="n">_avg</span><span class="p">(</span><span class="n">icc_2_1</span><span class="p">,</span> <span class="n">k</span><span class="p">)</span>
@@ -404,26 +426,26 @@
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_pval</span><span class="p">(</span><span class="n">F</span><span class="p">,</span> <span class="n">d1</span><span class="p">,</span> <span class="n">d2</span><span class="p">):</span>
         <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">F</span><span class="p">)</span> <span class="ow">or</span> <span class="n">d1</span> <span class="o">&lt;=</span> <span class="mi">0</span> <span class="ow">or</span> <span class="n">d2</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
-            <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="s2">&quot;nan&quot;</span><span class="p">)</span>
-        <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">_f_dist</span><span class="o">.</span><span class="n">cdf</span><span class="p">(</span><span class="n">F</span><span class="p">,</span> <span class="n">d1</span><span class="p">,</span> <span class="n">d2</span><span class="p">))</span>
+            <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"nan"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">_f_dist</span><span class="o">.</span><span class="n">sf</span><span class="p">(</span><span class="n">F</span><span class="p">,</span> <span class="n">d1</span><span class="p">,</span> <span class="n">d2</span><span class="p">))</span>
 
     <span class="k">return</span> <span class="p">{</span>
-        <span class="s2">&quot;n&quot;</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">n</span><span class="p">),</span> <span class="s2">&quot;k&quot;</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">k</span><span class="p">),</span>
-        <span class="s2">&quot;ICC(1,1)&quot;</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">icc_1_1</span><span class="p">),</span> <span class="s2">&quot;ICC(2,1)&quot;</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">icc_2_1</span><span class="p">),</span>
-        <span class="s2">&quot;ICC(3,1)&quot;</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">icc_3_1</span><span class="p">),</span>
-        <span class="s2">&quot;ICC(1,k)&quot;</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">icc_1_k</span><span class="p">),</span> <span class="s2">&quot;ICC(2,k)&quot;</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">icc_2_k</span><span class="p">),</span>
-        <span class="s2">&quot;ICC(3,k)&quot;</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">icc_3_k</span><span class="p">),</span>
-        <span class="s2">&quot;F(1,1)&quot;</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">f_1_1</span><span class="p">),</span> <span class="s2">&quot;F(2,1)&quot;</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">f_2_1</span><span class="p">),</span>
-        <span class="s2">&quot;F(3,1)&quot;</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">f_3_1</span><span class="p">),</span>
-        <span class="s2">&quot;df1&quot;</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">df1_1</span><span class="p">),</span> <span class="s2">&quot;df2&quot;</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">df2_1</span><span class="p">),</span>
-        <span class="s2">&quot;df1_23&quot;</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">df1_2</span><span class="p">),</span> <span class="s2">&quot;df2_23&quot;</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">df2_2</span><span class="p">),</span>
-        <span class="s2">&quot;pvalue(1,1)&quot;</span><span class="p">:</span> <span class="n">_pval</span><span class="p">(</span><span class="n">f_1_1</span><span class="p">,</span> <span class="n">df1_1</span><span class="p">,</span> <span class="n">df2_1</span><span class="p">),</span>
-        <span class="s2">&quot;pvalue(2,1)&quot;</span><span class="p">:</span> <span class="n">_pval</span><span class="p">(</span><span class="n">f_2_1</span><span class="p">,</span> <span class="n">df1_2</span><span class="p">,</span> <span class="n">df2_2</span><span class="p">),</span>
-        <span class="s2">&quot;pvalue(3,1)&quot;</span><span class="p">:</span> <span class="n">_pval</span><span class="p">(</span><span class="n">f_3_1</span><span class="p">,</span> <span class="n">df1_3</span><span class="p">,</span> <span class="n">df2_3</span><span class="p">),</span>
-        <span class="s2">&quot;ms_between_subj&quot;</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">ms_between_subj</span><span class="p">),</span>
-        <span class="s2">&quot;ms_between_rate&quot;</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">ms_between_rate</span><span class="p">),</span>
-        <span class="s2">&quot;ms_residual&quot;</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">ms_residual</span><span class="p">),</span>
-        <span class="s2">&quot;ms_within&quot;</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">ms_within</span><span class="p">),</span>
+        <span class="s2">"n"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">n</span><span class="p">),</span> <span class="s2">"k"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">k</span><span class="p">),</span>
+        <span class="s2">"ICC(1,1)"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">icc_1_1</span><span class="p">),</span> <span class="s2">"ICC(2,1)"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">icc_2_1</span><span class="p">),</span>
+        <span class="s2">"ICC(3,1)"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">icc_3_1</span><span class="p">),</span>
+        <span class="s2">"ICC(1,k)"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">icc_1_k</span><span class="p">),</span> <span class="s2">"ICC(2,k)"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">icc_2_k</span><span class="p">),</span>
+        <span class="s2">"ICC(3,k)"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">icc_3_k</span><span class="p">),</span>
+        <span class="s2">"F(1,1)"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">f_1_1</span><span class="p">),</span> <span class="s2">"F(2,1)"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">f_2_1</span><span class="p">),</span>
+        <span class="s2">"F(3,1)"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">f_3_1</span><span class="p">),</span>
+        <span class="s2">"df1"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">df1_1</span><span class="p">),</span> <span class="s2">"df2"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">df2_1</span><span class="p">),</span>
+        <span class="s2">"df1_23"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">df1_2</span><span class="p">),</span> <span class="s2">"df2_23"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">df2_2</span><span class="p">),</span>
+        <span class="s2">"pvalue(1,1)"</span><span class="p">:</span> <span class="n">_pval</span><span class="p">(</span><span class="n">f_1_1</span><span class="p">,</span> <span class="n">df1_1</span><span class="p">,</span> <span class="n">df2_1</span><span class="p">),</span>
+        <span class="s2">"pvalue(2,1)"</span><span class="p">:</span> <span class="n">_pval</span><span class="p">(</span><span class="n">f_2_1</span><span class="p">,</span> <span class="n">df1_2</span><span class="p">,</span> <span class="n">df2_2</span><span class="p">),</span>
+        <span class="s2">"pvalue(3,1)"</span><span class="p">:</span> <span class="n">_pval</span><span class="p">(</span><span class="n">f_3_1</span><span class="p">,</span> <span class="n">df1_3</span><span class="p">,</span> <span class="n">df2_3</span><span class="p">),</span>
+        <span class="s2">"ms_between_subj"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">ms_between_subj</span><span class="p">),</span>
+        <span class="s2">"ms_between_rate"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">ms_between_rate</span><span class="p">),</span>
+        <span class="s2">"ms_residual"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">ms_residual</span><span class="p">),</span>
+        <span class="s2">"ms_within"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">ms_within</span><span class="p">),</span>
     <span class="p">}</span>
 
 
@@ -432,16 +454,16 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">test_icc</span><span class="p">(</span>
     <span class="n">data</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="nb">dict</span><span class="p">],</span>
     <span class="o">*</span><span class="p">,</span>
-    <span class="n">form</span><span class="p">:</span> <span class="n">ICCForm</span> <span class="o">=</span> <span class="s2">&quot;3,k&quot;</span><span class="p">,</span>
+    <span class="n">form</span><span class="p">:</span> <span class="n">ICCForm</span> <span class="o">=</span> <span class="s2">"3,k"</span><span class="p">,</span>
     <span class="n">subj_col</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">rater_col</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">score_col</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">alpha</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.05</span><span class="p">,</span>
-    <span class="n">return_as</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">&quot;dict&quot;</span><span class="p">,</span> <span class="s2">&quot;dataframe&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="s2">&quot;dict&quot;</span><span class="p">,</span>
+    <span class="n">return_as</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"dict"</span><span class="p">,</span> <span class="s2">"dataframe"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"dict"</span><span class="p">,</span>
     <span class="n">decimals</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">3</span><span class="p">,</span>
     <span class="n">verbose</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Union</span><span class="p">[</span><span class="nb">dict</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Intraclass correlation (Shrout &amp; Fleiss 1979).</span>
 
 <span class="sd">    Parameters</span>
@@ -450,14 +472,14 @@
 <span class="sd">        2-D (n_subjects, k_raters) matrix of continuous scores, or a</span>
 <span class="sd">        long-format DataFrame with (subj, rater, score) triples (pass</span>
 <span class="sd">        ``subj_col``, ``rater_col``, ``score_col`` to pivot).</span>
-<span class="sd">    form : {&quot;1,1&quot;, &quot;2,1&quot;, &quot;3,1&quot;, &quot;1,k&quot;, &quot;2,k&quot;, &quot;3,k&quot;}, default &quot;3,k&quot;</span>
+<span class="sd">    form : {"1,1", "2,1", "3,1", "1,k", "2,k", "3,k"}, default "3,k"</span>
 <span class="sd">        Which ICC form to surface at the top level (statistic,</span>
 <span class="sd">        pvalue, sym, formatted). All six are always available in the</span>
 <span class="sd">        result dict.</span>
 <span class="sd">    subj_col, rater_col, score_col : str, optional</span>
 <span class="sd">        Long-form column names; ignored if ``data`` is wide.</span>
 <span class="sd">    alpha : float, default 0.05</span>
-<span class="sd">    return_as : {&quot;dict&quot;, &quot;dataframe&quot;}, default &quot;dict&quot;</span>
+<span class="sd">    return_as : {"dict", "dataframe"}, default "dict"</span>
 <span class="sd">    decimals : int, default 3</span>
 <span class="sd">    verbose : bool, default False</span>
 
@@ -466,7 +488,7 @@
 <span class="sd">    dict | DataFrame</span>
 <span class="sd">        Keys include ``ICC(1,1)``, ``ICC(2,1)``, ``ICC(3,1)``,</span>
 <span class="sd">        ``ICC(1,k)``, ``ICC(2,k)``, ``ICC(3,k)``, plus the selected</span>
-<span class="sd">        form&#39;s ``statistic / pvalue / df1 / df2 / formatted`` at the</span>
+<span class="sd">        form's ``statistic / pvalue / df1 / df2 / formatted`` at the</span>
 <span class="sd">        top level.</span>
 
 <span class="sd">    Notes</span>
@@ -484,7 +506,7 @@
 <span class="sd">                                                       are it</span>
 <span class="sd">      ============== ====== =========== ============= ===========</span>
 
-<span class="sd">    Use ``form=&quot;3,k&quot;`` (default) when the k raters in your data ARE</span>
+<span class="sd">    Use ``form="3,k"`` (default) when the k raters in your data ARE</span>
 <span class="sd">    the raters of interest (e.g. months of recording in a single</span>
 <span class="sd">    patient) — this is the most common choice for repeated measures.</span>
 
@@ -497,75 +519,75 @@
 <span class="sd">    Koo, T. K. &amp; Li, M. Y. (2016). A Guideline of Selecting and</span>
 <span class="sd">    Reporting Intraclass Correlation Coefficients for Reliability</span>
 <span class="sd">    Research. Journal of Chiropractic Medicine, 15(2), 155-163.</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
     <span class="n">mat</span> <span class="o">=</span> <span class="n">_as_matrix</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">subj_col</span><span class="o">=</span><span class="n">subj_col</span><span class="p">,</span> <span class="n">rater_col</span><span class="o">=</span><span class="n">rater_col</span><span class="p">,</span>
                      <span class="n">score_col</span><span class="o">=</span><span class="n">score_col</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">mat</span><span class="p">)</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
         <span class="n">keep</span> <span class="o">=</span> <span class="o">~</span><span class="n">np</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">mat</span><span class="p">)</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
         <span class="n">dropped</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">mat</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">keep</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
         <span class="k">if</span> <span class="n">verbose</span> <span class="ow">and</span> <span class="n">dropped</span><span class="p">:</span>
-            <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">&quot;test_icc: dropping </span><span class="si">%d</span><span class="s2"> subjects with NaN ratings&quot;</span><span class="p">,</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"test_icc: dropping </span><span class="si">%d</span><span class="s2"> subjects with NaN ratings"</span><span class="p">,</span>
                         <span class="n">dropped</span><span class="p">)</span>
         <span class="n">mat</span> <span class="o">=</span> <span class="n">mat</span><span class="p">[</span><span class="n">keep</span><span class="p">]</span>
     <span class="n">n</span><span class="p">,</span> <span class="n">k</span> <span class="o">=</span> <span class="n">mat</span><span class="o">.</span><span class="n">shape</span>
     <span class="k">if</span> <span class="n">n</span> <span class="o">&lt;</span> <span class="mi">2</span> <span class="ow">or</span> <span class="n">k</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
         <span class="n">empty</span> <span class="o">=</span> <span class="p">{</span>
-            <span class="s2">&quot;name&quot;</span><span class="p">:</span> <span class="sa">f</span><span class="s2">&quot;ICC(</span><span class="si">{</span><span class="n">form</span><span class="si">}</span><span class="s2">)&quot;</span><span class="p">,</span>
-            <span class="s2">&quot;statistic&quot;</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="s2">&quot;nan&quot;</span><span class="p">),</span>
-            <span class="s2">&quot;pvalue&quot;</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="s2">&quot;nan&quot;</span><span class="p">),</span>
-            <span class="s2">&quot;df1&quot;</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">&quot;df2&quot;</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span>
-            <span class="s2">&quot;n&quot;</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">n</span><span class="p">),</span> <span class="s2">&quot;k&quot;</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">k</span><span class="p">),</span>
-            <span class="s2">&quot;alpha&quot;</span><span class="p">:</span> <span class="n">alpha</span><span class="p">,</span>
-            <span class="s2">&quot;significant&quot;</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
-            <span class="s2">&quot;formatted&quot;</span><span class="p">:</span> <span class="sa">f</span><span class="s2">&quot;ICC(</span><span class="si">{</span><span class="n">form</span><span class="si">}</span><span class="s2">): insufficient data&quot;</span><span class="p">,</span>
-            <span class="s2">&quot;interpretation&quot;</span><span class="p">:</span> <span class="s2">&quot;n/a (insufficient data)&quot;</span><span class="p">,</span>
+            <span class="s2">"name"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"ICC(</span><span class="si">{</span><span class="n">form</span><span class="si">}</span><span class="s2">)"</span><span class="p">,</span>
+            <span class="s2">"statistic"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"nan"</span><span class="p">),</span>
+            <span class="s2">"pvalue"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"nan"</span><span class="p">),</span>
+            <span class="s2">"df1"</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">"df2"</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span>
+            <span class="s2">"n"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">n</span><span class="p">),</span> <span class="s2">"k"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">k</span><span class="p">),</span>
+            <span class="s2">"alpha"</span><span class="p">:</span> <span class="n">alpha</span><span class="p">,</span>
+            <span class="s2">"significant"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
+            <span class="s2">"formatted"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"ICC(</span><span class="si">{</span><span class="n">form</span><span class="si">}</span><span class="s2">): insufficient data"</span><span class="p">,</span>
+            <span class="s2">"interpretation"</span><span class="p">:</span> <span class="s2">"n/a (insufficient data)"</span><span class="p">,</span>
         <span class="p">}</span>
         <span class="k">return</span> <span class="n">convert_results</span><span class="p">(</span><span class="n">empty</span><span class="p">,</span> <span class="n">return_as</span><span class="o">=</span><span class="n">return_as</span><span class="p">)</span>
 
     <span class="n">iccs</span> <span class="o">=</span> <span class="n">_compute_iccs</span><span class="p">(</span><span class="n">mat</span><span class="p">)</span>
-    <span class="n">key</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;ICC(</span><span class="si">{</span><span class="n">form</span><span class="si">}</span><span class="s2">)&quot;</span>
+    <span class="n">key</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"ICC(</span><span class="si">{</span><span class="n">form</span><span class="si">}</span><span class="s2">)"</span>
     <span class="k">if</span> <span class="n">key</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">iccs</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Unknown ICC form </span><span class="si">{</span><span class="n">form</span><span class="si">!r}</span><span class="s2">; valid: &quot;</span>
-                         <span class="s2">&quot;&#39;1,1&#39;, &#39;2,1&#39;, &#39;3,1&#39;, &#39;1,k&#39;, &#39;2,k&#39;, &#39;3,k&#39;&quot;</span><span class="p">)</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Unknown ICC form </span><span class="si">{</span><span class="n">form</span><span class="si">!r}</span><span class="s2">; valid: "</span>
+                         <span class="s2">"'1,1', '2,1', '3,1', '1,k', '2,k', '3,k'"</span><span class="p">)</span>
     <span class="n">point</span> <span class="o">=</span> <span class="n">iccs</span><span class="p">[</span><span class="n">key</span><span class="p">]</span>
     <span class="n">interp</span> <span class="o">=</span> <span class="n">interpret_icc</span><span class="p">(</span><span class="n">point</span><span class="p">)</span>
 
     <span class="c1"># F / pvalue / dfs use the single-measure form (the k-form is just</span>
     <span class="c1"># the Spearman-Brown transform; significance is identical).</span>
-    <span class="n">base</span> <span class="o">=</span> <span class="n">form</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">&quot;,&quot;</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
-    <span class="n">f_stat</span> <span class="o">=</span> <span class="n">iccs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;F(</span><span class="si">{</span><span class="n">base</span><span class="si">}</span><span class="s2">,1)&quot;</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="s2">&quot;nan&quot;</span><span class="p">))</span>
-    <span class="n">pvalue</span> <span class="o">=</span> <span class="n">iccs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;pvalue(</span><span class="si">{</span><span class="n">base</span><span class="si">}</span><span class="s2">,1)&quot;</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="s2">&quot;nan&quot;</span><span class="p">))</span>
-    <span class="n">df1</span> <span class="o">=</span> <span class="n">iccs</span><span class="p">[</span><span class="s2">&quot;df1&quot;</span><span class="p">]</span> <span class="k">if</span> <span class="n">base</span> <span class="o">==</span> <span class="s2">&quot;1&quot;</span> <span class="k">else</span> <span class="n">iccs</span><span class="p">[</span><span class="s2">&quot;df1_23&quot;</span><span class="p">]</span>
-    <span class="n">df2</span> <span class="o">=</span> <span class="n">iccs</span><span class="p">[</span><span class="s2">&quot;df2&quot;</span><span class="p">]</span> <span class="k">if</span> <span class="n">base</span> <span class="o">==</span> <span class="s2">&quot;1&quot;</span> <span class="k">else</span> <span class="n">iccs</span><span class="p">[</span><span class="s2">&quot;df2_23&quot;</span><span class="p">]</span>
+    <span class="n">base</span> <span class="o">=</span> <span class="n">form</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">","</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="n">f_stat</span> <span class="o">=</span> <span class="n">iccs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="sa">f</span><span class="s2">"F(</span><span class="si">{</span><span class="n">base</span><span class="si">}</span><span class="s2">,1)"</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"nan"</span><span class="p">))</span>
+    <span class="n">pvalue</span> <span class="o">=</span> <span class="n">iccs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="sa">f</span><span class="s2">"pvalue(</span><span class="si">{</span><span class="n">base</span><span class="si">}</span><span class="s2">,1)"</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"nan"</span><span class="p">))</span>
+    <span class="n">df1</span> <span class="o">=</span> <span class="n">iccs</span><span class="p">[</span><span class="s2">"df1"</span><span class="p">]</span> <span class="k">if</span> <span class="n">base</span> <span class="o">==</span> <span class="s2">"1"</span> <span class="k">else</span> <span class="n">iccs</span><span class="p">[</span><span class="s2">"df1_23"</span><span class="p">]</span>
+    <span class="n">df2</span> <span class="o">=</span> <span class="n">iccs</span><span class="p">[</span><span class="s2">"df2"</span><span class="p">]</span> <span class="k">if</span> <span class="n">base</span> <span class="o">==</span> <span class="s2">"1"</span> <span class="k">else</span> <span class="n">iccs</span><span class="p">[</span><span class="s2">"df2_23"</span><span class="p">]</span>
     <span class="n">significant</span> <span class="o">=</span> <span class="nb">bool</span><span class="p">(</span><span class="n">pvalue</span> <span class="o">&lt;</span> <span class="n">alpha</span><span class="p">)</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">pvalue</span><span class="p">)</span> <span class="k">else</span> <span class="kc">False</span>
-    <span class="n">stars</span> <span class="o">=</span> <span class="n">p2stars</span><span class="p">(</span><span class="n">pvalue</span><span class="p">)</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">pvalue</span><span class="p">)</span> <span class="k">else</span> <span class="s2">&quot;&quot;</span>
+    <span class="n">stars</span> <span class="o">=</span> <span class="n">p2stars</span><span class="p">(</span><span class="n">pvalue</span><span class="p">)</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">pvalue</span><span class="p">)</span> <span class="k">else</span> <span class="s2">""</span>
 
     <span class="n">formatted</span> <span class="o">=</span> <span class="p">(</span>
-        <span class="sa">f</span><span class="s2">&quot;ICC(</span><span class="si">{</span><span class="n">form</span><span class="si">}</span><span class="s2">) = </span><span class="si">{</span><span class="n">point</span><span class="si">:</span><span class="s2">.</span><span class="si">{</span><span class="n">decimals</span><span class="si">}</span><span class="s2">f</span><span class="si">}</span><span class="s2">, &quot;</span>
-        <span class="sa">f</span><span class="s2">&quot;F(</span><span class="si">{</span><span class="n">df1</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">df2</span><span class="si">}</span><span class="s2">) = </span><span class="si">{</span><span class="n">f_stat</span><span class="si">:</span><span class="s2">.</span><span class="si">{</span><span class="n">decimals</span><span class="si">}</span><span class="s2">f</span><span class="si">}</span><span class="s2">, &quot;</span>
-        <span class="sa">f</span><span class="s2">&quot;p = </span><span class="si">{</span><span class="n">pvalue</span><span class="si">:</span><span class="s2">.</span><span class="si">{</span><span class="n">decimals</span><span class="si">}</span><span class="s2">f</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">stars</span><span class="si">}</span><span class="s2"> &quot;</span>
-        <span class="sa">f</span><span class="s2">&quot;(n = </span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2">, k = </span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">interp</span><span class="si">}</span><span class="s2">)&quot;</span>
+        <span class="sa">f</span><span class="s2">"ICC(</span><span class="si">{</span><span class="n">form</span><span class="si">}</span><span class="s2">) = </span><span class="si">{</span><span class="n">point</span><span class="si">:</span><span class="s2">.</span><span class="si">{</span><span class="n">decimals</span><span class="si">}</span><span class="s2">f</span><span class="si">}</span><span class="s2">, "</span>
+        <span class="sa">f</span><span class="s2">"F(</span><span class="si">{</span><span class="n">df1</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">df2</span><span class="si">}</span><span class="s2">) = </span><span class="si">{</span><span class="n">f_stat</span><span class="si">:</span><span class="s2">.</span><span class="si">{</span><span class="n">decimals</span><span class="si">}</span><span class="s2">f</span><span class="si">}</span><span class="s2">, "</span>
+        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">format_p_text</span><span class="p">(</span><span class="n">pvalue</span><span class="p">,</span><span class="w"> </span><span class="s1">'p'</span><span class="p">,</span><span class="w"> </span><span class="n">decimals</span><span class="p">,</span><span class="w"> </span><span class="n">leading_zero</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">stars</span><span class="si">}</span><span class="s2"> "</span>
+        <span class="sa">f</span><span class="s2">"(n = </span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2">, k = </span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">interp</span><span class="si">}</span><span class="s2">)"</span>
     <span class="p">)</span>
 
     <span class="n">result</span> <span class="o">=</span> <span class="p">{</span>
-        <span class="s2">&quot;name&quot;</span><span class="p">:</span> <span class="sa">f</span><span class="s2">&quot;ICC(</span><span class="si">{</span><span class="n">form</span><span class="si">}</span><span class="s2">) intraclass correlation&quot;</span><span class="p">,</span>
-        <span class="s2">&quot;statistic&quot;</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">point</span><span class="p">),</span>
-        <span class="sa">f</span><span class="s2">&quot;ICC(</span><span class="si">{</span><span class="n">form</span><span class="si">}</span><span class="s2">)&quot;</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">point</span><span class="p">),</span>
-        <span class="s2">&quot;pvalue&quot;</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">pvalue</span><span class="p">),</span>
-        <span class="s2">&quot;df1&quot;</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">df1</span><span class="p">),</span> <span class="s2">&quot;df2&quot;</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">df2</span><span class="p">),</span>
-        <span class="s2">&quot;F&quot;</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">f_stat</span><span class="p">),</span>
-        <span class="s2">&quot;n&quot;</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">n</span><span class="p">),</span> <span class="s2">&quot;k&quot;</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">k</span><span class="p">),</span>
-        <span class="s2">&quot;alpha&quot;</span><span class="p">:</span> <span class="n">alpha</span><span class="p">,</span>
-        <span class="s2">&quot;significant&quot;</span><span class="p">:</span> <span class="n">significant</span><span class="p">,</span>
-        <span class="s2">&quot;stars&quot;</span><span class="p">:</span> <span class="n">stars</span><span class="p">,</span>
-        <span class="s2">&quot;sym&quot;</span><span class="p">:</span> <span class="n">fmt_sym</span><span class="p">(</span><span class="s2">&quot;ICC&quot;</span><span class="p">),</span>
-        <span class="s2">&quot;stat_str&quot;</span><span class="p">:</span> <span class="n">fmt_stat</span><span class="p">(</span><span class="s2">&quot;ICC&quot;</span><span class="p">,</span> <span class="n">point</span><span class="p">,</span> <span class="n">fmt</span><span class="o">=</span><span class="sa">f</span><span class="s2">&quot;.</span><span class="si">{</span><span class="n">decimals</span><span class="si">}</span><span class="s2">f&quot;</span><span class="p">,</span> <span class="n">stars</span><span class="o">=</span><span class="n">stars</span><span class="p">),</span>
-        <span class="s2">&quot;formatted&quot;</span><span class="p">:</span> <span class="n">formatted</span><span class="p">,</span>
-        <span class="s2">&quot;effect_size&quot;</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">point</span><span class="p">),</span>
-        <span class="s2">&quot;effect_size_label&quot;</span><span class="p">:</span> <span class="sa">f</span><span class="s2">&quot;ICC(</span><span class="si">{</span><span class="n">form</span><span class="si">}</span><span class="s2">)&quot;</span><span class="p">,</span>
-        <span class="s2">&quot;interpretation&quot;</span><span class="p">:</span> <span class="n">interp</span><span class="p">,</span>
+        <span class="s2">"name"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"ICC(</span><span class="si">{</span><span class="n">form</span><span class="si">}</span><span class="s2">) intraclass correlation"</span><span class="p">,</span>
+        <span class="s2">"statistic"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">point</span><span class="p">),</span>
+        <span class="sa">f</span><span class="s2">"ICC(</span><span class="si">{</span><span class="n">form</span><span class="si">}</span><span class="s2">)"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">point</span><span class="p">),</span>
+        <span class="s2">"pvalue"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">pvalue</span><span class="p">),</span>
+        <span class="s2">"df1"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">df1</span><span class="p">),</span> <span class="s2">"df2"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">df2</span><span class="p">),</span>
+        <span class="s2">"F"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">f_stat</span><span class="p">),</span>
+        <span class="s2">"n"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">n</span><span class="p">),</span> <span class="s2">"k"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">k</span><span class="p">),</span>
+        <span class="s2">"alpha"</span><span class="p">:</span> <span class="n">alpha</span><span class="p">,</span>
+        <span class="s2">"significant"</span><span class="p">:</span> <span class="n">significant</span><span class="p">,</span>
+        <span class="s2">"stars"</span><span class="p">:</span> <span class="n">stars</span><span class="p">,</span>
+        <span class="s2">"sym"</span><span class="p">:</span> <span class="n">fmt_sym</span><span class="p">(</span><span class="s2">"ICC"</span><span class="p">),</span>
+        <span class="s2">"stat_str"</span><span class="p">:</span> <span class="n">fmt_stat</span><span class="p">(</span><span class="s2">"ICC"</span><span class="p">,</span> <span class="n">point</span><span class="p">,</span> <span class="n">fmt</span><span class="o">=</span><span class="sa">f</span><span class="s2">".</span><span class="si">{</span><span class="n">decimals</span><span class="si">}</span><span class="s2">f"</span><span class="p">,</span> <span class="n">stars</span><span class="o">=</span><span class="n">stars</span><span class="p">),</span>
+        <span class="s2">"formatted"</span><span class="p">:</span> <span class="n">formatted</span><span class="p">,</span>
+        <span class="s2">"effect_size"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">point</span><span class="p">),</span>
+        <span class="s2">"effect_size_label"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"ICC(</span><span class="si">{</span><span class="n">form</span><span class="si">}</span><span class="s2">)"</span><span class="p">,</span>
+        <span class="s2">"interpretation"</span><span class="p">:</span> <span class="n">interp</span><span class="p">,</span>
         <span class="c1"># All six on the result for downstream</span>
-        <span class="o">**</span><span class="p">{</span><span class="n">kk</span><span class="p">:</span> <span class="n">vv</span> <span class="k">for</span> <span class="n">kk</span><span class="p">,</span> <span class="n">vv</span> <span class="ow">in</span> <span class="n">iccs</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">kk</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">&quot;ICC(&quot;</span><span class="p">)},</span>
+        <span class="o">**</span><span class="p">{</span><span class="n">kk</span><span class="p">:</span> <span class="n">vv</span> <span class="k">for</span> <span class="n">kk</span><span class="p">,</span> <span class="n">vv</span> <span class="ow">in</span> <span class="n">iccs</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">kk</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"ICC("</span><span class="p">)},</span>
     <span class="p">}</span>
     <span class="k">if</span> <span class="n">verbose</span><span class="p">:</span>
         <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="n">formatted</span><span class="p">)</span>

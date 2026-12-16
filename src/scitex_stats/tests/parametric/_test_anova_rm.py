@@ -38,6 +38,7 @@ from ._anova_helpers import (  # noqa: E402
     mauchly_sphericity,
 )
 from ._anova_helpers import partial_eta_squared as partial_eta_squared_rm  # noqa: E402
+from scitex_stats._utils._apa._numbers import format_p, format_p_text  # noqa: E402
 
 __FILE__ = __file__
 __DIR__ = os.path.dirname(__FILE__)
@@ -193,7 +194,7 @@ def test_anova_rm(  # noqa: C901
     ...     plot=True
     ... )
     >>>
-    >>> print(f"F = {result['statistic']:.2f}, p = {result['pvalue']:.4f}")
+    >>> print(f"F = {result['statistic']:.2f}, {format_p_text(result['pvalue'])}")
     >>> print(f"Sphericity met: {result['sphericity_met']}")
     >>> print(f"Partial η² = {result['effect_size']:.3f}")
 
@@ -355,7 +356,7 @@ def test_anova_rm(  # noqa: C901
 
         logger = getLogger(__name__)
         logger.info(
-            f"Repeated Measures ANOVA: F({result['df_effect']:.1f}, {result['df_error']:.1f}) = {result['statistic']:.3f}, p = {result['pvalue']:.4f} {result['stars']}"
+            f"Repeated Measures ANOVA: F({result['df_effect']:.1f}, {result['df_error']:.1f}) = {result['statistic']:.3f}, {format_p_text(result['pvalue'])} {result['stars']}"
         )
         logger.info(
             f"Partial η² = {result['effect_size']:.3f} ({result['effect_size_interpretation']})"
@@ -441,7 +442,7 @@ def _plot_anova_rm(data, condition_names, result):
     stars_text = result["stars"].replace("ns", "$n$s")
     text_str = (
         f"$F$({result['df_effect']:.1f}, {result['df_error']:.1f}) = {result['statistic']:.3f} {stars_text}\n"
-        f"$p$ = {result['pvalue']:.4f}\n"
+        f"$p$ {format_p(result['pvalue'])}\n"
         f"$\\eta_p^2$ = {result['effect_size']:.3f}\n"
         f"$n$ = {result['n_subjects']}"
     )
@@ -484,14 +485,14 @@ def _plot_anova_rm(data, condition_names, result):
     result_text = "Repeated Measures ANOVA\n"
     result_text += "=" * 35 + "\n\n"
     result_text += f"F({result['df_effect']:.1f}, {result['df_error']:.1f}) = {result['statistic']:.3f}\n"
-    result_text += f"p-value = {result['pvalue']:.4f} {result['stars']}\n\n"
+    result_text += f"{format_p_text(result['pvalue'])} {result['stars']}\n\n"
     result_text += f"Partial η² = {result['effect_size']:.3f}\n"
     result_text += f"Interpretation: {result['effect_size_interpretation']}\n\n"
 
     if "sphericity_W" in result:
         result_text += "Sphericity Test:\n"
         result_text += f"  Mauchly's W = {result['sphericity_W']:.3f}\n"
-        result_text += f"  p = {result['sphericity_pvalue']:.4f}\n"
+        result_text += f"  {format_p_text(result['sphericity_pvalue'])}\n"
         result_text += f"  Met: {'Yes' if result['sphericity_met'] else 'No'}\n\n"
         if result["correction_applied"] != "none":
             result_text += f"  ε_GG = {result['epsilon_gg']:.3f}\n"

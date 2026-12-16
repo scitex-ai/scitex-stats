@@ -32,6 +32,7 @@ from scipy import stats  # noqa: E402
 import matplotlib.pyplot as _mpl_plt  # noqa: E402
 from scitex_stats._logging import getLogger
 from scitex_stats._utils._formatters import fmt_stat, fmt_sym  # noqa: E402
+from scitex_stats._utils._apa._numbers import format_p_text  # noqa: E402
 
 __FILE__ = __file__
 __DIR__ = os.path.dirname(__FILE__)
@@ -268,7 +269,7 @@ def test_anova(  # noqa: C901
         if levene_p < alpha:
             assumptions_met = False
             warning_msg = (
-                f"Homogeneity of variance violated (Levene's test: p={levene_p:.4f}). "
+                f"Homogeneity of variance violated (Levene's test: {format_p_text(levene_p)}). "
                 "Consider using Welch's ANOVA or test_kruskal()."
             )
             assumption_warnings.append(warning_msg)
@@ -335,7 +336,7 @@ def test_anova(  # noqa: C901
     # Log results if verbose
     if verbose:
         logger.info(
-            f"One-way ANOVA: F({df_between}, {df_within}) = {f_stat:.3f}, p = {pvalue:.4f} {p2stars(pvalue)}"
+            f"One-way ANOVA: F({df_between}, {df_within}) = {f_stat:.3f}, {format_p_text(pvalue)} {p2stars(pvalue)}"
         )
         logger.info(f"η² = {effect_size:.3f} ({effect_size_interp})")
 

@@ -5,7 +5,60 @@ All notable changes to `scitex-stats` are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.3.0] — 2026-12-17
+
+Stored p-values stay full floats; every place that shows a p-value to a
+reader now goes through one formatter, and every significance decision uses
+a strict "p < threshold". Minor release because results can change:
+
+- Displayed p-values below .001 read `p < .001`, never `0.0000`.
+- Stars change exactly on the boundaries: p = .05 is `ns`, p = .01 is `*`,
+  p = .001 is `**`.
+- A p-value exactly equal to alpha is no longer rejected (Holm, FDR,
+  `correct_pvalues`, Shapiro).
+- Bonferroni no longer applies the correction twice, so it can reject more
+  tests than 1.2.1 did.
+
+Details:
+
+- Changed: the APA formatter `format_p` (`_utils/_apa/_numbers.py`) is the one
+  place p-values are turned into text. It takes `decimals=` and
+  `leading_zero=`; anything below `10**-decimals` is shown as a bound
+  (`< .001`), never as `= .000`. `format_p_text` adds the symbol (`p < .001`).
+- Fixed: verbose logs, plot labels and text boxes of the tests, the
+  correction and post-hoc logs, the `formatted` string of `run_test`
+  results, `test_icc` and `test_kendalls_w`, `full_report`,
+  `StatResult.format_text` and `StatStyle.format_p` formatted p inline with
+  fixed decimals, so p ≈ 1.88e-122 (McNemar, b = 687, c = 48) appeared as
+  `0.0000`. They now show `p < .001`; `formatted` shows `p = .005` instead of
+  `p = 0.0049`.
+- Changed: `StatResult.format_text(style="publication")` reports the exact p
+  (`p = 0.005`) instead of a band (`p < 0.01`); `style="detailed"` shows
+  `p = 1.88 × 10⁻¹²²` instead of `1.880e-122`.
+- Added: a test that fails on any new f-string formatting a p-value with a
+  fixed precision outside the formatter.
+- Changed (behaviour): significance stars use a strict "less than", the
+  same rule as "p < .05 is significant": p < .001 `***`, p < .01 `**`,
+  p < .05 `*`, otherwise `ns`. A p-value exactly on a threshold now falls
+  in the weaker band: `p2stars(0.05)` is `ns` (was `*`), `p2stars(0.01)` is
+  `*` (was `**`), `p2stars(0.001)` is `**` (was `***`). This affects the
+  `stars` / `pstars` of every test, post-hoc and correction result.
+- Changed: `p2stars` (`_utils/_formatters.py`) is the one star
+  implementation. `StatStyle.p_to_stars`, `create_stat_result`, the MCP
+  `p_to_stars` tool, plot brackets, `load_stats` bundles and the HTML report
+  bands call it instead of their own threshold code. A test fails if another
+  star implementation appears.
+- Changed (behaviour): every `significant` / `rejected` flag is `p < alpha`.
+  `correct_holm`, `correct_fdr` (BH/BY step-up), `correct_pvalues` and
+  `test_shapiro` used `p <= alpha`; a p-value exactly equal to alpha is no
+  longer rejected.
+- Fixed: `correct_bonferroni` compared the adjusted p-value with the
+  adjusted alpha (`p·m < alpha/m`), applying the correction twice; it now
+  rejects when `p·m < alpha`. With p = (.001, .005, .01, .02, .05) and
+  alpha = .05 it rejects two tests, not one.
+- Docs: displayed p-values keep the APA default without a leading zero
+  (`p = .012`, `p < .001`); `format_p(..., leading_zero=True)` gives
+  `0.012`. README, Sphinx and the skill state this and the star rule.
 
 ## [1.2.1] — 2026-12-13
 

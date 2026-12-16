@@ -26,6 +26,7 @@ from scipy import stats
 
 from scitex_stats._logging import getLogger
 from scitex_stats._utils._formatters import p2stars
+from scitex_stats._utils._apa._numbers import format_p, format_p_text  # noqa: E402
 
 __FILE__ = __file__
 
@@ -268,7 +269,7 @@ def test_cochran_q(  # noqa: C901
     ...     plot=True
     ... )
     >>>
-    >>> print(f"Q = {result['statistic']:.2f}, p = {result['pvalue']:.4f}")
+    >>> print(f"Q = {result['statistic']:.2f}, {format_p_text(result['pvalue'])}")
     >>> print(f"Proportions: {result['proportions']}")
 
     References
@@ -450,7 +451,7 @@ def _plot_cochran_q(data, result, condition_names):
     stars_text = result["stars"].replace("ns", "$n$s")
     text_str = (
         f"$Q$ = {result['statistic']:.3f} {stars_text}\n"
-        f"$p$ = {result['pvalue']:.4f}\n"
+        f"$p$ {format_p(result['pvalue'])}\n"
         f"$k$ = {result['n_conditions']}"
     )
     ax.text(

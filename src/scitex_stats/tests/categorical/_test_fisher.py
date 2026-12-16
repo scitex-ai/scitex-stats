@@ -23,6 +23,7 @@ from scipy import stats
 from scitex_stats._logging import getLogger
 from scitex_stats._utils._formatters import p2stars
 from scitex_stats._utils._normalizers import convert_results, force_dataframe
+from scitex_stats._utils._apa._numbers import format_p, format_p_text  # noqa: E402
 
 __FILE__ = __file__
 __DIR__ = os.path.dirname(__FILE__)
@@ -235,12 +236,12 @@ def test_fisher(  # noqa: C901
     ...             [exposed_controls, unexposed_controls]]
     >>> result = test_fisher(observed, var_row='Exposure', var_col='Disease')
     >>> print(f"OR = {result['statistic']:.2f}, 95% CI [{result['ci_lower']:.2f}, {result['ci_upper']:.2f}]")
-    >>> print(f"p = {result['pvalue']:.4f}")
+    >>> print(f"{format_p_text(result['pvalue'])}")
 
     # Example 3: One-tailed test (expect positive association)
     >>> observed = [[10, 2], [3, 8]]
     >>> result = test_fisher(observed, alternative='greater')
-    >>> print(f"One-tailed p = {result['pvalue']:.4f}")
+    >>> print(f"One-tailed {format_p_text(result['pvalue'])}")
 
     # Example 4: Using pandas DataFrame
     >>> import pandas as pd
@@ -254,8 +255,8 @@ def test_fisher(  # noqa: C901
     >>> observed = [[5, 10], [10, 5]]
     >>> fisher_result = test_fisher(observed)
     >>> chi2_result = test_chi2(observed)
-    >>> print(f"Fisher's exact p = {fisher_result['pvalue']:.4f}")
-    >>> print(f"Chi-square p = {chi2_result['pvalue']:.4f}")
+    >>> print(f"Fisher's exact {format_p_text(fisher_result['pvalue'])}")
+    >>> print(f"Chi-square {format_p_text(chi2_result['pvalue'])}")
     """
     # Convert to numpy array
     if isinstance(observed, pd.DataFrame):
@@ -326,7 +327,7 @@ def test_fisher(  # noqa: C901
 
     # Log results if verbose
     if verbose:
-        logger.info(f"Fisher: OR = {or_val:.3f}, p = {pvalue:.4f} {p2stars(pvalue)}")
+        logger.info(f"Fisher: OR = {or_val:.3f}, {format_p_text(pvalue)} {p2stars(pvalue)}")
         logger.info(f"95% CI [{ci_lower:.3f}, {ci_upper:.3f}], {interpretation}")
 
     # Auto-enable plotting if ax is provided
@@ -431,7 +432,7 @@ def _plot_fisher_full(
     stars_text = p2stars(pvalue).replace("ns", "$n$s")
     text_str = (
         f"$OR$ = {or_val:.3f} {stars_text}\n"
-        f"$p$ = {pvalue:.4f}\n"
+        f"$p$ {format_p(pvalue)}\n"
         f"95% CI [{ci_lower:.3f}, {ci_upper:.3f}]"
     )
     ax.text(
@@ -478,7 +479,7 @@ def _plot_fisher_simple(
     stars_text = p2stars(pvalue).replace("ns", "$n$s")
     text_str = (
         f"$OR$ = {or_val:.3f} {stars_text}\n"
-        f"$p$ = {pvalue:.4f}\n"
+        f"$p$ {format_p(pvalue)}\n"
         f"95% CI [{ci_lower:.3f}, {ci_upper:.3f}]"
     )
     ax.text(

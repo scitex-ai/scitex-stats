@@ -24,6 +24,7 @@ from scipy import stats
 from scitex_stats._logging import getLogger
 from scitex_stats._utils._formatters import fmt_stat, fmt_sym, p2stars
 from scitex_stats._utils._normalizers import convert_results, force_dataframe
+from scitex_stats._utils._apa._numbers import format_p_text  # noqa: E402
 
 __FILE__ = __file__
 __DIR__ = os.path.dirname(__FILE__)
@@ -136,7 +137,7 @@ def test_spearman(  # noqa: C901
     >>> x = np.array([1, 2, 3, 4, 5, 6, 7, 8, 9, 100])  # Outlier
     >>> y = np.array([2, 4, 6, 8, 10, 12, 14, 16, 18, 20])
     >>> result = test_spearman(x, y, plot=True)
-    >>> print(f"Spearman ρ = {result['statistic']:.3f}, p = {result['pvalue']:.4f}")
+    >>> print(f"Spearman ρ = {result['statistic']:.3f}, {format_p_text(result['pvalue'])}")
 
     # Example 3: Compare with Pearson
     >>> from scitex_stats.tests.correlation import test_pearson
@@ -241,7 +242,7 @@ def test_spearman(  # noqa: C901
 
     # Log results if verbose
     if verbose:
-        logger.info(f"Spearman: ρ = {rho:.3f}, p = {pvalue:.4f} {p2stars(pvalue)}")
+        logger.info(f"Spearman: ρ = {rho:.3f}, {format_p_text(pvalue)} {p2stars(pvalue)}")
         logger.info(f"ρ² = {rho_squared:.3f} ({interpretation})")
 
     # Auto-enable plotting if ax is provided

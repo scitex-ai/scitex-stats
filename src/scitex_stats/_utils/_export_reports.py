@@ -15,7 +15,16 @@ from typing import Any, Dict, List, Union
 
 import pandas as pd
 
+from ._formatters import p2stars
 from ._normalize_core import force_dataframe
+
+# Highlight per significance band; the band itself comes from p2stars.
+_BAND_STYLE = {
+    "***": "background-color: #FF6B6B; font-weight: bold; color: white;",
+    "**": "background-color: #FFA500; font-weight: bold; color: white;",
+    "*": "background-color: #FFE66D; font-weight: bold;",
+    "ns": "background-color: #E8E8E8;",
+}
 
 
 def export_report(
@@ -77,10 +86,11 @@ def _export_report_html(df, path, title, include_summary):
     summary_html = ""
     if include_summary and "pvalue" in df.columns:
         n_total = len(df)
-        n_sig_001 = (df["pvalue"] < 0.001).sum()
-        n_sig_01 = ((df["pvalue"] >= 0.001) & (df["pvalue"] < 0.01)).sum()
-        n_sig_05 = ((df["pvalue"] >= 0.01) & (df["pvalue"] < 0.05)).sum()
-        n_ns = (df["pvalue"] >= 0.05).sum()
+        bands = p2stars(df["pvalue"]).value_counts()
+        n_sig_001 = int(bands.get("***", 0))
+        n_sig_01 = int(bands.get("**", 0))
+        n_sig_05 = int(bands.get("*", 0))
+        n_ns = int(bands.get("ns", 0))
 
         summary_html = f"""
         <div class="summary">
@@ -98,13 +108,7 @@ def _export_report_html(df, path, title, include_summary):
     def style_pvalue(val):
         if pd.isna(val):
             return ""
-        if val < 0.001:
-            return "background-color: #FF6B6B; font-weight: bold; color: white;"
-        if val < 0.01:
-            return "background-color: #FFA500; font-weight: bold; color: white;"
-        if val < 0.05:
-            return "background-color: #FFE66D; font-weight: bold;"
-        return "background-color: #E8E8E8;"
+        return _BAND_STYLE.get(p2stars(val), "")
 
     # pandas 2.2+ renamed `Styler.applymap` → `Styler.map`. Prefer
     # the new API; fall back to `applymap` for older pandas.

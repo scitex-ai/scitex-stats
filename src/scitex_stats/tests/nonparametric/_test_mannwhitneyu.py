@@ -34,6 +34,7 @@ from scipy import stats
 
 from scitex_stats._logging import getLogger
 from scitex_stats._utils._formatters import fmt_stat, fmt_sym
+from scitex_stats._utils._apa._numbers import format_p_text  # noqa: E402
 
 __FILE__ = __file__
 __DIR__ = os.path.dirname(__FILE__)
@@ -266,7 +267,7 @@ def test_mannwhitneyu(  # noqa: C901
     # Log results if verbose
     if verbose:
         logger.info(
-            f"Mann-Whitney U: U = {u_stat:.3f}, p = {pvalue:.4f} {p2stars(pvalue)}"
+            f"Mann-Whitney U: U = {u_stat:.3f}, {format_p_text(pvalue)} {p2stars(pvalue)}"
         )
         logger.info(f"Rank-biserial r = {r:.3f} ({effect_interp})")
 
@@ -437,10 +438,10 @@ def main(args):  # noqa: C901
 
     logger.info("Same distribution shape:")
     logger.info(
-        f"  Mann-Whitney U: p = {mwu['pvalue']:.4f}, r = {mwu['effect_size']:.3f}"
+        f"  Mann-Whitney U: {format_p_text(mwu['pvalue'])}, r = {mwu['effect_size']:.3f}"
     )
     logger.info(
-        f"  Brunner-Munzel: p = {bm['pvalue']:.4f}, P(X>Y) = {bm['effect_size']:.3f}"
+        f"  Brunner-Munzel: {format_p_text(bm['pvalue'])}, P(X>Y) = {bm['effect_size']:.3f}"
     )
 
     # Different shapes
@@ -451,8 +452,8 @@ def main(args):  # noqa: C901
     bm2 = test_brunner_munzel(x9, y9)
 
     logger.info("\nDifferent distribution shapes:")
-    logger.info(f"  Mann-Whitney U: p = {mwu2['pvalue']:.4f}")
-    logger.info(f"  Brunner-Munzel: p = {bm2['pvalue']:.4f}")
+    logger.info(f"  Mann-Whitney U: {format_p_text(mwu2['pvalue'])}")
+    logger.info(f"  Brunner-Munzel: {format_p_text(bm2['pvalue'])}")
     logger.info("  Note: Brunner-Munzel is more appropriate for different shapes")
 
     # Example 9: Export results
