@@ -31,6 +31,7 @@ import numpy as np
 import pandas as pd
 
 from scitex_stats._logging import getLogger
+from scitex_stats._utils._apa._numbers import format_p_text  # noqa: E402
 
 logger = getLogger(__name__)
 
@@ -272,7 +273,7 @@ def correct_fdr(
 
                 logger.info(
                     f"  {comparison}"
-                    f"p = {row['pvalue']:.4f} → q = {row['pvalue_adjusted']:.4f} "
+                    f"{format_p_text(row['pvalue'])} → {format_p_text(row['pvalue_adjusted'], 'q')} "
                     f"{row['pstars']}, rejected = {row['rejected']}"
                 )
 

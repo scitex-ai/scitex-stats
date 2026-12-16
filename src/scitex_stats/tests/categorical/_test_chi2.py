@@ -23,6 +23,7 @@ from scipy import stats
 from scitex_stats._logging import getLogger
 from scitex_stats._utils._formatters import p2stars
 from scitex_stats._utils._normalizers import convert_results, force_dataframe
+from scitex_stats._utils._apa._numbers import format_p, format_p_text  # noqa: E402
 
 __FILE__ = __file__
 __DIR__ = os.path.dirname(__FILE__)
@@ -213,7 +214,7 @@ def test_chi2(  # noqa: C901
     ...     [25, 20, 40]   # Female: product A, B, C
     ... ])
     >>> result = test_chi2(observed, var_row='Gender', var_col='Product', plot=True)
-    >>> print(f"χ² = {result['statistic']:.2f}, p = {result['pvalue']:.4f}")
+    >>> print(f"χ² = {result['statistic']:.2f}, {format_p_text(result['pvalue'])}")
     >>> print(f"Cramér's V = {result['effect_size']:.3f} ({result['effect_size_interpretation']})")
 
     # Example 4: Small expected frequencies warning
@@ -328,7 +329,7 @@ def test_chi2(  # noqa: C901
     # Log results if verbose
     if verbose:
         logger.info(
-            f"Chi-square: χ² = {chi2_stat:.3f}, df = {dof}, p = {pvalue:.4f} {p2stars(pvalue)}"
+            f"Chi-square: χ² = {chi2_stat:.3f}, df = {dof}, {format_p_text(pvalue)} {p2stars(pvalue)}"
         )
         logger.info(f"Cramér's V = {v:.3f} ({interpretation})")
         if warnings:
@@ -440,7 +441,7 @@ def _plot_chi2_full(observed, expected, chi2_stat, pvalue, v, var_row, var_col, 
     # Add stats text box
     stars_text = p2stars(pvalue).replace("ns", "$n$s")
     text_str = (
-        f"$\\chi^2$ = {chi2_stat:.3f}\n$p$ = {pvalue:.4f} {stars_text}\n$V$ = {v:.3f}"
+        f"$\\chi^2$ = {chi2_stat:.3f}\n$p$ {format_p(pvalue)} {stars_text}\n$V$ = {v:.3f}"
     )
     ax.text(
         0.02,
@@ -488,7 +489,7 @@ def _plot_chi2_simple(observed, expected, chi2_stat, pvalue, v, var_row, var_col
     # Add stats text box
     stars_text = p2stars(pvalue).replace("ns", "$n$s")
     text_str = (
-        f"$\\chi^2$ = {chi2_stat:.3f}\n$p$ = {pvalue:.4f} {stars_text}\n$V$ = {v:.3f}"
+        f"$\\chi^2$ = {chi2_stat:.3f}\n$p$ {format_p(pvalue)} {stars_text}\n$V$ = {v:.3f}"
     )
     ax.text(
         0.02,

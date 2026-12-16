@@ -33,6 +33,7 @@ from scipy import stats
 import matplotlib.pyplot as _mpl_plt  # noqa: E402
 from scitex_stats._logging import getLogger
 from scitex_stats._utils._formatters import fmt_stat, fmt_sym
+from scitex_stats._utils._apa._numbers import format_p_text  # noqa: E402
 
 __FILE__ = __file__
 __DIR__ = os.path.dirname(__FILE__)
@@ -262,7 +263,7 @@ def test_wilcoxon(  # noqa: C901
 
     # Log results if verbose
     if verbose:
-        logger.info(f"Wilcoxon: W = {w_stat:.3f}, p = {pvalue:.4f} {p2stars(pvalue)}")
+        logger.info(f"Wilcoxon: W = {w_stat:.3f}, {format_p_text(pvalue)} {p2stars(pvalue)}")
         logger.info(
             f"Rank-biserial r = {effect_size:.3f} ({effect_size_interpretation})"
         )
@@ -326,7 +327,7 @@ def main(args):  # noqa: C901
     )
 
     logger.info(f"W = {result1['statistic']:.0f}")
-    logger.info(f"p = {result1['pvalue']:.4f} {result1['stars']}")
+    logger.info(f"{format_p_text(result1['pvalue'])} {result1['stars']}")
     logger.info(
         f"Effect size (r) = {result1['effect_size']:.3f} ({result1['effect_size_interpretation']})"
     )
@@ -340,7 +341,7 @@ def main(args):  # noqa: C901
     result2 = test_wilcoxon(before2, after2, verbose=True)
 
     logger.info(f"W = {result2['statistic']:.0f}")
-    logger.info(f"p = {result2['pvalue']:.4f} {result2['stars']}")
+    logger.info(f"{format_p_text(result2['pvalue'])} {result2['stars']}")
     logger.info(f"Effect size (r) = {result2['effect_size']:.3f}")
 
     # Example 3: Data with outliers
@@ -352,7 +353,7 @@ def main(args):  # noqa: C901
     result3 = test_wilcoxon(before3, after3, var_x="Pre", var_y="Post", verbose=True)
 
     logger.info(f"W = {result3['statistic']:.0f}")
-    logger.info(f"p = {result3['pvalue']:.4f} {result3['stars']}")
+    logger.info(f"{format_p_text(result3['pvalue'])} {result3['stars']}")
     logger.info("Wilcoxon is robust to outliers")
 
     # Example 4: Small effect
@@ -364,7 +365,7 @@ def main(args):  # noqa: C901
     result4 = test_wilcoxon(before4, after4, verbose=True)
 
     logger.info(f"W = {result4['statistic']:.0f}")
-    logger.info(f"p = {result4['pvalue']:.4f} {result4['stars']}")
+    logger.info(f"{format_p_text(result4['pvalue'])} {result4['stars']}")
     logger.info(f"Effect size (r) = {result4['effect_size']:.3f}")
 
     # Example 5: One-sided test
@@ -376,9 +377,9 @@ def main(args):  # noqa: C901
     result_two = test_wilcoxon(before5, after5, alternative="two-sided", verbose=True)
     result_less = test_wilcoxon(before5, after5, alternative="less", verbose=True)
 
-    logger.info(f"Two-sided: p = {result_two['pvalue']:.4f} {result_two['stars']}")
+    logger.info(f"Two-sided: {format_p_text(result_two['pvalue'])} {result_two['stars']}")
     logger.info(
-        f"One-sided (less): p = {result_less['pvalue']:.4f} {result_less['stars']}"
+        f"One-sided (less): {format_p_text(result_less['pvalue'])} {result_less['stars']}"
     )
 
     # Example 6: With visualization (demonstrates plt.gcf() and stx.io.save())
@@ -417,10 +418,10 @@ def main(args):  # noqa: C901
     result_ttest = test_ttest_rel(normal_before, normal_after)
 
     logger.info(
-        f"Wilcoxon: p = {result_wilcox['pvalue']:.4f} {result_wilcox['stars']}, r = {result_wilcox['effect_size']:.3f}"
+        f"Wilcoxon: {format_p_text(result_wilcox['pvalue'])} {result_wilcox['stars']}, r = {result_wilcox['effect_size']:.3f}"
     )
     logger.info(
-        f"Paired t-test: p = {result_ttest['pvalue']:.4f} {result_ttest['stars']}, d = {result_ttest['effect_size']:.3f}"
+        f"Paired t-test: {format_p_text(result_ttest['pvalue'])} {result_ttest['stars']}, d = {result_ttest['effect_size']:.3f}"
     )
     logger.info("For normal data, both tests should agree")
 

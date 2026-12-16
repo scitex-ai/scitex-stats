@@ -13,6 +13,7 @@ import os
 from typing import Any, Dict
 
 import numpy as np
+from scitex_stats._utils._apa._numbers import format_p_text  # noqa: E402
 
 __FILE__ = __file__
 __DIR__ = os.path.dirname(__FILE__)
@@ -82,7 +83,7 @@ def to_json_safe(result: Dict[str, Any]) -> Dict[str, Any]:
         p_val = out["p_value"]
         parts = [
             f"{symbol} = {stat_val:.3f}" if stat_val is not None else f"{symbol} = N/A",
-            f"p = {p_val:.4f}" if p_val is not None else "p = N/A",
+            format_p_text(p_val) if p_val is not None else "p = N/A",
         ]
         if "effect_size" in out and out["effect_size"] is not None:
             metric = out.get("effect_size_metric", "d")

@@ -53,6 +53,7 @@ __DIR__ = os.path.dirname(__FILE__)
 
 from scitex_stats._logging import getLogger
 from scitex_stats._utils._formatters import fmt_sym_md
+from scitex_stats._utils._apa._numbers import format_p_text  # noqa: E402
 from scitex_stats.reporting._ci import (  # noqa: E402, F401
     _ci_kind,
     _ci_method,
@@ -140,7 +141,7 @@ def _extract_n(result: Dict[str, Any]) -> Optional[Dict[str, Any]]:
 
 
 def _format_pvalue(pvalue: float, stars: Optional[str]) -> str:
-    p_str = "p < .001" if pvalue < 0.001 else f"p = {pvalue:.3f}".replace("0.", ".")
+    p_str = format_p_text(pvalue)
     if stars and stars != "ns":
         p_str += f" {stars}"
     return p_str

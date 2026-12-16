@@ -33,6 +33,7 @@ from scitex_stats._utils._formatters import p2stars  # noqa: E402
 
 from ._anova_helpers import interpret_eta_squared, partial_eta_squared  # noqa: E402
 from ._plot_anova_2way import _plot_anova_2way  # noqa: E402
+from scitex_stats._utils._apa._numbers import format_p_text  # noqa: E402
 
 __FILE__ = __file__
 __DIR__ = os.path.dirname(__FILE__)
@@ -202,7 +203,7 @@ def test_anova_2way(  # noqa: C901
     ... )
     >>>
     >>> for effect in result:
-    ...     print(f"{effect['effect']}: F = {effect['statistic']:.2f}, p = {effect['pvalue']:.4f}")
+    ...     print(f"{effect['effect']}: F = {effect['statistic']:.2f}, {format_p_text(effect['pvalue'])}")
 
     References
     ----------
@@ -437,7 +438,7 @@ def test_anova_2way(  # noqa: C901
         logger.info("Two-way ANOVA Results:")
         for r in results:
             logger.info(
-                f"  {r['effect']}: F({r['df_effect']}, {r['df_error']}) = {r['statistic']:.3f}, p = {r['pvalue']:.4f} {r['stars']}"
+                f"  {r['effect']}: F({r['df_effect']}, {r['df_error']}) = {r['statistic']:.3f}, {format_p_text(r['pvalue'])} {r['stars']}"
             )
 
     # Auto-enable plotting if ax is provided

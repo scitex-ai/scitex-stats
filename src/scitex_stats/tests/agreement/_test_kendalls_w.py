@@ -29,6 +29,7 @@ from scipy.stats import chi2 as _chi2_dist
 from scipy.stats import rankdata
 
 from scitex_stats._logging import getLogger
+from scitex_stats._utils._apa._numbers import format_p_text
 from scitex_stats._utils._formatters import fmt_stat, fmt_sym, p2stars
 from scitex_stats._utils._normalizers import convert_results, force_dataframe
 
@@ -208,7 +209,7 @@ def test_kendalls_w(
     formatted = (
         f"Kendall's W = {W:.{decimals}f}, "
         f"χ²({dof}) = {chi2_stat:.{decimals}f}, "
-        f"p = {pvalue:.{decimals}f} {stars} "
+        f"{format_p_text(pvalue, 'p', decimals, leading_zero=True)} {stars} "
         f"(n = {n}, k = {k}, {interp})"
     )
 

@@ -7,6 +7,26 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+Stored p-values stay full floats; every place that shows a p-value to a
+reader now goes through one formatter.
+
+- Changed: the APA formatter `format_p` (`_utils/_apa/_numbers.py`) is the one
+  place p-values are turned into text. It takes `decimals=` and
+  `leading_zero=`; anything below `10**-decimals` is shown as a bound
+  (`< .001`), never as `= .000`. `format_p_text` adds the symbol (`p < .001`).
+- Fixed: verbose logs, plot labels and text boxes of the tests, the
+  correction and post-hoc logs, the `formatted` string of `run_test`
+  results, `test_icc` and `test_kendalls_w`, `full_report`,
+  `StatResult.format_text` and `StatStyle.format_p` formatted p inline with
+  fixed decimals, so p ≈ 1.88e-122 (McNemar, b = 687, c = 48) appeared as
+  `0.0000`. They now show `p < .001`; `formatted` shows `p = .005` instead of
+  `p = 0.0049`.
+- Changed: `StatResult.format_text(style="publication")` reports the exact p
+  (`p = 0.005`) instead of a band (`p < 0.01`); `style="detailed"` shows
+  `p = 1.88 × 10⁻¹²²` instead of `1.880e-122`.
+- Added: a test that fails on any new f-string formatting a p-value with a
+  fixed precision outside the formatter.
+
 ## [1.2.1] — 2026-12-13
 
 Returned p-values and statistics keep full floating-point precision.

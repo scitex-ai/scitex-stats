@@ -39,6 +39,7 @@ from scipy import stats  # noqa: E402
 import matplotlib.pyplot as _mpl_plt  # noqa: E402
 from scitex_stats._logging import getLogger
 from scitex_stats._utils._formatters import fmt_stat, fmt_sym  # noqa: E402
+from scitex_stats._utils._apa._numbers import format_p_text  # noqa: E402
 
 logger = getLogger(__name__)
 
@@ -239,7 +240,7 @@ def test_ttest_ind(
     # Log results if verbose
     if verbose:
         logger.info(
-            f"{test_method}: t = {t_stat:.3f}, p = {pvalue:.4f} {p2stars(pvalue)}"
+            f"{test_method}: t = {t_stat:.3f}, {format_p_text(pvalue)} {p2stars(pvalue)}"
         )
         logger.info(
             f"Cohen's d = {effect_size:.3f} ({effect_size_interpretation}), power = {power:.3f}"

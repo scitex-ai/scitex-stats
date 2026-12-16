@@ -22,10 +22,10 @@ import argparse  # noqa: E402
 import re  # noqa: E402
 from typing import Union  # noqa: E402
 
+import matplotlib.pyplot as _mpl_plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
-import matplotlib.pyplot as _mpl_plt  # noqa: E402
 from scitex_stats._logging import getLogger
 
 logger = getLogger(__name__)
@@ -344,6 +344,8 @@ def _p2stars_scalar(
 
 def main(args):
     """Demonstrate p2stars functionality."""
+    from ._apa._numbers import format_p_text
+
     logger.info("Demonstrating p2stars functionality")
 
     # Example 1: Single p-values
@@ -352,7 +354,7 @@ def main(args):
 
     for p in test_pvalues:
         stars = p2stars(p)
-        logger.info(f"p = {p:6.4f} → {stars:3s}")
+        logger.info(f"{format_p_text(p)} → {stars:3s}")
 
     # Example 2: Array of p-values
     logger.info("\n=== Example 2: Array of p-values ===")
@@ -385,7 +387,7 @@ def main(args):
     logger.info("\n=== Example 5: Without 'ns' symbol ===")
     for p in [0.001, 0.05, 0.15]:
         stars = p2stars(p, ns_symbol=False)
-        logger.info(f"p = {p:6.4f} → '{stars}'")
+        logger.info(f"{format_p_text(p)} → '{stars}'")
 
     # Create visualization
     logger.info("\n=== Creating visualization ===")

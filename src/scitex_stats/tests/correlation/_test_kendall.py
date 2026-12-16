@@ -32,6 +32,7 @@ from scipy import stats
 from scitex_stats._logging import getLogger
 from scitex_stats._utils._formatters import fmt_stat, fmt_sym, p2stars
 from scitex_stats._utils._normalizers import convert_results, force_dataframe
+from scitex_stats._utils._apa._numbers import format_p_text  # noqa: E402
 
 __FILE__ = __file__
 __DIR__ = os.path.dirname(__FILE__)
@@ -212,7 +213,7 @@ def test_kendall(  # noqa: C901
     >>>
     >>> result = test_kendall(x, y, var_x='Treatment Dose', var_y='Response',
     ...                       plot=True)
-    >>> print(f"τ = {result['statistic']:.3f}, p = {result['pvalue']:.4f}")
+    >>> print(f"τ = {result['statistic']:.3f}, {format_p_text(result['pvalue'])}")
     >>> print(f"Concordant pairs: {result['n_concordant']}")
 
     References
@@ -323,7 +324,7 @@ def test_kendall(  # noqa: C901
 
     # Log results if verbose
     if verbose:
-        logger.info(f"Kendall: τ = {tau:.3f}, p = {pvalue:.4f} {p2stars(pvalue)}")
+        logger.info(f"Kendall: τ = {tau:.3f}, {format_p_text(pvalue)} {p2stars(pvalue)}")
         logger.info(f"τ² = {tau_squared:.3f} ({tau_interpretation})")
         logger.info(
             f"Concordant: {n_concordant}, Discordant: {n_discordant}, Ties: {n_ties}"

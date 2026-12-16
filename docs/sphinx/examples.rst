@@ -50,7 +50,7 @@ Example 1 — Basic t-test
    assert result["stat_symbol"] == "t"
    assert result["effect_size_metric"] == "Cohen's d"
    print(result["formatted"])
-   # → t = -3.2101, p = 0.0022, Cohen's d = -0.829, **
+   # → t = -3.2101, p = .002, Cohen's d = -0.829, **
 
 
 Example 2 — Automatic test recommendation

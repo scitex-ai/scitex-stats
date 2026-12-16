@@ -32,6 +32,7 @@ from scipy import stats
 
 from scitex_stats._logging import getLogger
 from scitex_stats._utils._formatters import fmt_stat, p2stars
+from scitex_stats._utils._apa._numbers import format_p_text  # noqa: E402
 
 __FILE__ = __file__
 __DIR__ = os.path.dirname(__FILE__)
@@ -231,7 +232,7 @@ def test_friedman(  # noqa: C901
     ...     plot=True
     ... )
     >>>
-    >>> print(f"χ² = {result['statistic']:.2f}, p = {result['pvalue']:.4f}")
+    >>> print(f"χ² = {result['statistic']:.2f}, {format_p_text(result['pvalue'])}")
     >>> print(f"Kendall's W = {result['kendall_w']:.3f}")
 
     References
@@ -330,7 +331,7 @@ def test_friedman(  # noqa: C901
     # Log results if verbose
     if verbose:
         logger.info(
-            f"Friedman: χ² = {statistic:.3f}, p = {pvalue:.4f} {p2stars(pvalue)}"
+            f"Friedman: χ² = {statistic:.3f}, {format_p_text(pvalue)} {p2stars(pvalue)}"
         )
         logger.info(f"Kendall's W = {W:.3f} ({W_interpretation})")
 

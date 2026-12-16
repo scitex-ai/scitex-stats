@@ -31,6 +31,7 @@ import pandas as pd
 from scipy.stats import f as _f_dist
 
 from scitex_stats._logging import getLogger
+from scitex_stats._utils._apa._numbers import format_p_text
 from scitex_stats._utils._formatters import fmt_stat, fmt_sym, p2stars
 from scitex_stats._utils._normalizers import convert_results
 
@@ -283,7 +284,7 @@ def test_icc(
     formatted = (
         f"ICC({form}) = {point:.{decimals}f}, "
         f"F({df1}, {df2}) = {f_stat:.{decimals}f}, "
-        f"p = {pvalue:.{decimals}f} {stars} "
+        f"{format_p_text(pvalue, 'p', decimals, leading_zero=True)} {stars} "
         f"(n = {n}, k = {k}, {interp})"
     )
 

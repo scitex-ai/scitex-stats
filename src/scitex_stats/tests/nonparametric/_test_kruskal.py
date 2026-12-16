@@ -35,6 +35,7 @@ from scipy import stats
 
 from scitex_stats._logging import getLogger
 from scitex_stats._utils._formatters import fmt_stat
+from scitex_stats._utils._apa._numbers import format_p_text  # noqa: E402
 
 __FILE__ = __file__
 __DIR__ = os.path.dirname(__FILE__)
@@ -285,7 +286,7 @@ def test_kruskal(  # noqa: C901
     # Log results if verbose
     if verbose:
         logger.info(
-            f"Kruskal-Wallis: H = {h_stat:.3f}, p = {pvalue:.4f} {p2stars(pvalue)}"
+            f"Kruskal-Wallis: H = {h_stat:.3f}, {format_p_text(pvalue)} {p2stars(pvalue)}"
         )
         logger.info(f"Epsilon-squared = {effect_size:.3f} ({effect_size_interp})")
 
@@ -460,7 +461,7 @@ def main(args):  # noqa: C901
                 pairwise_results.append(result)
                 logger.info(
                     f"{names[i]} vs {names[j]}: "
-                    f"p = {result['pvalue']:.4f} {result['stars']}"
+                    f"{format_p_text(result['pvalue'])} {result['stars']}"
                 )
 
         # Apply Bonferroni correction
@@ -470,7 +471,7 @@ def main(args):  # noqa: C901
         for res in corrected:
             logger.info(
                 f"{res['var_x']} vs {res['var_y']}: "  # type: ignore[index]
-                f"p_adjusted = {res['pvalue_adjusted']:.4f}, "  # type: ignore[index]
+                f"{format_p_text(res['pvalue_adjusted'], 'p_adjusted')}, "  # type: ignore[index]
                 f"significant = {res['significant']}"  # type: ignore[index]
             )
 
