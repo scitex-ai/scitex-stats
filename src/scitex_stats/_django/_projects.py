@@ -582,6 +582,46 @@ def read_data_file(project_id: Optional[str], name: str, request: Any = None) ->
     return b"".join(chunks).decode("utf-8", errors="replace")
 
 
+#: So many saved results are read for one page, the newest first.
+MAX_RESULTS_READ = 50
+
+
+def saved_results(project_id: Optional[str], request: Any = None) -> List[tuple]:
+    """``[(name, text)]`` of the results the page saved, the newest first.
+
+    Empty for every refusal, like :func:`read_data_file`. No link is followed.
+    """
+    dir_fd = _project_dir_fd(project_id, request)
+    if dir_fd is None:
+        return []
+    fds = [dir_fd]
+    try:
+        for folder in (ARTIFACT_DIR, "results"):
+            child = _open_child_dir(fds[-1], folder)
+            if child is None:
+                return []
+            fds.append(child)
+        cap = KIND_POLICY["results"][".json"]
+        files = []
+        for name in os.listdir(fds[-1]):
+            if not is_safe_name(name) or not name.lower().endswith(".json"):
+                continue
+            info = os.stat(name, dir_fd=fds[-1], follow_symlinks=False)
+            if stat.S_ISREG(info.st_mode) and info.st_size <= cap:
+                files.append((info.st_mtime, name))
+        texts = []
+        for _modified, name in sorted(files, reverse=True)[:MAX_RESULTS_READ]:
+            fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW, dir_fd=fds[-1])
+            with os.fdopen(fd, "rb") as handle:
+                texts.append((name, handle.read(cap).decode("utf-8", errors="replace")))
+        return texts
+    except OSError:
+        return []
+    finally:
+        for fd in fds:
+            os.close(fd)
+
+
 # Temp names must be unique per WRITER, not per process: two threads saving the
 # same artifact in one process would otherwise collide on the temp file itself
 # (O_EXCL) and one of them would lose its payload.

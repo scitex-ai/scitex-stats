@@ -1,0 +1,683 @@
+{
+ "agreement": {
+  "alpha": 0.05,
+  "no_p_value": [],
+  "not_significant": [
+   "ttest_welch",
+   "ttest_ind",
+   "mannwhitneyu",
+   "brunner_munzel"
+  ],
+  "significant": [],
+  "status": "agree",
+  "summary": "All 4 tests agree at \u03b1 = .05 (not significant).",
+  "summary_item": {
+   "args": [
+    4,
+    ".05",
+    "not significant"
+   ],
+   "msg": "All %s tests agree at \u03b1 = %s (%s).",
+   "status": "note",
+   "text": "All 4 tests agree at \u03b1 = .05 (not significant)."
+  }
+ },
+ "alternative": "two-sided",
+ "ordering": "primary first, then catalogue order; never ranked by p-value",
+ "primary_source": "recommend_test",
+ "primary_test": "ttest_welch",
+ "results": [
+  {
+   "apa_plain": "t(9.37) = \u22121.44, p = .181, d = \u22120.83, 95% CI [\u22122.01, 0.35], n\u2081 = 6, n\u2082 = 6",
+   "apa_segments": [
+    {
+     "kind": "sym",
+     "text": "t"
+    },
+    {
+     "kind": "text",
+     "text": "(9.37)"
+    },
+    {
+     "kind": "text",
+     "text": " = \u22121.44"
+    },
+    {
+     "kind": "text",
+     "text": ", "
+    },
+    {
+     "kind": "sym",
+     "text": "p"
+    },
+    {
+     "kind": "text",
+     "text": " = .181"
+    },
+    {
+     "kind": "text",
+     "text": ", "
+    },
+    {
+     "kind": "sym",
+     "text": "d"
+    },
+    {
+     "kind": "text",
+     "text": " = \u22120.83"
+    },
+    {
+     "kind": "text",
+     "text": ", 95% CI [\u22122.01, 0.35]"
+    },
+    {
+     "kind": "text",
+     "text": ", "
+    },
+    {
+     "kind": "sym",
+     "text": "n"
+    },
+    {
+     "kind": "sub",
+     "text": "1"
+    },
+    {
+     "kind": "text",
+     "text": " = 6, "
+    },
+    {
+     "kind": "sym",
+     "text": "n"
+    },
+    {
+     "kind": "sub",
+     "text": "2"
+    },
+    {
+     "kind": "text",
+     "text": " = 6"
+    }
+   ],
+   "df": 9.37293605597187,
+   "effect_size": -0.8335287067936181,
+   "effect_size_metric": "Cohen's d",
+   "error": null,
+   "label": "Welch's t-test",
+   "p_apa": "= .181",
+   "provenance": {
+    "api": "run_test",
+    "hash_algorithm": "sha256",
+    "input_sha256": "7a771dc548e4eb090f49a0e55f0b8c3d00de00c309977721af1c52cbdf519317",
+    "inputs": {
+     "data": {
+      "n": 6,
+      "sha256": "7cb8d11f387c8eac362b4f5e40812da1aaeb08ee2d48db234a01e2faaa6b5884",
+      "shape": [
+       6
+      ],
+      "values": [
+       28.7,
+       43.2,
+       61.9,
+       47.3,
+       58.3,
+       51.6
+      ]
+     },
+     "data2": {
+      "n": 6,
+      "sha256": "a289284e29b4bd9e5cddda6489d5f80ae358f2983f6f44f714b783bb53c7059d",
+      "shape": [
+       6
+      ],
+      "values": [
+       45.6,
+       62.9,
+       55.7,
+       72.1,
+       52.7,
+       55.0
+      ]
+     }
+    },
+    "randomness": {
+     "generator": null,
+     "seed": null,
+     "stochastic": false
+    },
+    "receipt_sha256": "a209823195368b56d5978031e0650395ad44d7a5b68dcd7b2d1eed60afbf96f0",
+    "result_sha256": "96b0e10533521332a0e8c710441a61fa31782a21560422bfe189e916cfe10c80",
+    "schema": "scitex-stats/provenance@1",
+    "test": {
+     "function": "test_ttest_ind",
+     "name": "ttest_welch",
+     "parameters": {
+      "alternative": "two-sided",
+      "equal_var": false,
+      "group_names": null,
+      "json_safe": true,
+      "nan_policy": "omit",
+      "popmean": 0,
+      "return_as": "dict"
+     }
+    },
+    "timestamp_utc": "2026-12-24T19:49:05.538708Z",
+    "versions": {
+     "numpy": "2.5.5",
+     "pandas": "3.1.2",
+     "pingouin": "0.7.0",
+     "platform": "Linux-x86_64",
+     "python": "3.12.13",
+     "scipy": "1.18.1",
+     "scitex-clew": null,
+     "scitex-stats": "1.3.0",
+     "statsmodels": "0.15.0"
+    }
+   },
+   "pvalue": 0.1813987116097167,
+   "role": "primary",
+   "significant": false,
+   "stat_symbol": "t",
+   "statistic": -1.4437140697337283,
+   "test_id": "ttest_welch",
+   "test_method": "Welch's t-test (independent)"
+  },
+  {
+   "apa_plain": "t(10) = \u22121.44, p = .179, d = \u22120.83, 95% CI [\u22122.01, 0.35], n\u2081 = 6, n\u2082 = 6",
+   "apa_segments": [
+    {
+     "kind": "sym",
+     "text": "t"
+    },
+    {
+     "kind": "text",
+     "text": "(10)"
+    },
+    {
+     "kind": "text",
+     "text": " = \u22121.44"
+    },
+    {
+     "kind": "text",
+     "text": ", "
+    },
+    {
+     "kind": "sym",
+     "text": "p"
+    },
+    {
+     "kind": "text",
+     "text": " = .179"
+    },
+    {
+     "kind": "text",
+     "text": ", "
+    },
+    {
+     "kind": "sym",
+     "text": "d"
+    },
+    {
+     "kind": "text",
+     "text": " = \u22120.83"
+    },
+    {
+     "kind": "text",
+     "text": ", 95% CI [\u22122.01, 0.35]"
+    },
+    {
+     "kind": "text",
+     "text": ", "
+    },
+    {
+     "kind": "sym",
+     "text": "n"
+    },
+    {
+     "kind": "sub",
+     "text": "1"
+    },
+    {
+     "kind": "text",
+     "text": " = 6, "
+    },
+    {
+     "kind": "sym",
+     "text": "n"
+    },
+    {
+     "kind": "sub",
+     "text": "2"
+    },
+    {
+     "kind": "text",
+     "text": " = 6"
+    }
+   ],
+   "df": 10.0,
+   "effect_size": -0.8335287067936181,
+   "effect_size_metric": "Cohen's d",
+   "error": null,
+   "label": "Student's t-test",
+   "p_apa": "= .179",
+   "provenance": {
+    "api": "run_test",
+    "hash_algorithm": "sha256",
+    "input_sha256": "7a771dc548e4eb090f49a0e55f0b8c3d00de00c309977721af1c52cbdf519317",
+    "inputs": {
+     "data": {
+      "n": 6,
+      "sha256": "7cb8d11f387c8eac362b4f5e40812da1aaeb08ee2d48db234a01e2faaa6b5884",
+      "shape": [
+       6
+      ],
+      "values": [
+       28.7,
+       43.2,
+       61.9,
+       47.3,
+       58.3,
+       51.6
+      ]
+     },
+     "data2": {
+      "n": 6,
+      "sha256": "a289284e29b4bd9e5cddda6489d5f80ae358f2983f6f44f714b783bb53c7059d",
+      "shape": [
+       6
+      ],
+      "values": [
+       45.6,
+       62.9,
+       55.7,
+       72.1,
+       52.7,
+       55.0
+      ]
+     }
+    },
+    "randomness": {
+     "generator": null,
+     "seed": null,
+     "stochastic": false
+    },
+    "receipt_sha256": "b23c4e13bf7aa6014add0e9640bd42b2f94ac0d463d1f13ed5cf94515bbcfe77",
+    "result_sha256": "e176b4f409d7634bf02b75784ebd535aa138e1f567a27ae3a5922de294f681d5",
+    "schema": "scitex-stats/provenance@1",
+    "test": {
+     "function": "test_ttest_ind",
+     "name": "ttest_ind",
+     "parameters": {
+      "alternative": "two-sided",
+      "group_names": null,
+      "json_safe": true,
+      "nan_policy": "omit",
+      "popmean": 0,
+      "return_as": "dict"
+     }
+    },
+    "timestamp_utc": "2026-12-24T19:49:05.637577Z",
+    "versions": {
+     "numpy": "2.5.5",
+     "pandas": "3.1.2",
+     "pingouin": "0.7.0",
+     "platform": "Linux-x86_64",
+     "python": "3.12.13",
+     "scipy": "1.18.1",
+     "scitex-clew": null,
+     "scitex-stats": "1.3.0",
+     "statsmodels": "0.15.0"
+    }
+   },
+   "pvalue": 0.17940725908045918,
+   "role": "sensitivity",
+   "significant": false,
+   "stat_symbol": "t",
+   "statistic": -1.4437140697337283,
+   "test_id": "ttest_ind",
+   "test_method": "Student's t-test (independent)"
+  },
+  {
+   "apa_plain": "U = 10.00, z = \u22121.28, p = .240, r_rb = \u2212.44, n\u2081 = 6, n\u2082 = 6",
+   "apa_segments": [
+    {
+     "kind": "sym",
+     "text": "U"
+    },
+    {
+     "kind": "text",
+     "text": " = 10.00"
+    },
+    {
+     "kind": "text",
+     "text": ", "
+    },
+    {
+     "kind": "sym",
+     "text": "z"
+    },
+    {
+     "kind": "text",
+     "text": " = \u22121.28, "
+    },
+    {
+     "kind": "sym",
+     "text": "p"
+    },
+    {
+     "kind": "text",
+     "text": " = .240"
+    },
+    {
+     "kind": "text",
+     "text": ", "
+    },
+    {
+     "kind": "sym",
+     "text": "r"
+    },
+    {
+     "kind": "sub",
+     "text": "rb"
+    },
+    {
+     "kind": "text",
+     "text": " = \u2212.44"
+    },
+    {
+     "kind": "text",
+     "text": ", "
+    },
+    {
+     "kind": "sym",
+     "text": "n"
+    },
+    {
+     "kind": "sub",
+     "text": "1"
+    },
+    {
+     "kind": "text",
+     "text": " = 6, "
+    },
+    {
+     "kind": "sym",
+     "text": "n"
+    },
+    {
+     "kind": "sub",
+     "text": "2"
+    },
+    {
+     "kind": "text",
+     "text": " = 6"
+    }
+   ],
+   "df": null,
+   "effect_size": -0.4444444444444444,
+   "effect_size_metric": "rank-biserial correlation",
+   "error": null,
+   "label": "Mann\u2013Whitney U test",
+   "p_apa": "= .240",
+   "provenance": {
+    "api": "run_test",
+    "hash_algorithm": "sha256",
+    "input_sha256": "7a771dc548e4eb090f49a0e55f0b8c3d00de00c309977721af1c52cbdf519317",
+    "inputs": {
+     "data": {
+      "n": 6,
+      "sha256": "7cb8d11f387c8eac362b4f5e40812da1aaeb08ee2d48db234a01e2faaa6b5884",
+      "shape": [
+       6
+      ],
+      "values": [
+       28.7,
+       43.2,
+       61.9,
+       47.3,
+       58.3,
+       51.6
+      ]
+     },
+     "data2": {
+      "n": 6,
+      "sha256": "a289284e29b4bd9e5cddda6489d5f80ae358f2983f6f44f714b783bb53c7059d",
+      "shape": [
+       6
+      ],
+      "values": [
+       45.6,
+       62.9,
+       55.7,
+       72.1,
+       52.7,
+       55.0
+      ]
+     }
+    },
+    "randomness": {
+     "generator": null,
+     "seed": null,
+     "stochastic": false
+    },
+    "receipt_sha256": "68ea422dd2e343bef780995b5f2a3b93c15bcb5d3e15ae7ca72773d3236f99a9",
+    "result_sha256": "83fd1a75783094185ad35fd5eb7817fc7c524e54a5c03dd326cd246c99b62f3c",
+    "schema": "scitex-stats/provenance@1",
+    "test": {
+     "function": "test_mannwhitneyu",
+     "name": "mannwhitneyu",
+     "parameters": {
+      "alternative": "two-sided",
+      "group_names": null,
+      "json_safe": true,
+      "nan_policy": "omit",
+      "popmean": 0,
+      "return_as": "dict"
+     }
+    },
+    "timestamp_utc": "2026-12-24T19:49:05.729327Z",
+    "versions": {
+     "numpy": "2.5.5",
+     "pandas": "3.1.2",
+     "pingouin": "0.7.0",
+     "platform": "Linux-x86_64",
+     "python": "3.12.13",
+     "scipy": "1.18.1",
+     "scitex-clew": null,
+     "scitex-stats": "1.3.0",
+     "statsmodels": "0.15.0"
+    }
+   },
+   "pvalue": 0.24025974025974026,
+   "role": "sensitivity",
+   "significant": false,
+   "stat_symbol": "U",
+   "statistic": 10.0,
+   "test_id": "mannwhitneyu",
+   "test_method": "Mann-Whitney U test"
+  },
+  {
+   "apa_plain": "W_BM(9.58) = 1.36, p = .204, P(X > Y) = .28, n\u2081 = 6, n\u2082 = 6",
+   "apa_segments": [
+    {
+     "kind": "sym",
+     "text": "W"
+    },
+    {
+     "kind": "sub",
+     "text": "BM"
+    },
+    {
+     "kind": "text",
+     "text": "(9.58)"
+    },
+    {
+     "kind": "text",
+     "text": " = 1.36"
+    },
+    {
+     "kind": "text",
+     "text": ", "
+    },
+    {
+     "kind": "sym",
+     "text": "p"
+    },
+    {
+     "kind": "text",
+     "text": " = .204"
+    },
+    {
+     "kind": "text",
+     "text": ", "
+    },
+    {
+     "kind": "sym",
+     "text": "P"
+    },
+    {
+     "kind": "text",
+     "text": "("
+    },
+    {
+     "kind": "sym",
+     "text": "X"
+    },
+    {
+     "kind": "text",
+     "text": " > "
+    },
+    {
+     "kind": "sym",
+     "text": "Y"
+    },
+    {
+     "kind": "text",
+     "text": ")"
+    },
+    {
+     "kind": "text",
+     "text": " = .28"
+    },
+    {
+     "kind": "text",
+     "text": ", "
+    },
+    {
+     "kind": "sym",
+     "text": "n"
+    },
+    {
+     "kind": "sub",
+     "text": "1"
+    },
+    {
+     "kind": "text",
+     "text": " = 6, "
+    },
+    {
+     "kind": "sym",
+     "text": "n"
+    },
+    {
+     "kind": "sub",
+     "text": "2"
+    },
+    {
+     "kind": "text",
+     "text": " = 6"
+    }
+   ],
+   "df": 9.580310880829016,
+   "effect_size": 0.2777777777777778,
+   "effect_size_metric": "P(X>Y)",
+   "error": null,
+   "label": "Brunner\u2013Munzel test",
+   "p_apa": "= .204",
+   "provenance": {
+    "api": "run_test",
+    "hash_algorithm": "sha256",
+    "input_sha256": "7a771dc548e4eb090f49a0e55f0b8c3d00de00c309977721af1c52cbdf519317",
+    "inputs": {
+     "data": {
+      "n": 6,
+      "sha256": "7cb8d11f387c8eac362b4f5e40812da1aaeb08ee2d48db234a01e2faaa6b5884",
+      "shape": [
+       6
+      ],
+      "values": [
+       28.7,
+       43.2,
+       61.9,
+       47.3,
+       58.3,
+       51.6
+      ]
+     },
+     "data2": {
+      "n": 6,
+      "sha256": "a289284e29b4bd9e5cddda6489d5f80ae358f2983f6f44f714b783bb53c7059d",
+      "shape": [
+       6
+      ],
+      "values": [
+       45.6,
+       62.9,
+       55.7,
+       72.1,
+       52.7,
+       55.0
+      ]
+     }
+    },
+    "randomness": {
+     "generator": null,
+     "seed": null,
+     "stochastic": false
+    },
+    "receipt_sha256": "69d013260e0bebdf89eca526417863cd1d7f7c81d04b9dd9ecf736d4bd6c11b3",
+    "result_sha256": "17d2a0b52749bae80abf4831af1ce7394dfa4cf3003dec014da6d48e80912c72",
+    "schema": "scitex-stats/provenance@1",
+    "test": {
+     "function": "test_brunner_munzel",
+     "name": "brunner_munzel",
+     "parameters": {
+      "alternative": "two-sided",
+      "group_names": null,
+      "json_safe": true,
+      "nan_policy": "omit",
+      "popmean": 0,
+      "return_as": "dict"
+     }
+    },
+    "timestamp_utc": "2026-12-24T19:49:05.811071Z",
+    "versions": {
+     "numpy": "2.5.5",
+     "pandas": "3.1.2",
+     "pingouin": "0.7.0",
+     "platform": "Linux-x86_64",
+     "python": "3.12.13",
+     "scipy": "1.18.1",
+     "scitex-clew": null,
+     "scitex-stats": "1.3.0",
+     "statsmodels": "0.15.0"
+    }
+   },
+   "pvalue": 0.2037557021644877,
+   "role": "sensitivity",
+   "significant": false,
+   "stat_symbol": "BM",
+   "statistic": 1.3639886789409463,
+   "test_id": "brunner_munzel",
+   "test_method": "Brunner-Munzel test"
+  }
+ ],
+ "warning": "Sensitivity analyses only. The primary test was fixed before any p-value was seen. Choosing a test after seeing several p-values (for example, the smallest) inflates the false-positive rate; this is p-hacking. Report the primary test as the result and the others as sensitivity analyses.",
+ "warning_item": {
+  "args": [],
+  "msg": "Sensitivity analyses only. The primary test was fixed before any p-value was seen. Choosing a test after seeing several p-values (for example, the smallest) inflates the false-positive rate; this is p-hacking. Report the primary test as the result and the others as sensitivity analyses.",
+  "status": "note",
+  "text": "Sensitivity analyses only. The primary test was fixed before any p-value was seen. Choosing a test after seeing several p-values (for example, the smallest) inflates the false-positive rate; this is p-hacking. Report the primary test as the result and the others as sensitivity analyses."
+ }
+}

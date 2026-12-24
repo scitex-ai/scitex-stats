@@ -9,6 +9,10 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **Results of older versions:** the page names the saved results of the open project that were made
+  with a version up to 1.3.0 and have to be computed again, with the tests. Each test is computed
+  again from the data stored with it, and named only when a number comes out differently, or when it
+  is one of the corrected tests and its data are not stored. The file itself is never changed.
 - **The page reads a long table:** one row for each value, and one column that names the
   group. In the import dialog choose the value column and the group column; the groups are
   listed with their n, and every row without a usable value is named with its reason. The
