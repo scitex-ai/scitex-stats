@@ -305,3 +305,18 @@ def test_one_sample_result_reports_the_power_of_the_side_tested(side):
     result = ss.test_ttest_1samp(x, alternative=side)
     # Assert
     assert result["power"] == pytest.approx(expected, abs=1e-9)
+
+
+@pytest.mark.parametrize("sign", [1, -1])
+@pytest.mark.parametrize("d, n", [(0.2, 9), (0.7, 12), (1.9, 30)])
+def test_power_of_a_two_sided_test_has_the_digits_of_earlier_releases(d, n, sign):
+    """`verify` compares every digit: a stored t-test that was right stays verified."""
+    # Arrange
+    df, ncp = n - 1, d * np.sqrt(n)
+    t = stats.t.ppf(1 - 0.05 / 2, df)
+    earlier = 1 - stats.nct.cdf(t, df, ncp) + stats.nct.cdf(-t, df, ncp)
+    # Act
+    power = power_ttest(sign * d, n=n, test_type="one-sample")
+    # Assert
+    assert power == float(earlier)
+

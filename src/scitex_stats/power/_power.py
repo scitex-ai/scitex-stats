@@ -34,14 +34,11 @@ logger = getLogger(__name__)
 
 
 def _t_upper_tail(t: float, df: float, ncp: float) -> float:
-    """P(T > t) of the noncentral t distribution.
+    """P(T > t) of the noncentral t distribution for |ncp| > 37.
 
-    SciPy's noncentral t fails beyond |ncp| = 37. There the probability is
-    computed from the definition T = (Z + ncp) / sqrt(V / df), as the mean over Z
+    SciPy's noncentral t fails there. The probability is computed from the definition T = (Z + ncp) / sqrt(V / df), as the mean over Z
     of the chi-square probability of V (Gauss-Hermite, Z standard normal).
     """
-    if abs(ncp) <= 37:
-        return float(stats.nct.sf(t, df, ncp))
     nodes, weights = np.polynomial.hermite_e.hermegauss(60)
     top = nodes + ncp
     if t > 0:
@@ -203,16 +200,25 @@ def power_ttest(
     else:
         ncp = effect_size * np.sqrt(sample_size)
 
-    if alternative == "two-sided":
+    if alternative not in ("two-sided", "greater", "less"):
+        raise ValueError(f"Unknown alternative: {alternative}")
+    if abs(ncp) <= 37:
+        # The same steps as in earlier releases, to the last digit: stored results
+        # of a t-test stay verifiable (`scitex_stats.verify` compares every digit).
+        if alternative == "two-sided":
+            t_crit, size = stats.t.ppf(1 - alpha / 2, df), abs(ncp)  # either sign
+            power = 1 - stats.nct.cdf(t_crit, df, size) + stats.nct.cdf(-t_crit, df, size)
+        elif alternative == "greater":
+            power = 1 - stats.nct.cdf(stats.t.ppf(1 - alpha, df), df, ncp)
+        else:
+            power = stats.nct.cdf(stats.t.ppf(alpha, df), df, ncp)
+    elif alternative == "two-sided":
         t_crit = stats.t.isf(alpha / 2, df)
         power = _t_upper_tail(t_crit, df, ncp) + _t_upper_tail(t_crit, df, -ncp)
-    elif alternative == "greater":
-        power = _t_upper_tail(stats.t.isf(alpha, df), df, ncp)
-    elif alternative == "less":
-        # P(T < -t | ncp) = P(T > t | -ncp)
-        power = _t_upper_tail(stats.t.isf(alpha, df), df, -ncp)
     else:
-        raise ValueError(f"Unknown alternative: {alternative}")
+        # P(T < -t | ncp) = P(T > t | -ncp)
+        toward = ncp if alternative == "greater" else -ncp
+        power = _t_upper_tail(stats.t.isf(alpha, df), df, toward)
 
     return float(power)
 
