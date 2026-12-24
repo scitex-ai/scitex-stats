@@ -73,12 +73,14 @@ def correct_holm(
         - pvalue_adjusted: Adjusted p-value
         - alpha_adjusted: Adjusted alpha threshold (for reference)
         - rejected: Whether null hypothesis is rejected after correction
+        - significant: the same as ``rejected`` (``stars`` stays that of the raw p-value)
 
     Notes
     -----
     The Holm-Bonferroni method (Holm, 1979) is a sequentially rejective
     multiple testing procedure that controls the family-wise error rate (FWER).
     It is uniformly more powerful than the standard Bonferroni correction.
+    A missing p-value (NaN) stays NaN, is not rejected and is not counted in m.
 
     **Procedure**:
     1. Order p-values from smallest to largest: p₁ ≤ p₂ ≤ ... ≤ pₘ
@@ -145,6 +147,8 @@ def correct_holm(
     """
     from scitex_stats._utils._normalizers import force_dataframe
 
+    from ._adjust import adjust_pvalues, ascending_ranks
+
     if verbose:
         logger.info("Applying Holm-Bonferroni correction")
 
@@ -163,59 +167,28 @@ def correct_holm(
     if "pvalue" not in results[0]:
         raise ValueError("Results must contain 'pvalue' field")
 
-    m = len(results)
+    pvalues = [r["pvalue"] for r in results]
+    adjusted = adjust_pvalues(pvalues, "holm")
+    ranks = ascending_ranks(pvalues)
+    m = int(np.sum(~np.isnan(ranks)))
     if verbose:
         logger.info(f"Number of tests: {m}, alpha: {alpha}")
 
-    # Create indexed results for tracking original order
-    indexed_results = [(i, r) for i, r in enumerate(results)]
-
-    # Sort by p-value (ascending)
-    sorted_results = sorted(indexed_results, key=lambda x: x[1]["pvalue"])
-
-    # Compute adjusted p-values using Holm's method
-    adjusted_pvalues = []
-    for i, (orig_idx, result) in enumerate(sorted_results):
-        p = result["pvalue"]
-
-        # Holm adjustment: p_adj = max over j≤i of (m - j + 1) * p_j
-        # This ensures monotonicity
-        adj_p = (m - i) * p  # Initial adjustment
-
-        # Enforce monotonicity: adjusted p-values must be non-decreasing
-        if i > 0:
-            adj_p = max(adj_p, adjusted_pvalues[i - 1])
-
-        # Cap at 1.0
-        adj_p = min(adj_p, 1.0)
-
-        adjusted_pvalues.append(adj_p)
-
-    # Apply corrections to results
     corrected_results = []
-    for i, (orig_idx, result) in enumerate(sorted_results):
+    for result, p_adj, rank in zip(results, adjusted, ranks):
         corrected = result.copy()
-        corrected["pvalue_adjusted"] = float(adjusted_pvalues[i])
-        corrected["alpha_adjusted"] = float(alpha / (m - i))  # For reference
-        corrected["rejected"] = adjusted_pvalues[i] < alpha
-
-        # Add original index for restoration
-        corrected["_orig_idx"] = orig_idx
-
+        corrected["pvalue_adjusted"] = float(p_adj)
+        corrected["alpha"] = alpha
+        corrected["alpha_adjusted"] = float(alpha / (m - rank + 1))  # For reference
+        corrected["rejected"] = bool(p_adj < alpha)
+        corrected["significant"] = corrected["rejected"]
         corrected_results.append(corrected)
-
-    # Restore original order
-    corrected_results.sort(key=lambda x: x["_orig_idx"])
-
-    # Remove temporary index field
-    for r in corrected_results:
-        del r["_orig_idx"]
 
     # Log results summary
     if verbose:
         rejections = sum(r["rejected"] for r in corrected_results)
         logger.info(f"Holm correction complete: {rejections}/{m} hypotheses rejected")
-        logger.info(f"Adjusted alpha range: {alpha / m:.6f} to {alpha:.6f}")
+        logger.info(f"Adjusted alpha range: {alpha / max(m, 1):.6f} to {alpha:.6f}")
 
         # Log detailed results if not too many tests
         if m <= 10:
@@ -245,7 +218,7 @@ def correct_holm(
             import matplotlib.pyplot as plt
 
             fig, ax = plt.subplots(figsize=(10, 6))
-        _plot_holm(corrected_results, alpha, m, ax)
+        _plot_holm(corrected_results, alpha, max(m, 1), ax)
 
     # Convert to DataFrame if input was DataFrame
     if return_as_dataframe:
@@ -256,7 +229,7 @@ def correct_holm(
 
 def _plot_holm(corrected_results, alpha, m, ax):
     """Create visualization for Holm correction on given axes."""
-    x = np.arange(m)
+    x = np.arange(len(corrected_results))
     pvalues = [r["pvalue"] for r in corrected_results]
     pvalues_adj = [r["pvalue_adjusted"] for r in corrected_results]
 
@@ -273,7 +246,7 @@ def _plot_holm(corrected_results, alpha, m, ax):
     )
 
     # Connect original to adjusted with lines
-    for i in range(m):
+    for i in x:
         ax.plot(
             [i, i],
             [pvalues[i], pvalues_adj[i]],

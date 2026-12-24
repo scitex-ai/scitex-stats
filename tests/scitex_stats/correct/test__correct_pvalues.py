@@ -19,16 +19,14 @@ def test_corrected_values_match_statsmodels(method):
     assert np.allclose(result["corrected_pvalues"], expected, rtol=1e-12, atol=0)
 
 
-def test_unknown_method_falls_back_to_fdr_bh_but_echoes_name():
+def test_unknown_method_is_refused_and_named():
     # Arrange
-    _, expected, _, _ = multipletests(PVALUES, alpha=0.05, method="fdr_bh")
+    name = "unknown"
     # Act
-    result = correct_pvalues(PVALUES, method="unknown")
+    call = lambda: correct_pvalues(PVALUES, method=name)  # noqa: E731
     # Assert
-    assert (result["method"], np.allclose(result["corrected_pvalues"], expected)) == (
-        "unknown",
-        True,
-    )
+    with pytest.raises(ValueError, match="'unknown'.*bonferroni, holm, sidak, fdr_bh, fdr_by"):
+        call()
 
 
 def test_counts_significant_after_bonferroni():

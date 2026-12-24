@@ -1740,30 +1740,26 @@ def test_correct_pvalues_fdr_by_succeeds():
     assert out["method"] == "fdr_by"
 
 
-def test_correct_pvalues_unknown_method_succeeds():
+def test_correct_pvalues_unknown_method_fails():
     # Arrange
-    pvalues = [0.01, 0.02, 0.03]  # method_map default maps unknown -> fdr_bh
+    pvalues = [0.01, 0.02, 0.03]
 
     # Act
     out = _arun(h.correct_pvalues_handler(pvalues=pvalues, method="not_a_real_method"))
 
     # Assert
-    assert out["success"] is True
+    assert (out["success"], "corrected_pvalues" in out) == (False, False)
 
 
-def test_correct_pvalues_unknown_method_is_echoed_back():
+def test_correct_pvalues_unknown_method_error_names_it():
     # Arrange
-    pvalues = [
-        0.01,
-        0.02,
-        0.03,
-    ]  # handler echoes requested method despite fdr_bh internally
+    pvalues = [0.01, 0.02, 0.03]
 
     # Act
     out = _arun(h.correct_pvalues_handler(pvalues=pvalues, method="not_a_real_method"))
 
     # Assert
-    assert out["method"] == "not_a_real_method"
+    assert "not_a_real_method" in out["error"]
 
 
 def test_correct_pvalues_n_significant_counts_rejections():
@@ -1906,15 +1902,9 @@ def test_correct_pvalues_fallback_sidak_succeeds():
     assert out["method"] == "sidak"
 
 
-def test_correct_pvalues_fallback_unknown_method_uses_fdr_bh():
+def test_correct_pvalues_unknown_method_fails_without_statsmodels_too():
     # Arrange
-    pvalues = [
-        0.01,
-        0.02,
-        0.05,
-    ]  # unknown methods fall back to fdr_bh, mirroring the statsmodels
-    # path's method_map default (same contract as
-    # test__corrections.test_unknown_method_falls_back_to_fdr_bh)
+    pvalues = [0.01, 0.02, 0.05]
 
     # Act
     out = _arun_without_statsmodels(
@@ -1922,4 +1912,4 @@ def test_correct_pvalues_fallback_unknown_method_uses_fdr_bh():
     )
 
     # Assert
-    assert [round(v, 9) for v in out["corrected_pvalues"]] == [0.03, 0.03, 0.05]
+    assert (out["success"], "corrected_pvalues" in out) == (False, False)
