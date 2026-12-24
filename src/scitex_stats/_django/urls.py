@@ -26,7 +26,14 @@ except ImportError as exc:
         "Install the optional stack: pip install 'scitex-stats[server]'"
     ) from exc
 
-from . import _long_table_view, _plot_views, _projects, _report_views, views
+from . import (
+    _long_table_view,
+    _compute_again_view,
+    _plot_views,
+    _projects,
+    _report_views,
+    views,
+)
 
 app_name = "stats"
 
@@ -46,6 +53,7 @@ urlpatterns = [
     path("api/project-files", views.project_files, name="project_files"),
     path("api/project-import", views.project_import, name="project_import"),
     path("api/project-save", views.project_save, name="project_save"),
+    path("api/compute-again", _compute_again_view.results_to_compute_again, name="results_to_compute_again"),
     # Calculations (tests, run, recommend, describe, effect sizes, power,
     # post-hoc, correction) are served at /api/v1/stats/ (scitex_stats._rest,
     # API contract v1 migration rows #59-#65, #110-#116); the page calls them

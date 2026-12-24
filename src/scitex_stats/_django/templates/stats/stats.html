@@ -138,6 +138,7 @@ base page (site header + dock), standalone uses the SDK UI shell.
         </div>
         <div id="statsRunAllOut" class="stats-runall" hidden></div>
       </section>
+      <div id="statsComputeAgain" class="stats-compute-again" role="status" hidden></div>
       <div id="statsEmpty" class="stats-empty">
         <div class="stats-empty__icon" aria-hidden="true">&sigma;</div>
         <p>{% translate "No results yet — enter data above and the recommended test runs automatically." %}</p>
@@ -297,6 +298,7 @@ base page (site header + dock), standalone uses the SDK UI shell.
     <script src="{% app_static 'stats/js/csv-import.js' %}"></script>
     <script src="{% app_static 'stats/js/project.js' %}"></script>
     <script src="{% app_static 'stats/js/saves.js' %}"></script>
+    <script src="{% app_static 'stats/js/compute-again.js' %}"></script>
     <script src="{% app_static 'stats/js/tools.js' %}"></script>
     <script src="{% app_static 'stats/js/copy.js' %}"></script>
     <script src="{% app_static 'stats/js/app.js' %}"></script>

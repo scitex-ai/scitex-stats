@@ -774,3 +774,6 @@ msgstr "使用中: %s（選んだもの）"
 
 msgid "Why"
 msgstr "理由"
+
+msgid "%s was made with scitex-stats %s. Please compute again: %s."
+msgstr "%s は scitex-stats %s で計算されています。次の検定を計算し直してください：%s。"

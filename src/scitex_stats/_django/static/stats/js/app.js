@@ -401,6 +401,7 @@
   var PROJECT = MODULES.project(ctx);
   Object.assign(ctx, PROJECT);
   var SAVES = MODULES.saves(ctx);
+  var AGAIN = MODULES.computeAgain(ctx);
   var TOOLS = MODULES.tools(ctx);
   var COPY = MODULES.copy(ctx);
   var manualSep = IMPORT.manualSep, updateSepState = IMPORT.updateSepState;
@@ -541,6 +542,7 @@
     // silently dropped (measured: the e2e layer flaked exactly that way).
     var appRoot = document.querySelector("[data-stats-app]");
     if (appRoot) appRoot.setAttribute("data-stats-ready", "1");
+    AGAIN.showComputeAgain();
     try {
       var t = await apiV1("/tests?limit=100");
       if (t.ok && Array.isArray(t.body)) {

@@ -1,0 +1,713 @@
+{
+ "H0": "All conditions have the same distribution",
+ "alpha": 0.05,
+ "apa": {
+  "ci": null,
+  "descriptives": {
+   "columns": [
+    [
+     {
+      "kind": "text",
+      "text": "Group"
+     }
+    ],
+    [
+     {
+      "kind": "sym",
+      "text": "n"
+     }
+    ],
+    [
+     {
+      "kind": "sym",
+      "text": "Mdn"
+     }
+    ],
+    [
+     {
+      "kind": "sym",
+      "text": "IQR"
+     }
+    ]
+   ],
+   "html": "Condition 1 (<i class=\"stx-sym\">n</i> = 12, <i class=\"stx-sym\">Mdn</i> = 48.50, <i class=\"stx-sym\">IQR</i> = 4.50); Condition 2 (<i class=\"stx-sym\">n</i> = 12, <i class=\"stx-sym\">Mdn</i> = 50.00, <i class=\"stx-sym\">IQR</i> = 6.00); Condition 3 (<i class=\"stx-sym\">n</i> = 12, <i class=\"stx-sym\">Mdn</i> = 49.00, <i class=\"stx-sym\">IQR</i> = 16.75)",
+   "plain": "Condition 1 (n = 12, Mdn = 48.50, IQR = 4.50); Condition 2 (n = 12, Mdn = 50.00, IQR = 6.00); Condition 3 (n = 12, Mdn = 49.00, IQR = 16.75)",
+   "rows": [
+    [
+     [
+      {
+       "kind": "text",
+       "text": "Condition 1"
+      }
+     ],
+     [
+      {
+       "kind": "text",
+       "text": "12"
+      }
+     ],
+     [
+      {
+       "kind": "text",
+       "text": "48.50"
+      }
+     ],
+     [
+      {
+       "kind": "text",
+       "text": "4.50"
+      }
+     ]
+    ],
+    [
+     [
+      {
+       "kind": "text",
+       "text": "Condition 2"
+      }
+     ],
+     [
+      {
+       "kind": "text",
+       "text": "12"
+      }
+     ],
+     [
+      {
+       "kind": "text",
+       "text": "50.00"
+      }
+     ],
+     [
+      {
+       "kind": "text",
+       "text": "6.00"
+      }
+     ]
+    ],
+    [
+     [
+      {
+       "kind": "text",
+       "text": "Condition 3"
+      }
+     ],
+     [
+      {
+       "kind": "text",
+       "text": "12"
+      }
+     ],
+     [
+      {
+       "kind": "text",
+       "text": "49.00"
+      }
+     ],
+     [
+      {
+       "kind": "text",
+       "text": "16.75"
+      }
+     ]
+    ]
+   ],
+   "segments": [
+    {
+     "kind": "text",
+     "text": "Condition 1 ("
+    },
+    {
+     "kind": "sym",
+     "text": "n"
+    },
+    {
+     "kind": "text",
+     "text": " = 12, "
+    },
+    {
+     "kind": "sym",
+     "text": "Mdn"
+    },
+    {
+     "kind": "text",
+     "text": " = 48.50, "
+    },
+    {
+     "kind": "sym",
+     "text": "IQR"
+    },
+    {
+     "kind": "text",
+     "text": " = 4.50)"
+    },
+    {
+     "kind": "text",
+     "text": "; "
+    },
+    {
+     "kind": "text",
+     "text": "Condition 2 ("
+    },
+    {
+     "kind": "sym",
+     "text": "n"
+    },
+    {
+     "kind": "text",
+     "text": " = 12, "
+    },
+    {
+     "kind": "sym",
+     "text": "Mdn"
+    },
+    {
+     "kind": "text",
+     "text": " = 50.00, "
+    },
+    {
+     "kind": "sym",
+     "text": "IQR"
+    },
+    {
+     "kind": "text",
+     "text": " = 6.00)"
+    },
+    {
+     "kind": "text",
+     "text": "; "
+    },
+    {
+     "kind": "text",
+     "text": "Condition 3 ("
+    },
+    {
+     "kind": "sym",
+     "text": "n"
+    },
+    {
+     "kind": "text",
+     "text": " = 12, "
+    },
+    {
+     "kind": "sym",
+     "text": "Mdn"
+    },
+    {
+     "kind": "text",
+     "text": " = 49.00, "
+    },
+    {
+     "kind": "sym",
+     "text": "IQR"
+    },
+    {
+     "kind": "text",
+     "text": " = 16.75)"
+    }
+   ]
+  },
+  "df": "2, N = 12",
+  "effect_size": ".14",
+  "effect_size_label": [
+   {
+    "kind": "sym",
+    "text": "W"
+   }
+  ],
+  "html": "<span class=\"stx-sym stx-sym--greek\">\u03c7</span><sup>2</sup><sub>F</sub>(2, <i class=\"stx-sym\">N</i> = 12) = 3.67, <i class=\"stx-sym\">p</i> = .159, <i class=\"stx-sym\">W</i> = .14",
+  "latex": "$\\chi^{\\mathrm{2}}_{\\mathrm{F}}$(2, $N$ = 12) = 3.67, $p$ = .159, $W$ = .14",
+  "p_value": "= .159",
+  "plain": "\u03c7\u00b2_F(2, N = 12) = 3.67, p = .159, W = .14",
+  "reference": "APA 7 \u00a76.43 \u03c7\u00b2 layout with N = subjects; \u03c7\u00b2_F per Field (2018, ch. 7)",
+  "rule": "friedman",
+  "segments": [
+   {
+    "kind": "greek",
+    "text": "\u03c7"
+   },
+   {
+    "kind": "sup",
+    "text": "2"
+   },
+   {
+    "kind": "sub",
+    "text": "F"
+   },
+   {
+    "kind": "text",
+    "text": "(2, "
+   },
+   {
+    "kind": "sym",
+    "text": "N"
+   },
+   {
+    "kind": "text",
+    "text": " = 12)"
+   },
+   {
+    "kind": "text",
+    "text": " = 3.67"
+   },
+   {
+    "kind": "text",
+    "text": ", "
+   },
+   {
+    "kind": "sym",
+    "text": "p"
+   },
+   {
+    "kind": "text",
+    "text": " = .159"
+   },
+   {
+    "kind": "text",
+    "text": ", "
+   },
+   {
+    "kind": "sym",
+    "text": "W"
+   },
+   {
+    "kind": "text",
+    "text": " = .14"
+   }
+  ],
+  "stat_symbol": [
+   {
+    "kind": "greek",
+    "text": "\u03c7"
+   },
+   {
+    "kind": "sup",
+    "text": "2"
+   },
+   {
+    "kind": "sub",
+    "text": "F"
+   }
+  ],
+  "statistic": "3.67",
+  "table": [
+   {
+    "key": "statistic",
+    "label": [
+     {
+      "kind": "text",
+      "text": "Statistic"
+     },
+     {
+      "kind": "text",
+      "text": " ("
+     },
+     {
+      "kind": "greek",
+      "text": "\u03c7"
+     },
+     {
+      "kind": "sup",
+      "text": "2"
+     },
+     {
+      "kind": "sub",
+      "text": "F"
+     },
+     {
+      "kind": "text",
+      "text": ")"
+     }
+    ],
+    "label_plain": "Statistic (\u03c7\u00b2_F)",
+    "value": [
+     {
+      "kind": "text",
+      "text": "3.67"
+     }
+    ],
+    "value_plain": "3.67"
+   },
+   {
+    "key": "df",
+    "label": [
+     {
+      "kind": "text",
+      "text": "Degrees of freedom"
+     },
+     {
+      "kind": "text",
+      "text": " ("
+     },
+     {
+      "kind": "sym",
+      "text": "df"
+     },
+     {
+      "kind": "text",
+      "text": ")"
+     }
+    ],
+    "label_plain": "Degrees of freedom (df)",
+    "value": [
+     {
+      "kind": "text",
+      "text": "2"
+     }
+    ],
+    "value_plain": "2"
+   },
+   {
+    "key": "p",
+    "label": [
+     {
+      "kind": "sym",
+      "text": "p"
+     },
+     {
+      "kind": "text",
+      "text": " value"
+     }
+    ],
+    "label_plain": "p value",
+    "value": [
+     {
+      "kind": "text",
+      "text": ".159"
+     }
+    ],
+    "value_plain": ".159"
+   },
+   {
+    "key": "p_exact",
+    "label": [
+     {
+      "kind": "text",
+      "text": "Exact "
+     },
+     {
+      "kind": "sym",
+      "text": "p"
+     }
+    ],
+    "label_plain": "Exact p",
+    "value": [
+     {
+      "kind": "text",
+      "text": ".159"
+     }
+    ],
+    "value_plain": ".159"
+   },
+   {
+    "key": "effect_size",
+    "label": [
+     {
+      "kind": "text",
+      "text": "Effect size"
+     },
+     {
+      "kind": "text",
+      "text": " ("
+     },
+     {
+      "kind": "text",
+      "text": "Kendall's "
+     },
+     {
+      "kind": "sym",
+      "text": "W"
+     },
+     {
+      "kind": "text",
+      "text": ")"
+     }
+    ],
+    "label_plain": "Effect size (Kendall's W)",
+    "value": [
+     {
+      "kind": "text",
+      "text": ".14"
+     }
+    ],
+    "value_plain": ".14"
+   },
+   {
+    "key": "interpretation",
+    "label": [
+     {
+      "kind": "text",
+      "text": "Interpretation"
+     }
+    ],
+    "label_plain": "Interpretation",
+    "value": [
+     {
+      "kind": "text",
+      "text": "weak agreement"
+     }
+    ],
+    "value_plain": "weak agreement"
+   },
+   {
+    "key": "N",
+    "label": [
+     {
+      "kind": "text",
+      "text": "Total sample size"
+     },
+     {
+      "kind": "text",
+      "text": " ("
+     },
+     {
+      "kind": "sym",
+      "text": "N"
+     },
+     {
+      "kind": "text",
+      "text": ")"
+     }
+    ],
+    "label_plain": "Total sample size (N)",
+    "value": [
+     {
+      "kind": "text",
+      "text": "12"
+     }
+    ],
+    "value_plain": "12"
+   },
+   {
+    "key": "significance",
+    "label": [
+     {
+      "kind": "text",
+      "text": "Significance"
+     },
+     {
+      "kind": "text",
+      "text": " ("
+     },
+     {
+      "kind": "greek",
+      "text": "\u03b1"
+     },
+     {
+      "kind": "text",
+      "text": " = .05)"
+     }
+    ],
+    "label_plain": "Significance (\u03b1 = .05)",
+    "value": [
+     {
+      "kind": "text",
+      "text": "not significant (ns)"
+     }
+    ],
+    "value_plain": "not significant (ns)"
+   },
+   {
+    "key": "h0",
+    "label": [
+     {
+      "kind": "text",
+      "text": "Null hypothesis"
+     }
+    ],
+    "label_plain": "Null hypothesis",
+    "value": [
+     {
+      "kind": "text",
+      "text": "All conditions have the same distribution"
+     }
+    ],
+    "value_plain": "All conditions have the same distribution"
+   }
+  ]
+ },
+ "condition_names": [
+  "Condition 1",
+  "Condition 2",
+  "Condition 3"
+ ],
+ "descriptives": [
+  {
+   "iqr": 4.5,
+   "mean": 49.666666666666664,
+   "median": 48.5,
+   "n": 12,
+   "name": "Condition 1",
+   "sd": 8.049091798947181
+  },
+  {
+   "iqr": 6.0,
+   "mean": 51.333333333333336,
+   "median": 50.0,
+   "n": 12,
+   "name": "Condition 2",
+   "sd": 8.28287755590173
+  },
+  {
+   "iqr": 16.75,
+   "mean": 50.25,
+   "median": 49.0,
+   "n": 12,
+   "name": "Condition 3",
+   "sd": 11.112032790055686
+  }
+ ],
+ "df": 2,
+ "effect_size": 0.1371527777777778,
+ "effect_size_interpretation": "weak agreement",
+ "effect_size_metric": "Kendall's W",
+ "formatted": "\u03c7\u00b2 = 3.674, p = .159, Kendall's W = 0.137, ns",
+ "input_integrity": {
+  "inputs": {
+   "groups[0]": {
+    "coercion": "list[float64] -> ndarray[float64]",
+    "excluded_indices": [],
+    "excluded_reason": {},
+    "n_excluded": 0,
+    "n_input": 12,
+    "n_used": 12
+   },
+   "groups[1]": {
+    "coercion": "list[float64] -> ndarray[float64]",
+    "excluded_indices": [],
+    "excluded_reason": {},
+    "n_excluded": 0,
+    "n_input": 12,
+    "n_used": 12
+   },
+   "groups[2]": {
+    "coercion": "list[float64] -> ndarray[float64]",
+    "excluded_indices": [],
+    "excluded_reason": {},
+    "n_excluded": 0,
+    "n_input": 12,
+    "n_used": 12
+   }
+  },
+  "n_excluded_total": 0,
+  "nan_policy": "omit"
+ },
+ "kendall_w": 0.1371527777777778,
+ "mean_ranks": [
+  1.5833333333333333,
+  2.2916666666666665,
+  2.125
+ ],
+ "n_conditions": 3,
+ "n_subjects": 12,
+ "p_value": 0.15926125653884673,
+ "provenance": {
+  "api": "run_test",
+  "hash_algorithm": "sha256",
+  "input_sha256": "62f064cdd53551d05992772295e794a73fb6adb5734289445f69ff8f0ceef557",
+  "inputs": {
+   "groups[0]": {
+    "n": 12,
+    "sha256": "4ecef35f30b36052a555af22642591c52f431cff5ba465c83b8894f578571b8c",
+    "shape": [
+     12
+    ],
+    "values": [
+     60.0,
+     37.0,
+     51.0,
+     47.0,
+     48.0,
+     49.0,
+     41.0,
+     49.0,
+     46.0,
+     68.0,
+     52.0,
+     48.0
+    ]
+   },
+   "groups[1]": {
+    "n": 12,
+    "sha256": "2abe9cda06348012aff658abe2515add966e15a3a32edc1e1cf54f9fa338ed3d",
+    "shape": [
+     12
+    ],
+    "values": [
+     61.0,
+     40.0,
+     57.0,
+     48.0,
+     48.0,
+     52.0,
+     39.0,
+     49.0,
+     49.0,
+     69.0,
+     53.0,
+     51.0
+    ]
+   },
+   "groups[2]": {
+    "n": 12,
+    "sha256": "e03c63ecc48e1ab9770842325e236f19f361285ea86a7c37e611e65a615536b4",
+    "shape": [
+     12
+    ],
+    "values": [
+     38.0,
+     49.0,
+     46.0,
+     35.0,
+     53.0,
+     58.0,
+     39.0,
+     42.0,
+     49.0,
+     69.0,
+     67.0,
+     58.0
+    ]
+   }
+  },
+  "randomness": {
+   "generator": null,
+   "seed": null,
+   "stochastic": false
+  },
+  "receipt_sha256": "d4096f766c27cdd9f370ca3d1f6dfd9c3b4a04b4c4f92384e05194c5ee8101ad",
+  "result_sha256": "644840bf06c83395dc1311f667633b330a8c867fd6fe5bd2dd5d79a8d0b76ba3",
+  "schema": "scitex-stats/provenance@1",
+  "test": {
+   "function": "test_friedman",
+   "name": "friedman",
+   "parameters": {
+    "alternative": "two-sided",
+    "group_names": null,
+    "json_safe": true,
+    "nan_policy": "omit",
+    "popmean": 0,
+    "return_as": "dict"
+   }
+  },
+  "timestamp_utc": "2026-12-24T19:49:05.889025Z",
+  "versions": {
+   "numpy": "2.5.5",
+   "pandas": "3.1.2",
+   "pingouin": "0.7.0",
+   "platform": "Linux-x86_64",
+   "python": "3.12.13",
+   "scipy": "1.18.1",
+   "scitex-clew": null,
+   "scitex-stats": "1.3.0",
+   "statsmodels": "0.15.0"
+  }
+ },
+ "pvalue": 0.15926125653884673,
+ "significant": false,
+ "stars": "ns",
+ "stat_symbol": "\u03c7\u00b2",
+ "statistic": 3.674418604651152,
+ "test": "Friedman test",
+ "test_method": "Friedman test"
+}
