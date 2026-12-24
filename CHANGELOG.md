@@ -206,7 +206,7 @@ spread; `"tukey"` also returns the unadjusted `p_value`, as the other methods do
 - `descriptive.circular_skewness` and `circular_kurtosis` are unchanged, and are not the
   standard statistics: they depend on the origin of the angles. The docstrings now give
   their formula. New: `circular_skewness_fisher` and `circular_kurtosis_fisher`
-  (Fisher 1993), which do not. Do not mix the two in one analysis.
+  (Fisher 1993), which do not, also as MCP tools. Do not mix the two in one analysis.
 
 ## [1.3.0] — 2026-12-17
 

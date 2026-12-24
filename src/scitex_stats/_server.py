@@ -320,6 +320,36 @@ async def bootstrap_ci(
 
 
 @mcp.tool()
+async def descriptive_circular_skewness_fisher(
+    angles: List[float],
+    values: Optional[List[float]] = None,
+) -> str:
+    """Fisher's sample circular skewness of angles in radians: R2 sin(T2 - 2 T1) / (1 - R1)^1.5.
+
+    values: one weight per angle, e.g. histogram counts (default: each angle once).
+    Does not depend on the origin of the angles.
+    """
+    from scitex_stats._mcp.handlers import circular_skewness_fisher_handler
+
+    return _json(await circular_skewness_fisher_handler(angles=angles, values=values))
+
+
+@mcp.tool()
+async def descriptive_circular_kurtosis_fisher(
+    angles: List[float],
+    values: Optional[List[float]] = None,
+) -> str:
+    """Fisher's sample circular kurtosis of angles in radians: (R2 cos(T2 - 2 T1) - R1^4) / (1 - R1)^2.
+
+    values: one weight per angle, e.g. histogram counts (default: each angle once).
+    Does not depend on the origin of the angles.
+    """
+    from scitex_stats._mcp.handlers import circular_kurtosis_fisher_handler
+
+    return _json(await circular_kurtosis_fisher_handler(angles=angles, values=values))
+
+
+@mcp.tool()
 async def effect_size(
     group1: List[float],
     group2: List[float],

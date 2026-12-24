@@ -1,7 +1,7 @@
 ---
 description: |
   [TOPIC] Mcp Tools
-  [DETAILS] 19 tools accessible via scitex MCP server: 13 statistical
+  [DETAILS] 21 tools accessible via scitex MCP server: 15 statistical
   tools plus report, verify, skills, and APA helpers.
 tags: [scitex-stats-mcp-tools, scitex-stats]
 ---
@@ -10,7 +10,7 @@ tags: [scitex-stats-mcp-tools, scitex-stats]
 # MCP Tools (for AI Agents)
 
 All tools are prefixed `stats_` under the scitex MCP server
-(`scitex-stats mcp list-tools`: 19 tools).
+(`scitex-stats mcp list-tools`: 21 tools).
 
 | Tool | Purpose |
 |------|---------|
@@ -18,6 +18,8 @@ All tools are prefixed `stats_` under the scitex MCP server
 | `stats_recommend_tests` | Auto-recommend appropriate tests for given data |
 | `stats_describe_data` | Compute descriptive statistics (mean, std, CI, etc.); was `stats_describe` before 1.1.0 |
 | `stats_bootstrap_ci` | Seeded bootstrap CI of a median or mean |
+| `stats_descriptive_circular_skewness_fisher` | Fisher's circular skewness of angles (radians) |
+| `stats_descriptive_circular_kurtosis_fisher` | Fisher's circular kurtosis of angles (radians) |
 | `stats_effect_size` | Calculate effect size between groups |
 | `stats_correct_pvalues` | Apply multiple comparison correction |
 | `stats_posthoc_test` | Run post-hoc pairwise comparisons |
@@ -58,6 +60,8 @@ instead of returning `success: false`:
 | `stats_format_results` | `scitex_stats.format_results(test_name, statistic, p_value, ...)` |
 | `stats_describe_data` | `scitex_stats.describe(data)` |
 | `stats_bootstrap_ci` | `scitex_stats.bootstrap_ci(data, statistic, ...)` (named statistics only) |
+| `stats_descriptive_circular_skewness_fisher` | `scitex_stats.descriptive.circular_skewness_fisher(angles, values)` (one sample) |
+| `stats_descriptive_circular_kurtosis_fisher` | `scitex_stats.descriptive.circular_kurtosis_fisher(angles, values)` (one sample) |
 | `stats_verify_result` | `scitex_stats.verify(result, data, data2, groups)` |
 
 Python APIs with no tool yet are recorded in
@@ -70,6 +74,7 @@ MCP handlers are in `scitex_stats/_mcp/_handlers/`:
 - `_run_test.py` — Main test dispatcher
 - `_recommend.py` — Auto test recommendation
 - `_descriptive.py` — Descriptive statistics
+- `_circular.py` — Fisher's circular skewness and kurtosis
 - `_effect_size.py` — Effect size computation
 - `_corrections.py` — Multiple comparison correction
 - `_posthoc.py` — Post-hoc tests

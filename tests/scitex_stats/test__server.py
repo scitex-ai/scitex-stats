@@ -108,6 +108,8 @@ EXPECTED_TOOLS = [
     "bootstrap_ci",
     "correct_pvalues",
     "describe_data",
+    "descriptive_circular_kurtosis_fisher",
+    "descriptive_circular_skewness_fisher",
     "effect_size",
     "format_results",
     "normality_test",
