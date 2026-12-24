@@ -51,3 +51,9 @@ test("a file name is shown as text", async (t) => {
   const { box } = await note(t, { answer });
   assert.equal(box.querySelector("b"), null);
 });
+
+test("comparisons between groups have a line of their own", async (t) => {
+  const { box } = await note(t, { answer: { ok: true, body: { results: [], pairs: true } } });
+  assert.equal(box.hidden, false);
+  assert.match(box.textContent, /Tukey, Games-Howell or Dunnett, were wrong\. Please make them again/);
+});

@@ -100,6 +100,44 @@ def _again(
     return _run_one(test_id, groups, None, "two-sided")
 
 
+def may_be_old(version: Any) -> bool:
+    """Whether a version is one before the correction, or is not known."""
+    made_with = _version(version)
+    return made_with is None or made_with < CORRECTED_IN
+
+
+def _rows(result: Any) -> List[Dict[str, Any]]:
+    """The tests of a stored result: itself, or those of a whole analysis."""
+    if not isinstance(result, dict):
+        return []
+    rows = result.get("results")
+    rows = rows if isinstance(rows, list) else [result]
+    return [row for row in rows if isinstance(row, dict)]
+
+
+def _made_with(rows: List[Dict[str, Any]]) -> Optional[str]:
+    """The version in the first receipt, when it names one."""
+    for receipt in filter(None, map(_receipt, rows)):
+        version = (receipt.get("versions") or {}).get("scitex-stats")
+        return str(version) if _version(version) else None
+    return None
+
+
+def compared_groups(result: Any) -> bool:
+    """Whether an old version analysed three or more groups in this result.
+
+    The comparisons of their pairs (Tukey, Games-Howell, Dunnett) are not stored,
+    so :func:`compute_again` cannot see that they were wrong.
+    """
+    rows = _rows(result)
+    version = _made_with(rows)
+    if version is None or not may_be_old(version):
+        return False
+    return any(
+        "groups[2]" in ((_receipt(row) or {}).get("inputs") or {}) for row in rows
+    )
+
+
 def compute_again(result: Any) -> Optional[Dict[str, Any]]:
     """The version a stored result was made with, and the tests to compute again.
 
@@ -121,18 +159,9 @@ def compute_again(result: Any) -> Optional[Dict[str, Any]]:
     >>> compute_again(r) is None
     True
     """
-    if not isinstance(result, dict):
-        return None
-    rows = (
-        result.get("results") if isinstance(result.get("results"), list) else [result]
-    )
-    rows = [row for row in rows if isinstance(row, dict)]
-    receipts = [receipt for receipt in map(_receipt, rows) if receipt is not None]
-    if not receipts:
-        return None
-    version = (receipts[0].get("versions") or {}).get("scitex-stats")
-    made_with = _version(version)
-    if made_with is None or made_with >= CORRECTED_IN:
+    rows = _rows(result)
+    version = _made_with(rows)
+    if version is None or not may_be_old(version):
         return None
     tests = []
     for row in rows:
@@ -149,7 +178,7 @@ def compute_again(result: Any) -> Optional[Dict[str, Any]]:
             wrong = True  # refused now: the stored number is not one to rely on
         if wrong:
             tests.append(row.get("label") or row.get("test_method") or test_id)
-    return {"version": str(version), "tests": tests} if tests else None
+    return {"version": version, "tests": tests} if tests else None
 
 
 # EOF

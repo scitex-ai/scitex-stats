@@ -13,7 +13,7 @@ from pathlib import Path
 import pytest
 
 import scitex_stats as ss
-from scitex_stats._compute_again import compute_again
+from scitex_stats._compute_again import compared_groups, compute_again
 
 OLD = Path(__file__).parent / "fixtures_1_3_0"
 
@@ -46,6 +46,36 @@ def test_a_result_that_was_right_is_not_named(name):
     said = compute_again(stored)
     # Assert
     assert said is None
+
+
+@pytest.mark.parametrize(
+    "name, compared",
+    [
+        ("three_conditions", True),
+        ("friedman_with_ties", True),
+        ("two_groups", False),
+        ("welch", False),
+    ],
+)
+def test_an_old_analysis_of_three_groups_is_recognised(name, compared):
+    # Arrange
+    stored = _old(name)
+    # Act
+    said = compared_groups(stored)
+    # Assert
+    assert said is compared
+
+
+@pytest.mark.parametrize("version, compared", [("1.3.0", True), ("1.4.0", False)])
+def test_groups_are_recognised_when_the_test_itself_was_right(version, compared):
+    # Arrange: one-way ANOVA was right in 1.3.0, the comparisons of its pairs were not.
+    groups = [[1.0, 2.0, 3.0], [2.0, 3.0, 5.0], [4.0, 5.0, 7.0]]
+    stored = ss.run_test("anova", groups=groups)
+    stored["provenance"]["versions"]["scitex-stats"] = version
+    # Act
+    said = (compute_again(stored), compared_groups(stored))
+    # Assert
+    assert said == (None, compared)
 
 
 def test_a_corrected_test_without_its_data_is_named():
