@@ -107,7 +107,7 @@
             return cell === "" ? NaN : Number(cell);
           })
           .filter(function (n) { return Number.isFinite(n); });
-        if (col.length) numeric.push({ label: fmt(header ? _("%s (%s values)") : _("Column %s (%s values)"), [header ? String(rows[0][c]).trim() : c + 1, col.length]), values: col });
+        if (col.length) numeric.push({ column: c, label: fmt(header ? _("%s (%s values)") : _("Column %s (%s values)"), [header ? String(rows[0][c]).trim() : c + 1, col.length]), values: col });
       }
       if (!numeric.length) { hideColPick(); return csvError(_("No numeric columns found in this file.")); }
       // Every numeric-column selection waits for explicit confirmation,
@@ -116,6 +116,12 @@
       // old import-everything, so the whole-file integrity snapshot travels
       // with it; a subset is manual input (decided in importColPick).
       renderColPick(numeric, csvRowIntegrity(text, sep, cols));
+      var names = [];
+      for (var n = 0; n < cols; n++) names.push(header ? String(rows[0][n]).trim() : fmt(_("Column %s"), [n + 1]));
+      ctx.offerLong({
+        names: names, rows: header ? rows.slice(1) : rows, headerRows: header ? 1 : 0,
+        numeric: numeric.map(function (entry) { return entry.column; }),
+      });
     }
 
     var SEP_NAMES = { "\t": "Tab", ",": "Comma", ";": "Semicolon", "|": "Pipe", " ": "Space" };
@@ -206,6 +212,7 @@
     }
 
     function importColPick() {
+      if (ctx.isLong()) return ctx.importLong();
       var picked = [];
       $("statsColPickList").querySelectorAll("input[type=checkbox]").forEach(function (box) {
         if (box.checked && _colPickCols[Number(box.value)]) picked.push(_colPickCols[Number(box.value)].values);

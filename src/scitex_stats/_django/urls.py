@@ -26,7 +26,7 @@ except ImportError as exc:
         "Install the optional stack: pip install 'scitex-stats[server]'"
     ) from exc
 
-from . import _plot_views, _projects, _report_views, views
+from . import _long_table_view, _plot_views, _projects, _report_views, views
 
 app_name = "stats"
 
@@ -51,6 +51,7 @@ urlpatterns = [
     # API contract v1 migration rows #59-#65, #110-#116); the page calls them
     # there. run-all stays here until the hub job store exists (row #111,
     # card hub-api-async-job-store-20261129).
+    path("api/split-groups", _long_table_view.split_groups_view, name="split_groups"),
     path("api/run-all", views.run_all, name="run_all"),
     path("api/methods-text", views.methods_text, name="methods_text"),
     path("api/plot", _plot_views.plot, name="plot"),

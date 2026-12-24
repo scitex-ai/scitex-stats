@@ -81,14 +81,15 @@ export PYTHONPATH="$TMPDIR/site:$PWD/src${PYTHONPATH:+:$PYTHONPATH}"
 # scitex-stats style-stack are naturally isolated per worker — the safe way to
 # parallelise a matplotlib-heavy suite.
 #
-# Worker count: a quarter of the cores. The runners share their machines with each
-# other and with people, so one job that takes every core makes all of them slow, its
-# own tests included (2026-12-25: 32 workers at nice 19 on a machine with load 58; a
-# new Python process did not start within 30 s, and the release of 1.4.0 stopped).
+# Worker count: use ALL cores. Each matrix leg now runs on its own dedicated
+# self-hosted node (one runner per node: scitex-stats-01/02/03), so there is no
+# co-tenant to yield half the box to — the old nproc//2 cap left 2x the cores
+# idle. nice/ionice (below) handles the "yield to higher-priority work if the
+# node is ever shared" concern instead of statically reserving half the CPUs.
 # Floor 4. pyproject addopts carries `-v`; override to `-q` here — 2460 verbose
 # lines x workers bloats the CI log and adds measurable overhead.
 NPROC="$(nproc 2>/dev/null || echo 4)"
-WORKERS=$((NPROC / 4))
+WORKERS=$NPROC
 [ "$WORKERS" -lt 4 ] && WORKERS=4
 echo "xdist workers=$WORKERS (nproc=$NPROC)"
 
@@ -116,11 +117,13 @@ fi
 # after EVERY test, so loadscope's "same worker per module" buys nothing here —
 # it only serialized. `load` spreads the parametrized cases across ALL workers.
 #
-# nice -n 5: behind interactive work, but not behind everything. At nice 19 with idle
-# I/O the suite got almost no CPU beside other jobs at nice 0, and tests that start a
-# process ran out of time. exec replaces the shell with nice, which execs python (still PID-traceable, signals/exit
+# nice -n 19 ionice -c 3: run at the lowest CPU + idle I/O priority so that if
+# this node is ever shared with interactive/dev work, CI grabs otherwise-idle
+# cores but YIELDS the CPU and disk to any higher-priority process — "all
+# available CPUs, with priority handling". exec replaces the shell with nice,
+# which execs ionice, which execs python (still PID-traceable, signals/exit
 # code propagate to the runner step).
-exec nice -n 5 \
+exec nice -n 19 ionice -c 3 \
     python -m pytest tests/ -n "$WORKERS" --dist load -q \
     --cov=src/scitex_stats --cov-report=xml --cov-report=term \
     -p no:cacheprovider

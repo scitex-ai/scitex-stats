@@ -7,6 +7,16 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **The page reads a long table:** one row for each value, and one column that names the
+  group. In the import dialog choose the value column and the group column; the groups are
+  listed with their n, and every row without a usable value is named with its reason. The
+  page proposes this form when the table has one column of numbers and a column that repeats
+  a few names. The groups keep their names in the results, the post-hoc table, the figure and
+  the report, and the header of the value column names the axis. Such data are not used for a
+  paired test: the rows of different groups do not belong together.
+
 ### Fixed
 - The lint rules `STX-ST001` to `STX-ST006` (use `run_test` instead of plain scipy) also
   run where the umbrella package `scitex` is not installed. Before, they were skipped
@@ -17,10 +27,21 @@ versions follow [Semantic Versioning](https://semver.org/).
   (read by Codex) and `~/.claude/skills/`; its old link in `~/.codex/skills/`
   is removed. The old folder is used only with a scitex-dev older than 0.70.
 
-## [1.4.1] — 2026-12-25
+- A header in Japanese, or with a unit in brackets (`引張強さ (MPa)`), is read as the names of
+  the columns. It was counted as a row of data, and the page showed "Column 3".
+- The import dialog of the page is in Japanese too; it was English on a Japanese page.
+- In the post-hoc table of the page the names moved up when a box before them was empty.
 
-The first version on PyPI with the corrections listed under 1.4.0: that tag was never
-published, because its release tests ran into limits for starting a process.
+## [1.4.2] — 2026-12-25
+
+The first version on PyPI with the corrections listed under 1.4.0 and 1.4.1. The package is
+the same as 1.4.1. That tag was never published: it changed `.github/ci/run-in-sif.sh`, and
+the release accepts this script only byte for byte as reviewed. The reviewed script is back.
+
+## [1.4.1] — 2026-12-25 (not published)
+
+Meant as the first version with the corrections listed under 1.4.0: that tag was never
+published either, because its release tests ran into limits for starting a process.
 
 ### Fixed
 
