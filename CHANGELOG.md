@@ -73,6 +73,10 @@ was wrong and in which direction:
 - `test_cochran_q`, `effect_size`, 0.2.0 to 1.3.0: a wrong denominator, cut off at 1,
   so nearly always too large. Now Q / (n (k - 1)), which is Kendall's W. Q and p were
   right.
+- `test_brunner_munzel`, `effect_size` with values that occur in both samples, 0.2.0
+  to 1.3.0: P(X>Y) counted a tie as if X were smaller, so it was too small (.31,
+  "medium", for two identical samples). Now a tie counts one half, as in the test
+  itself. The statistic, p and Cliff's delta were right.
 
 ## [1.3.0] — 2026-12-17
 
