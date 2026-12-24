@@ -69,6 +69,68 @@ def _ci_kind(result: Dict[str, Any]) -> Optional[str]:
     return None
 
 
+def _result_ci_level(result: Dict[str, Any]) -> float:
+    """Confidence level of the interval a result carries (0.95 when it names none)."""
+    level = result.get("ci_level")
+    return 0.95 if level is None else float(level)
+
+
+def _has_ci_at(result: Dict[str, Any], confidence: float) -> bool:
+    """Whether the result carries an interval, and at the level asked for."""
+    return (
+        "ci_lower" in result
+        and "ci_upper" in result
+        and abs(_result_ci_level(result) - confidence) < 1e-9
+    )
+
+
+def _fisher_z_ci(r: float, n: int, confidence: float) -> Optional[Tuple[float, float]]:
+    """tanh(arctanh(r) +/- z / sqrt(n - 3)); [r, r] for a perfect correlation."""
+    from scipy.stats import norm
+
+    # Unrounded r from the tests can land a hair below 1 (float noise).
+    if abs(r) >= 1.0 - 1e-12:
+        return float(np.sign(r)), float(np.sign(r))
+    if n < 4:
+        return None
+    half = float(norm.isf((1 - confidence) / 2)) / np.sqrt(n - 3)
+    z = float(np.arctanh(r))
+    return float(np.tanh(z - half)), float(np.tanh(z + half))
+
+
+def _log_odds_ci(result: Dict[str, Any], confidence: float) -> Optional[Tuple[float, float]]:
+    """Another level of an odds-ratio interval, symmetric on the log scale.
+
+    It has the form exp(centre +/- z * se), so its two bounds give centre and se.
+    """
+    from scipy.stats import norm
+
+    low, high = result["ci_lower"], result["ci_upper"]
+    if not _valid_ci(low, high) or float(low) <= 0:
+        return None
+    a, b = np.log(float(low)), np.log(float(high))
+    widen = norm.isf((1 - confidence) / 2) / norm.isf((1 - _result_ci_level(result)) / 2)
+    centre, half = (a + b) / 2, (b - a) / 2 * widen
+    return float(np.exp(centre - half)), float(np.exp(centre + half))
+
+
+def _ci_at_other_level(
+    result: Dict[str, Any], confidence: float
+) -> Optional[Tuple[Tuple[float, float], str]]:
+    """((low, high), method): the interval of a result, for another confidence level.
+
+    None when the result has no interval, or none of a form known here.
+    """
+    if "ci_lower" not in result or "ci_upper" not in result:
+        return None
+    method, ci, name = _method_string(result).lower(), None, ""
+    if "pearson" in method and _is_finite_num(result.get("statistic")) and result.get("n"):
+        ci, name = _fisher_z_ci(float(result["statistic"]), int(result["n"]), confidence), "fisher_z"
+    elif "fisher" in method:
+        ci, name = _log_odds_ci(result, confidence), "log_odds"
+    return (ci, name) if ci is not None else None
+
+
 def _analytic_ci(
     result: Dict[str, Any],
     data: Optional[np.ndarray],
@@ -151,24 +213,12 @@ def _correlation_ci(
     r = result.get("effect_size", result.get("statistic"))
     n = data.size
 
-    # A perfect (or degenerate) correlation has no sampling variance: report a
-    # degenerate CI [r, r] rather than a wide, misleading interval (arctanh
-    # diverges at |r| = 1). This is the honest answer for rho = 1.0.
-    # Unrounded r from the tests can land a hair below 1 (float noise).
-    if _is_finite_num(r) and abs(float(r)) >= 1.0 - 1e-12:
-        rv = float(np.sign(r))
-        return (rv, rv)
-
-    # Analytic Fisher-z from the reported r (finite, |r| < 1, n >= 4):
-    # arctanh(r) +/- se*crit, back-transformed with tanh.
-    if _is_finite_num(r) and abs(float(r)) < 1.0 and n >= 4:
-        z = float(np.arctanh(float(r)))
-        se = 1.0 / np.sqrt(n - 3)
-        crit = float(scipy_stats.norm.ppf(1 - (1 - confidence) / 2.0))
-        low = float(np.tanh(z - crit * se))
-        high = float(np.tanh(z + crit * se))
-        if _valid_ci(low, high):
-            return (low, high)
+    # Analytic Fisher-z from the reported r. A perfect correlation has no sampling
+    # variance: [r, r] rather than a wide, misleading interval.
+    if _is_finite_num(r):
+        ci = _fisher_z_ci(float(r), n, confidence)
+        if ci is not None:
+            return ci
 
     # Bootstrap the Fisher-z transformed correlation for the residual cases
     # (e.g. very small n). Resample the PAIRS together (paired=True) — an
@@ -247,7 +297,9 @@ def _derive_ci(
     """Resolve the CI with test-appropriate semantics, or None (=> missing).
 
     Precedence: explicit `ci=` (validated) -> result-provided
-    `ci_lower`/`ci_upper` (validated) -> derive by test kind -> None. A
+    `ci_lower`/`ci_upper` (validated, and only if its `ci_level` is
+    `confidence`) -> that interval at the level asked for, where its form is
+    known (Pearson, odds ratio) -> derive by test kind -> None. A
     NaN or reversed interval is never passed through as valid.
     """
     if ci is not None:
@@ -255,11 +307,14 @@ def _derive_ci(
             return float(ci[0]), float(ci[1])
         return None  # invalid explicit CI -> treat as missing (fail loudly)
 
-    if "ci_lower" in result and "ci_upper" in result:
+    if _has_ci_at(result, confidence):
         low, high = result["ci_lower"], result["ci_upper"]
         if _valid_ci(low, high):
             return float(low), float(high)
         return None  # NaN / reversed result CI -> treat as missing
+    other = _ci_at_other_level(result, confidence)
+    if other is not None:
+        return other[0]
 
     if data is None:
         return None
@@ -278,14 +333,17 @@ def _derive_ci(
     return None
 
 
-def _ci_method(result, data, ci, ci_tuple) -> Optional[str]:
-    """How the reported CI was obtained: supplied / result / analytic / fisher_z / bootstrap."""
+def _ci_method(result, data, ci, ci_tuple, confidence) -> Optional[str]:
+    """How the CI was obtained: supplied / result / analytic / fisher_z / log_odds / bootstrap."""
     if ci_tuple is None:
         return None
     if ci is not None:
         return "supplied"
-    if "ci_lower" in result and "ci_upper" in result:
+    if _has_ci_at(result, confidence):
         return "result"
+    other = _ci_at_other_level(result, confidence)
+    if other is not None:
+        return other[1]
     kind = _ci_kind(result)
     if kind == "mann_whitney":
         return "bootstrap"

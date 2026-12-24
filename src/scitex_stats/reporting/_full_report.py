@@ -237,7 +237,10 @@ def full_report(
         finite and ordered (lower <= upper); a NaN or reversed interval is
         treated as missing. Takes precedence over deriving one from data.
     confidence : float, default 0.95
-        Confidence level for the interval (analytic or bootstrap).
+        Confidence level of the interval reported. An interval that *result*
+        carries at another level is not reused: that of Pearson's r and of the
+        odds ratio is recomputed for this level, others are derived from the
+        data. For an explicit `ci`, state its level here.
     n_bootstrap : int, default 10000
         Bootstrap resamples, used only when falling back to a bootstrap CI.
     seed : int, default 42
@@ -361,7 +364,7 @@ def full_report(
         n=n,
     )
 
-    ci_method = _ci_method(result, data, ci, ci_tuple)
+    ci_method = _ci_method(result, data, ci, ci_tuple, confidence)
     report = {
         "method": method,
         "statistic": statistic,
