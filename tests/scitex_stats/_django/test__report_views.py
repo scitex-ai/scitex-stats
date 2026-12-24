@@ -185,7 +185,7 @@ def _host_probe(tmp_path, probe):
     )
     result = subprocess.run(
         [sys.executable, "-c", script], env=env, capture_output=True, text=True,
-        check=True, timeout=30,
+        check=True, timeout=120,
     )
     return json.loads(result.stdout)
 

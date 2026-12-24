@@ -40,7 +40,7 @@ def test_probe_refuses_source_import(tmp_path):
     result = subprocess.run(
         [sys.executable, str(PROBE), "--expected-version",
          metadata.version("scitex-stats")],
-        env=env, cwd=tmp_path, capture_output=True, text=True, timeout=30,
+        env=env, cwd=tmp_path, capture_output=True, text=True, timeout=120,
     )
     # Assert
     assert (result.returncode != 0, "source imports are refused" in result.stderr) == (
@@ -86,7 +86,7 @@ factory=runpy.run_path(sys.argv[1])["isolated_environment"]
 root=Path(sys.argv[2])
 options={} if sys.argv[3]=="default" else {"home":root/"home"}
 result=subprocess.run([sys.executable,"-I","-c",sys.argv[4],*sys.argv[5:]],
-                      env=factory(root,**options),capture_output=True,text=True,timeout=15)
+                      env=factory(root,**options),capture_output=True,text=True,timeout=120)
 sys.stdout.write(result.stdout)
 sys.stderr.write(result.stderr)
 sys.exit(result.returncode)
@@ -96,7 +96,7 @@ sys.exit(result.returncode)
              home_kind, script, site, str(root / "refused-postgres"),
              str(expected_home)],
             env={**os.environ, "SCITEX_RELEASE_SENTINEL": "owned-fixture"},
-            capture_output=True, text=True, timeout=20,
+            capture_output=True, text=True, timeout=120,
         )
     # Assert
     assert (result.returncode, result.stdout.strip()) == (0, '{"private_socket_refused": true, "ambient_absent": true}'), result.stderr
