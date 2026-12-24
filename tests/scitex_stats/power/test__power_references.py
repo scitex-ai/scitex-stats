@@ -20,7 +20,6 @@ from statsmodels.stats.power import (
 import scitex_stats as ss
 from scitex_stats.power import power_analysis, power_ttest, sample_size_ttest
 
-TYPES = {"one-sample": TTestPower(), "paired": TTestPower(), "two-sample": TTestIndPower()}
 STATSMODELS_SIDE = {"two-sided": "two-sided", "greater": "larger", "less": "smaller"}
 
 # ----------------------------------------------------------- printed examples
@@ -185,23 +184,49 @@ def test_a_huge_effect_needs_two_per_group_at_least():
 # ----------------------------------------------------------------- refusals
 
 
-@pytest.mark.parametrize("effect", [0.0, float("nan"), float("inf"), 1e-12])
-def test_no_sample_size_for_no_effect(effect):
+@pytest.mark.parametrize("effect", [0.0, float("nan"), float("inf")])
+@pytest.mark.parametrize("test_type", ["ttest", "anova", "correlation", "chi2"])
+def test_no_sample_size_is_given_for_no_effect(test_type, effect):
     # Arrange
-    calls = [lambda: sample_size_ttest(effect)] + [
-        lambda t=t: power_analysis(t, effect) for t in ("ttest", "anova", "correlation", "chi2")
-    ]
-    if effect == 1e-12:  # a real effect: refused only where n exceeds 2**53
-        calls = calls[:3]
-    raised = []
+    message = "effect_size"
     # Act
-    for call in calls:
-        try:
-            call()
-        except ValueError:
-            raised.append(True)
+    call = lambda: power_analysis(test_type, effect)  # noqa: E731
     # Assert
-    assert len(raised) == len(calls)
+    with pytest.raises(ValueError, match=message):
+        call()
+
+
+@pytest.mark.parametrize("effect", [0.0, float("nan"), float("inf")])
+def test_no_t_test_sample_size_is_given_for_no_effect(effect):
+    # Arrange
+    message = "effect_size"
+    # Act
+    call = lambda: sample_size_ttest(effect)  # noqa: E731
+    # Assert
+    with pytest.raises(ValueError, match=message):
+        call()
+
+
+TINY = 1e-12
+
+
+@pytest.mark.parametrize(
+    "call",
+    [
+        lambda: sample_size_ttest(TINY),
+        lambda: power_analysis("ttest", TINY),
+        lambda: power_analysis("anova", TINY),
+    ],
+    ids=["sample_size_ttest", "ttest", "anova"],
+)
+def test_a_sample_size_beyond_whole_numbers_is_refused(call):
+    # Arrange
+    message = "too small"
+    # Act
+    ask = call
+    # Assert
+    with pytest.raises(ValueError, match=message):
+        ask()
 
 
 @pytest.mark.parametrize("effect, side", [(0.5, "less"), (-0.5, "greater")])
@@ -232,17 +257,23 @@ def test_a_target_power_out_of_range_is_refused(test_type, target):
 
 @pytest.mark.parametrize("side", ["two-sided", "greater", "less"])
 @pytest.mark.parametrize("effect", [-0.9, -0.2, 0.3, 1.1])
-@pytest.mark.parametrize("test_type", list(TYPES))
-def test_power_is_statsmodels(test_type, effect, side):
+def test_power_for_two_samples_is_statsmodels(effect, side):
     # Arrange
-    if test_type == "two-sample":
-        sizes = dict(n1=14, n2=21)
-        expected = TYPES[test_type].power(effect, 14, 0.05, ratio=1.5, alternative=STATSMODELS_SIDE[side])
-    else:
-        sizes = dict(n=14)
-        expected = TYPES[test_type].power(effect, 14, 0.05, alternative=STATSMODELS_SIDE[side])
+    expected = TTestIndPower().power(effect, 14, 0.05, ratio=1.5, alternative=STATSMODELS_SIDE[side])
     # Act
-    power = power_ttest(effect, test_type=test_type, alternative=side, **sizes)
+    power = power_ttest(effect, n1=14, n2=21, test_type="two-sample", alternative=side)
+    # Assert
+    assert power == pytest.approx(expected, abs=1e-9)
+
+
+@pytest.mark.parametrize("side", ["two-sided", "greater", "less"])
+@pytest.mark.parametrize("effect", [-0.9, -0.2, 0.3, 1.1])
+@pytest.mark.parametrize("test_type", ["one-sample", "paired"])
+def test_power_for_one_sample_or_pairs_is_statsmodels(test_type, effect, side):
+    # Arrange
+    expected = TTestPower().power(effect, 14, 0.05, alternative=STATSMODELS_SIDE[side])
+    # Act
+    power = power_ttest(effect, n=14, test_type=test_type, alternative=side)
     # Assert
     assert power == pytest.approx(expected, abs=1e-9)
 
@@ -267,30 +298,33 @@ def test_power_of_a_very_large_effect_is_the_simulated_one(ncp_sign, side):
 LOW, HIGH = [0.0, 1, 2, 1, 0], [2.0, 3, 4, 3, 3]
 
 
-@pytest.mark.parametrize(
-    "name, first, second, side",
-    [
-        ("ttest_ind", LOW, HIGH, "less"),
-        ("ttest_ind", HIGH, LOW, "greater"),
-        ("ttest_ind", HIGH, LOW, "less"),
-        ("ttest_ind", LOW, HIGH, "greater"),
-        ("ttest_rel", LOW, [2.0, 3, 5, 3, 3], "less"),
-        ("ttest_rel", LOW, [2.0, 3, 5, 3, 3], "greater"),
-    ],
-)
-def test_two_sample_results_report_the_power_of_the_side_tested(name, first, second, side):
-    # Arrange: noncentral t with the signed effect, written out
-    x, y = np.array(first), np.array(second)
-    if name == "ttest_ind":
-        d = (x.mean() - y.mean()) / sqrt((x.var(ddof=1) + y.var(ddof=1)) / 2)
-        df, ncp = 8, d * sqrt(5 / 2)
-    else:
-        d = (x - y).mean() / (x - y).std(ddof=1)
-        df, ncp = 4, d * sqrt(5)
+def _power_by_hand(ncp, df, side):
+    """One-sided power from the noncentral t distribution, with the signed effect."""
     crit = stats.t.isf(0.05, df)
-    expected = stats.nct.sf(crit, df, ncp) if side == "greater" else stats.nct.cdf(-crit, df, ncp)
+    return stats.nct.sf(crit, df, ncp) if side == "greater" else stats.nct.cdf(-crit, df, ncp)
+
+
+@pytest.mark.parametrize("side", ["less", "greater"])
+@pytest.mark.parametrize("first, second", [(LOW, HIGH), (HIGH, LOW)])
+def test_two_sample_result_reports_the_power_of_the_side_tested(first, second, side):
+    # Arrange
+    x, y = np.array(first), np.array(second)
+    d = (x.mean() - y.mean()) / sqrt((x.var(ddof=1) + y.var(ddof=1)) / 2)
+    expected = _power_by_hand(d * sqrt(5 / 2), 8, side)
     # Act
-    result = ss.run_test(name, x, y, alternative=side)
+    result = ss.run_test("ttest_ind", x, y, alternative=side)
+    # Assert
+    assert result["power"] == pytest.approx(expected, abs=1e-9)
+
+
+@pytest.mark.parametrize("side", ["less", "greater"])
+def test_paired_result_reports_the_power_of_the_side_tested(side):
+    # Arrange
+    x, y = np.array(LOW), np.array([2.0, 3, 5, 3, 3])
+    d = (x - y).mean() / (x - y).std(ddof=1)
+    expected = _power_by_hand(d * sqrt(5), 4, side)
+    # Act
+    result = ss.run_test("ttest_rel", x, y, alternative=side)
     # Assert
     assert result["power"] == pytest.approx(expected, abs=1e-9)
 

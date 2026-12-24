@@ -33,6 +33,13 @@ def _data(missing):
     return x
 
 
+def _agree(tensor, array):
+    """Same shape and same numbers, missing ones in the same places."""
+    return tensor.shape == array.shape and np.allclose(
+        tensor, array, rtol=1e-9, atol=0, equal_nan=True
+    )
+
+
 def _both(function, x, **options):
     tensor = function(torch.tensor(x), **options)
     return np.asarray(tensor), np.asarray(function(x, **options))
@@ -47,7 +54,7 @@ def test_functions_for_missing_values(name, dim, keepdims):
     # Act
     tensor, array = _both(getattr(_nan, name), x, dim=dim, keepdims=keepdims)
     # Assert
-    np.testing.assert_allclose(tensor, array, rtol=1e-9)
+    assert _agree(tensor, array)
 
 
 @pytest.mark.parametrize("dim", AXES, ids=str)
@@ -58,7 +65,7 @@ def test_functions_for_complete_values(name, dim):
     # Act
     tensor, array = _both(getattr(_real, name), x, dim=dim)
     # Assert
-    np.testing.assert_allclose(tensor, array, rtol=1e-9)
+    assert _agree(tensor, array)
 
 
 @pytest.mark.parametrize("dim, n", [(-1, 8), (1, 7), ((1, 2), 56)], ids=str)
@@ -69,7 +76,7 @@ def test_functions_with_two_divisors_differ_as_documented(name, dim, n):
     # Act
     tensor, array = _both(getattr(_real, name), x, dim=dim)
     # Assert
-    np.testing.assert_allclose(tensor, array * RATIO[name](n), rtol=1e-9)
+    assert _agree(tensor, array * RATIO[name](n))
 
 
 @pytest.mark.parametrize("dim, n", [(-1, 8), ((1, 2), 56)], ids=str)
@@ -79,7 +86,7 @@ def test_kurtosis_differs_as_documented(dim, n):
     # Act
     tensor, array = _both(_real.kurtosis, x, dim=dim)
     # Assert
-    np.testing.assert_allclose(tensor + 3, (array + 3) * ((n - 1) / n) ** 2, rtol=1e-9)
+    assert _agree(tensor + 3, (array + 3) * ((n - 1) / n) ** 2)
 
 
 @pytest.mark.parametrize("name", ["nanargmin", "nanargmax"])
@@ -89,7 +96,7 @@ def test_positions_along_one_dimension(name):
     # Act
     tensor, array = _both(getattr(_nan, name), x, dim=1)
     # Assert
-    np.testing.assert_array_equal(tensor, array)
+    assert tensor.tolist() == array.tolist()
 
 
 @pytest.mark.parametrize("make", [np.asarray, torch.tensor], ids=["array", "tensor"])

@@ -236,15 +236,26 @@ def test_groups_as_an_array_are_verified():
     assert report["verified"] is True
 
 
-@pytest.mark.parametrize("changed", [False, True])
-def test_a_report_is_verified_only_with_its_own_source(changed):
-    # Arrange
+def _report_and_its_source():
     x, y = [5.1, 4.9, 6.2, 5.8, 6.0, 5.5], [6.3, 6.9, 7.1, 6.5, 7.4, 6.8]
     source = ss.run_test("mannwhitneyu", data=x, data2=y)
-    report = ss.full_report(source, data=x, data2=y, n_bootstrap=200)
-    if changed:
-        source = {**source, "note": "not what the report was made from"}
+    return ss.full_report(source, data=x, data2=y, n_bootstrap=200), source
+
+
+def test_a_report_is_verified_with_its_own_source():
+    # Arrange
+    report, source = _report_and_its_source()
     # Act
     result = ss.verify(report, source_result=source)
     # Assert
-    assert result["verified"] is not changed
+    assert result["verified"] is True
+
+
+def test_a_report_is_not_verified_with_another_source():
+    # Arrange
+    report, source = _report_and_its_source()
+    other = {**source, "note": "not what the report was made from"}
+    # Act
+    result = ss.verify(report, source_result=other)
+    # Assert
+    assert result["verified"] is False

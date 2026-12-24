@@ -16,6 +16,10 @@ PAIRS = [(i, j) for i in range(4) for j in range(i + 1, 4)]
 needs_scipy_dunnett = pytest.mark.skipif(
     not hasattr(stats, "dunnett"), reason="SciPy before 1.11 has no Dunnett"
 )
+needs_scipy_games_howell = pytest.mark.skipif(
+    "equal_var" not in (stats.tukey_hsd.__doc__ or ""),
+    reason="SciPy before 1.16 has no Games-Howell",
+)
 
 
 def _groups(seed):
@@ -132,17 +136,27 @@ def test_the_decision_is_that_of_the_interval(make):
     ]
 
 
-@pytest.mark.parametrize("method", ["tukey", "games_howell"])
 @pytest.mark.parametrize("seed", SEEDS)
-def test_the_shared_entry_point_gives_scipys_values(seed, method):
+def test_the_shared_entry_point_gives_scipys_tukey(seed):
     # Arrange
     groups = _groups(seed)
-    if method == "games_howell" and "equal_var" not in (stats.tukey_hsd.__doc__ or ""):
-        pytest.skip("SciPy before 1.16 has no Games-Howell")
-    options = {"equal_var": False} if method == "games_howell" else {}
-    reference = stats.tukey_hsd(*groups, **options).pvalue
+    reference = stats.tukey_hsd(*groups).pvalue
     # Act
-    rows = posthoc_test([list(g) for g in groups], method=method)["comparisons"]
+    rows = posthoc_test([list(g) for g in groups], method="tukey")["comparisons"]
+    # Assert
+    assert [r["p_adj"] for r in rows] == pytest.approx(
+        [reference[p] for p in PAIRS], abs=1e-6
+    )
+
+
+@needs_scipy_games_howell
+@pytest.mark.parametrize("seed", SEEDS)
+def test_the_shared_entry_point_gives_scipys_games_howell(seed):
+    # Arrange
+    groups = _groups(seed)
+    reference = stats.tukey_hsd(*groups, equal_var=False).pvalue
+    # Act
+    rows = posthoc_test([list(g) for g in groups], method="games_howell")["comparisons"]
     # Assert
     assert [r["p_adj"] for r in rows] == pytest.approx(
         [reference[p] for p in PAIRS], abs=1e-6

@@ -128,7 +128,7 @@ def test_anova_2way_from_a_file_takes_text_levels(tmp_path):
         ("anova_2way", [v.tolist() for v in _balanced()]),
     ],
 )
-def test_receipt_recomputes(name, data):
+def test_receipt_recomputes_to_the_same_result(name, data):
     # Arrange
     out = run_test_sync(name, data)
     # Act

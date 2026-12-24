@@ -177,23 +177,24 @@ def test_run_all_passes_the_side_to_fisher():
     assert rows["fisher"]["pvalue"] == pytest.approx(expected, rel=1e-9)
 
 
+SEPARATE = [list(row) for row in np.random.default_rng(0).normal(size=(3, 12)) + [[0], [0.3], [0.6]]]
+
+
 @pytest.mark.parametrize(
     "groups, design, scale, test_id",
     [
         ([[30, 20], [15, 35]], "independent", "categorical", "chi2"),
-        ([X, Y, Z], "independent", "continuous", "anova"),
-        ([X, Y, Z], "independent", "continuous", "welch_anova"),
-        ([X, Y, Z], "independent", "continuous", "kruskal"),
+        (SEPARATE, "independent", "continuous", "anova"),
+        (SEPARATE, "independent", "continuous", "welch_anova"),
+        (SEPARATE, "independent", "continuous", "kruskal"),
         ([X, Y, Z], "paired", "continuous", "anova_rm"),
         ([X, Y, Z], "paired", "continuous", "friedman"),
     ],
 )
 def test_run_all_gives_no_p_value_for_a_side_the_test_lacks(groups, design, scale, test_id):
     # Arrange
-    rng = np.random.default_rng(0)
-    if design == "independent" and scale == "continuous":
-        groups = [list(rng.normal(m, 1, 12)) for m in (0, 0.3, 0.6)]
+    reason = "no one-sided form"
     # Act
-    rows = _run_all(groups, design, scale)
+    row = _run_all(groups, design, scale)[test_id]
     # Assert
-    assert (rows[test_id]["pvalue"], "no one-sided form" in rows[test_id]["error"]) == (None, True)
+    assert (row["pvalue"], reason in row["error"]) == (None, True)
