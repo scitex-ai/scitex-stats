@@ -5,7 +5,10 @@ All notable changes to `scitex-stats` are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.4.1] — 2026-12-25
+
+The first version on PyPI with the corrections listed under 1.4.0: that tag was never
+published, because its release tests ran into limits for starting a process.
 
 ### Fixed
 
