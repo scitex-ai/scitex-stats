@@ -48,7 +48,7 @@ ICC_FORMS = {
     "two_way_random_single": "2,1",
     "two_way_mixed_single": "3,1",
     "one_way_random_average": "1,k",
-    "two_way_random_average": "3,k",
+    "two_way_random_average": "2,k",
     "two_way_mixed_average": "3,k",
 }
 _DEFAULT_ICC_FORM = "two_way_random_average"

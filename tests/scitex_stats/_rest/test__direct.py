@@ -8,7 +8,9 @@ assert only the code.
 """
 
 import numpy as np
+import pytest
 
+from scitex_stats._rest._direct import ICC_FORMS
 from scitex_stats.tests import agreement, categorical, correlation, normality
 from scitex_stats.tests import parametric
 
@@ -201,7 +203,7 @@ def test_paired_tables_refuses_a_bad_shape():
 
 def test_agreements_icc_matches_python():
     # Arrange
-    expected = agreement.test_icc(np.asarray(RM), form="3,k", return_as="dict")
+    expected = agreement.test_icc(np.asarray(RM), form="2,k", return_as="dict")
     # Act
     got = _data(
         "agreements/run",
@@ -296,6 +298,50 @@ def test_direct_calls_are_in_the_catalogue():
     response = get("tests")
     # Assert
     assert response.status_code == 200
+
+
+# Shrout & Fleiss (1979), "Intraclass correlations: uses in assessing rater reliability",
+# Psychological Bulletin 86, 420-428: six subjects rated by four judges. The coefficients
+# as printed by R's psych::ICC for these data (ICC1 .17, ICC2 .29, ICC3 .71, ICC1k .44,
+# ICC2k .62, ICC3k .91), https://www.uvm.edu/~statdhtx/StatPages/icc/icc-overall.html
+SHROUT_FLEISS = [
+    [9, 2, 5, 8],
+    [6, 1, 3, 2],
+    [8, 4, 6, 8],
+    [7, 1, 2, 6],
+    [10, 5, 6, 9],
+    [6, 2, 4, 7],
+]
+PRINTED_ICC = {
+    "one_way_random_single": 0.17,
+    "two_way_random_single": 0.29,
+    "two_way_mixed_single": 0.71,
+    "one_way_random_average": 0.44,
+    "two_way_random_average": 0.62,
+    "two_way_mixed_average": 0.91,
+}
+
+
+@pytest.mark.parametrize("form", ICC_FORMS)
+def test_every_icc_form_is_the_published_coefficient(form):
+    # Arrange
+    body = {"ratings": SHROUT_FLEISS, "test": "icc", "form": form}
+    # Act
+    got = _data("agreements/run", body)
+    # Assert
+    assert round(got["statistic"], 2) == PRINTED_ICC[form]
+
+
+def test_icc_without_a_form_is_the_two_way_random_average():
+    # Arrange: raters 1-4, 4-7, 7-10 rank alike and differ in level: agreement is .36.
+    # Up to 1.3.0 the answer was the consistency of fixed raters, ICC(3,k) = 1.00.
+    ratings = [[1, 4, 7], [2, 5, 8], [3, 6, 9], [4, 7, 10]]
+    ms_subjects, ms_raters, ms_error = 5.0, 36.0, 0.0
+    expected = (ms_subjects - ms_error) / (ms_subjects + (ms_raters - ms_error) / 4)
+    # Act
+    got = _data("agreements/run", {"ratings": ratings})
+    # Assert
+    assert (round(expected, 2), got["statistic"]) == (0.36, pytest.approx(expected))
 
 
 # EOF
