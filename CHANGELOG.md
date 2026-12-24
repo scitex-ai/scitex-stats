@@ -24,10 +24,16 @@ versions follow [Semantic Versioning](https://semver.org/).
 - The import dialog of the page is in Japanese too; it was English on a Japanese page.
 - In the post-hoc table of the page the names moved up when a box before them was empty.
 
-## [1.4.1] — 2026-12-25
+## [1.4.2] — 2026-12-25
 
-The first version on PyPI with the corrections listed under 1.4.0: that tag was never
-published, because its release tests ran into limits for starting a process.
+The first version on PyPI with the corrections listed under 1.4.0 and 1.4.1. The package is
+the same as 1.4.1. That tag was never published: it changed `.github/ci/run-in-sif.sh`, and
+the release accepts this script only byte for byte as reviewed. The reviewed script is back.
+
+## [1.4.1] — 2026-12-25 (not published)
+
+Meant as the first version with the corrections listed under 1.4.0: that tag was never
+published either, because its release tests ran into limits for starting a process.
 
 ### Fixed
 
