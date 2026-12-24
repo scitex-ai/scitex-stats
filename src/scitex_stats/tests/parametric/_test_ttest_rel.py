@@ -181,7 +181,7 @@ def test_ttest_rel(
 
     # Compute statistical power
     power = power_ttest(
-        effect_size=abs(effect_size),
+        effect_size=effect_size,  # with its sign: a one-sided test has a direction
         n=n_pairs,
         alpha=alpha,
         alternative=alternative,
