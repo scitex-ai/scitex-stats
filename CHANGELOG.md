@@ -7,9 +7,19 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-**Check results of post-hoc tests made with 0.2.0 to 1.3.0.** All releases before
-this one computed three post-hoc tests by approximations that the documentation did
-not make plain, and two of them called differences significant that are not:
+**Many functions gave other numbers than documented, in every release from 0.2.0 to
+1.3.0.** Some called differences significant that are not, others missed some. The list
+below names every function, what was wrong and in which direction. Do not mix two
+versions in one analysis.
+
+Right in all releases: the p-values of Student's, Welch's, the paired and the two-sided
+one-sample t-test, Mann-Whitney, one-way ANOVA, Kruskal-Wallis, chi-square, Pearson and
+Spearman, and those of `run_posthoc` (except its omnibus test for repeated measures).
+
+**To check a stored result:** `scitex_stats.verify(result)` with this version computes it
+again; one that a corrected function had wrong is reported as "NOT verified (recompute)".
+
+### Wrong numbers: post-hoc tests
 
 - `posthoc_tukey`: the p-value and the stars were those of a single t-test, not
   adjusted for the number of pairs, and so too small (in 100 simulated data sets of
@@ -34,8 +44,7 @@ Games-Howell refuses two groups without any spread with a `ValueError` instead o
 returning no number; Dunnett gives p = 0, not 1, for different groups without any
 spread; `"tukey"` also returns the unadjusted `p_value`, as the other methods do.
 
-**Check results of these tests too.** Each entry says since which release the number
-was wrong and in which direction:
+### Wrong numbers: ANOVA and tests on ranks
 
 - `test_anova_2way`, groups (cells) of different size, 0.2.0 to 1.3.0: the main
   effects and the interaction were computed as if the cells were of equal size and
@@ -88,26 +97,7 @@ was wrong and in which direction:
   the documentation also gave the formula of the larger H / (n - 1), and an example
   of .857 where the function gives .51.
 
-- `verify` said "verified" although it had passed over data that the receipt does not
-  know (`data2` or `groups` for an MCP result), or although `source_result` was not the
-  one the report was made from. Groups given as an array no longer fail.
-
-**To check a stored result:** `scitex_stats.verify(result)` with this version computes it
-again; one that a corrected function had wrong is reported as "NOT verified (recompute)".
-
-- `result_preview`: what an evidence viewer shows of a stored result. Live Paper has
-  called it since November; no release had it.
-- `run_test("chi2", data=table)` and `"fisher"` accept the whole contingency table.
-- `describe` and the other descriptive functions start Torch only for Torch tensors
-  (the first call took several seconds for plain numbers).
-- The lint rule `STX-I002` (imports of `scipy.stats`) comes from this package now and
-  ignores package-relative modules named `scipy`.
-
-**Check one-sided tests, corrections for several tests and sample sizes made with
-releases up to 1.3.0.** The numbers of the functions named here change; do not mix two
-versions in one analysis.
-
-*Decisions that can change*
+### Wrong numbers: one-sided tests and corrections for several tests
 
 - `run_test` with `"ttest_1samp"`, `"ks_1samp"` or `"fisher"`, the MCP tool `run_test`
   with `"ttest_1samp"` or `"ks_1samp"`, and `run_all_applicable` for Fisher's test:
@@ -140,7 +130,7 @@ versions in one analysis.
 - MCP `run_test` with `"normality"`: always answered p = 1, "not significant", so every
   sample looked normal. Now the Shapiro-Wilk p-value.
 
-*Sample size and power*
+### Wrong numbers: sample size and power
 
 - `sample_size_ttest` and `power_analysis` without `n`: a sample size beyond the search
   range came back as the end of the range (10,000 per group for the t-test, 1,000 for
@@ -155,7 +145,7 @@ versions in one analysis.
 - `power_ttest` answered 1.0 for every noncentrality above 37, too large for samples of
   two or three; the `power` of the t-tests could be missing there.
 
-*Effect sizes, intervals and agreement*
+### Wrong numbers: effect sizes, intervals, agreement, descriptive functions
 
 - `effect_sizes.cohens_d(paired=True)` with missing values: they were dropped per sample,
   so the wrong values were paired; the sign could flip.
@@ -177,8 +167,18 @@ versions in one analysis.
   dimensions: a quantile of quantiles instead of the quantile of all values.
 - `descriptive.ci(axis=...)`: `axis` was ignored for two and more dimensions.
 
-*Other*
+### Other changes
 
+- `verify` said "verified" although it had passed over data that the receipt does not
+  know (`data2` or `groups` for an MCP result), or although `source_result` was not the
+  one the report was made from. Groups given as an array no longer fail.
+- `result_preview`: what an evidence viewer shows of a stored result. Live Paper has
+  called it since November; no release had it.
+- `run_test("chi2", data=table)` and `"fisher"` accept the whole contingency table.
+- `describe` and the other descriptive functions start Torch only for Torch tensors
+  (the first call took several seconds for plain numbers).
+- The lint rule `STX-I002` (imports of `scipy.stats`) comes from this package now and
+  ignores package-relative modules named `scipy`.
 - `auto.format_test_line` and `format_test_line_compact` printed the raw p-value when the
   adjusted one was exactly 0.
 - `run_test` and the MCP tool: a sample the test does not use (a third group in a t-test,
