@@ -15,7 +15,7 @@ All tools are prefixed `stats_` under the scitex MCP server
 | Tool | Purpose |
 |------|---------|
 | `stats_run_test` | Run any statistical test by name |
-| `stats_recommend_tests` | Auto-recommend appropriate tests for given data |
+| `stats_recommend_tests` | Recommend tests for a stated design (group count, sizes, outcome); for raw data use `stats_recommend_test` |
 | `stats_describe_data` | Compute descriptive statistics (mean, std, CI, etc.); was `stats_describe` before 1.1.0 |
 | `stats_bootstrap_ci` | Seeded bootstrap CI of a median or mean |
 | `stats_effect_size` | Calculate effect size between groups |
@@ -46,7 +46,9 @@ all-NaN input returns `success: false` and `error: "No valid data points"`.
 
 Every tool wraps one public synchronous function that returns the same
 payload without the MCP envelope (`success`, `timestamp`) and raises
-instead of returning `success: false`:
+instead of returning `success: false`. Exception: `stats_describe_data`
+returns its own dict (`n`, `sem`, `percentiles`, `iqr`, …; `std` divides by
+*n* − 1), while `describe` returns `(values, names)` with `std` over *n*:
 
 | Tool | Python API |
 |------|------------|

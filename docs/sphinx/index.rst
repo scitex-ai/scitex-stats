@@ -12,7 +12,7 @@ SciTeX Stats
    <br>
 
 **SciTeX Stats** provides a unified interface for the full statistical workflow:
-from test recommendation through execution to publication-ready output. All 23
+from test recommendation through execution to publication-ready output. All 25
 tests return a consistent result dictionary with test statistics, p-values,
 effect sizes, power analysis, and APA-formatted strings.
 

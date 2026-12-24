@@ -62,8 +62,7 @@ Post-hoc Tests
 
 .. code-block:: python
 
-   from scitex_stats import posthoc
-   results = posthoc.posthoc_tukey(groups)
+   results = ss.posthoc_test(groups, method="tukey")  # adjusted p-values: "p_adj"
 
 CLI
 ---

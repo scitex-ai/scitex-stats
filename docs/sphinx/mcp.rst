@@ -38,14 +38,14 @@ Add to your MCP client configuration (e.g., Claude Desktop, Cursor):
 Available Tools
 ---------------
 
-.. list-table:: **Table 1.** Ten MCP tools for AI-assisted statistical analysis. All tools accept JSON parameters and return JSON results.
+.. list-table:: **Table 1.** Main MCP tools for AI-assisted statistical analysis (``scitex-stats mcp list-tools`` shows all 19). All tools accept JSON parameters and return JSON results.
    :header-rows: 1
    :widths: 25 75
 
    * - Tool
      - Description
    * - ``recommend_tests``
-     - Recommend appropriate tests based on data characteristics
+     - Recommend tests for a stated design (group count, sizes, outcome); ``recommend_test`` works on the data
    * - ``run_test``
      - Execute a statistical test on provided data
    * - ``format_results``

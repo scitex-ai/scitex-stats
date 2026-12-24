@@ -5,6 +5,16 @@ All notable changes to `scitex-stats` are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+- Fixed: the MCP `run_test` tool accepts `sep`, as the 1.x notes and the skill
+  already said; only its handler took it, so callers could not pass it.
+- Docs: the skill pages match the code. Every example was run; wrong calls,
+  result keys, test names and CLI commands are corrected, and page 22 lists
+  known limits of `test_anova_rm`, `test_anova_2way`, `test_cochran_q`,
+  `posthoc_tukey` and `posthoc_games_howell`. README, Sphinx pages and the
+  first example notebook carry the same corrections.
+
 ## [1.3.0] — 2026-12-17
 
 Stored p-values stay full floats; every place that shows a p-value to a

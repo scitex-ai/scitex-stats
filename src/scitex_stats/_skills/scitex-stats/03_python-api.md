@@ -16,14 +16,17 @@ import scitex_stats as sst
 
 | Callable | Purpose |
 |---|---|
-| `sst.run_test(name, *groups, **kw)` | Unified entry — runs any `test_*` by name/alias |
-| `sst.recommend_tests(n_groups, sample_sizes, outcome, design, ...)` | Pick suitable tests for a design |
-| `sst.describe(data, funcs=None)` | Descriptive statistics for a column / array |
-| `sst.available_tests()` | List of all `test_*` names |
+| `sst.run_test(name, data, data2)` / `sst.run_test(name, groups=[g1, g2, g3])` | Unified entry — runs a test by name/alias; 8 tests are [direct-call only](22_test-catalog.md#dispatcher-coverage) |
+| `sst.recommend_tests(sst.StatContext(n_groups, sample_sizes, outcome_type, design), top_k=3)` | Pick suitable tests for a design (never looks at data) |
+| `sst.recommend_test(groups, design)` | Recommend ONE primary test from the data, with the reason |
+| `sst.check_applicability(groups, design)` | Decide for every test whether it applies to the data |
+| `sst.run_all_applicable(groups, design)` | Run the primary test plus sensitivity analyses (never picks by p-value) |
+| `sst.describe(data, funcs=None)` | Descriptive statistics of an array, as `(values, names)`; `std` divides by *n* (not *n* − 1) |
+| `sst.available_tests()` | The 22 names and aliases `run_test` accepts (no `test_` prefix) |
 
-`run_test` accepts `return_as ∈ {"dict","dataframe","latex","json"}` (default
-`"dict"`). All `test_*` functions decorated with `@supports_return_as` accept
-the same kwarg.
+`run_test` and every `test_*` function except `test_normality` accept
+`return_as="dict"` (default) or `"dataframe"`. For other values see
+[10_quick-start.md](10_quick-start.md#return_as-formats).
 
 ## Tabular file input (`data=`)
 
@@ -47,14 +50,16 @@ sst.test_ttest_1samp(x, popmean=0.0)
 sst.test_ttest_ind(group_a, group_b)
 sst.test_ttest_rel(paired_a, paired_b)
 
-sst.test_anova(*groups)              # 1-way
-sst.test_anova_2way(df, dv, factors)
-sst.test_anova_rm(df, dv, within)    # repeated-measures
+sst.test_anova([g1, g2, g3])         # 1-way
+sst.test_anova_2way(df, factor_a="a", factor_b="b", value="y")
+sst.test_anova_rm(df, subject_col="s", condition_col="c", value_col="y")
+# Name all three columns: a DataFrame without them is read as a wide
+# subjects x conditions table, and the wrong table still gives a p-value.
 
 sst.test_mannwhitneyu(a, b)
 sst.test_wilcoxon(a, b)              # paired non-parametric
-sst.test_kruskal(*groups)
-sst.test_friedman(*groups)
+sst.test_kruskal([g1, g2, g3])
+sst.test_friedman(matrix)            # subjects x conditions, not a list of groups
 sst.test_brunner_munzel(a, b)
 
 sst.test_pearson(x, y)
@@ -65,7 +70,7 @@ sst.test_theilsen(x, y)              # robust slope
 sst.test_chi2(contingency)
 sst.test_fisher(contingency_2x2)
 sst.test_mcnemar(contingency_2x2)
-sst.test_cochran_q(*binary_groups)
+sst.test_cochran_q(binary_matrix)    # subjects x conditions, 0/1
 
 sst.test_shapiro(x)
 sst.test_normality(x)                # composite
@@ -76,7 +81,8 @@ sst.test_kendalls_w(ratings)        # inter-rater agreement
 sst.test_icc(ratings)               # intraclass correlation
 ```
 
-See [20_test-catalog.md](20_test-catalog.md) for the categorized catalog.
+See [22_test-catalog.md](22_test-catalog.md) for the categorized catalog and
+its [known limits](22_test-catalog.md#known-limits).
 
 ## Bootstrap confidence interval of a statistic
 
@@ -109,11 +115,11 @@ res["ci_apa"]                                       # "95% CI [0.80, 1.76]"
 ## Effect sizes
 
 ```python
-sst.cohens_d(a, b)
-sst.hedges_g(a, b)
-sst.glass_delta(a, b)
-sst.eta_squared(*groups)
-sst.cliffs_delta(a, b)               # non-parametric
+sst.effect_sizes.cohens_d(a, b)                 # float
+sst.effect_sizes.cliffs_delta(a, b)             # non-parametric
+sst.effect_sizes.eta_squared([g1, g2, g3])
+sst.effect_size(a, b, measure="hedges_g")       # dict with value and CI
+sst.effect_size(a, b, measure="glass_delta")
 ```
 
 See [21_effect-sizes.md](21_effect-sizes.md) for interpretation thresholds.
@@ -122,10 +128,11 @@ See [21_effect-sizes.md](21_effect-sizes.md) for interpretation thresholds.
 
 ```python
 sst.p_to_stars(0.003)        # → "**"  (strict "<": 0.05 → "ns", 0.01 → "*", 0.001 → "**")
-sst.format_results(result)   # publication-style string
+result["apa"]["plain"]       # APA line of a run_test result
+sst.format_results("ttest_ind", statistic=2.45, p_value=0.021, df=28)["formatted"]
 sst.correct_pvalues(pvals, method="fdr_bh")
-sst.posthoc(*groups, method="tukey")
-sst.power_analysis(test="ttest_ind", n=30, effect_size=0.5, alpha=0.05)
+sst.posthoc_test([g1, g2, g3], method="tukey")
+sst.power_analysis(test_type="ttest", n=30, effect_size=0.5, alpha=0.05)
 ```
 
 See [10_quick-start.md](10_quick-start.md) for end-to-end usage and

@@ -65,15 +65,17 @@ tags: [scitex-stats-test-catalog, scitex-stats]
 
 ## Dispatcher Coverage
 
-`run_test()` routes 22 aliases; the MCP `run_test` tool routes 23 names.
-Both cover the Parametric/Nonparametric/Correlation/Categorical/Normality
-families fully. Two edge gaps (measured on develop, documented — not
-silent): the Python dispatcher does not route `test_anova_rm`,
+`run_test()` routes 22 names and aliases to 17 tests; the MCP `run_test` tool
+lists 23 names. The Python dispatcher does not route `test_anova_rm`,
 `test_anova_2way`, `test_theilsen`, `test_mcnemar`, `test_cochran_q`,
 `test_kendalls_w`, `test_icc`, or `test_normality` by name (call these
 directly, e.g. `sst.test_mcnemar(...)`), and the MCP tool does not route
-`test_kendalls_w` or `test_icc`. Agreement-family and repeated-measures
-ANOVA go direct; everything else dispatches.
+`test_kendalls_w` or `test_icc`.
+
+Three of the 23 MCP names do not work through MCP `run_test`: `theilsen` and
+`anova_2way` always return `success: false`, and `normality` always returns
+`p_value: 1.0`, whatever the data. Use the direct operations below, or
+`shapiro` for normality.
 
 The 8 direct-call tests answer through `/api/v1/stats` (one operation per
 input shape, never an overload of `tests.run`): `factorial-anovas.run`
@@ -84,6 +86,23 @@ input shape, never an overload of `tests.run`): `factorial-anovas.run`
 (`test_normality`). CLI subcommands carry an `execute-` prefix (`scitex-stats tests
 execute-factorial-anovas --body …`) and MCP tools (`stats_factorial_anovas_run`,
 …).
+
+## Known limits
+
+Do not report these values; compute them as stated instead.
+
+- `test_anova_rm`: with pingouin installed (a base dependency) the sphericity
+  step fails with a `UserWarning` and no Greenhouse-Geisser correction is
+  applied, even with `correction="gg"`. For 3+ conditions use
+  `pingouin.rm_anova(..., correction=True)`.
+- `test_anova_2way`: valid for balanced designs (equal cell counts) only.
+  With unequal counts all three F tests can be wrong, the interaction included;
+  use `statsmodels` `anova_lm(..., typ=2)`.
+- `test_cochran_q`: Q and p are right; `effect_size` is not (it grows with the
+  number of subjects). Use Kendall's W = Q / (n (k − 1)).
+- `posthoc.posthoc_tukey` / `posthoc.posthoc_games_howell`: `pvalue` and
+  `pstars` are not adjusted for multiple comparisons. Use
+  `sst.posthoc_test(groups, method="tukey")` (`p_adj`) or `sst.run_posthoc(groups)`.
 
 ## Dispatcher Aliases
 
