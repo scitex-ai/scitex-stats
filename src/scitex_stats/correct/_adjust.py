@@ -15,6 +15,8 @@ import numpy as np
 
 METHODS = ("bonferroni", "holm", "sidak", "fdr_bh", "fdr_by")
 _ALIASES = {"bh": "fdr_bh", "by": "fdr_by"}
+#: How far a computed probability may lie outside 0 to 1 by rounding alone.
+_ROUNDING = 1e-9
 
 
 def resolve_method(method: str) -> str:
@@ -26,6 +28,13 @@ def resolve_method(method: str) -> str:
             "(also 'bh' and 'by')."
         )
     return name
+
+
+def check_alpha(alpha: float) -> float:
+    """*alpha* itself; ``ValueError`` when it is no probability."""
+    if not 0 <= alpha <= 1:  # also refuses NaN
+        raise ValueError(f"alpha must lie between 0 and 1, got {alpha!r}")
+    return alpha
 
 
 def harmonic(m: int) -> float:
@@ -43,12 +52,16 @@ def ascending_ranks(pvalues: Sequence[float]) -> np.ndarray:
 
 
 def adjust_pvalues(pvalues: Sequence[float], method: str) -> np.ndarray:
-    """Adjusted p-values in the order given."""
+    """Adjusted p-values in the order given; ``ValueError`` for one outside 0 to 1."""
     method = resolve_method(method)
     p = np.asarray(pvalues, dtype=float)
     adjusted = np.full(p.shape, np.nan)
     valid = ~np.isnan(p)
     p = p[valid]
+    outside = p[(p < -_ROUNDING) | (p > 1 + _ROUNDING)]
+    if outside.size:
+        raise ValueError(f"p-values must lie between 0 and 1, got {float(outside[0])!r}")
+    p = np.clip(p, 0.0, 1.0)
     m = p.size
     if m == 0:
         return adjusted

@@ -154,7 +154,9 @@ def correct_bonferroni(
     from scitex_stats._utils._formatters import p2stars
     from scitex_stats._utils._normalizers import force_dataframe, to_dict
 
-    from ._adjust import adjust_pvalues
+    from ._adjust import adjust_pvalues, check_alpha
+
+    check_alpha(alpha)
 
     if verbose:
         logger.info("Applying Bonferroni correction")

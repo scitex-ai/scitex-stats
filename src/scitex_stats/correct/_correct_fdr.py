@@ -164,7 +164,9 @@ def correct_fdr(
     from scitex_stats._utils._formatters import p2stars
     from scitex_stats._utils._normalizers import force_dataframe, to_dict
 
-    from ._adjust import adjust_pvalues, ascending_ranks, harmonic
+    from ._adjust import adjust_pvalues, ascending_ranks, check_alpha, harmonic
+
+    check_alpha(alpha)
 
     if method not in ("bh", "by"):
         raise ValueError(f"Unknown method: {method}. Use 'bh' or 'by'.")

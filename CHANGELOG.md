@@ -19,6 +19,11 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- **The corrections for several tests refuse what is no probability.** A p-value below 0 or above
+  1, or an alpha outside 0 to 1, was calculated with: -0.2 came back as "significant". It is an
+  error now, in `correct_pvalues`, the four `correct_*` functions and MCP. A missing p-value (NaN)
+  is still left out.
+- MCP `describe` refuses infinite values. It gave a median, but no 50th percentile.
 - A header in Japanese, or with a unit in brackets (`引張強さ (MPa)`), is read as the names of
   the columns. It was counted as a row of data, and the page showed "Column 3".
 - The import dialog of the page is in Japanese too; it was English on a Japanese page.
