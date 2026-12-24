@@ -34,6 +34,7 @@ import pandas as pd
 from scipy import stats
 
 from scitex_stats._utils._formatters import p2stars
+from scitex_stats.posthoc._simultaneous import all_pairs_critical, all_pairs_pvalue
 from scitex_stats._utils._apa._numbers import format_p_text  # noqa: E402
 
 
@@ -57,23 +58,10 @@ def studentized_range_critical(k: int, df: int, alpha: float = 0.05) -> float:
 
     Notes
     -----
-    Uses approximation since scipy doesn't have exact studentized range.
-    For exact values, we approximate using the relationship between
-    studentized range and normal distribution.
+    .. versionchanged:: 1.4.0
+       The exact value. Up to 1.3.0 it was Bonferroni's, which is larger.
     """
-    # Approximate critical value using normal distribution
-    # This is less accurate than exact tables but serviceable
-    # For production, consider using statsmodels or R integration
-
-    # Use Bonferroni-adjusted critical value as conservative approximation
-    # Actual studentized range is less conservative
-    alpha_adj = alpha / (k * (k - 1) / 2)  # Number of pairwise comparisons
-    t_crit = stats.t.ppf(1 - alpha_adj / 2, df)
-
-    # Studentized range is approximately sqrt(2) * t for equal sample sizes
-    q_crit = np.sqrt(2) * t_crit
-
-    return float(q_crit)
+    return all_pairs_critical(k, df, alpha)
 
 
 def posthoc_tukey(
@@ -111,7 +99,7 @@ def posthoc_tukey(
         - std_error: Standard error of difference
         - q_statistic: Studentized range statistic
         - q_critical: Critical value
-        - pvalue: Approximate p-value
+        - pvalue: P-value, adjusted for all pairs
         - significant: Whether difference is significant
         - ci_lower: Lower bound of 95% CI
         - ci_upper: Upper bound of 95% CI
@@ -235,14 +223,9 @@ def posthoc_tukey(
             # Studentized range statistic
             q_stat = abs(mean_diff) / se
 
-            # Approximate p-value
-            # Using conservative approximation
-            # Exact p-value requires studentized range distribution
-            t_equiv = q_stat / np.sqrt(2)
-            pvalue = 2 * stats.t.sf(t_equiv, df_error)
-
-            # Determine significance
-            significant = q_stat > q_crit
+            # Studentized range distribution; the decision follows the p-value
+            pvalue = all_pairs_pvalue(q_stat / np.sqrt(2), k, df_error)
+            significant = pvalue < alpha
 
             # Confidence interval
             margin = q_crit * se

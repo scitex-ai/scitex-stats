@@ -34,6 +34,11 @@ import pandas as pd
 from scipy import stats
 
 from scitex_stats._utils._formatters import p2stars
+from scitex_stats.posthoc._simultaneous import (
+    dunnett_critical,
+    dunnett_loadings,
+    dunnett_pvalue,
+)
 
 
 def dunnett_critical_value(
@@ -60,23 +65,12 @@ def dunnett_critical_value(
 
     Notes
     -----
-    Uses conservative approximation based on t-distribution with
-    Bonferroni-like adjustment. For exact values, specialized tables
-    or software (R, SAS) would be needed.
+    For groups of equal size. `posthoc_dunnett` uses the sizes it is given.
+
+    .. versionchanged:: 1.4.0
+       The exact value. Up to 1.3.0 it was 0.95 times Bonferroni's.
     """
-    # Conservative approximation using Bonferroni adjustment
-    if alternative == "two-sided":
-        alpha_adj = alpha / (2 * k)
-    else:
-        alpha_adj = alpha / k
-
-    t_crit = stats.t.ppf(1 - alpha_adj, df)
-
-    # Dunnett critical value is typically slightly smaller than Bonferroni
-    # This approximation is conservative
-    d_crit = t_crit * 0.95  # Slight correction factor
-
-    return float(d_crit)
+    return dunnett_critical(dunnett_loadings(1, [1] * k), df, alpha, alternative)
 
 
 def posthoc_dunnett(
@@ -126,7 +120,7 @@ def posthoc_dunnett(
         - std_error: Standard error of difference
         - t_statistic: t-statistic
         - d_critical: Dunnett critical value
-        - pvalue: Approximate p-value
+        - pvalue: P-value, adjusted for all comparisons with the control
         - significant: Whether difference is significant
         - ci_lower: Lower bound of CI
         - ci_upper: Upper bound of CI
@@ -148,8 +142,8 @@ def posthoc_dunnett(
     - MS_error: Pooled mean square error
 
     **Critical Value**:
-    Uses Dunnett distribution tables (approximated here via conservative
-    t-distribution adjustment).
+    Uses the distribution of the largest of the correlated t statistics, for the
+    group sizes given, integrated numerically.
 
     **Assumptions**:
     1. Independence of observations
@@ -242,7 +236,8 @@ def posthoc_dunnett(
     ms_error = ss_error / df_error
 
     # Get critical value
-    d_crit = dunnett_critical_value(k, df_error, alpha, alternative)
+    loadings = dunnett_loadings(n_control, n_treatments)
+    d_crit = dunnett_critical(loadings, df_error, alpha, alternative)
 
     # Perform comparisons vs control
     results = []
@@ -257,29 +252,14 @@ def posthoc_dunnett(
         se = np.sqrt(ms_error * (1 / n_t + 1 / n_control))
 
         # t-statistic
-        if se == 0:
-            t_stat = 0.0
+        if se == 0:  # no spread in any group
+            t_stat = np.copysign(np.inf, mean_diff) if mean_diff else 0.0
         else:
             t_stat = mean_diff / se
 
-        # p-value (conservative approximation)
-        if alternative == "two-sided":
-            pvalue = 2 * stats.t.sf(abs(t_stat), df_error)
-        elif alternative == "greater":
-            pvalue = stats.t.sf(t_stat, df_error)
-        else:  # less
-            pvalue = stats.t.cdf(t_stat, df_error)
-
-        # Adjust for multiple comparisons (conservative)
-        pvalue = min(pvalue * k, 1.0)
-
-        # Determine significance
-        if alternative == "two-sided":
-            significant = abs(t_stat) > d_crit
-        elif alternative == "greater":
-            significant = t_stat > d_crit
-        else:  # less
-            significant = t_stat < -d_crit
+        # Dunnett's distribution; the decision follows the p-value
+        pvalue = dunnett_pvalue(t_stat, loadings, df_error, alternative)
+        significant = pvalue < alpha
 
         # Confidence interval
         margin = d_crit * se

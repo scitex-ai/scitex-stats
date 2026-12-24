@@ -5,6 +5,32 @@ All notable changes to `scitex-stats` are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+**Check results of post-hoc tests made with 0.2.0 to 1.3.0.** All releases before
+this one computed three post-hoc tests by approximations that the documentation did
+not make plain, and two of them called differences significant that are not:
+
+- `posthoc_tukey`: the p-value and the stars were those of a single t-test, not
+  adjusted for the number of pairs, and so too small (in 100 simulated data sets of
+  four groups, 80 of 600 pairs had p < .05 wrongly). `significant` and the interval
+  used Bonferroni's bound instead and could contradict the p-value. Now the
+  studentized range distribution.
+- `posthoc_games_howell`: the same, with Welch's t-test (150 of 1,200 pairs decided
+  differently at 5 %). Now the studentized range distribution with
+  Welch-Satterthwaite degrees of freedom. Agrees with R's `rstatix`.
+- `posthoc_dunnett`: Bonferroni's p-value and 0.95 times Bonferroni's critical value.
+  Now Dunnett's distribution for the group sizes given.
+- `posthoc_test` (also the MCP tool and the REST address): `"games_howell"` and
+  `"dunnett"` used Bonferroni, and `"dunnett"` pooled the variance of two groups
+  instead of all; most errors were differences missed. `"tukey"` was right to four
+  digits and is no longer rounded.
+
+Also changed: `significant` is always `pvalue < alpha`; Games-Howell
+refuses two groups without any spread with a `ValueError` instead of returning no
+number; Dunnett gives p = 0, not 1, for different groups without any spread;
+`"tukey"` also returns the unadjusted `p_value`, as the other methods do.
+
 ## [1.3.0] — 2026-12-17
 
 Stored p-values stay full floats; every place that shows a p-value to a
