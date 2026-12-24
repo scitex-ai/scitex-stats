@@ -11,9 +11,14 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import os
+
+import pytest
 from click.testing import CliRunner
 
-from scitex_stats._cli.skills_group import skills_group
+from scitex_stats._cli.skills_group import _layout_installer, skills_group
+
+HAS_LAYOUT = _layout_installer() is not None
 
 
 def _invoke(*args):
@@ -123,61 +128,61 @@ def test_skills_get_unknown_name_exits_nonzero_not_found_stderr_stdout():
 # ----- install --dry-run ----------------------------------------------- #
 
 
-def test_skills_install_dry_run_default_paths_exit_code():
+def test_skills_install_dry_run_default_paths_exit_code(tmp_path: Path):
     # Arrange
     # Act
-    result = _invoke("install", "--dry-run")
+    result = _invoke("install", "--directory", str(tmp_path), "--dry-run")
     # Assert
     assert result.exit_code == 0, result.stderr
 
-def test_skills_install_dry_run_default_paths_symlink_stdout():
+def test_skills_install_dry_run_default_paths_symlink_stdout(tmp_path: Path):
     # Arrange
     # Act
-    result = _invoke("install", "--dry-run")
+    result = _invoke("install", "--directory", str(tmp_path), "--dry-run")
     # Assert
     assert "symlink" in result.stdout
 
-def test_skills_install_dry_run_default_paths_scitex_stats_stdout():
+def test_skills_install_dry_run_default_paths_scitex_stats_stdout(tmp_path: Path):
     # Arrange
     # Act
-    result = _invoke("install", "--dry-run")
+    result = _invoke("install", "--directory", str(tmp_path), "--dry-run")
     # Assert
     assert "scitex-stats" in result.stdout
 
 
-def test_skills_install_dry_run_with_claude_symlink_exit_code():
+def test_skills_install_dry_run_with_claude_symlink_exit_code(tmp_path: Path):
     # Arrange
     # Act
-    result = _invoke("install", "--dry-run", "--claude-symlink")
+    result = _invoke("install", "--directory", str(tmp_path), "--dry-run", "--claude-symlink")
     # Assert
     assert result.exit_code == 0, result.stderr
 
-def test_skills_install_dry_run_with_claude_symlink_scitex_stats_stdout():
+def test_skills_install_dry_run_with_claude_symlink_scitex_stats_stdout(tmp_path: Path):
     # Arrange
     # Act
-    result = _invoke("install", "--dry-run", "--claude-symlink")
+    result = _invoke("install", "--directory", str(tmp_path), "--dry-run", "--claude-symlink")
     # Assert
     assert "scitex-stats" in result.stdout
 
-def test_skills_install_dry_run_with_claude_symlink_scitex_stdout():
+def test_skills_install_dry_run_with_claude_symlink_scitex_stdout(tmp_path: Path):
     # Arrange
     # Act
-    result = _invoke("install", "--dry-run", "--claude-symlink")
+    result = _invoke("install", "--directory", str(tmp_path), "--dry-run", "--claude-symlink")
     # Assert
     assert ".claude/skills/scitex" in result.stdout or "scitex" in result.stdout
 
 
-def test_skills_install_dry_run_no_link_says_copy_exit_code():
+def test_skills_install_dry_run_no_link_says_copy_exit_code(tmp_path: Path):
     # Arrange
     # Act
-    result = _invoke("install", "--dry-run", "--no-link")
+    result = _invoke("install", "--directory", str(tmp_path), "--dry-run", "--no-link")
     # Assert
     assert result.exit_code == 0, result.stderr
 
-def test_skills_install_dry_run_no_link_says_copy_stdout():
+def test_skills_install_dry_run_no_link_says_copy_stdout(tmp_path: Path):
     # Arrange
     # Act
-    result = _invoke("install", "--dry-run", "--no-link")
+    result = _invoke("install", "--directory", str(tmp_path), "--dry-run", "--no-link")
     # Assert
     assert "copy" in result.stdout
 
@@ -254,3 +259,53 @@ def test_skills_install_overwrites_existing_target_is_symlink_installed(tmp_path
     installed = dest / "scitex-stats"
     # Assert
     assert installed.is_symlink()
+
+
+# ----- install without a destination (fake HOME) ----------------------- #
+
+
+@pytest.fixture
+def home(tmp_path):
+    home = tmp_path / "home"
+    (home / ".claude" / "skills").mkdir(parents=True)
+    keys = ("HOME", "SCITEX_DIR", "SCITEX_STATS_SKILLS_DIR")
+    saved = {key: os.environ.get(key) for key in keys}
+    os.environ["HOME"] = str(home)
+    os.environ.pop("SCITEX_DIR", None)
+    os.environ.pop("SCITEX_STATS_SKILLS_DIR", None)
+    yield home
+    for key, value in saved.items():
+        if value is None:
+            os.environ.pop(key, None)
+        else:
+            os.environ[key] = value
+
+
+@pytest.mark.skipif(not HAS_LAYOUT, reason="scitex-dev predates the skills layout")
+def test_skills_install_default_writes_layout_public_side(home):
+    # Arrange
+    skill = home / ".scitex/skills/stats/public/scitex-stats/SKILL.md"
+    # Act
+    result = _invoke("install", "--no-link")
+    # Assert
+    assert (result.exit_code, skill.is_file()) == (0, True), result.output
+
+
+@pytest.mark.skipif(not HAS_LAYOUT, reason="scitex-dev predates the skills layout")
+def test_skills_install_default_links_claude_harness(home):
+    # Arrange
+    link = home / ".claude" / "skills" / "scitex-stats"
+    # Act
+    _invoke("install", "--no-link")
+    # Assert
+    assert link.resolve() == home / ".scitex/skills/stats/public/scitex-stats"
+
+
+@pytest.mark.skipif(HAS_LAYOUT, reason="fallback only runs on an older scitex-dev")
+def test_skills_install_default_falls_back_to_old_store(home):
+    # Arrange
+    old = home / ".scitex" / "dev" / "skills" / "scitex-stats"
+    # Act
+    result = _invoke("install", "--no-link")
+    # Assert
+    assert (result.exit_code, old.is_dir()) == (0, True), result.output

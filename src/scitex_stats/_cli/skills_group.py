@@ -1,7 +1,9 @@
 """`scitex-stats skills` — list / get / install agent-facing skills bundled with this package.
 
-List/get read the package-owned skill tree. Installation delegates to the
-shared scitex-dev managed projection so caller-owned files are preserved.
+List/get read the package-owned skill tree. Installation delegates to
+scitex-dev: by default its one-root layout install
+(`~/.scitex/skills/stats/public/`), or its managed projection into an explicit
+directory, so caller-owned files are preserved.
 """
 
 from __future__ import annotations
@@ -37,7 +39,7 @@ def skills_group() -> None:
     Examples:
       $ scitex-stats skills list
       $ scitex-stats skills get 01_installation
-      $ scitex-stats skills install                      # → ~/.scitex/dev/skills/scitex-stats/
+      $ scitex-stats skills install                      # → ~/.scitex/skills/stats/public/scitex-stats/
       $ scitex-stats skills install --directory /path/to/agent/skills
     """
 
@@ -108,17 +110,23 @@ def skills_get(name: str, as_json: bool) -> None:
     click.echo(match.read_text(encoding="utf-8"))
 
 
-def _default_skills_base() -> Path:
-    """Default base dir for ``skills install`` (PS-145 plugin-port).
-
-    Caller-owned ``SCITEX_STATS_SKILLS_DIR`` wins when set; otherwise the
-    shared ecosystem skills tree. The consumer populates the variable from
-    their own startup — this package never hardcodes another package's
-    user-state tree as its only destination.
-    """
+def _env_skills_base() -> Path | None:
+    """Caller-owned ``SCITEX_STATS_SKILLS_DIR`` (PS-145 plugin-port), or None."""
     override = _os.environ.get("SCITEX_STATS_SKILLS_DIR", "").strip()
-    if override:
-        return Path(override).expanduser()
+    return Path(override).expanduser() if override else None
+
+
+def _layout_installer():
+    """scitex-dev's layout installer, or None when scitex-dev predates it."""
+    try:
+        from scitex_dev.cli import install_package_skills
+    except ImportError:
+        return None
+    return install_package_skills
+
+
+def _legacy_skills_base() -> Path:
+    """Pre-layout store, used only when scitex-dev has no layout installer."""
     return Path.home() / ".scitex" / "dev" / "skills"
 
 
@@ -129,7 +137,8 @@ def _default_skills_base() -> Path:
     "dest",
     type=click.Path(),
     default=None,
-    help="Destination dir (default: $SCITEX_STATS_SKILLS_DIR or the shared skills tree).",
+    help="Flat destination dir (default: $SCITEX_STATS_SKILLS_DIR, else the "
+    "~/.scitex/skills/stats/public/ layout).",
 )
 @click.option(
     "--no-link",
@@ -140,7 +149,8 @@ def _default_skills_base() -> Path:
 @click.option(
     "--claude-symlink",
     is_flag=True,
-    help="Also expose at ~/.claude/skills/scitex/ for Claude Code consumers.",
+    help="With a flat destination: also expose it at ~/.claude/skills/scitex/. "
+    "The default layout install links each skill into ~/.claude/skills/.",
 )
 @click.option("--dry-run", is_flag=True, help="Preview without copying/linking.")
 @click.option("--yes", "-y", is_flag=True, help="Skip confirmation prompt.")
@@ -151,19 +161,25 @@ def skills_install(
     dry_run: bool,
     yes: bool,
 ) -> None:
-    """Install this package's skills into a target directory.
+    """Install this package's skills.
 
     \b
-    Default: symlink the entire `_skills/scitex-stats/` dir to
-    `$SCITEX_STATS_SKILLS_DIR/scitex-stats/` when set, else the shared
-    skills tree, so add/rename/delete in source propagates immediately.
+    Destination (precedence order):
+      1. --directory <path>
+      2. $SCITEX_STATS_SKILLS_DIR
+      3. scitex-dev's layout: ~/.scitex/skills/stats/public/scitex-stats/,
+         each skill linked into ~/.claude/skills/ and ~/.codex/skills/
+      4. ~/.scitex/dev/skills/ (deprecated; only with a scitex-dev that
+         predates the layout)
 
-    Use --claude-symlink to also expose at ~/.claude/skills/scitex/ for
-    Claude Code's skill loader.
+    A flat destination (1, 2, 4) gets scitex-dev's managed projection
+    (symlinked by default). With it, --claude-symlink also exposes the
+    destination at ~/.claude/skills/scitex/.
 
     \b
     Example:
       $ scitex-stats skills install
+      $ scitex-stats skills install --dry-run
       $ scitex-stats skills install --directory /path/to/agent/skills
       $ scitex-stats skills install --no-link --directory /tmp/scitex-stats-skills
     """
@@ -173,7 +189,11 @@ def skills_install(
         click.echo(f"no skills directory at {src}", err=True)
         raise SystemExit(1)
 
-    base = Path(dest).expanduser() if dest else _default_skills_base()
+    base = Path(dest).expanduser() if dest else _env_skills_base()
+    install_layout = None if base else _layout_installer()
+    if install_layout is not None:
+        raise SystemExit(install_layout(PKG, no_link=no_link, dry_run=dry_run))
+    base = base or _legacy_skills_base()
     target = base / PKG
 
     if dry_run:
