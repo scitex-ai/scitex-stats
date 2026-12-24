@@ -166,7 +166,8 @@ def interpret_cliffs_delta(delta: float) -> str:
     'large'
     """
     delta_abs = abs(delta)
-
+    if np.isnan(delta_abs):
+        return "undefined"
     if delta_abs < 0.147:
         return "negligible"
     elif delta_abs < 0.33:

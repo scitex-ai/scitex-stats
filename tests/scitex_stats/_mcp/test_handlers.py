@@ -1913,3 +1913,12 @@ def test_correct_pvalues_unknown_method_fails_without_statsmodels_too():
 
     # Assert
     assert (out["success"], "corrected_pvalues" in out) == (False, False)
+
+
+def test_describe_keeps_percentiles_that_are_no_whole_numbers():
+    # Arrange
+    data = [float(v) for v in range(101)]
+    # Act
+    out = _arun(h.describe_handler(data=data, percentiles=[97, 97.5]))
+    # Assert
+    assert out["percentiles"] == {"97": 97.0, "97.5": 97.5}

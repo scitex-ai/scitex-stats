@@ -119,6 +119,10 @@ def epsilon_squared(groups: List[np.ndarray]) -> float:
 
     epsilon2 = (h_stat - k + 1) / (n - k)
 
+    # All values equal: no ranks to compare, so H and the effect do not exist
+    if np.isnan(epsilon2):
+        return float("nan")
+
     # Ensure value is in valid range [0, 1]
     epsilon2 = max(0.0, min(1.0, epsilon2))
 
@@ -150,6 +154,8 @@ def interpret_epsilon_squared(epsilon2: float) -> str:
     >>> interpret_epsilon_squared(0.20)
     'large'
     """
+    if np.isnan(epsilon2):
+        return "undefined"
     if epsilon2 < 0.01:
         return "negligible"
     elif epsilon2 < 0.06:

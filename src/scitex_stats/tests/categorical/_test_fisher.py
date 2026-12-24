@@ -54,6 +54,9 @@ def odds_ratio_ci(
     Uses log transformation for asymptotic normality.
     Formula: log(OR) ± z * SE(log(OR))
     where SE(log(OR)) = sqrt(1/a + 1/b + 1/c + 1/d)
+
+    With an empty cell, 0.5 is added to all four for the interval only. The odds ratio
+    itself stays 0 or infinite, and so lies outside this approximate interval.
     """
     # Handle zero cells (add 0.5 continuity correction)
     if a == 0 or b == 0 or c == 0 or d == 0:

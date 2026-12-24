@@ -172,7 +172,10 @@ def interpret_prob_superiority(prob: float) -> str:
     'large'
     """
     # Convert to distance from 0.5 (chance)
-    distance = abs(prob - 0.5)
+    # (rounded, or 0.71 would fall just below the limit of 0.21 that it reaches)
+    distance = round(abs(prob - 0.5), 12)
+    if np.isnan(distance):
+        return "undefined"
 
     if distance < 0.06:
         return "negligible"

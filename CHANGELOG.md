@@ -174,6 +174,13 @@ p = 0, as `posthoc_tukey` does; Games-Howell has no p-value there and says why
 - REST `agreements` (ICC) with the form `two_way_random_average`, which is also the
   default: ICC(3,k), consistency, instead of ICC(2,k), agreement. Too large when raters
   differ in level. The other five forms were right.
+- Data without any variation were called a "large" effect: the labels of eta-squared,
+  epsilon-squared, Cliff's delta, Kendall's tau, P(X > Y), Cramér's V, McNemar's odds
+  ratio and Cochran's Q now say "undefined" when the effect is NaN, as Cohen's d did.
+  `epsilon_squared` and `test_kruskal` gave 1.0 for values that are all equal; now NaN.
+- Labels at the limits: Cramér's V of tables larger than 4×4 has its own limits (it used
+  those of 4×4), and P(X > Y) = 0.71 is "large", as documented.
+- MCP `describe`: percentiles such as 97.5 keep their name; 97 and 97.5 together lost one.
 - `full_report` on a t-test: printed the interval of the mean difference right after
   Cohen's d, as if it were that of d ("d = -0.88, 95% CI [-31.00, -1.92]"). The numbers
   were right; the text now says "95% CI of the mean difference" ("of the mean" for one

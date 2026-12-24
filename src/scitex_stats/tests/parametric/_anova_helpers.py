@@ -16,6 +16,8 @@ def partial_eta_squared(ss_effect: float, ss_error: float) -> float:
 
 def interpret_eta_squared(eta2: float) -> str:
     """Interpret eta-squared effect size."""
+    if np.isnan(eta2):
+        return "undefined"
     if eta2 < 0.01:
         return "negligible"
     elif eta2 < 0.06:

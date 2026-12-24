@@ -159,6 +159,8 @@ def interpret_eta_squared(eta2: float) -> str:
     >>> interpret_eta_squared(0.20)
     'large'
     """
+    if np.isnan(eta2):
+        return "undefined"
     if eta2 < 0.01:
         return "negligible"
     elif eta2 < 0.06:

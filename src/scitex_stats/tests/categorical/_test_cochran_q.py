@@ -112,6 +112,8 @@ def effect_size_cochran(data: np.ndarray) -> float:
 
 def interpret_effect_size(W: float) -> str:
     """Interpret Cochran's Q effect size."""
+    if np.isnan(W):
+        return "undefined"
     if W < 0.1:
         return "negligible"
     elif W < 0.3:

@@ -92,9 +92,11 @@ def interpret_cramers_v(v: float, df_star: int) -> str:
         thresholds = (0.10, 0.30, 0.50)
     elif df_star == 2:
         thresholds = (0.07, 0.21, 0.35)
-    else:  # df_star >= 3
-        thresholds = (0.06, 0.17, 0.29)
+    else:  # Cohen's w of .10, .30 and .50, divided by sqrt(df_star), as above
+        thresholds = tuple(round(w / np.sqrt(df_star), 2) for w in (0.10, 0.30, 0.50))
 
+    if np.isnan(v):
+        return "undefined"
     if v < thresholds[0]:
         return "negligible"
     elif v < thresholds[1]:
