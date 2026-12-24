@@ -70,6 +70,9 @@ was wrong and in which direction:
 - `posthoc_test(method="dunn")` with tied values, also by MCP, 0.2.0 to 1.3.0: no
   correction for ties. The p-values were too large, so that differences were missed
   and none was found wrongly. Right without ties; `run_posthoc` was always right.
+- `test_cochran_q`, `effect_size`, 0.2.0 to 1.3.0: a wrong denominator, cut off at 1,
+  so nearly always too large. Now Q / (n (k - 1)), which is Kendall's W. Q and p were
+  right.
 
 ## [1.3.0] — 2026-12-17
 
