@@ -35,13 +35,29 @@ def test_ci_returns_zero_for_constant_data():
 
 
 def test_ci_axis_argument_accepted_for_flat_input():
-    """The `axis` argument is forwarded to `.std`. With the current
-    implementation `~np.isnan(xx)` flattens, so for matrices the result
-    collapses to a scalar — but the kwarg is still exercised here so
-    coverage records the call site."""
+    """`axis=None` gives one number for the whole array."""
     # Arrange
     data = np.array([1.0, 2.0, 3.0, 4.0, 5.0])
     # Act
     out = ci(data, axis=None)
     # Assert
     assert isinstance(out, float) or np.ndim(out) == 0
+
+
+def test_ci_along_an_axis_is_the_formula_per_column():
+    # Arrange: up to 1.3.0 `axis` was ignored and one number for the whole array returned
+    data = np.array([[1.0, 2.0, 9.0], [3.0, np.nan, 5.0], [6.0, 7.0, 8.0], [2.0, 2.0, 1.0]])
+    columns = [c[~np.isnan(c)] for c in data.T]
+    # Act
+    out = ci(data, axis=0)
+    # Assert
+    assert np.allclose(out, [1.96 * c.std() / np.sqrt(len(c)) for c in columns])
+
+
+def test_ci_takes_a_list():
+    # Arrange
+    data = [1.0, 2.0, 3.0]
+    # Act
+    out = ci(data)
+    # Assert
+    assert np.isclose(out, 1.96 * np.sqrt(2 / 3) / np.sqrt(3))
