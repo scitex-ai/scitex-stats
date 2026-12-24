@@ -80,6 +80,10 @@ was wrong and in which direction:
 - `test_fisher`: a table with an odds ratio of 0 raised a `ZeroDivisionError`. An
   undefined odds ratio (an empty row or column) is called "undefined", no longer "very
   strong negative association".
+- `epsilon_squared`: only the documentation changes. The function returns
+  (H - k + 1) / (n - k), which Tomczak and Tomczak (2014) call eta-squared based on H;
+  the documentation also gave the formula of the larger H / (n - 1), and an example
+  of .857 where the function gives .51.
 
 ## [1.3.0] — 2026-12-17
 
