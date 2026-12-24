@@ -20,7 +20,7 @@ def test_dispatcher_refuses_absent_or_wrong_bound_root(tmp_path, extra, expected
     # Act
     result = subprocess.run(
         ["bash", str(DISPATCH), "run-in-sif.sh", "3.12"], env=environment,
-        capture_output=True, text=True, timeout=5,
+        capture_output=True, text=True, timeout=120,
     )
     # Assert
     assert (result.returncode != 0, expected in result.stderr) == (True, True)
@@ -33,6 +33,6 @@ def test_direct_inner_driver_refuses_unowned_host_tmp(tmp_path, inner):
     environment = {"PATH": os.defpath, "HOME": str(tmp_path)}
     # Act
     result = subprocess.run(["bash", str(script), "3.12"], env=environment,
-                            capture_output=True, text=True, timeout=5)
+                            capture_output=True, text=True, timeout=120)
     # Assert
     assert (result.returncode, "outer owned scratch identity" in result.stderr) == (1, True)

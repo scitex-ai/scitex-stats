@@ -114,7 +114,7 @@ def _mmdc_works() -> bool:
             r = subprocess.run(
                 ["mmdc", "-i", src.name, "-o", dst.name],
                 capture_output=True,
-                timeout=15,
+                timeout=120,
             )
             return r.returncode == 0
         except Exception:

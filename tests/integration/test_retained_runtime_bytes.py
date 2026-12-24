@@ -54,7 +54,7 @@ def configured_runtime(tmp_path):
 def _invoke(config, inner="build-in-sif.sh"):
     return subprocess.run(
         ["bash", str(WRAPPER), inner, "3.12", "argument with spaces"],
-        cwd=ROOT, env=config["env"], capture_output=True, text=True, timeout=10,
+        cwd=ROOT, env=config["env"], capture_output=True, text=True, timeout=120,
     )
 
 

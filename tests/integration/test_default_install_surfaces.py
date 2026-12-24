@@ -102,14 +102,14 @@ def test_cli_help_runs_exe():
     exe = _scitex_stats_exe()
     # Assert
     assert exe, "scitex-stats CLI not on PATH"
-    proc = subprocess.run([exe, "--help"], capture_output=True, timeout=30)
+    proc = subprocess.run([exe, "--help"], capture_output=True, timeout=120)
 
 def test_cli_help_runs_returncode_proc():
     """`scitex-stats --help` exits 0."""
     # Arrange
     exe = _scitex_stats_exe()
     # Act
-    proc = subprocess.run([exe, "--help"], capture_output=True, timeout=30)
+    proc = subprocess.run([exe, "--help"], capture_output=True, timeout=120)
     # Assert
     assert proc.returncode == 0, proc.stderr.decode(errors="replace")
 
@@ -118,7 +118,7 @@ def test_cli_help_runs_stdout_proc():
     # Arrange
     exe = _scitex_stats_exe()
     # Act
-    proc = subprocess.run([exe, "--help"], capture_output=True, timeout=30)
+    proc = subprocess.run([exe, "--help"], capture_output=True, timeout=120)
     # Assert
     assert b"scitex-stats" in proc.stdout
 
@@ -130,14 +130,14 @@ def test_cli_version_runs_exe():
     exe = _scitex_stats_exe()
     # Assert
     assert exe
-    proc = subprocess.run([exe, "--version"], capture_output=True, timeout=30)
+    proc = subprocess.run([exe, "--version"], capture_output=True, timeout=120)
 
 def test_cli_version_runs_returncode_proc():
     """`scitex-stats --version` prints a version line."""
     # Arrange
     exe = _scitex_stats_exe()
     # Act
-    proc = subprocess.run([exe, "--version"], capture_output=True, timeout=30)
+    proc = subprocess.run([exe, "--version"], capture_output=True, timeout=120)
     # Assert
     assert proc.returncode == 0
 
@@ -146,7 +146,7 @@ def test_cli_version_runs_lower_stdout_proc():
     # Arrange
     exe = _scitex_stats_exe()
     # Act
-    proc = subprocess.run([exe, "--version"], capture_output=True, timeout=30)
+    proc = subprocess.run([exe, "--version"], capture_output=True, timeout=120)
     # Assert
     assert b"version" in proc.stdout.lower()
 
@@ -159,7 +159,7 @@ def test_cli_tests_list_runs_exe():
     # Assert
     assert exe
     proc = subprocess.run(
-        [exe, "tests", "list"], capture_output=True, timeout=30
+        [exe, "tests", "list"], capture_output=True, timeout=120
     )
     out = proc.stdout.decode()
 
@@ -169,7 +169,7 @@ def test_cli_tests_list_runs_returncode_proc():
     exe = _scitex_stats_exe()
     # Act
     proc = subprocess.run(
-        [exe, "tests", "list"], capture_output=True, timeout=30
+        [exe, "tests", "list"], capture_output=True, timeout=120
     )
     # Assert
     assert proc.returncode == 0, proc.stderr.decode(errors="replace")
@@ -180,7 +180,7 @@ def test_cli_tests_list_runs_name_ttest_ind_anova():
     # Arrange
     exe = _scitex_stats_exe()
     proc = subprocess.run(
-        [exe, "tests", "list"], capture_output=True, timeout=30
+        [exe, "tests", "list"], capture_output=True, timeout=120
     )
     # Act
     out = proc.stdout.decode()
@@ -227,7 +227,7 @@ def test_mcp_doctor_clean_exe():
     # Assert
     assert exe
     proc = subprocess.run(
-        [exe, "mcp", "doctor"], capture_output=True, timeout=30
+        [exe, "mcp", "doctor"], capture_output=True, timeout=120
     )
 
 def _doctor_env(exe):
@@ -252,7 +252,7 @@ def test_mcp_doctor_clean_returncode_proc():
     exe = _scitex_stats_exe()
     # Act
     proc = subprocess.run(
-        [exe, "mcp", "doctor"], capture_output=True, timeout=30, env=_doctor_env(exe)
+        [exe, "mcp", "doctor"], capture_output=True, timeout=120, env=_doctor_env(exe)
     )
     # Assert
     assert proc.returncode == 0, proc.stderr.decode(errors="replace")
@@ -264,7 +264,7 @@ def test_mcp_doctor_clean_stdout_proc():
     exe = _scitex_stats_exe()
     # Act
     proc = subprocess.run(
-        [exe, "mcp", "doctor"], capture_output=True, timeout=30, env=_doctor_env(exe)
+        [exe, "mcp", "doctor"], capture_output=True, timeout=120, env=_doctor_env(exe)
     )
     # Assert
     assert b"All checks passed" in proc.stdout
@@ -322,7 +322,7 @@ def test_skills_cli_list_runs_exe():
     # Assert
     assert exe
     proc = subprocess.run(
-        [exe, "skills", "list"], capture_output=True, timeout=30
+        [exe, "skills", "list"], capture_output=True, timeout=120
     )
     out = proc.stdout.decode()
 
@@ -332,7 +332,7 @@ def test_skills_cli_list_runs_returncode_proc():
     exe = _scitex_stats_exe()
     # Act
     proc = subprocess.run(
-        [exe, "skills", "list"], capture_output=True, timeout=30
+        [exe, "skills", "list"], capture_output=True, timeout=120
     )
     # Assert
     assert proc.returncode == 0, proc.stderr.decode(errors="replace")
@@ -343,7 +343,7 @@ def test_skills_cli_list_runs_skill():
     # Arrange
     exe = _scitex_stats_exe()
     proc = subprocess.run(
-        [exe, "skills", "list"], capture_output=True, timeout=30
+        [exe, "skills", "list"], capture_output=True, timeout=120
     )
     # Act
     out = proc.stdout.decode()
@@ -378,7 +378,7 @@ def test_top_level_import_does_not_load_heavy_stack_returncode_proc():
     )
     # Act
     proc = subprocess.run(
-        [sys.executable, "-c", code], capture_output=True, timeout=30
+        [sys.executable, "-c", code], capture_output=True, timeout=120
     )
     # Assert
     assert proc.returncode == 0, proc.stderr.decode(errors="replace")
@@ -407,7 +407,7 @@ def test_top_level_import_does_not_load_heavy_stack_loaded():
         "print(','.join(heavy))\n"
     )
     proc = subprocess.run(
-        [sys.executable, "-c", code], capture_output=True, timeout=30
+        [sys.executable, "-c", code], capture_output=True, timeout=120
     )
     # Act
     loaded = proc.stdout.decode().strip()

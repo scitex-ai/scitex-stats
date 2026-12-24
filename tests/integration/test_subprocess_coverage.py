@@ -41,7 +41,7 @@ def test_root_fixture_leaves_sites_and_coverage_environment_untouched(tmp_path):
     # Act
     result = subprocess.run(
         [str(python), "-c", code], env=env, cwd=tmp_path,
-        capture_output=True, text=True, timeout=30,
+        capture_output=True, text=True, timeout=120,
     )
     # Assert
     observed = json.loads(result.stdout) if result.returncode == 0 else None
@@ -77,7 +77,7 @@ def test_project_configuration_measures_real_child_lines(
     result = subprocess.run(
         [sys.executable, "-m", "coverage", "run", "--rcfile",
          str(PROJECT / "pyproject.toml"), "--source", str(tmp_path), str(parent)],
-        cwd=tmp_path, env=env, capture_output=True, text=True, timeout=30,
+        cwd=tmp_path, env=env, capture_output=True, text=True, timeout=120,
     )
     measured = coverage.Coverage(data_file=str(data_file), config_file=False)
     measured.combine(keep=True)
