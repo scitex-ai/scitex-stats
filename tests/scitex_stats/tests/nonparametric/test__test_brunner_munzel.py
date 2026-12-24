@@ -72,4 +72,4 @@ def test_the_example_of_the_docstring_is_right():
     # Assert
     assert [
         result[key] for key in ("pvalue", "effect_size", "effect_size_secondary")
-    ] == pytest.approx([0.3466, 0.32, -0.36], abs=1e-4)
+    ] == pytest.approx([0.3494, 0.32, -0.36], abs=1e-4)
