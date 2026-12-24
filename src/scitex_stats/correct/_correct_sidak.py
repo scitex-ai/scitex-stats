@@ -107,7 +107,9 @@ def correct_sidak(
     """
     from scitex_stats._utils._formatters import p2stars
 
-    from ._adjust import adjust_pvalues
+    from ._adjust import adjust_pvalues, check_alpha
+
+    check_alpha(alpha)
 
     if verbose:
         logger.info("Applying Šidák correction")
