@@ -34,7 +34,11 @@ import pandas as pd
 from scipy import stats
 
 from scitex_stats._utils._formatters import p2stars
-from scitex_stats.posthoc._simultaneous import all_pairs_critical, all_pairs_pvalue
+from scitex_stats.posthoc._simultaneous import (
+    all_pairs_critical,
+    all_pairs_pvalue,
+    checked_groups,
+)
 from scitex_stats._utils._apa._numbers import format_p_text  # noqa: E402
 
 
@@ -172,7 +176,7 @@ def posthoc_tukey(
     correct_bonferroni : Simple but conservative alternative
     """
     # Convert to list of arrays
-    groups = [np.asarray(g) for g in groups]
+    groups = checked_groups(groups)
 
     k = len(groups)
 

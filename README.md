@@ -26,6 +26,13 @@
 
 ---
 
+> **Results from 0.2.0 to 1.3.0 may need checking.** Several tests in these versions gave
+> wrong p-values, among them Tukey HSD, Games–Howell and Dunnett, two-way ANOVA with
+> unequal cells or missing values, and repeated-measures ANOVA. The ordinary t-tests,
+> one-way ANOVA, Mann–Whitney, Kruskal–Wallis, chi-square and correlations were right.
+> The [changelog](./CHANGELOG.md) names every function, what was wrong and in which
+> direction.
+
 ## Problem and Solution
 
 | # | Problem | Solution |

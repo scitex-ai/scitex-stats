@@ -25,11 +25,83 @@ not make plain, and two of them called differences significant that are not:
   `"dunnett"` used Bonferroni, and `"dunnett"` pooled the variance of two groups
   instead of all; most errors were differences missed. `"tukey"` was right to four
   digits and is no longer rounded.
+  A control index outside the groups is refused (-1 compared the last group with
+  itself), and so are missing or repeated group names.
 
-Also changed: `significant` is always `pvalue < alpha`; Games-Howell
-refuses two groups without any spread with a `ValueError` instead of returning no
-number; Dunnett gives p = 0, not 1, for different groups without any spread;
-`"tukey"` also returns the unadjusted `p_value`, as the other methods do.
+Also changed: `significant` is always `pvalue < alpha`; empty groups and missing
+values are refused, where they gave an undefined p-value shown as "not significant";
+Games-Howell refuses two groups without any spread with a `ValueError` instead of
+returning no number; Dunnett gives p = 0, not 1, for different groups without any
+spread; `"tukey"` also returns the unadjusted `p_value`, as the other methods do.
+
+**Check results of these tests too.** Each entry says since which release the number
+was wrong and in which direction:
+
+- `test_anova_2way`, groups (cells) of different size, 0.2.0 to 1.3.0: the main
+  effects and the interaction were computed as if the cells were of equal size and
+  overlapped. An effect could be called significant because of another one (in
+  simulated data with 12, 3, 3 and 12 values and only one real effect, an interaction
+  in 336 of 400 instead of 23), and sometimes one was missed. Now Type II sums of
+  squares, as in R's `car::Anova`; the result says so (`ss_type`). Designs with equal
+  cells have the same numbers as before.
+- `test_anova_2way`, one or more missing values, 0.2.0 to 1.3.0: every F was 0 and
+  every p was 1, so everything was missed. Now the rows with a missing value or factor
+  level are left out and counted (`n_dropped`).
+- `test_anova_2way` refuses designs for which no F-test exists with a `ValueError`: a
+  factor with one level, no more values than cells, no spread within the cells,
+  infinite values. It returned F = 0 and p = 1 for what cannot be computed.
+- `test_anova_rm`, three or more conditions, 0.2.0 to 1.3.0: the Greenhouse-Geisser
+  correction was not applied, neither by `correction="auto"` when sphericity is
+  violated nor by `correction="gg"`; a warning was all. The p-values were too small
+  (in simulated data without any effect and with strongly unequal variances 12 %
+  instead of 6 % were significant). Without pingouin the result named a correction,
+  but its epsilon was always 1, which changes nothing. The omnibus test of
+  `run_posthoc` for repeated measures and `run_all_applicable` had the same error.
+- `test_anova_rm` computes Mauchly's test and the epsilons itself, with or without
+  pingouin, raises a `ValueError` when a correction asked for cannot be applied, and
+  offers `correction="hf"` (Huynh-Feldt). `"auto"` also corrects when there are fewer
+  subjects than conditions, where sphericity cannot be tested. Subjects with a missing
+  value are left out and counted (`n_dropped`); the result was no number before.
+- `test_kendalls_w` with tied scores, 0.2.25 to 1.3.0: no correction for ties, though
+  the documentation said that ties are handled. W and the chi-square were too small
+  and p too large, so that agreement was missed (ratings from 1 to 5: 77 of 300
+  significant instead of 126). Right without ties.
+- `test_friedman`, `kendall_w` and `effect_size` with ties, 0.2.0 to 1.3.0: no
+  correction for ties, so too small. For data given as integers the half ranks were
+  also cut off, which made `mean_ranks` too small and W wrong, even above 1. The
+  chi-square and p were right.
+- `posthoc_test(method="dunn")` with tied values, also by MCP, 0.2.0 to 1.3.0: no
+  correction for ties. The p-values were too large, so that differences were missed
+  and none was found wrongly. Right without ties; `run_posthoc` was always right.
+- `test_cochran_q`, `effect_size`, 0.2.0 to 1.3.0: a wrong denominator, cut off at 1,
+  so nearly always too large. Now Q / (n (k - 1)), which is Kendall's W. Q and p were
+  right.
+- `test_brunner_munzel`, `effect_size` with values that occur in both samples, 0.2.0
+  to 1.3.0: P(X>Y) counted a tie as if X were smaller, so it was too small (.31,
+  "medium", for two identical samples). Now a tie counts one half, as in the test
+  itself. The statistic, p and Cliff's delta were right.
+- `test_fisher`: a table with an odds ratio of 0 raised a `ZeroDivisionError`. An
+  undefined odds ratio (an empty row or column) is called "undefined", no longer "very
+  strong negative association".
+- `epsilon_squared`: only the documentation changes. The function returns
+  (H - k + 1) / (n - k), which Tomczak and Tomczak (2014) call eta-squared based on H;
+  the documentation also gave the formula of the larger H / (n - 1), and an example
+  of .857 where the function gives .51.
+
+- `verify` said "verified" although it had passed over data that the receipt does not
+  know (`data2` or `groups` for an MCP result), or although `source_result` was not the
+  one the report was made from. Groups given as an array no longer fail.
+
+**To check a stored result:** `scitex_stats.verify(result)` with this version computes it
+again; one that a corrected function had wrong is reported as "NOT verified (recompute)".
+
+- `result_preview`: what an evidence viewer shows of a stored result. Live Paper has
+  called it since November; no release had it.
+- `run_test("chi2", data=table)` and `"fisher"` accept the whole contingency table.
+- `describe` and the other descriptive functions start Torch only for Torch tensors
+  (the first call took several seconds for plain numbers).
+- The lint rule `STX-I002` (imports of `scipy.stats`) comes from this package now and
+  ignores package-relative modules named `scipy`.
 
 **Check one-sided tests, corrections for several tests and sample sizes made with
 releases up to 1.3.0.** The numbers of the functions named here change; do not mix two

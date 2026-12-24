@@ -159,7 +159,7 @@ def test_describe_circular_computes_them_when_named():
 
 
 @pytest.mark.parametrize(
-    "function, pinned", zip(OLD, [-0.19356854824686925, 0.3677189965146366])
+    "function, pinned", list(zip(OLD, [-0.19356854824686925, 0.3677189965146366]))
 )
 def test_old_values_are_pinned(function, pinned):
     # Arrange: five angles with weights; the numbers are the output of 1.3.0

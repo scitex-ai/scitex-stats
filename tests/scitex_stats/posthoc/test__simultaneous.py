@@ -180,3 +180,26 @@ def test_different_groups_without_any_spread_are_different(method):
     rows = posthoc_test(groups, method=method)["comparisons"]
     # Assert
     assert [r["p_adj"] for r in rows] == [0.0] * len(rows)
+
+
+@pytest.mark.parametrize("method", ["tukey", "dunnett", "games_howell", "dunn"])
+@pytest.mark.parametrize(
+    "bad", [[], [1.0, float("nan"), 3.0], [1.0, float("inf"), 3.0]], ids=str
+)
+def test_groups_that_cannot_be_compared_are_refused(method, bad):
+    # Arrange
+    groups = [[1.0, 2.0, 4.0], bad, [3.0, 5.0, 9.0]]
+    # Act
+    # Assert
+    with pytest.raises(ValueError, match="Group [12] must be a list"):
+        posthoc_test(groups, method=method)
+
+
+@pytest.mark.parametrize("method", ["tukey", "dunnett"])
+def test_one_value_in_every_group_is_refused(method):
+    # Arrange
+    groups = [[1.0], [2.0], [4.0]]
+    # Act
+    # Assert
+    with pytest.raises(ValueError, match="more values than there are groups"):
+        posthoc_test(groups, method=method)

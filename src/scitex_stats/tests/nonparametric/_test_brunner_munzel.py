@@ -6,7 +6,7 @@ r"""Brunner-Munzel test (non-parametric alternative to t-test).
 
 Functionalities:
   - Perform Brunner-Munzel test (non-parametric alternative to t-test)
-  - Compute both P(X>Y) and Cliff's delta effect sizes
+  - Compute both P(X>Y) + P(X=Y)/2 and Cliff's delta effect sizes
   - Generate visualizations with significance indicators
   - Support flexible output formats (dict or DataFrame)
 
@@ -96,7 +96,7 @@ def test_brunner_munzel(
         - pvalue: p-value
         - stars: Significance stars
         - rejected: Whether null hypothesis is rejected
-        - effect_size: P(X > Y) (primary effect size)
+        - effect_size: P(X > Y) + P(X = Y)/2 (primary effect size)
         - effect_size_metric: 'P(X>Y)'
         - effect_size_interpretation: Interpretation of P(X>Y)
         - effect_size_secondary: Cliff's delta (secondary effect size)
@@ -124,12 +124,13 @@ def test_brunner_munzel(
     .. math::
         W = \frac{\hat{p} - 0.5}{\sqrt{\hat{\sigma}^2}}
 
-    where :math:`\hat{p}` is an estimate of P(X > Y).
+    where :math:`\hat{p}` is an estimate of P(X < Y) + P(X = Y)/2, so that W is
+    negative when X tends to be larger (as in SciPy and in Brunner & Munzel).
 
     **Effect Sizes:**
 
     1. **P(X > Y)**: Probability that a random value from X exceeds a random
-       value from Y. Interpretation:
+       value from Y, where a tie counts one half, as in the test. Interpretation:
 
        - 0.50: No effect (chance)
        - 0.56: Small effect
@@ -161,11 +162,11 @@ def test_brunner_munzel(
     >>> y = np.array([2, 3, 4, 5, 6])
     >>> result = test_brunner_munzel(x, y)
     >>> result['pvalue']
-    0.109...
-    >>> result['effect_size']  # P(X > Y)
-    0.2
+    0.3493...
+    >>> result['effect_size']  # P(X > Y) + P(X = Y)/2
+    0.32
     >>> result['effect_size_secondary']  # Cliff's delta
-    -0.6
+    -0.36
 
     >>> # With auto-created figure
     >>> result = test_brunner_munzel(x, y, plot=True)
@@ -188,7 +189,6 @@ def test_brunner_munzel(
         cliffs_delta,
         interpret_cliffs_delta,
         interpret_prob_superiority,
-        prob_superiority,
     )
     from scitex_stats._utils._effect_size_ci import brunner_munzel_df
     from scitex_stats._utils._formatters import p2stars
@@ -208,9 +208,10 @@ def test_brunner_munzel(
     w_stat = float(bm_result.statistic)
     pvalue = float(bm_result.pvalue)
 
-    # Compute effect sizes
-    prob_xy = prob_superiority(x, y)
+    # Compute effect sizes. P(X>Y) with a tie counted one half, as the test itself
+    # does, is (1 + delta) / 2.
     delta = cliffs_delta(x, y)
+    prob_xy = (1 + delta) / 2
 
     # Interpretations
     prob_interp = interpret_prob_superiority(prob_xy)

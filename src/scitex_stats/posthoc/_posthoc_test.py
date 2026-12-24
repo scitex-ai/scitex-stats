@@ -29,8 +29,8 @@ def posthoc_test(
     method
         ``"tukey"`` (Tukey HSD),
         ``"dunnett"`` (each group vs `control_group`),
-        ``"games_howell"`` (unequal variances) or ``"dunn"`` (rank z,
-        Bonferroni). Anything else raises ``ValueError``.
+        ``"games_howell"`` (unequal variances) or ``"dunn"`` (rank z
+        corrected for ties, Bonferroni). Anything else raises ``ValueError``.
     control_group
         Index of the control for ``"dunnett"``.
 
@@ -46,7 +46,17 @@ def posthoc_test(
     run_posthoc : assumption-driven post-hoc on a result's raw groups.
     """
     group_arrays = [np.array(g, dtype=float) for g in groups]
-    names = list(group_names or [f"Group_{i + 1}" for i in range(len(groups))])
+    if group_names is None:
+        group_names = [f"Group_{i + 1}" for i in range(len(groups))]
+    names = list(group_names)
+    if len(names) != len(groups) or len({str(name) for name in names}) != len(names):
+        raise ValueError(
+            f"group_names must hold {len(groups)} different names, got {names}"
+        )
+    if method == "dunnett" and control_group not in range(len(groups)):
+        raise ValueError(
+            f"control_group must be between 0 and {len(groups) - 1}, got {control_group}"
+        )
 
     if method == "tukey":
         comparisons = _tukey_hsd(group_arrays, names)
@@ -130,7 +140,9 @@ def _dunnett(group_arrays, names, control_group):
 def _games_howell(group_arrays, names):
     """Games-Howell test (doesn't assume equal variances)."""
     from ._games_howell import _games_howell_pair
+    from ._simultaneous import checked_groups
 
+    group_arrays = checked_groups(group_arrays, each_needs=2)
     k = len(group_arrays)
     shown = ("mean_diff", "t_statistic", "df", "p_value", "p_adj", "reject")
     comparisons = []
@@ -158,46 +170,23 @@ def _games_howell(group_arrays, names):
 
 
 def _dunn(group_arrays, names):
-    """Dunn's test for Kruskal-Wallis post-hoc."""
-    from scipy import stats as scipy_stats
+    """Dunn's test for Kruskal-Wallis post-hoc, corrected for ties (Dunn, 1964)."""
+    from ._auto import _dunn as dunn_pairs
+    from ._simultaneous import checked_groups
 
-    all_data = np.concatenate(group_arrays)
-    ranks = scipy_stats.rankdata(all_data)
-
-    # Assign ranks to groups
-    idx = 0
-    group_ranks = []
-    for g in group_arrays:
-        group_ranks.append(ranks[idx : idx + len(g)])
-        idx += len(g)
-
-    n_total = len(all_data)
-    n_comparisons = len(group_arrays) * (len(group_arrays) - 1) // 2
-
+    rows = dunn_pairs(checked_groups(group_arrays), 0.05, 0.95)
     comparisons = []
-    for i in range(len(group_arrays)):
-        for j in range(i + 1, len(group_arrays)):
-            n_i, n_j = len(group_arrays[i]), len(group_arrays[j])
-            r_i, r_j = np.mean(group_ranks[i]), np.mean(group_ranks[j])
-
-            se = np.sqrt(n_total * (n_total + 1) / 12 * (1 / n_i + 1 / n_j))
-            z = (r_i - r_j) / se
-            p = 2 * scipy_stats.norm.sf(abs(z))
-            p_adj = min(p * n_comparisons, 1.0)
-
-            comparisons.append(
-                {
-                    "group1": names[i],
-                    "group2": names[j],
-                    "mean_rank_diff": float(r_i - r_j),
-                    "z_statistic": float(z),
-                    "p_value": float(p),
-                    "p_adj": float(p_adj),
-                    "reject": p_adj < 0.05,
-                }
-            )
-
+    for row in rows:
+        p_adj = min(row["p_unadjusted"] * len(rows), 1.0)
+        comparisons.append(
+            {
+                "group1": names[row["i"]],
+                "group2": names[row["j"]],
+                "mean_rank_diff": row["mean_rank_diff"],
+                "z_statistic": row["statistic"],
+                "p_value": row["p_unadjusted"],
+                "p_adj": p_adj,
+                "reject": bool(p_adj < 0.05),
+            }
+        )
     return comparisons
-
-
-# EOF

@@ -88,15 +88,20 @@ def interpret_odds_ratio(or_val: float) -> str:
     Parameters
     ----------
     or_val : float
-        Odds ratio
+        Odds ratio; 0 or infinite if a cell of the table is empty, NaN if a row or
+        a column is
 
     Returns
     -------
     interpretation : str
         Interpretation of effect size
     """
-    if or_val == 1.0:
+    if np.isnan(or_val):
+        return "undefined"
+    elif or_val == 1.0:
         return "no association"
+    elif or_val == 0.0:
+        return "very strong negative association"
     elif or_val > 1.0:
         if or_val < 1.5:
             return "weak positive association"
