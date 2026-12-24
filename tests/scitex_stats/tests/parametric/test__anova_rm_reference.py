@@ -12,6 +12,7 @@ import pytest
 from scipy import stats
 
 from scitex_stats.tests.parametric import test_anova_rm as anova_rm
+from scitex_stats.tests.parametric._anova_helpers import mauchly_sphericity
 
 # A. Field (2003), C8057 (Research Methods 2): Repeated Measures ANOVA,
 # https://users.sussex.ac.uk/~andyf/repeatedmeasures.pdf
@@ -182,9 +183,11 @@ def test_sphericity_and_epsilons_agree_with_pingouin(seed, k):
     # Act
     result = anova_rm(data)
     # Assert
-    assert [result[key] for key in SPHERICITY] == pytest.approx(
-        [w, chi2, p, *epsilons], rel=1e-7
-    )
+    # pingouin's p-value has 3 k where the expansion has 3 (k - 1), see
+    # test_second_order_term_of_mauchlys_test_follows_from_the_moments.
+    close = [pytest.approx(x, rel=1e-7) for x in (w, chi2, p, *epsilons)]
+    close[2] = pytest.approx(p, abs=2e-4)
+    assert [result[key] for key in SPHERICITY] == close
 
 
 def test_auto_leaves_the_p_value_when_sphericity_is_not_violated():
@@ -277,3 +280,24 @@ def test_a_subject_with_a_missing_value_is_left_out():
         6,
         1,
     )
+
+
+@pytest.mark.parametrize("p", [3, 4, 5])
+def test_second_order_term_of_mauchlys_test_follows_from_the_moments(p):
+    """With c = -(n - 1) rho log W, log E[exp(s c)] is -df/2 log(1 - 2s) plus
+    w2 ((1 - 2s)**-2 - 1); the moments of W under sphericity are known exactly."""
+    # Arrange
+    from scipy.special import gammaln
+
+    m, s = 200.0, -0.5
+    rho, df = 1 - (2 * p**2 + p + 2) / (6 * p * m), p * (p + 1) / 2 - 1
+    h, half = -s * m * rho, (m - np.arange(p)) / 2
+    log_moment = p * h * np.log(p) + gammaln(m * p / 2) - gammaln(m * p / 2 + p * h)
+    log_moment += np.sum(gammaln(half + h) - gammaln(half))
+    exact = (log_moment + df / 2 * np.log(1 - 2 * s)) / ((1 - 2 * s) ** -2 - 1)
+    data = np.random.default_rng(3).normal(size=(201, p + 1))
+    # Act
+    _, chi2, pvalue = mauchly_sphericity(data)
+    p1, p2 = stats.chi2.sf(chi2, df), stats.chi2.sf(chi2, df + 4)
+    # Assert
+    assert (pvalue - p1) / (p2 - p1) == pytest.approx(exact, rel=4e-3)

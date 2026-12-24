@@ -102,7 +102,7 @@ def mauchly_sphericity(data: np.ndarray) -> Tuple[float, float, float]:
     -----
     With S the covariance matrix of p = k - 1 orthonormal contrasts,
     W = det(S) / (trace(S) / p)**p. The p-value has the second-order term of the
-    chi-square approximation, as in R's ``mauchly.test``.
+    chi-square approximation (Box); its coefficient follows from the moments of W.
     If p < 0.05, sphericity is violated.
     """
     n, k = data.shape
@@ -125,7 +125,7 @@ def mauchly_sphericity(data: np.ndarray) -> Tuple[float, float, float]:
         (p + 2)
         * (p - 1)
         * (p - 2)
-        * (2 * p**3 + 6 * p**2 + 3 * k + 2)
+        * (2 * p**3 + 6 * p**2 + 3 * p + 2)
         / (288 * ((n - 1) * p * rho) ** 2)
     )
     p1, p2 = stats.chi2.sf(chi2, df), stats.chi2.sf(chi2, df + 4)

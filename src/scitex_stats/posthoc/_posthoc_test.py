@@ -172,8 +172,9 @@ def _games_howell(group_arrays, names):
 def _dunn(group_arrays, names):
     """Dunn's test for Kruskal-Wallis post-hoc, corrected for ties (Dunn, 1964)."""
     from ._auto import _dunn as dunn_pairs
+    from ._simultaneous import checked_groups
 
-    rows = dunn_pairs(group_arrays, 0.05, 0.95)
+    rows = dunn_pairs(checked_groups(group_arrays), 0.05, 0.95)
     comparisons = []
     for row in rows:
         p_adj = min(row["p_unadjusted"] * len(rows), 1.0)

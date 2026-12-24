@@ -182,7 +182,7 @@ def test_different_groups_without_any_spread_are_different(method):
     assert [r["p_adj"] for r in rows] == [0.0] * len(rows)
 
 
-@pytest.mark.parametrize("method", ["tukey", "dunnett", "games_howell"])
+@pytest.mark.parametrize("method", ["tukey", "dunnett", "games_howell", "dunn"])
 @pytest.mark.parametrize(
     "bad", [[], [1.0, float("nan"), 3.0], [1.0, float("inf"), 3.0]], ids=str
 )
