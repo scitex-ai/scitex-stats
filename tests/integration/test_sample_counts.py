@@ -13,8 +13,8 @@ from scitex_stats._mcp._handlers._run_test import _COUNTS, run_test_handler, run
 
 X = [-0.2, 0.1, 0.4, 0.9, 1.5, 1.8, 2.3, 2.8]
 Y = [-0.6, -0.1, 0.5, 0.7, 1.2, 1.7, 2.0, 2.5]
-TOO_FEW = [(name, least - 1) for name, (least, _) in _COUNTS.items()]
-TOO_MANY = [(name, most + 1) for name, (_, most) in _COUNTS.items() if most]
+TOO_FEW = [(name, least - 1) for name, (least, _) in sorted(_COUNTS.items())]
+TOO_MANY = [(name, most + 1) for name, (_, most) in sorted(_COUNTS.items()) if most]
 
 
 @pytest.mark.parametrize("name, given", TOO_FEW + TOO_MANY)
