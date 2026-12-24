@@ -32,6 +32,7 @@ from scitex_stats._logging import getLogger
 from scitex_stats._utils._apa._numbers import format_p_text
 from scitex_stats._utils._formatters import fmt_stat, fmt_sym, p2stars
 from scitex_stats._utils._normalizers import convert_results, force_dataframe
+from scitex_stats.tests.nonparametric._test_friedman import kendall_w
 
 __FILE__ = __file__
 __DIR__ = os.path.dirname(__FILE__)
@@ -49,6 +50,8 @@ def interpret_kendalls_w(W: float) -> str:
         0.5-0.7   : strong
         ≥ 0.7     : very strong / unusually high
     """
+    if np.isnan(W):
+        return "undefined"
     w_abs = abs(W)
     if w_abs < 0.1:
         return "negligible"
@@ -136,14 +139,18 @@ def test_kendalls_w(
 
     Notes
     -----
-    W is computed on the within-rater ranks of each subject. Ties are
-    handled by ``scipy.stats.rankdata`` (average ranks). With k raters
-    and n subjects:
+    W is computed on the within-rater ranks of each subject. Tied scores get
+    their average rank, and W and the chi-square are corrected for them, so that
+    raters who agree completely have W = 1 also with ties. With k raters and n
+    subjects:
 
     .. math::
 
         S = \\sum_{i=1}^{n} \\Big(R_i - \\bar{R}\\Big)^2,
-        \\qquad W = \\frac{12 S}{k^2 (n^3 - n)}
+        \\qquad W = \\frac{12 S}{k^2 (n^3 - n) - k T}
+
+    where T is the sum of :math:`t^3 - t` over all groups of t tied scores of
+    a rater. W is NaN if every rater gave all subjects the same score.
 
     The significance approximation uses Friedman's chi-square statistic
     :math:`\\chi^2 = k(n-1) W` with :math:`n-1` degrees of freedom.
@@ -196,7 +203,7 @@ def test_kendalls_w(
     ranks = np.apply_along_axis(rankdata, 0, target)
     R = ranks.sum(axis=1)
     S = float(((R - R.mean()) ** 2).sum())
-    W = 12.0 * S / (k ** 2 * (n ** 3 - n))
+    W = kendall_w(ranks.T)
     chi2_stat = k * (n - 1) * W
     dof = n - 1
     pvalue = float(_chi2_dist.sf(chi2_stat, dof))
