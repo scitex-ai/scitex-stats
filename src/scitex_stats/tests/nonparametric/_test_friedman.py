@@ -160,7 +160,8 @@ def test_friedman(  # noqa: C901
         - kendall_w: Kendall's W (coefficient of concordance)
         - effect_size: Kendall's W
         - effect_size_interpretation: interpretation
-        - n_subjects: Number of subjects
+        - n_subjects: Number of subjects used
+        - n_dropped: Number of subjects left out because a value was missing
         - n_conditions: Number of conditions
         - mean_ranks: Mean rank for each condition
         - significant: Whether to reject null hypothesis
@@ -291,6 +292,12 @@ def test_friedman(  # noqa: C901
         if data_array.ndim != 2:
             raise ValueError("Data must be 2D (subjects × conditions)")
 
+    # Leave out subjects with a missing value
+    data_array = np.asarray(data_array, dtype=float)
+    complete = ~np.isnan(data_array).any(axis=1)
+    n_dropped = int(len(complete) - complete.sum())
+    data_array = data_array[complete]
+
     n_subjects, n_conditions = data_array.shape
 
     if n_conditions < 3:
@@ -299,7 +306,7 @@ def test_friedman(  # noqa: C901
         )
 
     if n_subjects < 2:
-        raise ValueError("Need at least 2 subjects")
+        raise ValueError("Need at least 2 subjects without missing values")
 
     if condition_names is None:
         condition_names = [f"Condition {i + 1}" for i in range(n_conditions)]
@@ -335,6 +342,7 @@ def test_friedman(  # noqa: C901
         "effect_size_metric": "Kendall's W",
         "effect_size_interpretation": W_interpretation,
         "n_subjects": int(n_subjects),
+        "n_dropped": n_dropped,
         "n_conditions": int(n_conditions),
         "condition_names": condition_names,
         "mean_ranks": [float(r) for r in mean_ranks],

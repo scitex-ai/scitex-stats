@@ -82,3 +82,18 @@ def test_mean_ranks_of_integers_are_pandas_ranks(seed):
     assert res["mean_ranks"] == pytest.approx(
         list(pd.DataFrame(data).rank(axis=1).mean()), rel=1e-12
     )
+
+
+def test_a_subject_with_a_missing_value_is_left_out_and_counted():
+    # Arrange
+    complete = np.array([[1.0, 2.5, 3.0], [2.0, 2.2, 1.0], [1.0, 4.0, 5.0], [0.5, 1.0, 2.0]])
+    data = np.vstack([complete, [1.0, np.nan, 2.0]])
+    expected = stats.friedmanchisquare(*complete.T).pvalue
+    # Act
+    result = friedman(data)
+    # Assert
+    assert (result["pvalue"], result["n_subjects"], result["n_dropped"]) == (
+        pytest.approx(expected, rel=1e-12),
+        4,
+        1,
+    )

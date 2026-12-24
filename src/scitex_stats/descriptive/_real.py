@@ -57,7 +57,12 @@ def mean(x, axis=-1, dim=None, keepdims=False):
 
 
 def std(x, axis=-1, dim=None, keepdims=False):
-    """Compute standard deviation along specified axis."""
+    """Compute standard deviation along specified axis.
+
+    A NumPy array is divided by n, a Torch tensor by n - 1 (the default of each
+    library), so the two differ for the same data: by the factor sqrt(n / (n - 1)). Do not mix them in one
+    analysis.
+    """
     dim = _normalize_axis(axis, dim)
     if _is_torch_tensor(x):
         return x.std(dim=dim, keepdim=keepdims)
@@ -65,7 +70,12 @@ def std(x, axis=-1, dim=None, keepdims=False):
 
 
 def var(x, axis=-1, dim=None, keepdims=False):
-    """Compute variance along specified axis."""
+    """Compute variance along specified axis.
+
+    A NumPy array is divided by n, a Torch tensor by n - 1 (the default of each
+    library), so the two differ for the same data: by the factor n / (n - 1). Do not mix them in one
+    analysis.
+    """
     dim = _normalize_axis(axis, dim)
     if _is_torch_tensor(x):
         return x.var(dim=dim, keepdim=keepdims)
@@ -73,7 +83,13 @@ def var(x, axis=-1, dim=None, keepdims=False):
 
 
 def zscore(x, axis=-1, dim=None, keepdims=True):
-    """Compute z-scores along specified axis."""
+    """Compute z-scores along specified axis.
+
+    A NumPy array is divided by n, a Torch tensor by n - 1 (the default of each
+    library), so the two differ for the same data: the z-scores of a tensor
+    are smaller by the factor sqrt((n - 1) / n). Do not mix them in one
+    analysis.
+    """
     dim = _normalize_axis(axis, dim)
     if _is_torch_tensor(x):
         _mean = x.mean(dim=dim, keepdim=True)
@@ -91,7 +107,13 @@ def zscore(x, axis=-1, dim=None, keepdims=True):
 
 
 def skewness(x, axis=-1, dim=None, keepdims=False):
-    """Compute skewness along specified axis."""
+    """Compute skewness along specified axis.
+
+    A NumPy array is divided by n, a Torch tensor by n - 1 (the default of each
+    library), so the two differ for the same data: the skewness of a tensor
+    is smaller by the factor ((n - 1) / n)**1.5. Do not mix them in one
+    analysis.
+    """
     dim = _normalize_axis(axis, dim)
     zscores = zscore(x, dim=dim, keepdims=True)
     if _is_torch_tensor(x):
@@ -102,7 +124,12 @@ def skewness(x, axis=-1, dim=None, keepdims=False):
 
 
 def kurtosis(x, axis=-1, dim=None, keepdims=False):
-    """Compute excess kurtosis along specified axis."""
+    """Compute excess kurtosis along specified axis.
+
+    It is made from `zscore`, which divides by n for a NumPy array and by n - 1 for a
+    Torch tensor: kurtosis + 3 of a tensor is smaller by the factor ((n - 1) / n)**2.
+    Do not mix them in one analysis.
+    """
     dim = _normalize_axis(axis, dim)
     zscores = zscore(x, dim=dim, keepdims=True)
     if _is_torch_tensor(x):

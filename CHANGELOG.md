@@ -82,6 +82,8 @@ spread; `"tukey"` also returns the unadjusted `p_value`, as the other methods do
   correction for ties, so too small. For data given as integers the half ranks were
   also cut off, which made `mean_ranks` too small and W wrong, even above 1. The
   chi-square and p were right.
+- `test_friedman` called directly with a missing value returned no number. Subjects with
+  a missing value are now left out and counted (`n_dropped`), as in `test_anova_rm`.
 - `posthoc_test(method="dunn")` with tied values, also by MCP, 0.2.0 to 1.3.0: no
   correction for ties. The p-values were too large, so that differences were missed
   and none was found wrongly. Right without ties; `run_posthoc` was always right.
@@ -162,12 +164,17 @@ spread; `"tukey"` also returns the unadjusted `p_value`, as the other methods do
   differ in level. The other five forms were right.
 - `full_report(confidence=...)` on a Pearson or Fisher result: printed the interval of the
   result under the level asked for, e.g. the 95% interval as "99% CI" (too narrow).
-- `test_pearson` with another `alpha` than .05: the text, the log and the figure said "95%
+- `test_pearson` and `test_fisher` with another `alpha` than .05: log and figure (for
+  Pearson also the text) said "95%
   CI" for an interval of level 1 - alpha. The numbers were right.
 - `effect_sizes.prob_superiority`: a tie counted as "not greater" instead of one half, so
   the value was too small with ties (.31 instead of .5 for one sample against itself).
 - `descriptive.quantile`, `q25`, `q50`, `q75`, and `describe` with them, over several
   dimensions: a quantile of quantiles instead of the quantile of all values.
+- `descriptive.nanquantile`, `nanq25`, `nanq50`, `nanq75` for Torch tensors with missing
+  values: a missing value counted as infinity, so the quantiles were too large. NumPy
+  arrays were right. `nanargmin` and `nanargmax` refuse several dimensions at once;
+  for tensors they returned a position among positions.
 - `descriptive.ci(axis=...)`: `axis` was ignored for two and more dimensions.
 
 ### Other changes
@@ -192,6 +199,10 @@ spread; `"tukey"` also returns the unadjusted `p_value`, as the other methods do
 - MCP `run_test` with `"theilsen"` and `"anova_2way"` always failed. `"theilsen"` returns
   slope, intercept and interval, without a p-value; `"anova_2way"` takes the values and
   the levels of the two factors and returns three effects.
+- `descriptive.std`, `var`, `zscore`, `skewness` and `kurtosis` are unchanged. They divide
+  by n for a NumPy array and by n - 1 for a Torch tensor, which the documentation did not
+  say; it now does, with the factors. The functions for missing values (`nanstd`,
+  `nanvar`, ...) give the same for both.
 - `descriptive.circular_skewness` and `circular_kurtosis` are unchanged, and are not the
   standard statistics: they depend on the origin of the angles. The docstrings now give
   their formula. New: `circular_skewness_fisher` and `circular_kurtosis_fisher`

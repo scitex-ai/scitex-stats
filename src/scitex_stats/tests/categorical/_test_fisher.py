@@ -333,7 +333,9 @@ def test_fisher(  # noqa: C901
     # Log results if verbose
     if verbose:
         logger.info(f"Fisher: OR = {or_val:.3f}, {format_p_text(pvalue)} {p2stars(pvalue)}")
-        logger.info(f"95% CI [{ci_lower:.3f}, {ci_upper:.3f}], {interpretation}")
+        logger.info(
+            f"{100 * (1 - alpha):g}% CI [{ci_lower:.3f}, {ci_upper:.3f}], {interpretation}"
+        )
 
     # Auto-enable plotting if ax is provided
     if ax is not None:
@@ -352,6 +354,7 @@ def test_fisher(  # noqa: C901
                 var_row,
                 var_col,
                 axes,
+                level=1 - alpha,
             )
         else:
             _plot_fisher_simple(
@@ -363,6 +366,7 @@ def test_fisher(  # noqa: C901
                 var_row,
                 var_col,
                 ax,
+                level=1 - alpha,
             )
 
     # Convert to requested format
@@ -375,7 +379,7 @@ def test_fisher(  # noqa: C901
 
 
 def _plot_fisher_full(
-    observed, or_val, pvalue, ci_lower, ci_upper, var_row, var_col, axes
+    observed, or_val, pvalue, ci_lower, ci_upper, var_row, var_col, axes, level=0.95
 ):
     """Create 2-panel visualization for Fisher's exact test."""
     observed = np.array(observed)
@@ -438,7 +442,7 @@ def _plot_fisher_full(
     text_str = (
         f"$OR$ = {or_val:.3f} {stars_text}\n"
         f"$p$ {format_p(pvalue)}\n"
-        f"95% CI [{ci_lower:.3f}, {ci_upper:.3f}]"
+        f"{100 * level:g}% CI [{ci_lower:.3f}, {ci_upper:.3f}]"
     )
     ax.text(
         0.02,
@@ -452,7 +456,7 @@ def _plot_fisher_full(
 
 
 def _plot_fisher_simple(
-    observed, or_val, pvalue, ci_lower, ci_upper, var_row, var_col, ax
+    observed, or_val, pvalue, ci_lower, ci_upper, var_row, var_col, ax, level=0.95
 ):
     """Create simplified single-panel OR plot on given axes."""
     # Plot OR point estimate
@@ -485,7 +489,7 @@ def _plot_fisher_simple(
     text_str = (
         f"$OR$ = {or_val:.3f} {stars_text}\n"
         f"$p$ {format_p(pvalue)}\n"
-        f"95% CI [{ci_lower:.3f}, {ci_upper:.3f}]"
+        f"{100 * level:g}% CI [{ci_lower:.3f}, {ci_upper:.3f}]"
     )
     ax.text(
         0.02,
