@@ -54,7 +54,7 @@ RULES: Tuple[TestRule, ...] = (
              example="U = 17.00, z = −1.58, p = .127, r_rb = −.47, n₁ = 8, n₂ = 8"),
     TestRule("brunner_munzel", "Brunner–Munzel test", r"brunner", "W_BM", "one", "n1n2", "median",
              reference="Brunner & Munzel (2000): W^BM ~ t(df); layout per APA 7 §6.43",
-             example="W_BM(8.06) = 1.61, p = .145, P(X > Y) = .25, n₁ = 8, n₂ = 8"),
+             example="W_BM(8.06) = 1.61, p = .145, P(X > Y) = .27, n₁ = 8, n₂ = 8"),
     TestRule("ks_2samp", "Kolmogorov–Smirnov test (2-sample)", r"kolmogorov.*2-sample", "D", "none", "n1n2",
              "median", bounded_stat=True, effect_required=False,
              reference="APA 7 §6.36 (D ≤ 1: no leading zero), §6.43",

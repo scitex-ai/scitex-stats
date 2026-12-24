@@ -8,20 +8,20 @@ import pytest
 from scitex_stats.tests.categorical import test_fisher as fisher
 
 
-def test_an_odds_ratio_of_zero_is_the_result_printed_by_r():
-    """r-statistics.co, "Fisher's Exact Test in R", the table with an empty cell:
-    fisher.test prints the odds ratio 0 and p = 0.003497.
-    https://r-statistics.co/Fishers-Exact-Test-in-R.html
+def test_an_odds_ratio_of_zero_has_the_published_p_value():
+    """Wikipedia, "Fisher's exact test", section "Example": the most extreme table, with
+    none of the 12 men and 10 of the 12 women studying, has p = 0.000033652.
+    https://en.wikipedia.org/wiki/Fisher%27s_exact_test
 
     Up to 1.3.0 a ZeroDivisionError."""
     # Arrange
-    table = [[0, 6], [7, 3]]
+    table = [[0, 10], [12, 2]]
     # Act
-    result = fisher(table)
+    result = fisher(table, alternative="less")
     # Assert
     assert (result["statistic"], result["pvalue"]) == (
         0,
-        pytest.approx(0.003497, abs=5.1e-7),
+        pytest.approx(0.000033652, abs=5.1e-10),
     )
 
 

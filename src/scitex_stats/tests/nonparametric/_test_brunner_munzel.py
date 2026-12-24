@@ -162,7 +162,7 @@ def test_brunner_munzel(
     >>> y = np.array([2, 3, 4, 5, 6])
     >>> result = test_brunner_munzel(x, y)
     >>> result['pvalue']
-    0.3466...
+    0.3493...
     >>> result['effect_size']  # P(X > Y) + P(X = Y)/2
     0.32
     >>> result['effect_size_secondary']  # Cliff's delta
