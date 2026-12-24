@@ -7,6 +7,7 @@ import asyncio
 import copy
 import json
 
+import numpy as np
 import pytest
 from click.testing import CliRunner
 
@@ -208,3 +209,53 @@ def test_verify_covers_each_dispatch_family(name, kwargs):
     report = ss.verify(r)
     # Assert
     assert report["verified"] is True, report
+
+
+GROUPS = [[1.0, 2.0, 4.0, 5.0], [3.0, 5.0, 7.0, 9.0]]
+
+
+@pytest.mark.parametrize("slot", ["data2", "groups"])
+def test_data_the_receipt_does_not_know_are_not_verified(slot):
+    """The check passed over them and said "verified"."""
+    # Arrange
+    from scitex_stats._mcp._handlers._run_test import run_test_sync
+
+    result = run_test_sync("ttest_ind", data=GROUPS)
+    # Act
+    report = ss.verify(result, **{slot: [[99.0, 101.0], [104.0, 110.0]]})
+    # Assert
+    assert report["verified"] is False
+
+
+def test_groups_as_an_array_are_verified():
+    # Arrange
+    result = ss.run_test("anova", groups=GROUPS)
+    # Act
+    report = ss.verify(result, groups=np.asarray(GROUPS))
+    # Assert
+    assert report["verified"] is True
+
+
+def _report_and_its_source():
+    x, y = [5.1, 4.9, 6.2, 5.8, 6.0, 5.5], [6.3, 6.9, 7.1, 6.5, 7.4, 6.8]
+    source = ss.run_test("mannwhitneyu", data=x, data2=y)
+    return ss.full_report(source, data=x, data2=y, n_bootstrap=200), source
+
+
+def test_a_report_is_verified_with_its_own_source():
+    # Arrange
+    report, source = _report_and_its_source()
+    # Act
+    result = ss.verify(report, source_result=source)
+    # Assert
+    assert result["verified"] is True
+
+
+def test_a_report_is_not_verified_with_another_source():
+    # Arrange
+    report, source = _report_and_its_source()
+    other = {**source, "note": "not what the report was made from"}
+    # Act
+    result = ss.verify(report, source_result=other)
+    # Assert
+    assert result["verified"] is False

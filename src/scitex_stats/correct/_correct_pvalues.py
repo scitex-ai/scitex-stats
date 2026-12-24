@@ -9,9 +9,10 @@ from typing import Sequence
 
 import numpy as np
 
-__all__ = ["correct_pvalues"]
+from ._adjust import METHODS as _METHODS  # noqa: F401 - earlier name
+from ._adjust import adjust_pvalues, resolve_method
 
-_METHODS = ("bonferroni", "fdr_bh", "fdr_by", "holm", "sidak")
+__all__ = ["correct_pvalues"]
 
 
 def correct_pvalues(
@@ -24,39 +25,26 @@ def correct_pvalues(
     Parameters
     ----------
     pvalues
-        Raw p-values, one per test.
+        Raw p-values, one per test. A missing one (NaN) stays NaN, is not
+        rejected and does not count as a test.
     method
-        ``"bonferroni"``, ``"holm"``, ``"sidak"``, ``"fdr_bh"`` or
-        ``"fdr_by"``. Any other name falls back to ``"fdr_bh"``; the
-        requested name is still echoed as ``method``.
+        ``"bonferroni"``, ``"holm"``, ``"sidak"``, ``"fdr_bh"`` (or ``"bh"``)
+        or ``"fdr_by"`` (or ``"by"``). Any other name raises ``ValueError``.
     alpha
         Family-wise (or false-discovery) level for ``reject_null``.
 
     Returns
     -------
     dict
-        JSON-native: ``method``, ``alpha``, ``original_pvalues``,
-        ``corrected_pvalues``, ``reject_null``, ``n_significant``,
-        ``n_tests``. Uses statsmodels when installed, else an equivalent
-        NumPy implementation.
+        JSON-native: ``method`` (the canonical name), ``alpha``,
+        ``original_pvalues``, ``corrected_pvalues``, ``reject_null``,
+        ``n_significant``, ``n_tests`` (the p-values corrected for).
     """
+    method = resolve_method(method)
     pvalues = list(pvalues)
-    sm_method = method if method in _METHODS else "fdr_bh"
-    try:
-        # statsmodels imports parts of itself lazily, so an ImportError can
-        # surface from the call as well as from the import.
-        from statsmodels.stats.multitest import multipletests
-
-        _, corrected, _, _ = multipletests(
-            np.array(pvalues), alpha=alpha, method=sm_method
-        )
-    except ImportError:
-        return _correct_without_statsmodels(pvalues, method, alpha)
-
-    # statsmodels rejects at p_adj <= alpha; scitex-stats uses a strict
-    # "p < alpha" everywhere, so the decision is made on the adjusted p.
-    reject = np.asarray(corrected) < alpha
-
+    corrected = adjust_pvalues(pvalues, method)
+    # Strict, as everywhere in the package: significant means p < alpha.
+    reject = corrected < alpha
     return {
         "method": method,
         "alpha": alpha,
@@ -64,60 +52,13 @@ def correct_pvalues(
         "corrected_pvalues": corrected.tolist(),
         "reject_null": reject.tolist(),
         "n_significant": int(reject.sum()),
-        "n_tests": len(pvalues),
+        "n_tests": int(np.sum(~np.isnan(corrected))),
     }
 
 
-def _correct_without_statsmodels(
-    pvalues: list[float], method: str, alpha: float
-) -> dict:
-    """Apply the retained NumPy-only corrections without importing a backend."""
-    n = len(pvalues)
-    pvals = np.array(pvalues)
-
-    # Unknown methods fall back to fdr_bh, mirroring the statsmodels path.
-    # The requested name is still echoed in the output's "method" field.
-    correct_method = method if method in _METHODS else "fdr_bh"
-
-    if correct_method == "bonferroni":
-        corrected = np.minimum(pvals * n, 1.0)
-    elif correct_method == "holm":
-        sorted_idx = np.argsort(pvals)
-        corrected = np.empty(n)
-        cummax = 0.0
-        for rank, idx in enumerate(sorted_idx, start=1):
-            adj = min((n - rank + 1) * pvals[idx], 1.0)
-            adj = max(adj, cummax)
-            corrected[idx] = adj
-            cummax = adj
-    elif correct_method in ("fdr_bh", "fdr_by"):
-        factor = (
-            np.sum(1.0 / np.arange(1, n + 1)) if correct_method == "fdr_by" else 1.0
-        )
-        sorted_idx = np.argsort(pvals)
-        corrected = np.empty(n)
-        prev = 1.0
-        for rank in range(n, 0, -1):
-            idx = sorted_idx[rank - 1]
-            bh = pvals[idx] * n / rank * factor
-            val = min(bh, prev, 1.0)
-            corrected[idx] = val
-            prev = val
-    else:  # sidak
-        corrected = np.ones(n, dtype=float)
-        not_one = pvals != 1.0
-        corrected[not_one] = -np.expm1(n * np.log1p(-pvals[not_one]))
-
-    reject_null = corrected < alpha
-    return {
-        "method": method,
-        "alpha": alpha,
-        "original_pvalues": pvalues,
-        "corrected_pvalues": corrected.tolist(),
-        "reject_null": reject_null.tolist(),
-        "n_significant": int(reject_null.sum()),
-        "n_tests": n,
-    }
+def _correct_without_statsmodels(pvalues, method: str, alpha: float) -> dict:
+    """Earlier name of the NumPy path, which is the only one now."""
+    return correct_pvalues(pvalues, method, alpha)
 
 
 # EOF

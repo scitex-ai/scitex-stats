@@ -44,7 +44,11 @@ logger = getLogger(__name__)
 
 def epsilon_squared(groups: List[np.ndarray]) -> float:
     """
-    Compute epsilon-squared (ε²) effect size for Kruskal-Wallis test.
+    Compute the effect size of the Kruskal-Wallis test, (H - k + 1) / (n - k).
+
+    Tomczak and Tomczak (2014) call this measure eta-squared based on H (η²_H) and
+    keep the name epsilon-squared for H / (n - 1), which is larger. This function
+    returns the former; say which one you report.
 
     Parameters
     ----------
@@ -54,25 +58,15 @@ def epsilon_squared(groups: List[np.ndarray]) -> float:
     Returns
     -------
     float
-        Epsilon-squared value (0 to 1)
+        (H - k + 1) / (n - k), set to 0 where it is negative
 
     Notes
     -----
-    Epsilon-squared (ε²) is the non-parametric analog of eta-squared (η²)
-    for the Kruskal-Wallis test. It measures the proportion of variance in
-    ranks explained by group membership.
+    It estimates the proportion of variance in ranks explained by group
+    membership.
 
     .. math::
-        \\epsilon^2 = \\frac{H}{(n^2 - 1) / (n + 1)}
-
-    Where:
-    - H: Kruskal-Wallis H statistic
-    - n: Total sample size
-
-    Alternative formula (based on ranks):
-
-    .. math::
-        \\epsilon^2 = \\frac{H - k + 1}{n - k}
+        \\eta^2_H = \\frac{H - k + 1}{n - k}
 
     Where:
     - H: Kruskal-Wallis H statistic
@@ -99,7 +93,7 @@ def epsilon_squared(groups: List[np.ndarray]) -> float:
     >>> group2 = np.array([3, 4, 5, 6, 7])
     >>> group3 = np.array([5, 6, 7, 8, 9])
     >>> epsilon_squared([group1, group2, group3])
-    0.857...
+    0.5096...
 
     >>> # No effect
     >>> group1 = np.array([1, 2, 3, 4, 5])
@@ -124,6 +118,10 @@ def epsilon_squared(groups: List[np.ndarray]) -> float:
         return 0.0
 
     epsilon2 = (h_stat - k + 1) / (n - k)
+
+    # All values equal: no ranks to compare, so H and the effect do not exist
+    if np.isnan(epsilon2):
+        return float("nan")
 
     # Ensure value is in valid range [0, 1]
     epsilon2 = max(0.0, min(1.0, epsilon2))
@@ -156,6 +154,8 @@ def interpret_epsilon_squared(epsilon2: float) -> str:
     >>> interpret_epsilon_squared(0.20)
     'large'
     """
+    if np.isnan(epsilon2):
+        return "undefined"
     if epsilon2 < 0.01:
         return "negligible"
     elif epsilon2 < 0.06:

@@ -98,29 +98,22 @@ def effect_size_cochran(data: np.ndarray) -> float:
     -------
     W : float
         Effect size (0 to 1)
+
+    Notes
+    -----
+    W = Q / (n (k - 1)), the maximum-corrected measure of Serlin, Carr and
+    Marascuilo (1982). It is Kendall's W with the correction for ties.
     """
     n, k = data.shape
 
-    # Column sums
-    G = data.sum(axis=0)
-
-    # Mean column sum
-    G_mean = G.mean()
-
-    # Sum of squared deviations
-    S = np.sum((G - G_mean) ** 2)
-
-    # Kendall's W for binary data
-    W = S / (n * (k - 1) * k / 12)
-
-    # Bound between 0 and 1
-    W = min(max(W, 0.0), 1.0)
-
-    return float(W)
+    Q, _ = cochran_q_statistic(data)
+    return float(Q / (n * (k - 1)))
 
 
 def interpret_effect_size(W: float) -> str:
     """Interpret Cochran's Q effect size."""
+    if np.isnan(W):
+        return "undefined"
     if W < 0.1:
         return "negligible"
     elif W < 0.3:
@@ -216,7 +209,7 @@ def test_cochran_q(  # noqa: C901
     **Effect Size (Kendall's W for binary)**:
 
     .. math::
-        W = \\frac{\\sum_{j=1}^{k}(G_j - \\bar{G})^2}{n(k-1)k/12}  # noqa: D301
+        W = \\frac{Q}{n(k-1)}  # noqa: D301
 
     Interpretation:
     - W < 0.1: negligible
@@ -281,6 +274,10 @@ def test_cochran_q(  # noqa: C901
     .. [#statstestcochranqref2] McNemar, Q. (1947). "Note on the sampling error of the difference
            between correlated proportions or percentages". Psychometrika,
            12(2), 153-157.
+
+    Serlin, R. C., Carr, J., & Marascuilo, L. A. (1982). "A measure of association for
+    selected nonparametric procedures". Psychological Bulletin, 92(3), 786-790.
+    https://doi.org/10.1037/0033-2909.92.3.786
 
     See Also
     --------

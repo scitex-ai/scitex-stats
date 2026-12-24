@@ -57,6 +57,7 @@ from scitex_stats._utils._apa._numbers import format_p_text  # noqa: E402
 from scitex_stats.reporting._ci import (  # noqa: E402, F401
     _ci_kind,
     _ci_method,
+    _ci_of,
     _derive_ci,
     _is_finite_num,
     _method_string,
@@ -158,6 +159,7 @@ def _format_six_stat(
     effect_size_metric: Optional[str],
     effect_size: Optional[float],
     ci: Optional[Tuple[float, float]],
+    ci_of: Optional[str],
     confidence: float,
     n: Optional[Dict[str, Any]],
 ) -> str:
@@ -184,7 +186,8 @@ def _format_six_stat(
 
     if ci is not None:
         level_pct = int(round(confidence * 100))
-        segments.append(f"{level_pct}% CI [{ci[0]:.2f}, {ci[1]:.2f}]")
+        whose = f" of the {ci_of}" if ci_of else ""
+        segments.append(f"{level_pct}% CI{whose} [{ci[0]:.2f}, {ci[1]:.2f}]")
 
     if n:
         n_segments = []
@@ -237,7 +240,10 @@ def full_report(
         finite and ordered (lower <= upper); a NaN or reversed interval is
         treated as missing. Takes precedence over deriving one from data.
     confidence : float, default 0.95
-        Confidence level for the interval (analytic or bootstrap).
+        Confidence level of the interval reported. An interval that *result*
+        carries at another level is not reused: that of Pearson's r and of the
+        odds ratio is recomputed for this level, others are derived from the
+        data. For an explicit `ci`, state its level here.
     n_bootstrap : int, default 10000
         Bootstrap resamples, used only when falling back to a bootstrap CI.
     seed : int, default 42
@@ -257,7 +263,9 @@ def full_report(
     -------
     dict
         Keys: `method`, `statistic`, `stat_symbol`, `pvalue`, `effect_size`,
-        `effect_size_metric`, `n`, `ci`, `ci_level`, `ci_method`, `formatted`,
+        `effect_size_metric`, `n`, `ci`, `ci_of` ("mean difference" or
+        "mean" for t-tests, None when the interval is that of the effect size),
+        `ci_level`, `ci_method`, `formatted`,
         `missing_fields`, `provenance`.
 
     Raises
@@ -347,6 +355,7 @@ def full_report(
             raise IncompleteReportError(message)
         logger.warning(message)
 
+    ci_of = _ci_of(result, data2, ci, ci_tuple, confidence)
     formatted = _format_six_stat(
         method=method,
         stat_symbol=stat_symbol,
@@ -357,11 +366,12 @@ def full_report(
         effect_size_metric=effect_size_metric,
         effect_size=effect_size,
         ci=ci_tuple,
+        ci_of=ci_of,
         confidence=confidence,
         n=n,
     )
 
-    ci_method = _ci_method(result, data, ci, ci_tuple)
+    ci_method = _ci_method(result, data, ci, ci_tuple, confidence)
     report = {
         "method": method,
         "statistic": statistic,
@@ -371,6 +381,7 @@ def full_report(
         "effect_size_metric": effect_size_metric,
         "n": n,
         "ci": ci_tuple,
+        "ci_of": ci_of,
         "ci_level": confidence if ci_tuple is not None else None,
         "ci_method": ci_method,
         "formatted": formatted,

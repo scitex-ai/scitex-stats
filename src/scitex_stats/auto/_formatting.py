@@ -209,7 +209,10 @@ def format_test_line(
         parts.append(stat_part)
 
     # Format p-value
-    p = test.get("p_adj") or test.get("p_raw")
+    # An adjusted p of exactly 0.0 is a value, not a missing one.
+    p = test.get("p_adj")
+    if p is None:
+        p = test.get("p_raw")
     if p is not None:
         p_part = style.format_p(p)
         parts.append(p_part)
@@ -345,7 +348,8 @@ def p_to_stars(
     Parameters
     ----------
     p_value : float or None
-        P-value to convert.
+        P-value to convert. A number outside [0, 1], NaN or infinity raises
+        ``ValueError``.
     style : str or StatStyle, optional
         Style to use for thresholds.
 
@@ -397,7 +401,11 @@ def apply_multiple_correction(
         - "none": No correction (p_adj = p_raw)
         - "bonferroni": Bonferroni correction
         - "holm": Holm-Bonferroni step-down
-        - "fdr_bh": Benjamini-Hochberg FDR
+        - "sidak": Šidák correction
+        - "fdr_bh" (or "bh"): Benjamini-Hochberg FDR
+        - "fdr_by" (or "by"): Benjamini-Yekutieli FDR
+
+        Any other name raises ``ValueError``.
 
     Returns
     -------
@@ -421,6 +429,10 @@ def apply_multiple_correction(
             r["correction_method"] = "none"
         return results
 
+    from scitex_stats.correct._adjust import adjust_pvalues, resolve_method
+
+    method = resolve_method(method)
+
     # Get valid p-values
     valid_indices = [i for i, r in enumerate(results) if r.get("p_raw") is not None]
 
@@ -428,42 +440,7 @@ def apply_multiple_correction(
         return results
 
     p_values = [results[i]["p_raw"] for i in valid_indices]
-    m = len(p_values)
-
-    adjusted: List[float] = []
-
-    if method == "bonferroni":
-        adjusted = [min(p * m, 1.0) for p in p_values]
-
-    elif method == "holm":
-        # Holm-Bonferroni step-down
-        sorted_idx = sorted(range(m), key=lambda i: p_values[i])
-        adj = [0.0] * m
-        cummax = 0.0
-        for rank, idx in enumerate(sorted_idx, start=1):
-            adj_val = min((m - rank + 1) * p_values[idx], 1.0)
-            adj_val = max(adj_val, cummax)  # Enforce monotonicity
-            adj[idx] = adj_val
-            cummax = adj_val
-        adjusted = adj
-
-    elif method == "fdr_bh":
-        # Benjamini-Hochberg
-        sorted_idx = sorted(range(m), key=lambda i: p_values[i])
-        adj = [0.0] * m
-        prev = 1.0
-        for rank in range(m, 0, -1):
-            idx = sorted_idx[rank - 1]
-            p = p_values[idx]
-            bh = p * m / rank
-            val = min(bh, prev, 1.0)
-            adj[idx] = val
-            prev = val
-        adjusted = adj
-
-    else:
-        # Unknown method - no correction
-        adjusted = p_values
+    adjusted = adjust_pvalues(p_values, method)
 
     # Write back
     for local_i, global_i in enumerate(valid_indices):

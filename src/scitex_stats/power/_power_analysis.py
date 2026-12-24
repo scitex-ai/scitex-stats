@@ -9,7 +9,14 @@ from typing import Optional
 
 import numpy as np
 
-from ._power import power_ttest, sample_size_ttest
+from ._power import (
+    _check_effect,
+    _check_probability,
+    power_ttest,
+    sample_size_ttest,
+    second_n,
+    smallest_n,
+)
 
 __all__ = ["power_analysis"]
 
@@ -32,12 +39,14 @@ def power_analysis(
         ``"correlation"`` (r) or ``"chi2"`` (Cohen's w, ``n_groups - 1``
         df). Anything else raises ``ValueError``.
     effect_size
-        Required for every test type.
+        Required for every test type. Zero (or a value that is not finite) raises
+        ``ValueError`` when a sample size is asked for.
     alpha, power
         Significance level and target power.
     n
         Sample size (per group for t-test / ANOVA). Given → power is
-        computed; omitted → the required sample size is computed.
+        computed; omitted → the required sample size is computed: the
+        smallest one that reaches `power`, without an upper limit.
     n_groups, ratio
         Number of groups (ANOVA / chi2) and n2/n1 ratio (t-test).
 
@@ -72,7 +81,7 @@ def _power_ttest_mode(
         calculated_power = power_ttest(
             effect_size=effect_size,
             n1=n,
-            n2=int(n * ratio),
+            n2=second_n(n, ratio),
             alpha=alpha,
             test_type="two-sample",
         )
@@ -80,7 +89,7 @@ def _power_ttest_mode(
             "mode": "power_calculation",
             "power": calculated_power,
             "n1": n,
-            "n2": int(n * ratio),
+            "n2": second_n(n, ratio),
             "effect_size": effect_size,
             "alpha": alpha,
         }
@@ -116,39 +125,32 @@ def _power_anova(
     if effect_size is None:
         raise ValueError("effect_size required for ANOVA power")
 
-    if n is not None:
+    def power_at(n_per_group: int) -> float:
         df1 = n_groups - 1
-        df2 = n_groups * n - n_groups
-        nc = effect_size**2 * n * n_groups
-        f_crit = scipy_stats.f.ppf(1 - alpha, df1, df2)
-        power_val = 1 - scipy_stats.ncf.cdf(f_crit, df1, df2, nc)
+        df2 = n_groups * n_per_group - n_groups
+        nc = effect_size**2 * n_per_group * n_groups
+        f_crit = scipy_stats.f.isf(alpha, df1, df2)
+        return float(scipy_stats.ncf.sf(f_crit, df1, df2, nc))
+
+    if n is not None:
         return {
             "mode": "power_calculation",
-            "power": power_val,
+            "power": power_at(n),
             "n_per_group": n,
             "n_groups": n_groups,
             "effect_size_f": effect_size,
             "alpha": alpha,
         }
     else:
-        # Binary search for n
-        n_min, n_max = 2, 1000
-        while n_max - n_min > 1:
-            n_mid = (n_min + n_max) // 2
-            df1 = n_groups - 1
-            df2 = n_groups * n_mid - n_groups
-            nc = effect_size**2 * n_mid * n_groups
-            f_crit = scipy_stats.f.ppf(1 - alpha, df1, df2)
-            power_val = 1 - scipy_stats.ncf.cdf(f_crit, df1, df2, nc)
-            if power_val < power:
-                n_min = n_mid
-            else:
-                n_max = n_mid
+        _check_effect(effect_size, "effect_size (f)")
+        _check_probability(power, "power")
+        _check_probability(alpha, "alpha")
+        required = smallest_n(lambda size: power_at(size) >= power, 2)
 
         return {
             "mode": "sample_size_calculation",
-            "required_n_per_group": n_max,
-            "total_n": n_max * n_groups,
+            "required_n_per_group": required,
+            "total_n": required * n_groups,
             "n_groups": n_groups,
             "effect_size_f": effect_size,
             "target_power": power,
@@ -167,8 +169,14 @@ def _power_correlation(
 
     if effect_size is None:
         raise ValueError("effect_size (r) required for correlation power")
+    if not -1 < effect_size < 1:
+        raise ValueError(
+            f"effect_size (r) must lie strictly between -1 and 1, got {effect_size}"
+        )
 
     if n is not None:
+        if n <= 3:
+            raise ValueError(f"correlation power needs n > 3, got {n}")
         # Calculate power
         z = 0.5 * np.log((1 + effect_size) / (1 - effect_size))
         se = 1 / np.sqrt(n - 3)
@@ -186,6 +194,9 @@ def _power_correlation(
             "alpha": alpha,
         }
     else:
+        _check_effect(effect_size, "effect_size (r)")
+        _check_probability(power, "power")
+        _check_probability(alpha, "alpha")
         # Calculate required n
         z = 0.5 * np.log((1 + effect_size) / (1 - effect_size))
         z_crit = scipy_stats.norm.ppf(1 - alpha / 2)
@@ -215,34 +226,28 @@ def _power_chi2(
 
     df = n_groups - 1  # Simplified: using n_groups as number of cells
 
+    def power_at(total: int) -> float:
+        chi2_crit = scipy_stats.chi2.isf(alpha, df)
+        return float(scipy_stats.ncx2.sf(chi2_crit, df, effect_size**2 * total))
+
     if n is not None:
-        nc = effect_size**2 * n
-        chi2_crit = scipy_stats.chi2.ppf(1 - alpha, df)
-        power_val = 1 - scipy_stats.ncx2.cdf(chi2_crit, df, nc)
         return {
             "mode": "power_calculation",
-            "power": power_val,
+            "power": power_at(n),
             "n": n,
             "df": df,
             "effect_size_w": effect_size,
             "alpha": alpha,
         }
     else:
-        # Binary search for n
-        n_min, n_max = 10, 10000
-        while n_max - n_min > 1:
-            n_mid = (n_min + n_max) // 2
-            nc = effect_size**2 * n_mid
-            chi2_crit = scipy_stats.chi2.ppf(1 - alpha, df)
-            power_val = 1 - scipy_stats.ncx2.cdf(chi2_crit, df, nc)
-            if power_val < power:
-                n_min = n_mid
-            else:
-                n_max = n_mid
+        _check_effect(effect_size, "effect_size (w)")
+        _check_probability(power, "power")
+        _check_probability(alpha, "alpha")
+        required = smallest_n(lambda size: power_at(size) >= power, 1)
 
         return {
             "mode": "sample_size_calculation",
-            "required_n": n_max,
+            "required_n": required,
             "df": df,
             "effect_size_w": effect_size,
             "target_power": power,

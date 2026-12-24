@@ -53,14 +53,13 @@ def _load(result: Union[Dict[str, Any], str, Path]) -> Dict[str, Any]:
 def _supplied_inputs(prov, data, data2, groups) -> Dict[str, Any]:
     supplied: Dict[str, Any] = {}
     if prov["api"] == "mcp.run_test":
-        for i, g in enumerate(data or []):
+        for i, g in enumerate([] if data is None else data):
             supplied[f"data[{i}]"] = g
-        return supplied
-    if data is not None:
+    elif data is not None:
         supplied["data"] = data
     if data2 is not None:
         supplied["data2"] = data2
-    for i, g in enumerate(groups or []):
+    for i, g in enumerate([] if groups is None else groups):
         supplied[f"groups[{i}]"] = g
     return supplied
 
@@ -69,22 +68,20 @@ def _resolve_inputs(prov, supplied):
     """Pick the data to verify with: caller-supplied first, else embedded values."""
     resolved, rows = {}, []
     for name, rec in prov["inputs"].items():
-        if name in supplied:
-            values, origin = supplied[name], "supplied"
-        elif "values" in rec:
-            values, origin = _decode_values(rec["values"]), "embedded"
-        else:
+        origin = "supplied" if name in supplied else "embedded"
+        if origin == "embedded" and "values" not in rec:
             rows.append({"input": name, "match": None, "origin": "missing"})
             continue
         try:
+            kept = _decode_values(rec["values"]) if "values" in rec else None
+            values = supplied[name] if origin == "supplied" else kept
             arr = np.asarray(values, dtype=float)
+            kept_hash = rec["sha256"] if kept is None else hash_array(np.asarray(kept, float))
         except (TypeError, ValueError) as exc:
             rows.append({"input": name, "match": False, "origin": origin, "error": str(exc)})
             continue
         got = hash_array(arr)
-        match = got == rec["sha256"]
-        if origin == "supplied" and "values" in rec:
-            match = match and hash_array(np.asarray(_decode_values(rec["values"]), float)) == got
+        match = got == rec["sha256"] == kept_hash
         rows.append({"input": name, "match": match, "origin": origin, "sha256": got})
         resolved[name] = values
     extra = sorted(set(supplied) - set(prov["inputs"]))
@@ -114,6 +111,13 @@ def _recompute(prov: Dict[str, Any], inputs: Dict[str, Any], source_result) -> D
 
         if source_result is None:
             raise LookupError("full_report recompute needs source_result= (the run_test result)")
+        receipt = (source_result.get("provenance") or {}).get("receipt_sha256")
+        for key, got in (
+            ("source_result_sha256", hash_result(source_result)),
+            ("source_receipt_sha256", receipt),
+        ):
+            if got != prov.get(key):
+                raise ValueError(f"source_result is not the one of this report ({key} differs)")
         return full_report(source_result, data=inputs.get("data"), data2=inputs.get("data2"), **params)
     if api == "mcp.run_test":
         from ._mcp._handlers._run_test import run_test_sync

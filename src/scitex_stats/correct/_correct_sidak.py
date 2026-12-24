@@ -76,12 +76,14 @@ def correct_sidak(
         - pvalue_adjusted: Šidák-adjusted p-value
         - alpha_adjusted: Šidák-adjusted alpha threshold
         - rejected: Whether null hypothesis is rejected (using adjusted values)
+        - significant: the same as ``rejected`` (``stars`` stays that of the raw p-value)
         - pstars: Significance stars (using adjusted p-value)
 
     Notes
     -----
     The Šidák correction is less conservative than Bonferroni and assumes
     independence between tests. It controls the family-wise error rate (FWER).
+    A missing p-value (NaN) stays NaN, is not rejected and is not counted in m.
 
     For m tests with family-wise error rate α:
 
@@ -105,6 +107,8 @@ def correct_sidak(
     """
     from scitex_stats._utils._formatters import p2stars
 
+    from ._adjust import adjust_pvalues
+
     if verbose:
         logger.info("Applying Šidák correction")
 
@@ -125,29 +129,20 @@ def correct_sidak(
         input_was_df = False
 
     # Number of tests
-    m = len(results_list)
+    adjusted = adjust_pvalues([r["pvalue"] for r in results_list], "sidak")
+    m = int(np.sum(~np.isnan(adjusted)))
     if verbose:
         logger.info(f"Number of tests: {m}, alpha: {alpha}")
 
     # Šidák-adjusted alpha: α_adj = 1 - (1 - α)^(1/m)
-    alpha_adj = 1.0 - (1.0 - alpha) ** (1.0 / m)
+    alpha_adj = 1.0 - (1.0 - alpha) ** (1.0 / max(m, 1))
 
     # Apply correction to each result
     corrected_results = []
-    for r in results_list:
+    for r, pval_adj in zip(results_list, adjusted.tolist()):
         r_copy = r.copy()
-        pval = r["pvalue"]
-
-        # Adjusted p-value: p_adj = 1 - (1 - p)^m
-        if pval >= 1.0:
-            pval_adj = 1.0
-        else:
-            # -expm1(m * log1p(-p)) == 1 - (1 - p)**m without cancellation:
-            # the naive form returns 0.0 once p < ~1e-16.
-            pval_adj = float(-np.expm1(m * np.log1p(-pval)))
-            pval_adj = min(pval_adj, 1.0)
-
         r_copy["pvalue_adjusted"] = pval_adj
+        r_copy["alpha"] = alpha
         r_copy["alpha_adjusted"] = alpha_adj
         r_copy["rejected"] = pval_adj < alpha
         r_copy["significant"] = r_copy["rejected"]

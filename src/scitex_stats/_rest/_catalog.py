@@ -158,6 +158,12 @@ def test_ids() -> List[str]:
     return list(_dispatch.available_tests()) + list(POSTHOC)
 
 
+def _reads_alternative(function: str) -> bool:
+    import scitex_stats.tests as tests
+
+    return _dispatch.has_alternative(getattr(tests, function))
+
+
 def describe_test(test_id: str) -> Dict:
     """The catalogue entry of one accepted test name."""
     if test_id in POSTHOC:
@@ -165,6 +171,9 @@ def describe_test(test_id: str) -> Dict:
     function = _dispatch._ALIASES[test_id]
     kind = kind_of(test_id)
     spec = KINDS[kind]
+    optional = list(spec["optional"])
+    if _reads_alternative(function) and "alternative" not in optional:
+        optional.insert(0, "alternative")
     aliases = sorted(
         name
         for name, f in _dispatch._ALIASES.items()
@@ -178,7 +187,7 @@ def describe_test(test_id: str) -> Dict:
         "description": _NOTES.get(test_id) or _summary(function),
         "inputs": spec["inputs"],
         "required": list(spec["required"]),
-        "optional": list(spec["optional"]),
+        "optional": optional,
     }
 
 

@@ -1,0 +1,76 @@
+#!/usr/bin/env python3
+# File: src/scitex_stats/correct/_adjust.py
+
+"""Adjusted p-values: the one implementation every correction in the package uses.
+
+A missing p-value (NaN) is not a test: it stays NaN, is never rejected and does
+not count in the number of tests (as R's ``p.adjust`` does it).
+"""
+
+from __future__ import annotations
+
+from typing import Sequence
+
+import numpy as np
+
+METHODS = ("bonferroni", "holm", "sidak", "fdr_bh", "fdr_by")
+_ALIASES = {"bh": "fdr_bh", "by": "fdr_by"}
+
+
+def resolve_method(method: str) -> str:
+    """The canonical name of a correction; ``ValueError`` for a name without one."""
+    name = _ALIASES.get(method, method)
+    if name not in METHODS:
+        raise ValueError(
+            f"Unknown correction method: {method!r}. Use one of {', '.join(METHODS)} "
+            "(also 'bh' and 'by')."
+        )
+    return name
+
+
+def harmonic(m: int) -> float:
+    """c(m) = 1 + 1/2 + ... + 1/m, the Benjamini-Yekutieli factor."""
+    return float(np.sum(1.0 / np.arange(1, m + 1)))
+
+
+def ascending_ranks(pvalues: Sequence[float]) -> np.ndarray:
+    """Rank 1..m of each valid p-value (ties in input order); NaN for a missing one."""
+    p = np.asarray(pvalues, dtype=float)
+    valid = np.flatnonzero(~np.isnan(p))
+    ranks = np.full(p.shape, np.nan)
+    ranks[valid[np.argsort(p[valid], kind="stable")]] = np.arange(1, valid.size + 1)
+    return ranks
+
+
+def adjust_pvalues(pvalues: Sequence[float], method: str) -> np.ndarray:
+    """Adjusted p-values in the order given."""
+    method = resolve_method(method)
+    p = np.asarray(pvalues, dtype=float)
+    adjusted = np.full(p.shape, np.nan)
+    valid = ~np.isnan(p)
+    p = p[valid]
+    m = p.size
+    if m == 0:
+        return adjusted
+
+    if method == "bonferroni":
+        out = p * m
+    elif method == "sidak":
+        # -expm1(m log1p(-p)) == 1 - (1 - p)**m, without cancellation for tiny p
+        with np.errstate(divide="ignore"):
+            out = -np.expm1(m * np.log1p(-p))
+    else:
+        order = np.argsort(p, kind="stable")
+        rank = np.arange(1, m + 1)
+        if method == "holm":
+            steps = np.maximum.accumulate((m - rank + 1) * p[order])
+        else:
+            factor = harmonic(m) if method == "fdr_by" else 1.0
+            steps = np.minimum.accumulate((p[order] * m * factor / rank)[::-1])[::-1]
+        out = np.empty(m)
+        out[order] = steps
+    adjusted[valid] = np.minimum(out, 1.0)
+    return adjusted
+
+
+# EOF

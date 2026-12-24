@@ -85,6 +85,8 @@ def interpret_mcnemar_or(or_val: float) -> str:
     interpretation : str
         Interpretation
     """
+    if np.isnan(or_val):
+        return "undefined"
     if or_val == 1.0:
         return "no change"
     elif or_val > 1.0:

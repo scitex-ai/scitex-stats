@@ -10,6 +10,7 @@ result for JSON serialisation, and optionally captures a plot.
 
 from __future__ import annotations
 
+import inspect
 import os
 from typing import Any, Dict, List, Literal, Optional, Union
 
@@ -22,7 +23,10 @@ __DIR__ = os.path.dirname(__FILE__)
 # Test categories — determines how arguments are routed
 # ---------------------------------------------------------------------------
 
-# Tests that accept (x, y, alternative=...)
+# Which tests take ``alternative`` is read from their signatures, never listed
+# here: see ``check_alternative``.
+
+# Tests that accept (x, y)
 _TWO_SAMPLE = {
     "ttest",
     "ttest_ind",
@@ -37,7 +41,7 @@ _TWO_SAMPLE = {
     "kendall",
 }
 
-# Paired tests that accept (x, y, alternative=...)
+# Paired tests that accept (x, y)
 _PAIRED = {"ttest_rel", "ttest_paired", "wilcoxon"}
 
 # Tests that accept (data,) only
@@ -85,6 +89,71 @@ _ALIASES = {
 }
 
 
+ALTERNATIVES = ("two-sided", "greater", "less")
+
+
+def has_alternative(func) -> bool:
+    """Whether a test function takes ``alternative`` (a one-sided form exists)."""
+    return "alternative" in inspect.signature(func).parameters
+
+
+def check_alternative(func, test_name: str, alternative: str) -> Dict[str, str]:
+    """The keyword to pass to *func*, or a ``ValueError`` if it cannot be honoured.
+
+    A test without a one-sided form refuses ``"greater"`` and ``"less"``; it
+    must never answer such a request with its ordinary p-value.
+    """
+    if alternative not in ALTERNATIVES:
+        raise ValueError(
+            f"Unknown alternative: {alternative!r}. Use one of {', '.join(ALTERNATIVES)}."
+        )
+    if has_alternative(func):
+        return {"alternative": alternative}
+    if alternative != "two-sided":
+        raise ValueError(
+            f"{test_name} has no one-sided form; alternative={alternative!r} is not "
+            "supported. Use alternative='two-sided'."
+        )
+    return {}
+
+
+def check_count(
+    test_name: str, given: int, least: int, most: Optional[int] = None, what: str = "group"
+) -> None:
+    """Refuse a number of samples the test cannot use; none is ever left out silently."""
+    if given >= least and (most is None or given <= most):
+        return
+    needed = f"exactly {least}" if most == least else f"at least {least}"
+    plural = "" if most == least == 1 else "s"
+    raise ValueError(f"{test_name} needs {needed} {what}{plural}, got {given}")
+
+
+def _check_slots(test_name: str, data, data2, groups) -> None:
+    """Every sample given must be one the test reads, and none may be missing."""
+    n_data = sum(x is not None for x in (data, data2))
+    n_groups = 0 if groups is None else len(groups)
+    if test_name in _CONTINGENCY:
+        if n_data and n_groups:
+            raise ValueError(
+                f"{test_name} takes its table either as groups or as data, got both"
+            )
+        if data is not None and data2 is None:  # the whole table as one array
+            return
+        check_count(test_name, n_data + n_groups, 2, what="table row")
+    elif test_name in _TWO_SAMPLE | _PAIRED:
+        check_count(test_name, n_data + n_groups, 2, 2, what="sample")
+        if n_groups:
+            raise ValueError(f"{test_name} takes its two samples as data and data2, not as groups")
+    elif test_name in _ONE_SAMPLE | _ONE_SAMPLE_MEAN:
+        check_count(test_name, n_data + n_groups, 1, 1, what="sample")
+        if data is None:
+            raise ValueError(f"{test_name} takes its sample as data")
+    else:
+        if n_data:
+            raise ValueError(f"{test_name} takes its samples as groups, not as data or data2")
+        check_count(test_name, n_groups, 3 if test_name in _STACKED_GROUP else 2)
+
+
 def available_tests() -> List[str]:
     """Return sorted list of canonical test names accepted by ``run_test``.
 
@@ -120,13 +189,17 @@ def run_test(
         Name of the test (e.g. ``"ttest_ind"``, ``"anova"``).
         See :func:`available_tests` for the full list including aliases.
     data : array-like, optional
-        Primary data array.
+        Primary data array, or the complete two-dimensional contingency table
+        for chi-square and Fisher tests.
     data2 : array-like, optional
         Second data array (for two-sample / paired tests).
     groups : list of array-like, optional
-        List of group arrays (for ANOVA, Kruskal, etc.).
+        List of group arrays (for ANOVA, Kruskal, etc.). A sample that the
+        test does not use, or one missing, raises ``ValueError``.
     alternative : str, default ``"two-sided"``
-        Alternative hypothesis for applicable tests.
+        Alternative hypothesis. A test without a one-sided form (ANOVA,
+        chi-square, Shapiro-Wilk, ...) raises ``ValueError`` for
+        ``"greater"`` or ``"less"``.
     plot : bool, default ``False``
         Whether to generate a plot.
     popmean : float, default ``0``
@@ -164,7 +237,7 @@ def run_test(
     Raises
     ------
     ValueError
-        If *test_name* is not recognised.
+        If *test_name* is not recognised, or *alternative* is not one the test has.
     """
     import scitex_stats.tests as _tests
     from scitex_stats import _provenance
@@ -175,6 +248,7 @@ def run_test(
             f"Available: {', '.join(sorted(_ALIASES.keys()))}"
         )
 
+    _check_slots(test_name, data, data2, groups)
     func_name = _ALIASES[test_name]
     func = getattr(_tests, func_name)
     if test_name == "ttest_welch":
@@ -267,12 +341,13 @@ def _call_test(
     """Dispatch to the correct test function with proper arguments."""
     common = {"plot": plot, "return_as": return_as}
     common.update(kwargs)
+    common.update(check_alternative(func, test_name, alternative))
 
     if test_name in _TWO_SAMPLE:
-        return func(data, data2, alternative=alternative, **common)
+        return func(data, data2, **common)
 
     if test_name in _PAIRED:
-        return func(data, data2, alternative=alternative, **common)
+        return func(data, data2, **common)
 
     if test_name in _ONE_SAMPLE:
         return func(data, **common)
@@ -289,6 +364,8 @@ def _call_test(
     if test_name in _CONTINGENCY:
         if groups is not None:
             table = np.array(groups, dtype=float)
+        elif data2 is None:
+            table = data
         else:
             table = np.vstack([data, data2])
         return func(table, **common)

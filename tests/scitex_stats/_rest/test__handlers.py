@@ -4,6 +4,8 @@
 
 import json
 
+import pytest
+
 from scitex_stats import available_tests, run_test
 from scitex_stats.posthoc import posthoc_games_howell
 
@@ -517,6 +519,34 @@ def test_posthoc_auto_caps_the_number_of_groups():
     response = post("tests/posthoc_auto/run", body)
     # Assert
     assert response.json()["errors"][0]["field"] == "groups"
+
+
+ONE_SIDED_BODIES = {
+    "ttest_1samp": {"data": A},
+    "ks_1samp": {"data": A},
+    "fisher": {"groups": [[8, 2], [1, 5]]},
+}
+
+
+@pytest.mark.parametrize("test_id", ONE_SIDED_BODIES)
+def test_one_sided_request_reaches_every_test_that_has_it(test_id):
+    # Arrange
+    body = ONE_SIDED_BODIES[test_id]
+    expected = run_test(test_id, alternative="greater", **body)["pvalue"]
+    # Act
+    response = post(f"tests/{test_id}/run", {**body, "alternative": "greater"})
+    # Assert
+    assert response.json()["data"]["pvalue"] == pytest.approx(expected)
+
+
+@pytest.mark.parametrize("test_id", ["anova", "chi2", "shapiro"])
+def test_one_sided_request_is_refused_by_a_test_without_it(test_id):
+    # Arrange
+    body = {"data": A} if test_id == "shapiro" else {"groups": [[8, 2, 4], [1, 5, 9]]}
+    # Act
+    response = post(f"tests/{test_id}/run", {**body, "alternative": "greater"})
+    # Assert
+    assert response.status_code == 400
 
 
 # EOF
