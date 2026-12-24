@@ -1,4 +1,4 @@
-"""Tests for scitex_stats._linter_plugin — STX-I002 (scipy.stats import).
+"""Tests for scitex_stats._linter_plugin — STX-I002 and STX-ST001 to ST006.
 
 STX-I002 moved here from the scitex-dev engine with no behaviour change, so
 these tests pin the engine's exact behaviour: ``from scipy import stats``
@@ -14,9 +14,13 @@ import pytest
 from scitex_dev.linter import spi
 from scitex_dev.linter.config import LinterConfig
 
+import scitex_stats
 from scitex_stats._linter_plugin import _I002, _bind_import_checker, get_plugin
 
 _RULE = spi.Rule(**_I002)
+
+# The rules that send users from a scipy test to run_test.
+_RUN_TEST_RULES = [r for r in get_plugin()["rules"] if r.id.startswith("STX-ST")]
 
 
 class _Checker(_bind_import_checker(_RULE, spi)):
@@ -111,3 +115,23 @@ def test_absolute_import_selection_retains_owning_contract(source, lines):
     assert [(issue.rule.id, issue.line, issue.rule.severity) for issue in checker.issues] == [
         ("STX-I002", line, "warning") for line in lines
     ]
+
+
+@pytest.mark.parametrize("rule", _RUN_TEST_RULES, ids=lambda rule: rule.id)
+def test_rule_does_not_ask_for_the_umbrella_package(rule):
+    # Arrange
+    gate = rule.requires
+    # Act
+    skipped_somewhere = bool(gate)
+    # Assert
+    assert not skipped_somewhere
+
+
+@pytest.mark.parametrize("rule", _RUN_TEST_RULES, ids=lambda rule: rule.id)
+def test_recommended_test_name_is_known_to_run_test(rule):
+    # Arrange
+    known = scitex_stats.available_tests()
+    # Act
+    name = rule.suggestion.split("run_test('")[1].split("'")[0]
+    # Assert
+    assert name in known

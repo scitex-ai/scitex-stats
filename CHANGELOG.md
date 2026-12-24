@@ -18,6 +18,14 @@ versions follow [Semantic Versioning](https://semver.org/).
   paired test: the rows of different groups do not belong together.
 
 ### Fixed
+- The lint rules `STX-ST001` to `STX-ST006` (use `run_test` instead of plain scipy) also
+  run where the umbrella package `scitex` is not installed. Before, they were skipped
+  there without a word, so projects may now see findings that were hidden.
+- `scitex-stats skills install` put the skills into the old folder
+  `~/.scitex/dev/skills/`. It now puts them into
+  `~/.scitex/skills/stats/public/` and links them into `~/.agents/skills/`
+  (read by Codex) and `~/.claude/skills/`; its old link in `~/.codex/skills/`
+  is removed. The old folder is used only with a scitex-dev older than 0.70.
 
 - A header in Japanese, or with a unit in brackets (`引張強さ (MPa)`), is read as the names of
   the columns. It was counted as a row of data, and the page showed "Column 3".
