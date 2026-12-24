@@ -46,7 +46,10 @@
     var checked = document.querySelector('input[name="statsTest"]:checked');
     var design = select ? (select.value === "paired" ? "within" : "between")
       : (checked && WITHIN[checked.value] ? "within" : "between");
-    return { groups: groups, group_names: names, design: design, posthoc: "auto" };
+    var body = { groups: groups, group_names: names, design: design, posthoc: "auto" };
+    var app = window.stxStatsApp;
+    if (app && app.valueName && app.valueName()) body.y_label = app.valueName();
+    return body;
   }
 
   function status(message, isError, link) {

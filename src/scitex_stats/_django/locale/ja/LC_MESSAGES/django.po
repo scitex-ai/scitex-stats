@@ -228,3 +228,93 @@ msgstr "自動（検定に合わせる）"
 
 msgid "Runs after a test of three or more groups (ANOVA, Kruskal–Wallis, Friedman)."
 msgstr "3 群以上の検定（分散分析、Kruskal–Wallis、Friedman）の後に実行します。"
+
+msgid "How is this table written?"
+msgstr "この表の書き方"
+
+msgid "One column for each group"
+msgstr "群ごとに 1 列"
+
+msgid "One row for each value, and one column names the group"
+msgstr "1 行に 1 つの値があり、群の名前の列がある"
+
+msgid "Value column"
+msgstr "値の列"
+
+msgid "Group column"
+msgstr "群の列"
+
+msgid "Groups"
+msgstr "群"
+
+msgid "Auto"
+msgstr "自動"
+
+msgid "Auto — the separator is estimated on import."
+msgstr "自動: 取り込むときに区切り文字を推定します。"
+
+msgid "CSV columns"
+msgstr "CSV の列"
+
+msgid "Cancel"
+msgstr "キャンセル"
+
+msgid "Choose a file, review its separator and choose the columns to import."
+msgstr "ファイルを選び、区切り文字を確かめて、取り込む列を選んでください。"
+
+msgid "Choose a project file or CSV/TSV file to preview its columns."
+msgstr "プロジェクトのファイルか CSV/TSV ファイルを選ぶと、列を確かめられます。"
+
+msgid "Choose columns to import"
+msgstr "取り込む列を選ぶ"
+
+msgid "Close import dialog"
+msgstr "取り込みの画面を閉じる"
+
+msgid "Comma"
+msgstr "カンマ"
+
+msgid "Import data"
+msgstr "データの取り込み"
+
+msgid "Import data…"
+msgstr "データを取り込む…"
+
+msgid "Import selected"
+msgstr "選んだ内容を取り込む"
+
+msgid "Imported file preview"
+msgstr "取り込むファイルのプレビュー"
+
+msgid "Loads sample data fitting the current design and scale into the boxes, replacing anything already entered."
+msgstr "今のデザインと尺度に合うサンプルデータを入力欄に入れます。入力済みの内容は置き換わります。"
+
+msgid "Methods"
+msgstr "方法"
+
+msgid "No results yet — enter data above and the recommended test runs automatically."
+msgstr "まだ結果はありません。データを入力すると、推奨される検定が自動で実行されます。"
+
+msgid "Not imported yet — the analysis still uses the boxes."
+msgstr "まだ取り込んでいません。解析には入力欄の値が使われています。"
+
+msgid "Pipe"
+msgstr "縦棒"
+
+msgid "Preview"
+msgstr "プレビュー"
+
+msgid "Semicolon"
+msgstr "セミコロン"
+
+msgid "Separator"
+msgstr "区切り文字"
+
+msgid "Space"
+msgstr "空白"
+
+msgid "Tab"
+msgstr "タブ"
+
+msgid "Try with Sample Data"
+msgstr "サンプルデータで試す"

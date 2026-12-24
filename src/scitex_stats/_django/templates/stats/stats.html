@@ -220,7 +220,7 @@ base page (site header + dock), standalone uses the SDK UI shell.
     <div class="stats-import-dialog__body" id="statsImportDrop">
     <input type="file" id="statsCsv" accept=".csv,.tsv,.txt,text/csv" hidden>
 
-      <p class="stats-hint" id="statsImportHint">{% translate "Choose a file, review its separator and select the numeric columns to import." %}</p>
+      <p class="stats-hint" id="statsImportHint">{% translate "Choose a file, review its separator and choose the columns to import." %}</p>
       <p class="stats-error" id="statsImportError" role="alert" hidden></p>
       <section class="stats-project" id="statsProjectFiles" data-stats-project-panel{% if not stats_current_project_id %} hidden{% endif %}>
         <h3 class="stats-project__title">{% translate "Project data" %}</h3>
@@ -257,6 +257,19 @@ base page (site header + dock), standalone uses the SDK UI shell.
       <section class="stats-colpick" id="statsColPick" hidden>
         <h3 class="stats-source__title">{% translate "Choose columns to import" %}</h3>
         <p class="stats-hint" id="statsColPickNote">{% translate "Not imported yet — the analysis still uses the boxes." %}</p>
+        <fieldset class="stats-layout" id="statsLayout" hidden>
+          <legend>{% translate "How is this table written?" %}</legend>
+          <label class="stats-colpick__item"><input type="radio" name="statsLayout" value="wide" checked> {% translate "One column for each group" %}</label>
+          <label class="stats-colpick__item"><input type="radio" name="statsLayout" value="long"> {% translate "One row for each value, and one column names the group" %}</label>
+        </fieldset>
+        <div class="stats-long" id="statsLong" hidden>
+          <div class="stats-options">
+            <label class="stats-field"><span>{% translate "Value column" %}</span><select class="stx-select" id="statsLongValue"></select></label>
+            <label class="stats-field"><span>{% translate "Group column" %}</span><select class="stx-select" id="statsLongGroup"></select></label>
+          </div>
+          <ul class="stats-long__groups" id="statsLongGroups" aria-live="polite" aria-label="{% translate "Groups" %}"></ul>
+          <p class="stats-hint" id="statsLongLeft" aria-live="polite" hidden></p>
+        </div>
         <div class="stats-colpick__list" id="statsColPickList" role="group" aria-label="{% translate "CSV columns" %}"></div>
         <div class="stats-row">
           <button type="button" class="stats-btn stats-btn--secondary" id="statsColPickImport">{% translate "Import selected" %}</button>
@@ -280,6 +293,7 @@ base page (site header + dock), standalone uses the SDK UI shell.
     <script src="{% app_static 'stats/js/csv.js' %}"></script>
     <script src="{% app_static 'stats/js/api.js' %}"></script>
     <script src="{% app_static 'stats/js/tables.js' %}"></script>
+    <script src="{% app_static 'stats/js/long-table.js' %}"></script>
     <script src="{% app_static 'stats/js/csv-import.js' %}"></script>
     <script src="{% app_static 'stats/js/project.js' %}"></script>
     <script src="{% app_static 'stats/js/saves.js' %}"></script>
