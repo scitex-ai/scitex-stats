@@ -24,7 +24,7 @@
           [result.name, result.version, result.tests.map(function (t) { return _(t); }).join(", ")]
         );
       });
-      if (pairs) lines.push(_("This project holds an analysis of three or more groups, or a figure, that was or may have been made with scitex-stats 1.3.0 or earlier. In that version the stars in figures of three or more groups, and comparisons between groups with Tukey, Games-Howell or Dunnett, were wrong. Please make them again. The comparisons of the automatic choice and of the PDF report did not have this error."));
+      if (pairs) lines.push(_("This project holds an analysis of three or more groups, or a figure, that was or may have been made with scitex-stats 1.4.2 or earlier. Some comparisons between groups were wrong there. Please make these again: figures of three or more groups made with 1.3.0 or earlier; figures of three or more groups made with 1.4.2 or earlier after another test than one-way ANOVA; comparisons with Tukey, Games-Howell or Dunnett made with 1.3.0 or earlier. The comparisons of the automatic choice and of the PDF report did not have this error."));
       box.replaceChildren.apply(box, lines.map(function (text) {
         var line = document.createElement("p");
         line.textContent = text;

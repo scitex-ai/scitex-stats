@@ -34,7 +34,7 @@ def plot_spec(result: Dict[str, Any], **data: Any) -> Dict[str, Any]:
 
     Keyword arguments: ``data``, ``data2``, ``groups``, ``group_names``,
     ``table``, ``posthoc``, ``stars``, ``popmean``, ``x_label``, ``y_label``,
-    ``width_mm``, ``height_mm``. A result that already carries
+    ``note``, ``width_mm``, ``height_mm``. A result that already carries
     ``result["plot_spec"]`` (``run_test(..., plot_spec=True)``) is returned
     as is when no data is given.
     """

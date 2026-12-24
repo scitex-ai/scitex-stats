@@ -11,6 +11,7 @@ without doing statistics. See ``PLOT_SPEC_JSON_SCHEMA``.
 from __future__ import annotations
 
 import math
+import textwrap
 from typing import Any, Dict, List, Optional, Sequence
 
 import numpy as np
@@ -206,6 +207,7 @@ def build_plot_spec(
     popmean: Optional[float] = None,
     x_label: Optional[str] = None,
     y_label: Optional[str] = None,
+    note: Optional[str] = None,
     width_mm: float = SINGLE_COLUMN_MM,
     height_mm: Optional[float] = None,
 ) -> Dict[str, Any]:
@@ -219,9 +221,12 @@ def build_plot_spec(
         The raw data the test was run on (same shapes as ``run_test``).
     posthoc : list of dict, optional
         Pairwise comparisons (``posthoc_tukey(..., return_as="list")``); drawn
-        as stacked brackets.
+        as stacked brackets. A pair is found by its positions ``i`` and ``j``,
+        or else by the names ``group_i`` and ``group_j``.
     stars : bool
         Bracket text as significance stars instead of the APA p text.
+    note : str, optional
+        A sentence below the x axis, such as the name of the comparison.
     """
     rule = rule_for(result)
     kind, center = FAMILIES.get(rule.key, ("groups", "mean_ci"))
@@ -270,7 +275,8 @@ def build_plot_spec(
         if posthoc:
             index = {name: i for i, name in enumerate(names)}
             for c in posthoc:
-                i, j = index.get(str(c.get("group_i"))), index.get(str(c.get("group_j")))
+                i = c["i"] if "i" in c else index.get(str(c.get("group_i")))
+                j = c["j"] if "j" in c else index.get(str(c.get("group_j")))
                 if i is None or j is None:
                     continue
                 cp = c.get("pvalue_adjusted", c.get("pvalue"))
@@ -313,6 +319,14 @@ def build_plot_spec(
         spec["axes"]["x"]["ticks"] = list(range(counts.shape[1]))
         spec["axes"]["x"]["tick_labels"] = cols
         spec["layers"] = [{"type": "grouped_bars", "series": "rows", "bar_width": 0.8 / counts.shape[0]}]
+
+    if note:
+        # Part of the label, so that every program that draws the spec shows it.
+        spec["annotations"]["note"] = note
+        whole = note.replace(" = ", "\u00a0=\u00a0")  # "α = .05" stays on one line
+        lines = textwrap.wrap(whole, max(20, round(spec["style"]["width_mm"] * 0.68)))
+        label = spec["axes"]["x"]["label"]
+        spec["axes"]["x"]["label"] = "\n".join([label, *lines] if label else lines)
 
     return spec
 

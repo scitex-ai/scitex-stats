@@ -778,5 +778,5 @@ msgstr "理由"
 msgid "%s was made with scitex-stats %s. Please compute again: %s."
 msgstr "%s は scitex-stats %s で計算されています。次の検定を計算し直してください：%s。"
 
-msgid "This project holds an analysis of three or more groups, or a figure, that was or may have been made with scitex-stats 1.3.0 or earlier. In that version the stars in figures of three or more groups, and comparisons between groups with Tukey, Games-Howell or Dunnett, were wrong. Please make them again. The comparisons of the automatic choice and of the PDF report did not have this error."
-msgstr "このプロジェクトには、scitex-stats 1.3.0 以前で作った、または作った可能性のある、3群以上の解析か図があります。その版では、3群以上の図の星印と、Tukey、Games–Howell、Dunnett を選んだ群どうしの比較に誤りがありました。作り直してください。自動で選ばれた方法での比較と、PDF の報告書の群どうしの比較には、この誤りはありません。"
+msgid "This project holds an analysis of three or more groups, or a figure, that was or may have been made with scitex-stats 1.4.2 or earlier. Some comparisons between groups were wrong there. Please make these again: figures of three or more groups made with 1.3.0 or earlier; figures of three or more groups made with 1.4.2 or earlier after another test than one-way ANOVA; comparisons with Tukey, Games-Howell or Dunnett made with 1.3.0 or earlier. The comparisons of the automatic choice and of the PDF report did not have this error."
+msgstr "このプロジェクトには、scitex-stats 1.4.2 以前で作った、または作った可能性のある、3群以上の解析か図があります。これらの版では、群どうしの比較の一部に誤りがありました。次のものは作り直してください。1.3.0 以前で作った3群以上の図。1.4.2 以前で、一元配置分散分析以外の検定のあとに作った3群以上の図。1.3.0 以前で、Tukey、Games–Howell、Dunnett を選んだ群どうしの比較。自動で選ばれた方法での比較と、PDF の報告書の群どうしの比較には、この誤りはありません。"

@@ -14,8 +14,8 @@ versions follow [Semantic Versioning](https://semver.org/).
   again from the data stored with it, and named only when a number comes out differently, or when it
   is one of the corrected tests and its data are not stored. The file itself is never changed.
   One more line speaks of comparisons between groups (Tukey, Games-Howell, Dunnett), which the page
-  does not save, and of the stars in figures: it stands when the project holds an analysis of three
-  or more groups made with such a version, or a figure that may have been made with one.
+  does not save, and of the brackets in figures (see Fixed): it stands when the project holds an
+  analysis of three or more groups, or a figure, of such a version.
 - **A figure says its version:** the PNG file of the page holds the version of scitex-stats that made it.
 - **The page reads a long table:** one row for each value, and one column that names the
   group. In the import dialog choose the value column and the group column; the groups are
@@ -26,6 +26,14 @@ versions follow [Semantic Versioning](https://semver.org/).
   paired test: the rows of different groups do not belong together.
 
 ### Fixed
+- **The figure of the page compares the pairs as the report does.** It asked for Tukey after every
+  test of three or more groups, also after Kruskal-Wallis and for paired data after Friedman, so
+  figure and report could disagree. Both now take the comparison that fits the test and the design
+  from one place: Games-Howell after ANOVA, Dunn after Kruskal-Wallis, Nemenyi after Friedman,
+  paired t-tests after repeated-measures ANOVA. Brackets stand for the significant pairs, and the
+  figure names the comparison. When there is none, no bracket is drawn and the figure says why.
+  Please make figures again that have three or more groups and come from another test than one-way ANOVA.
+- The report no longer says that no pair was significant when the pairs were not compared.
 - The lint rules `STX-ST001` to `STX-ST006` (use `run_test` instead of plain scipy) also
   run where the umbrella package `scitex` is not installed. Before, they were skipped
   there without a word, so projects may now see findings that were hidden.

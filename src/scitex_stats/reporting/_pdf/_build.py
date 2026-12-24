@@ -282,7 +282,7 @@ def build_report(
     it from the observed Brown-Forsythe result.
 """
     from scitex_stats import __version__, _provenance
-    from scitex_stats.posthoc import run_posthoc
+    from scitex_stats.posthoc._shown import bracket_note, bracket_pairs, compare_pairs
 
     if posthoc not in ("auto", "always", "never"):
         raise ValueError("posthoc must be 'auto', 'always' or 'never'")
@@ -297,7 +297,7 @@ def build_report(
 
     ph = None
     if k >= 3 and posthoc != "never":
-        ph = run_posthoc(prep.groups, primary_test, group_names=prep.names, alpha=alpha,
+        ph = compare_pairs(prep.groups, primary_test, design=prep.design, group_names=prep.names, alpha=alpha,
                          omnibus_pvalue=primary_p,
                          # The caller's DECLARATION, never the observed check: passing
                          # an["equal_variances"] made Tukey a data-dependent choice.
@@ -306,13 +306,10 @@ def build_report(
         if ph.get("omnibus"):
             ph["omnibus"]["name"] = an["primary"]["label"]
 
-    comparisons = (ph or {}).get("comparisons", []) if k >= 3 else None
-    spec = _figure.plot_spec(primary, prep.names, prep.groups, comparisons, y_label)
-    brackets = spec["annotations"]["brackets"]
+    pairs = None if k < 3 else bracket_pairs(ph) if ph else []
+    spec = _figure.plot_spec(primary, prep.names, prep.groups, pairs, y_label)
     svg = _figure.render_svg(spec)
-    bracket_note = ("Brackets mark pairwise comparisons significant after correction." if k >= 3 else "The bracket shows the primary test.")
-    if k >= 3 and not brackets:
-        bracket_note = "No pairwise comparison was significant after correction, so no brackets are drawn."
+    note = bracket_note(ph) if k >= 3 else "The bracket shows the primary test."
 
     versions = _provenance.library_versions()
     renderer = pdf_renderer() or "HTML/Markdown only (WeasyPrint not installed)"
@@ -347,7 +344,7 @@ def build_report(
         "posthoc": _posthoc(ph, k),
         "figures": [{"type": "figure", "svg": svg, "spec": spec,
                      "caption": _t(f"Figure 1. {y_label} by {'condition' if prep.design == 'within' else 'group'}: boxes show median and IQR, "
-                                   f"points are observations{', dots with bars are means with 95% CIs' if _mean_ci(spec) else ''}. {bracket_note}")}],
+                                   f"points are observations{', dots with bars are means with 95% CIs' if _mean_ci(spec) else ''}. {note}")}],
         "methods": [_para(_served["segments"], "methods")],
         "references": [{"type": "list", "items": [_t(r) for r in _methods.references(
             primary_test, [o["test"] for o in others], (ph or {}).get("references", []), prep.design)]}],

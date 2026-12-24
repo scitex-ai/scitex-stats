@@ -74,7 +74,7 @@ def test_the_page_is_told_of_comparisons_it_never_saved(
 
 
 @pytest.mark.parametrize(
-    "version, pairs", [(None, True), ("1.3.0", True), ("1.4.2", False)]
+    "version, pairs", [(None, True), ("1.4.2", True), ("1.4.3", False)]
 )
 def test_a_figure_may_be_old_unless_it_says_a_corrected_version(
     saved, client, version, pairs  # noqa: F811
