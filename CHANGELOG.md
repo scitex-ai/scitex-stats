@@ -67,6 +67,9 @@ was wrong and in which direction:
   correction for ties, so too small. For data given as integers the half ranks were
   also cut off, which made `mean_ranks` too small and W wrong, even above 1. The
   chi-square and p were right.
+- `posthoc_test(method="dunn")` with tied values, also by MCP, 0.2.0 to 1.3.0: no
+  correction for ties. The p-values were too large, so that differences were missed
+  and none was found wrongly. Right without ties; `run_posthoc` was always right.
 
 ## [1.3.0] — 2026-12-17
 
