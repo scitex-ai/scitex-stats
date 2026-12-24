@@ -47,17 +47,21 @@ def kendall_w(ranks: np.ndarray) -> float:
     Parameters
     ----------
     ranks : array, shape (n_subjects, n_conditions)
-        Rank matrix
+        Rank matrix, ranks within each subject, tied values with their mean rank
 
     Returns
     -------
     W : float
-        Kendall's W (0 to 1)
+        Kendall's W (0 to 1), corrected for ties; NaN if every subject has the
+        same value in all conditions
 
     Notes
     -----
     W = 0: No agreement among subjects
     W = 1: Complete agreement among subjects
+
+    12 S / (n^2 (k^3 - k) - n T), where S is the sum of the squared deviations of
+    the rank sums and T the sum of t^3 - t over all groups of t tied ranks.
     """
     n, k = ranks.shape
 
@@ -71,13 +75,21 @@ def kendall_w(ranks: np.ndarray) -> float:
     S = np.sum((R - R_mean) ** 2)
 
     # Kendall's W
-    W = (12 * S) / (n**2 * (k**3 - k))
+    ties = 0
+    for row in ranks:
+        _, counts = np.unique(row, return_counts=True)
+        ties += np.sum(counts**3 - counts)
+    denominator = n**2 * (k**3 - k) - n * ties
+    if denominator == 0:
+        return float("nan")
 
-    return float(W)
+    return float(12 * S / denominator)
 
 
 def interpret_kendall_w(W: float) -> str:
     """Interpret Kendall's W effect size."""
+    if np.isnan(W):
+        return "undefined"
     if W < 0.1:
         return "negligible agreement"
     elif W < 0.3:
@@ -183,7 +195,11 @@ def test_friedman(  # noqa: C901
     **Effect Size (Kendall's W)**:
 
     .. math::
-        W = \frac{12 \sum_{j=1}^{k}(R_j - \bar{R})^2}{n^2(k^3 - k)}
+        W = \frac{12 \sum_{j=1}^{k}(R_j - \bar{R})^2}{n^2(k^3 - k) - n T}
+          = \frac{\chi^2_F}{n(k - 1)}
+
+    Where T is the sum of :math:`t^3 - t` over all groups of t tied ranks within a
+    subject. :math:`\chi^2_F` is corrected for ties in the same way.
 
     Interpretation:
     - W < 0.1: negligible agreement
@@ -292,7 +308,7 @@ def test_friedman(  # noqa: C901
     statistic, pvalue = stats.friedmanchisquare(*data_array.T)
 
     # Compute ranks for each subject (across conditions)
-    ranks = np.zeros_like(data_array)
+    ranks = np.zeros(data_array.shape)
     for i in range(n_subjects):
         ranks[i, :] = stats.rankdata(data_array[i, :])
 

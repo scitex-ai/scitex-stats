@@ -59,6 +59,14 @@ was wrong and in which direction:
   offers `correction="hf"` (Huynh-Feldt). `"auto"` also corrects when there are fewer
   subjects than conditions, where sphericity cannot be tested. Subjects with a missing
   value are left out and counted (`n_dropped`); the result was no number before.
+- `test_kendalls_w` with tied scores, 0.2.25 to 1.3.0: no correction for ties, though
+  the documentation said that ties are handled. W and the chi-square were too small
+  and p too large, so that agreement was missed (ratings from 1 to 5: 77 of 300
+  significant instead of 126). Right without ties.
+- `test_friedman`, `kendall_w` and `effect_size` with ties, 0.2.0 to 1.3.0: no
+  correction for ties, so too small. For data given as integers the half ranks were
+  also cut off, which made `mean_ranks` too small and W wrong, even above 1. The
+  chi-square and p were right.
 
 ## [1.3.0] — 2026-12-17
 
