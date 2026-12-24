@@ -26,6 +26,50 @@ def interpret_eta_squared(eta2: float) -> str:
         return "large"
 
 
+def two_way_sums_of_squares(
+    cell_means: np.ndarray, cell_counts: np.ndarray
+) -> Tuple[float, float, float]:
+    """
+    Type II sums of squares of A, B and A x B from the means and sizes of the cells.
+
+    Parameters
+    ----------
+    cell_means, cell_counts : array, shape (levels of A, levels of B)
+        Every cell must hold at least one observation.
+
+    Returns
+    -------
+    ss_a, ss_b, ss_ab : float
+
+    Notes
+    -----
+    Least squares on the design matrix. A is what its columns explain after those
+    of B, B after A, and A x B after both. With equal cell sizes this is the
+    textbook formula from the marginal means.
+    """
+    n_a, n_b = cell_means.shape
+
+    def codes(n):
+        return np.vstack([np.eye(n - 1), -np.ones(n - 1)])
+
+    # Observations of one cell share their row, so a row per cell weighted by the
+    # root of its size gives the same sums of squares as a row per observation.
+    weight = np.sqrt(cell_counts.ravel())
+    one_a, one_b = np.ones((n_a, 1)), np.ones((n_b, 1))
+    mean = weight[:, None] * np.kron(one_a, one_b)
+    a = weight[:, None] * np.kron(codes(n_a), one_b)
+    b = weight[:, None] * np.kron(one_a, codes(n_b))
+    ab = weight[:, None] * np.kron(codes(n_a), codes(n_b))
+    y = weight * (cell_means - np.average(cell_means, weights=cell_counts)).ravel()
+
+    def explained(effect, *others):
+        q_others, _ = np.linalg.qr(np.hstack(others))
+        q_own, _ = np.linalg.qr(effect - q_others @ (q_others.T @ effect))
+        return float(np.sum((q_own.T @ y) ** 2))
+
+    return explained(a, mean, b), explained(b, mean, a), explained(ab, mean, a, b)
+
+
 def mauchly_sphericity(data: np.ndarray) -> Tuple[float, float, float]:
     """
     Compute Mauchly's test of sphericity.

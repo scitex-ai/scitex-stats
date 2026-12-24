@@ -31,6 +31,23 @@ refuses two groups without any spread with a `ValueError` instead of returning n
 number; Dunnett gives p = 0, not 1, for different groups without any spread;
 `"tukey"` also returns the unadjusted `p_value`, as the other methods do.
 
+**Check results of these tests too.** Each entry says since which release the number
+was wrong and in which direction:
+
+- `test_anova_2way`, groups (cells) of different size, 0.2.0 to 1.3.0: the main
+  effects and the interaction were computed as if the cells were of equal size and
+  overlapped. An effect could be called significant because of another one (in
+  simulated data with 12, 3, 3 and 12 values and only one real effect, an interaction
+  in 336 of 400 instead of 23), and sometimes one was missed. Now Type II sums of
+  squares, as in R's `car::Anova`; the result says so (`ss_type`). Designs with equal
+  cells have the same numbers as before.
+- `test_anova_2way`, one or more missing values, 0.2.0 to 1.3.0: every F was 0 and
+  every p was 1, so everything was missed. Now the rows with a missing value or factor
+  level are left out and counted (`n_dropped`).
+- `test_anova_2way` refuses designs for which no F-test exists with a `ValueError`: a
+  factor with one level, no more values than cells, no spread within the cells,
+  infinite values. It returned F = 0 and p = 1 for the first three.
+
 ## [1.3.0] — 2026-12-17
 
 Stored p-values stay full floats; every place that shows a p-value to a
