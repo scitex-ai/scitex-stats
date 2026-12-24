@@ -46,7 +46,17 @@ def posthoc_test(
     run_posthoc : assumption-driven post-hoc on a result's raw groups.
     """
     group_arrays = [np.array(g, dtype=float) for g in groups]
-    names = list(group_names or [f"Group_{i + 1}" for i in range(len(groups))])
+    if group_names is None:
+        group_names = [f"Group_{i + 1}" for i in range(len(groups))]
+    names = list(group_names)
+    if len(names) != len(groups) or len({str(name) for name in names}) != len(names):
+        raise ValueError(
+            f"group_names must hold {len(groups)} different names, got {names}"
+        )
+    if method == "dunnett" and control_group not in range(len(groups)):
+        raise ValueError(
+            f"control_group must be between 0 and {len(groups) - 1}, got {control_group}"
+        )
 
     if method == "tukey":
         comparisons = _tukey_hsd(group_arrays, names)
@@ -130,7 +140,9 @@ def _dunnett(group_arrays, names, control_group):
 def _games_howell(group_arrays, names):
     """Games-Howell test (doesn't assume equal variances)."""
     from ._games_howell import _games_howell_pair
+    from ._simultaneous import checked_groups
 
+    group_arrays = checked_groups(group_arrays, each_needs=2)
     k = len(group_arrays)
     shown = ("mean_diff", "t_statistic", "df", "p_value", "p_adj", "reject")
     comparisons = []

@@ -35,6 +35,7 @@ from scipy import stats
 
 from scitex_stats._utils._formatters import p2stars
 from scitex_stats.posthoc._simultaneous import (
+    checked_groups,
     dunnett_critical,
     dunnett_loadings,
     dunnett_pvalue,
@@ -202,8 +203,7 @@ def posthoc_dunnett(
     posthoc_games_howell : For unequal variances (all pairs)
     """
     # Convert to arrays
-    control = np.asarray(control)
-    treatments = [np.asarray(t) for t in treatments]
+    control, *treatments = checked_groups([control, *treatments])
 
     k = len(treatments)  # Number of treatment groups
 

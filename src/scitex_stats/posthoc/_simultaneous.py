@@ -20,6 +20,23 @@ from scipy import optimize, special, stats
 _SMALLEST_INTEGRATED = 1e-9
 
 
+def checked_groups(groups, each_needs=1):
+    """The groups as arrays of numbers; refused when no comparison can be made.
+
+    A missing value would make the comparison "not significant" without a word.
+    """
+    arrays = [np.asarray(g, dtype=float) for g in groups]
+    for i, g in enumerate(arrays, 1):
+        if g.ndim != 1 or len(g) < each_needs or not np.isfinite(g).all():
+            raise ValueError(
+                f"Group {i} must be a list of at least {each_needs} finite numbers; "
+                "take missing values out first"
+            )
+    if sum(map(len, arrays)) <= len(arrays):
+        raise ValueError("The groups need more values than there are groups")
+    return arrays
+
+
 def _between_bounds(p, one, n_comparisons):
     """``p`` kept between the single p-value and Bonferroni's, as it must be."""
     bonferroni = min(one * n_comparisons, 1.0)

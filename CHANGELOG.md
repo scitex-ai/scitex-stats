@@ -25,8 +25,12 @@ not make plain, and two of them called differences significant that are not:
   `"dunnett"` used Bonferroni, and `"dunnett"` pooled the variance of two groups
   instead of all; most errors were differences missed. `"tukey"` was right to four
   digits and is no longer rounded.
+  A control index outside the groups is refused (-1 compared the last group with
+  itself), and so are missing or repeated group names.
 
-Also changed: `significant` is always `pvalue < alpha`; Games-Howell
+Also changed: `significant` is always `pvalue < alpha`; empty groups and missing
+values are refused, where they gave an undefined p-value shown as "not significant";
+Games-Howell
 refuses two groups without any spread with a `ValueError` instead of returning no
 number; Dunnett gives p = 0, not 1, for different groups without any spread;
 `"tukey"` also returns the unadjusted `p_value`, as the other methods do.
