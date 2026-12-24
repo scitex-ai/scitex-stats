@@ -157,7 +157,7 @@ def test_ttest_1samp(
 
     # Compute statistical power
     power = power_ttest(
-        effect_size=abs(effect_size),
+        effect_size=effect_size,  # with its sign: a one-sided test has a direction
         n=n_x,
         alpha=alpha,
         alternative=alternative,

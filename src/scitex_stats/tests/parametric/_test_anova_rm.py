@@ -8,12 +8,12 @@ r"""
 Functionalities:
   - Perform repeated measures ANOVA for within-subjects designs
   - Test sphericity assumption (Mauchly's test)
-  - Apply Greenhouse-Geisser correction when sphericity violated
+  - Apply Greenhouse-Geisser or Huynh-Feldt correction when sphericity violated
   - Compute partial eta-squared effect size
   - Generate profile plots and distribution visualizations
 
 Dependencies:
-  - packages: numpy, pandas, scipy, matplotlib, pingouin
+  - packages: numpy, pandas, scipy, matplotlib
 
 IO:
   - input: Data in wide or long format (subjects × conditions)
@@ -31,9 +31,11 @@ import pandas as pd  # noqa: E402
 from scipy import stats  # noqa: E402
 
 from scitex_stats._utils._formatters import p2stars  # noqa: E402
+from scitex_stats._utils._long_table import refuse_long_table  # noqa: E402
 
 from ._anova_helpers import (  # noqa: E402
     greenhouse_geisser_epsilon,
+    huynh_feldt_epsilon,
     interpret_eta_squared,
     mauchly_sphericity,
 )
@@ -45,14 +47,6 @@ __DIR__ = os.path.dirname(__FILE__)
 
 HAS_PLT = True
 
-# Try importing pingouin for sphericity test
-try:
-    import pingouin as pg  # noqa: E402
-
-    HAS_PINGOUIN = True
-except ImportError:
-    HAS_PINGOUIN = False
-
 
 def test_anova_rm(  # noqa: C901
     data: Union[np.ndarray, pd.DataFrame],
@@ -61,7 +55,7 @@ def test_anova_rm(  # noqa: C901
     value_col: Optional[str] = None,
     condition_names: Optional[List[str]] = None,
     alpha: float = 0.05,
-    correction: Literal["auto", "none", "gg"] = "auto",
+    correction: Literal["auto", "none", "gg", "hf"] = "auto",
     check_sphericity: bool = True,
     plot: bool = False,
     ax: Optional[matplotlib.axes.Axes] = None,
@@ -88,14 +82,21 @@ def test_anova_rm(  # noqa: C901
         Names for conditions (wide format)
     alpha : float, default 0.05
         Significance level
-    correction : {'auto', 'none', 'gg'}, default 'auto'
+    correction : {'auto', 'none', 'gg', 'hf'}, default 'auto'
         Correction method:
 
-        - 'auto': Apply GG correction if sphericity violated
+        - 'auto': Apply GG correction unless Mauchly's test finds no violation of
+          sphericity (p >= alpha). So it is also applied when that test was not
+          asked for, or does not exist (fewer subjects than conditions)
         - 'none': No correction
         - 'gg': Always apply Greenhouse-Geisser correction
+        - 'hf': Always apply Huynh-Feldt correction
     check_sphericity : bool, default True
-        Whether to test sphericity assumption
+        Whether to test sphericity assumption. Without the test, 'auto' applies
+        the GG correction; for uncorrected degrees of freedom ask for 'none'.
+
+        .. versionchanged:: 1.4.0
+           Without the test, 'auto' applied no correction and did not say so.
     plot : bool, default False
         Whether to generate profile plot
     ax : matplotlib.axes.Axes, optional
@@ -123,14 +124,27 @@ def test_anova_rm(  # noqa: C901
         - sphericity_pvalue: Sphericity test p-value
         - sphericity_met: Whether sphericity assumption met
         - epsilon_gg: Greenhouse-Geisser epsilon
-        - correction_applied: Which correction was applied
+        - epsilon_hf: Huynh-Feldt epsilon
+        - correction_applied: Which correction was applied ('none',
+          'greenhouse-geisser' or 'huynh-feldt')
+        - n_subjects: Number of subjects used
+        - n_dropped: Number of subjects left out because a value was missing
         - significant: Whether to reject null hypothesis
+
+    With 2 conditions sphericity always holds and is not tested. The values of
+    the test, and the epsilons, are None where they do not exist.
 
     If plot=True, returns tuple of (result, figure)
 
+    Raises
+    ------
+    ValueError
+        If the correction asked for by name cannot be computed, or fewer than two
+        subjects are complete.
+
     Notes
     -----
-    See [#anova-rm-ref1]_, [#anova-rm-ref2]_.
+    See [#anova-rm-ref1]_, [#anova-rm-ref2]_, [#anova-rm-ref3]_.
 
     Repeated measures ANOVA tests whether the means differ across multiple
     conditions measured on the same subjects (within-subjects factor).
@@ -148,7 +162,7 @@ def test_anova_rm(  # noqa: C901
     The sphericity assumption is unique to repeated measures ANOVA. If violated:
 
     - Greenhouse-Geisser correction: More conservative, use when ε < 0.75
-    - Huynh-Feldt correction: Less conservative (not implemented)
+    - Huynh-Feldt correction: Less conservative
     - Multivariate approach: MANOVA (not implemented)
 
     **Greenhouse-Geisser Correction**:
@@ -156,6 +170,13 @@ def test_anova_rm(  # noqa: C901
 
     - df_effect_adj = ε × df_effect
     - df_error_adj = ε × df_error
+
+    With S the covariance matrix of k - 1 orthonormal contrasts between the k
+    conditions,
+
+    .. math::
+        \epsilon_{GG} = \frac{(\mathrm{tr} S)^2}{(k - 1) \mathrm{tr}(S^2)}, \quad
+        \epsilon_{HF} = \frac{n (k - 1) \epsilon_{GG} - 2}{(k - 1)(n - 1 - (k - 1) \epsilon_{GG})}
 
     **Effect Size (Partial η²)**:
 
@@ -205,12 +226,20 @@ def test_anova_rm(  # noqa: C901
     .. [#anova-rm-ref2] Mauchly, J. W. (1940). "Significance test for sphericity of a normal
            n-variate distribution". The Annals of Mathematical Statistics,
            11(2), 204-209.
+    .. [#anova-rm-ref3] Huynh, H., & Feldt, L. S. (1976). "Estimation of the Box correction
+           for degrees of freedom from sample data in randomized block and
+           split-plot designs". Journal of Educational Statistics, 1(1), 69-82.
 
     See Also
     --------
     test_anova : One-way ANOVA for independent samples
     test_friedman : Non-parametric alternative (no sphericity assumption)
     """
+    if correction not in ("auto", "none", "gg", "hf"):
+        raise ValueError(
+            f"correction must be 'auto', 'none', 'gg' or 'hf', got {correction!r}"
+        )
+
     # Convert data to wide format array
     if isinstance(data, pd.DataFrame):
         if (
@@ -227,6 +256,7 @@ def test_anova_rm(  # noqa: C901
                 condition_names = list(data_wide.columns)
         else:
             # Already wide format
+            refuse_long_table(data)
             data_array = data.values
             if condition_names is None:
                 condition_names = list(data.columns)
@@ -235,10 +265,26 @@ def test_anova_rm(  # noqa: C901
         if data_array.ndim != 2:
             raise ValueError("Data must be 2D (subjects × conditions)")
 
+    # Leave out subjects with a missing value
+    data_array = np.asarray(data_array, dtype=float)
+    complete = ~np.isnan(data_array).any(axis=1)
+    n_dropped = int(len(complete) - complete.sum())
+    data_array = data_array[complete]
+
     n_subjects, n_conditions = data_array.shape
 
     if n_conditions < 2:
         raise ValueError("Need at least 2 conditions for repeated measures ANOVA")
+    if n_subjects < 2:
+        raise ValueError(
+            "Need at least 2 subjects without missing values for repeated measures "
+            f"ANOVA (got {n_subjects})"
+        )
+
+    if not np.all(np.isfinite(data_array)):
+        raise ValueError(
+            "Repeated measures ANOVA needs finite values; the data hold infinity."
+        )
 
     if condition_names is None:
         condition_names = [f"Condition {i + 1}" for i in range(n_conditions)]
@@ -266,57 +312,30 @@ def test_anova_rm(  # noqa: C901
     # F-statistic
     F_stat = ms_conditions / ms_error
 
-    # Initial p-value (uncorrected)
+    # Test sphericity; it always holds for 2 conditions
+    sphericity_W = sphericity_chi2 = sphericity_pvalue = sphericity_met = None
+    test_sphericity = check_sphericity and n_conditions > 2
+    epsilon_gg, epsilon_hf, no_epsilon = _epsilons(data_array)
+    if test_sphericity and epsilon_gg is not None and n_subjects >= n_conditions:
+        sphericity_W, sphericity_chi2, sphericity_pvalue = mauchly_sphericity(
+            data_array
+        )
+        sphericity_met = bool(sphericity_pvalue >= alpha)
+
+    # Correct the degrees of freedom. Without any variance of the differences, F is
+    # infinite and its p-value the same for every epsilon, so "auto" has nothing to do.
+    apply_auto = correction == "auto" and n_conditions > 2 and not sphericity_met
+    if correction == "gg" or (apply_auto and epsilon_gg is not None):
+        epsilon, correction_applied = epsilon_gg, "greenhouse-geisser"
+    elif correction == "hf":
+        epsilon, correction_applied = epsilon_hf, "huynh-feldt"
+    else:
+        epsilon, correction_applied = 1.0, "none"
+    if epsilon is None:
+        raise ValueError(f"correction={correction!r} cannot be applied. {no_epsilon}")
+    df_conditions = df_conditions * epsilon
+    df_error = df_error * epsilon
     pvalue = stats.f.sf(F_stat, df_conditions, df_error)
-
-    # Test sphericity
-    sphericity_met = True
-    sphericity_W = None
-    sphericity_chi2 = None
-    sphericity_pvalue = None
-    epsilon_gg = None
-    correction_applied = "none"
-
-    if check_sphericity and n_conditions > 2:
-        try:
-            if HAS_PINGOUIN:
-                # Use pingouin for robust sphericity test
-                spher = pg.sphericity(data_array, method="mauchly")
-                sphericity_W = spher[0]
-                sphericity_chi2 = spher[1]
-                sphericity_pvalue = spher[2]
-            else:
-                # Use our implementation
-                sphericity_W, sphericity_chi2, sphericity_pvalue = mauchly_sphericity(
-                    data_array
-                )
-
-            sphericity_met = sphericity_pvalue >= alpha
-
-            # Compute Greenhouse-Geisser epsilon
-            if HAS_PINGOUIN:
-                epsilon_gg = pg.epsilon(data_array, correction="gg")
-            else:
-                epsilon_gg = greenhouse_geisser_epsilon(data_array)
-
-            # Apply correction if needed
-            if correction == "gg" or (correction == "auto" and not sphericity_met):
-                # Adjust degrees of freedom
-                df_conditions_adj = df_conditions * epsilon_gg
-                df_error_adj = df_error * epsilon_gg
-                pvalue = stats.f.sf(F_stat, df_conditions_adj, df_error_adj)
-                correction_applied = "greenhouse-geisser"
-                df_conditions = df_conditions_adj
-                df_error = df_error_adj
-
-        except Exception as e:
-            # If sphericity test fails, continue without it
-            import warnings
-
-            warnings.warn(
-                f"Sphericity test failed: {e}. Proceeding without correction."
-            )
-            sphericity_met = None
 
     # Compute effect size (partial eta-squared)
     partial_eta2 = partial_eta_squared_rm(ss_conditions, ss_error)
@@ -330,6 +349,7 @@ def test_anova_rm(  # noqa: C901
         "df_effect": float(df_conditions),
         "df_error": float(df_error),
         "n_subjects": int(n_subjects),
+        "n_dropped": n_dropped,
         "n_conditions": int(n_conditions),
         "condition_names": condition_names,
         "effect_size": float(partial_eta2),
@@ -342,13 +362,14 @@ def test_anova_rm(  # noqa: C901
     }
 
     # Add sphericity results
-    if sphericity_W is not None:
-        result["sphericity_W"] = float(sphericity_W)
-        result["sphericity_chi2"] = float(sphericity_chi2)
-        result["sphericity_pvalue"] = float(sphericity_pvalue)
+    if test_sphericity:
+        result["sphericity_W"] = sphericity_W
+        result["sphericity_chi2"] = sphericity_chi2
+        result["sphericity_pvalue"] = sphericity_pvalue
         result["sphericity_met"] = sphericity_met
-        result["epsilon_gg"] = float(epsilon_gg)
-        result["correction_applied"] = correction_applied
+    result["epsilon_gg"] = epsilon_gg
+    result["epsilon_hf"] = epsilon_hf
+    result["correction_applied"] = correction_applied
 
     # Log results if verbose
     if verbose:
@@ -363,6 +384,9 @@ def test_anova_rm(  # noqa: C901
         )
         if "sphericity_met" in result:
             logger.info(f"Sphericity met: {result['sphericity_met']}")
+        logger.info(f"Correction applied: {correction_applied}")
+        if n_dropped:
+            logger.info(f"{n_dropped} subjects with a missing value left out")
 
     # Auto-enable plotting if ax is provided
     if ax is not None:
@@ -387,6 +411,16 @@ def test_anova_rm(  # noqa: C901
         if plot and fig is not None:
             return result, fig
         return result
+
+
+def _epsilons(data):
+    """Greenhouse-Geisser and Huynh-Feldt epsilon, and why one is None."""
+    epsilon_gg = None
+    try:
+        epsilon_gg = greenhouse_geisser_epsilon(data)
+        return epsilon_gg, huynh_feldt_epsilon(data), None
+    except ValueError as reason:
+        return epsilon_gg, None, str(reason)
 
 
 def _plot_anova_rm(data, condition_names, result):
@@ -489,14 +523,16 @@ def _plot_anova_rm(data, condition_names, result):
     result_text += f"Partial η² = {result['effect_size']:.3f}\n"
     result_text += f"Interpretation: {result['effect_size_interpretation']}\n\n"
 
-    if "sphericity_W" in result:
+    if result.get("sphericity_W") is not None:
         result_text += "Sphericity Test:\n"
         result_text += f"  Mauchly's W = {result['sphericity_W']:.3f}\n"
         result_text += f"  {format_p_text(result['sphericity_pvalue'])}\n"
         result_text += f"  Met: {'Yes' if result['sphericity_met'] else 'No'}\n\n"
-        if result["correction_applied"] != "none":
-            result_text += f"  ε_GG = {result['epsilon_gg']:.3f}\n"
-            result_text += f"  Correction: {result['correction_applied']}\n\n"
+    if result["correction_applied"] != "none":
+        is_gg = result["correction_applied"] == "greenhouse-geisser"
+        name, key = ("GG", "epsilon_gg") if is_gg else ("HF", "epsilon_hf")
+        result_text += f"  ε_{name} = {result[key]:.3f}\n"
+        result_text += f"  Correction: {result['correction_applied']}\n\n"
 
     result_text += f"Subjects: {result['n_subjects']}\n"
     result_text += f"Conditions: {result['n_conditions']}\n"

@@ -186,7 +186,7 @@ OPERATIONS = (
                 "alternative",
                 "string",
                 False,
-                "Alternative hypothesis (two-sample and paired tests); default two_sided",
+                "Alternative hypothesis (tests whose catalogue entry lists it); default two_sided",
                 enum=("two_sided", "greater", "less"),
             ),
             ApiField("popmean", "number", False, "Hypothesised mean (ttest_1samp)"),

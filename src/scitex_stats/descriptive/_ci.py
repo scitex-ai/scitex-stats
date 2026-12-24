@@ -8,22 +8,23 @@ import numpy as np
 
 
 def ci(xx, axis=None):
-    """Compute 95% confidence interval.
+    """Half-width of an approximate 95% confidence interval of the mean.
 
-    Calculates the confidence interval using the formula:
-    CI = 1.96 * std / sqrt(n)
+    CI = 1.96 * std / sqrt(n), with the population standard deviation (ddof=0)
+    and the normal quantile: for small samples it is narrower than the t interval
+    (for 1, 2, 3: 0.92 instead of 2.48). NaN values are left out.
 
     Parameters
     ----------
     xx : array-like
         Input data array
-    axis : int, optional
+    axis : int or tuple of int, optional
         Axis along which to compute CI (default: None, compute over entire array)
 
     Returns
     -------
     float or array
-        95% confidence interval
+        The half-width, one per position left by `axis`
 
     Example
     -------
@@ -32,8 +33,8 @@ def ci(xx, axis=None):
     >>> ci(data)
     1.2389...
     """
-    indi = ~np.isnan(xx)
-    return 1.96 * (xx[indi]).std(axis=axis) / np.sqrt(indi.sum())
+    xx = np.asarray(xx, dtype=float)
+    return 1.96 * np.nanstd(xx, axis=axis) / np.sqrt(np.sum(~np.isnan(xx), axis=axis))
 
 
 # EOF

@@ -26,6 +26,13 @@
 
 ---
 
+> **Results from 0.2.0 to 1.3.0 may need checking.** Several tests in these versions gave
+> wrong p-values, among them Tukey HSD, Games–Howell and Dunnett, two-way ANOVA with
+> unequal cells or missing values, and repeated-measures ANOVA. The ordinary t-tests,
+> one-way ANOVA, Mann–Whitney, Kruskal–Wallis, chi-square and correlations were right.
+> The [changelog](./CHANGELOG.md) names every function, what was wrong and in which
+> direction.
+
 ## Problem and Solution
 
 | # | Problem | Solution |
@@ -220,10 +227,10 @@ scitex-dev linter validate-files src/             # lint a tree
 <br>
 
 ```python
-from scitex_stats import describe, posthoc
+from scitex_stats import describe
 
-describe(data)                              # mean, sd, median, IQR, skew, kurtosis
-posthoc.posthoc_tukey([g1, g2, g3])         # pairwise Tukey HSD
+describe(data)                              # (values, names): mean, std, kurtosis, skewness, quartiles
+ss.posthoc_test([g1, g2, g3], method="tukey")  # pairwise Tukey HSD, adjusted p
 ss.run_test("shapiro", data=group1)         # normality check, same result dict shape
 ```
 
@@ -345,7 +352,7 @@ bash examples/00_run_all.sh
 
 ```python
 import scitex_stats as ss
-from scitex_stats import effect_sizes, power, correct, posthoc
+from scitex_stats import effect_sizes, power, correct
 
 ss.run_test("ttest_ind", data=g1, data2=g2)             # one dispatcher: ss.available_tests()
 ctx = ss.StatContext(
@@ -357,7 +364,7 @@ effect_sizes.cohens_d(g1, g2)                           # standalone effect size
 power.sample_size_ttest(effect_size=0.5,
                         alpha=0.05, power=0.8)          # power / sample size
 correct.correct_fdr(results, alpha=0.05, method="bh")   # multiple-comparison correction
-posthoc.posthoc_tukey([g1, g2, g3])                     # post-hoc pairwise tests
+ss.posthoc_test([g1, g2, g3], method="tukey")           # post-hoc pairwise tests
 ```
 
 > **[Full API reference](https://scitex-stats.readthedocs.io/en/latest/api/index.html)**

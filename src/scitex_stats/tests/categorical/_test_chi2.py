@@ -92,9 +92,11 @@ def interpret_cramers_v(v: float, df_star: int) -> str:
         thresholds = (0.10, 0.30, 0.50)
     elif df_star == 2:
         thresholds = (0.07, 0.21, 0.35)
-    else:  # df_star >= 3
-        thresholds = (0.06, 0.17, 0.29)
+    else:  # Cohen's w of .10, .30 and .50, divided by sqrt(df_star), as above
+        thresholds = tuple(round(w / np.sqrt(df_star), 2) for w in (0.10, 0.30, 0.50))
 
+    if np.isnan(v):
+        return "undefined"
     if v < thresholds[0]:
         return "negligible"
     elif v < thresholds[1]:
@@ -186,6 +188,11 @@ def test_chi2(  # noqa: C901
     Cramér's V measures strength of association (0 to 1):
     - 0 = no association
     - 1 = perfect association
+
+    It is computed from the chi-square value reported beside it. For a 2×2 table that
+    is by default the one with Yates' correction, which makes V smaller (.303 instead
+    of .354 for [[8, 12], [15, 5]]). For the uncorrected V, which
+    ``scipy.stats.contingency.association`` gives, use ``correction=False``.
 
     References
     ----------

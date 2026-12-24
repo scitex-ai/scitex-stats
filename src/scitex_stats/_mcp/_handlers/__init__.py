@@ -4,6 +4,10 @@
 
 """Stats MCP handler implementations split into modules."""
 
+from ._circular import (
+    circular_kurtosis_fisher_handler,
+    circular_skewness_fisher_handler,
+)
 from ._corrections import correct_pvalues_handler
 from ._descriptive import describe_handler
 from ._effect_size import effect_size_handler
@@ -30,6 +34,8 @@ __all__ = [
     "normality_test_handler",
     "posthoc_test_handler",
     "p_to_stars_handler",
+    "circular_kurtosis_fisher_handler",
+    "circular_skewness_fisher_handler",
 ]
 
 # EOF

@@ -55,6 +55,8 @@ def interpret_kendall_tau(tau: float) -> str:
         Interpretation of effect size
     """
     tau_abs = abs(tau)
+    if np.isnan(tau_abs):
+        return "undefined"
     if tau_abs < 0.1:
         return "negligible"
     elif tau_abs < 0.3:

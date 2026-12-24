@@ -80,10 +80,13 @@ def correct_fdr(
         - pvalue_adjusted: FDR-adjusted p-value (q-value)
         - alpha_adjusted: Effective alpha threshold for each test
         - rejected: Whether null hypothesis is rejected
+        - significant: the same as ``rejected`` (``stars`` stays that of the raw p-value)
         - pstars: Significance stars (using adjusted p-value)
 
     Notes
     -----
+    A missing p-value (NaN) stays NaN, is not rejected and is not counted in m.
+
     **Benjamini-Hochberg (BH) Procedure:**
 
     For m tests with p-values p₁ ≤ p₂ ≤ ... ≤ pₘ:
@@ -161,6 +164,11 @@ def correct_fdr(
     from scitex_stats._utils._formatters import p2stars
     from scitex_stats._utils._normalizers import force_dataframe, to_dict
 
+    from ._adjust import adjust_pvalues, ascending_ranks, harmonic
+
+    if method not in ("bh", "by"):
+        raise ValueError(f"Unknown method: {method}. Use 'bh' or 'by'.")
+
     if verbose:
         method_name = "Benjamini-Hochberg" if method == "bh" else "Benjamini-Yekutieli"
         logger.info(f"Applying FDR correction ({method_name})")
@@ -182,78 +190,28 @@ def correct_fdr(
     else:
         df = results.copy()
 
-    # Store original order
-    df["_original_order"] = np.arange(len(df))
-
-    # Number of tests
-    m = len(df)
+    # Number of tests: a missing p-value is not one
+    ranks = ascending_ranks(df["pvalue"])
+    m = int(np.sum(~np.isnan(ranks)))
     if verbose:
         logger.info(f"Number of tests: {m}, alpha: {alpha}")
 
-    # Sort by p-value
-    df_sorted = df.sort_values("pvalue").copy()
-    pvalues = df_sorted["pvalue"].values
+    # Adjusted p-values (q-values)
+    df["pvalue_adjusted"] = adjust_pvalues(df["pvalue"], method)
 
-    # Compute adjusted p-values (q-values)
-    if method == "bh":
-        # Benjamini-Hochberg
-        ranks = np.arange(1, m + 1)
-        q_values = np.minimum.accumulate((pvalues * m / ranks)[::-1])[::-1]
-        q_values = np.minimum(q_values, 1.0)
+    # The effective threshold varies by rank: i/m * alpha, over c(m) for BY. The
+    # alpha is the one asked for, never one that a row (or a default) brings.
+    df["alpha"] = alpha
+    factor = harmonic(m) if method == "by" else 1.0
+    df["alpha_adjusted"] = alpha * ranks / max(m, 1) / factor
 
-    elif method == "by":
-        # Benjamini-Yekutieli
-        # c(m) = sum(1/i) for i in 1:m ≈ ln(m) + γ (Euler-Mascheroni constant)
-        c_m = np.sum(1.0 / np.arange(1, m + 1))
-        ranks = np.arange(1, m + 1)
-        q_values = np.minimum.accumulate((pvalues * m * c_m / ranks)[::-1])[::-1]
-        q_values = np.minimum(q_values, 1.0)
-
-    else:
-        raise ValueError(f"Unknown method: {method}. Use 'bh' or 'by'.")
-
-    df_sorted["pvalue_adjusted"] = q_values
-
-    # Compute adjusted alpha threshold for each test
-    if "alpha" in df.columns:
-        alpha_values = df_sorted["alpha"].fillna(alpha)
-    else:
-        alpha_values = alpha
-
-    # For FDR, the effective alpha threshold varies by rank
-    ranks = np.arange(1, m + 1)
-    if method == "bh":
-        alpha_adj = alpha_values * ranks / m
-    else:  # by
-        c_m = np.sum(1.0 / np.arange(1, m + 1))
-        alpha_adj = alpha_values * ranks / (m * c_m)
-
-    df_sorted["alpha_adjusted"] = alpha_adj
-
-    # Determine rejections using BH/BY procedure
-    # Find largest i where p_i < (i/m) * alpha (strict, so that a test is
-    # rejected exactly when its adjusted p-value is below alpha)
-    if method == "bh":
-        threshold = alpha * ranks / m
-    else:
-        c_m = np.sum(1.0 / np.arange(1, m + 1))
-        threshold = alpha * ranks / (m * c_m)
-
-    # Find the largest rank where p-value is below threshold
-    significant = pvalues < threshold
-    if np.any(significant):
-        max_significant_rank = np.max(np.where(significant)[0]) + 1
-        df_sorted["rejected"] = np.arange(1, m + 1) <= max_significant_rank
-    else:
-        df_sorted["rejected"] = False
+    # q_i < alpha is the step-up rule: some p_j with j >= i lies below its threshold
+    df["rejected"] = df["pvalue_adjusted"] < alpha
+    df["significant"] = df["rejected"]
 
     # Update significance stars based on adjusted p-values
-    df_sorted["pstars"] = df_sorted["pvalue_adjusted"].apply(p2stars)
-
-    # Restore original order
-    df_result = df_sorted.sort_values("_original_order").drop(
-        columns=["_original_order"]
-    )
+    df["pstars"] = df["pvalue_adjusted"].apply(p2stars)
+    df_result = df
 
     # Log results summary
     if verbose:

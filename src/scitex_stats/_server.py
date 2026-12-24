@@ -41,7 +41,7 @@ async def recommend_tests(
     has_control_group: bool = False,
     top_k: int = 3,
 ) -> str:
-    """Recommend appropriate statistical tests based on data characteristics."""
+    """Recommend statistical tests for a stated design; use recommend_test for raw data."""
     from scitex_stats._mcp.handlers import recommend_tests_handler
 
     result = await recommend_tests_handler(
@@ -148,8 +148,15 @@ async def run_test(
     data_file: Optional[str] = None,
     columns: Optional[List[str]] = None,
     alternative: str = "two-sided",
+    sep: Optional[str] = None,
 ) -> str:
-    """Execute a statistical test on provided data."""
+    """Execute a statistical test on provided data.
+
+    anova_2way takes [values, level of factor A, level of factor B] (levels as numeric
+    codes; from a file the levels may be text). A test without a one-sided form
+    refuses alternative "less" or "greater".
+    sep: separator of ``data_file`` (" " = whitespace runs); None estimates it.
+    """
     from scitex_stats._mcp.handlers import run_test_handler
 
     result = await run_test_handler(
@@ -158,6 +165,7 @@ async def run_test(
         data_file=data_file,
         columns=columns,
         alternative=alternative,
+        sep=sep,
     )
     return _json(result)
 
@@ -312,6 +320,36 @@ async def bootstrap_ci(
         return _json({"success": True, **result})
     except (TypeError, ValueError) as exc:
         return _json({"success": False, "error": str(exc)})
+
+
+@mcp.tool()
+async def descriptive_circular_skewness_fisher(
+    angles: List[float],
+    values: Optional[List[float]] = None,
+) -> str:
+    """Fisher's sample circular skewness of angles in radians: R2 sin(T2 - 2 T1) / (1 - R1)^1.5.
+
+    values: one weight per angle, e.g. histogram counts (default: each angle once).
+    Does not depend on the origin of the angles.
+    """
+    from scitex_stats._mcp.handlers import circular_skewness_fisher_handler
+
+    return _json(await circular_skewness_fisher_handler(angles=angles, values=values))
+
+
+@mcp.tool()
+async def descriptive_circular_kurtosis_fisher(
+    angles: List[float],
+    values: Optional[List[float]] = None,
+) -> str:
+    """Fisher's sample circular kurtosis of angles in radians: (R2 cos(T2 - 2 T1) - R1^4) / (1 - R1)^2.
+
+    values: one weight per angle, e.g. histogram counts (default: each angle once).
+    Does not depend on the origin of the angles.
+    """
+    from scitex_stats._mcp.handlers import circular_kurtosis_fisher_handler
+
+    return _json(await circular_kurtosis_fisher_handler(angles=angles, values=values))
 
 
 @mcp.tool()

@@ -17,6 +17,247 @@ versions follow [Semantic Versioning](https://semver.org/).
   (read by Codex) and `~/.claude/skills/`; its old link in `~/.codex/skills/`
   is removed. The old folder is used only with a scitex-dev older than 0.70.
 
+## [1.4.1] — 2026-12-25
+
+The first version on PyPI with the corrections listed under 1.4.0: that tag was never
+published, because its release tests ran into limits for starting a process.
+
+### Fixed
+
+- `scitex-stats docs list` and `docs get PAGE` exist again. They were left out silently
+  because the CLI imported names `scitex_dev` no longer has; a missing name is now an error.
+
+## [1.4.0] — 2026-12-25
+
+**Many functions gave other numbers than documented, in every release from 0.2.0 to
+1.3.0.** Some called differences significant that are not, others missed some. The list
+below names every function, what was wrong and in which direction. Do not mix two
+versions in one analysis.
+
+Right in all releases: the p-values of Student's, Welch's, the paired and the two-sided
+one-sample t-test, Mann-Whitney, one-way ANOVA, Kruskal-Wallis, chi-square, Pearson and
+Spearman, and those of `run_posthoc` (except its omnibus test for repeated measures, and
+groups without any spread).
+
+**To check a stored result** of `run_test`, `full_report` or the MCP tool `run_test`:
+`scitex_stats.verify(result)` with this version computes it again; one that a corrected
+function had wrong is reported as "NOT verified (recompute)". It needs the receipt
+(`result["provenance"]`), so results of functions called directly, for example
+`posthoc_tukey` or `test_anova_2way`, have to be computed again from the data.
+
+### Wrong numbers: post-hoc tests
+
+- `posthoc_tukey`: the p-value and the stars were those of a single t-test, not
+  adjusted for the number of pairs, and so too small (in 100 simulated data sets of
+  four groups, 80 of 600 pairs had p < .05 wrongly). `significant` and the interval
+  used Bonferroni's bound instead and could contradict the p-value. Now the
+  studentized range distribution.
+- `posthoc_games_howell`: the same, with Welch's t-test (150 of 1,200 pairs decided
+  differently at 5 %). Now the studentized range distribution with
+  Welch-Satterthwaite degrees of freedom. Agrees with R's `rstatix`.
+- `posthoc_dunnett`: Bonferroni's p-value and 0.95 times Bonferroni's critical value.
+  Now Dunnett's distribution for the group sizes given.
+- `posthoc_test` (also the MCP tool and the REST address): `"games_howell"` and
+  `"dunnett"` used Bonferroni, and `"dunnett"` pooled the variance of two groups
+  instead of all; most errors were differences missed. `"tukey"` was right to four
+  digits and is no longer rounded.
+  A control index outside the groups is refused (-1 compared the last group with
+  itself), and so are missing or repeated group names.
+
+Also changed: `significant` is always `pvalue < alpha`; empty groups and missing
+values are refused, where they gave an undefined p-value shown as "not significant";
+Games-Howell refuses two groups without any spread with a `ValueError` instead of
+returning no number; Dunnett gives p = 0, not 1, for different groups without any
+spread; `"tukey"` also returns the unadjusted `p_value`, as the other methods do.
+
+`run_posthoc`, groups without any spread (for example all 1, all 2, all 3): Tukey and
+Games-Howell answered p = 1, "not significant", for different groups. Tukey now gives
+p = 0, as `posthoc_tukey` does; Games-Howell has no p-value there and says why
+(`undefined`).
+
+### Wrong numbers: ANOVA and tests on ranks
+
+- `test_anova_rm(check_sphericity=False)` with the default `correction="auto"`: applied no
+  correction and did not say so, so its p-value could be too small. It now applies
+  Greenhouse-Geisser's; ask for `correction="none"` to leave it out.
+- `test_anova_rm` and `test_friedman`, a long table (subject, condition, value) without
+  the names of its columns: was read as three conditions, with the subject numbers as
+  measurements. Now a `ValueError` that says what to give.
+- `test_anova_2way`, groups (cells) of different size, 0.2.0 to 1.3.0: the main
+  effects and the interaction were computed as if the cells were of equal size and
+  overlapped. An effect could be called significant because of another one (in
+  simulated data with 12, 3, 3 and 12 values and only one real effect, an interaction
+  in 336 of 400 instead of 23), and sometimes one was missed. Now Type II sums of
+  squares, as in R's `car::Anova`; the result says so (`ss_type`). Designs with equal
+  cells have the same numbers as before.
+- `test_anova_2way`, one or more missing values, 0.2.0 to 1.3.0: every F was 0 and
+  every p was 1, so everything was missed. Now the rows with a missing value or factor
+  level are left out and counted (`n_dropped`).
+- `test_anova_2way` refuses designs for which no F-test exists with a `ValueError`: a
+  factor with one level, no more values than cells, no spread within the cells,
+  infinite values. It returned F = 0 and p = 1 for what cannot be computed.
+- `test_anova_rm`, three or more conditions, 0.2.0 to 1.3.0: the Greenhouse-Geisser
+  correction was not applied, neither by `correction="auto"` when sphericity is
+  violated nor by `correction="gg"`; a warning was all. The p-values were too small
+  (in simulated data without any effect and with strongly unequal variances 12 %
+  instead of 6 % were significant). Without pingouin the result named a correction,
+  but its epsilon was always 1, which changes nothing. The omnibus test of
+  `run_posthoc` for repeated measures and `run_all_applicable` had the same error.
+- `test_anova_rm` computes Mauchly's test and the epsilons itself, with or without
+  pingouin, raises a `ValueError` when a correction asked for cannot be applied, and
+  offers `correction="hf"` (Huynh-Feldt). `"auto"` also corrects when there are fewer
+  subjects than conditions, where sphericity cannot be tested. Subjects with a missing
+  value are left out and counted (`n_dropped`); the result was no number before.
+- `test_kendalls_w` with tied scores, 0.2.25 to 1.3.0: no correction for ties, though
+  the documentation said that ties are handled. W and the chi-square were too small
+  and p too large, so that agreement was missed (ratings from 1 to 5: 77 of 300
+  significant instead of 126). Right without ties.
+- `test_friedman`, `kendall_w` and `effect_size` with ties, 0.2.0 to 1.3.0: no
+  correction for ties, so too small. For data given as integers the half ranks were
+  also cut off, which made `mean_ranks` too small and W wrong, even above 1. The
+  chi-square and p were right.
+- `test_friedman` called directly with a missing value returned no number. Subjects with
+  a missing value are now left out and counted (`n_dropped`), as in `test_anova_rm`.
+- `posthoc_test(method="dunn")` with tied values, also by MCP, 0.2.0 to 1.3.0: no
+  correction for ties. The p-values were too large, so that differences were missed
+  and none was found wrongly. Right without ties; `run_posthoc` was always right.
+- `test_cochran_q`, `effect_size`, 0.2.0 to 1.3.0: a wrong denominator, cut off at 1,
+  so nearly always too large. Now Q / (n (k - 1)), which is Kendall's W. Q and p were
+  right.
+- `test_brunner_munzel`, `effect_size` with values that occur in both samples, 0.2.0
+  to 1.3.0: P(X>Y) counted a tie as if X were smaller, so it was too small (.31,
+  "medium", for two identical samples). Now a tie counts one half, as in the test
+  itself. The statistic, p and Cliff's delta were right.
+- `test_fisher`: a table with an odds ratio of 0 raised a `ZeroDivisionError`. An
+  undefined odds ratio (an empty row or column) is called "undefined", no longer "very
+  strong negative association".
+- `epsilon_squared`: only the documentation changes. The function returns
+  (H - k + 1) / (n - k), which Tomczak and Tomczak (2014) call eta-squared based on H;
+  the documentation also gave the formula of the larger H / (n - 1), and an example
+  of .857 where the function gives .51.
+
+### Wrong numbers: one-sided tests and corrections for several tests
+
+- `run_test` with `"ttest_1samp"`, `"ks_1samp"` or `"fisher"`, the MCP tool `run_test`
+  with `"ttest_1samp"` or `"ks_1samp"`, and `run_all_applicable` for Fisher's test:
+  `alternative="greater"` or `"less"` was dropped and the two-sided p-value returned,
+  while the receipt named the side asked for. In the expected direction p was about twice
+  too large (effects missed), in the other direction too small (called significant
+  falsely). The functions `test_ttest_1samp`, `test_ks_1samp` and `test_fisher` were
+  right when called directly.
+- `run_test`, the MCP tool and `run_all_applicable` with a test that has no one-sided
+  form (ANOVA, Kruskal-Wallis, Friedman, chi-square, Shapiro-Wilk, ...): a one-sided
+  request was recorded but answered two-sided. It is now an error; in
+  `run_all_applicable` that test has an `error` and no p-value.
+- `correct_bonferroni`: `alpha=` was ignored for a list of results and for results that
+  carry an `alpha` of their own; .05 was used. With `alpha=.01` tests were rejected that
+  should not be, with `alpha=.1` rejections were missed. The adjusted p-values were
+  right. `alpha=` now always decides; `alpha_adjusted` of `correct_fdr` follows it too.
+- `auto.apply_multiple_correction` with `"sidak"`, `"fdr_by"` or an unknown name:
+  the raw p-values were returned labelled as corrected (too small, falsely significant).
+- `correct_pvalues` (also MCP): an unknown method name, `"by"` for example, was answered
+  with Benjamini-Hochberg under the name asked for; for `"by"` too small. `"by"` and
+  `"bh"` now mean `"fdr_by"` and `"fdr_bh"`; any other name raises `ValueError`.
+- `correct_fdr` with a missing p-value: every adjusted p-value was missing while some
+  rows were rejected. All corrections now leave a missing p-value out, as R's `p.adjust`
+  does: it stays missing, is not rejected and does not count. So with a missing p-value
+  the adjusted p-values of `correct_bonferroni`, `correct_holm`, `correct_sidak` and
+  `correct_pvalues` become smaller.
+- `correct_bonferroni`, `correct_holm`, `correct_fdr`: the key `significant` stayed that
+  of the raw p-value beside `rejected`. It now equals `rejected` (`stars` still belongs
+  to the raw p-value, `pstars` to the adjusted one).
+- MCP `run_test` with `"normality"`: always answered p = 1, "not significant", so every
+  sample looked normal. Now the Shapiro-Wilk p-value.
+
+### Wrong numbers: sample size and power
+
+- `sample_size_ttest` and `power_analysis` without `n`: a sample size beyond the search
+  range came back as the end of the range (10,000 per group for the t-test, 1,000 for
+  ANOVA, 10,000 for chi-square), a study too small: for d = 0.02 it was 10,000 per group
+  (power .29) instead of 39,246. There is no limit any more. The smallest answer was too
+  large as well: never below 3 per group (t-test, ANOVA) or 11 in all (chi-square).
+- The same functions refuse an effect of zero, an effect against the direction tested, a
+  power, alpha or ratio out of range, and a correlation outside (-1, 1).
+- `power` of a one-sided `test_ttest_ind`, `test_ttest_rel` and `test_ttest_1samp`
+  ignored the sign of the effect: for `"less"` with a negative effect it was near 0
+  instead of near 1, for `"greater"` with a negative effect too large. p-values were right.
+- `power_ttest` answered 1.0 for every noncentrality above 37, too large for samples of
+  two or three; the `power` of the t-tests could be missing there.
+
+### Wrong numbers: effect sizes, intervals, agreement, descriptive functions
+
+- `effect_sizes.cohens_d(paired=True)` with missing values: they were dropped per sample,
+  so the wrong values were paired; the sign could flip.
+- `effect_size` with missing values: they counted in the group sizes, so the intervals
+  were too narrow and Hedges' g slightly too large; Glass's delta was missing and called
+  "large". Fewer than two values in a group now raise `ValueError` for d, g and delta.
+- `test_theilsen` with `data=` and missing values: the wrong x and y were paired; slope,
+  intercept and interval were wrong in either direction. Arrays were right.
+- REST `agreements` (ICC) with the form `two_way_random_average`, which is also the
+  default: ICC(3,k), consistency, instead of ICC(2,k), agreement. Too large when raters
+  differ in level. The other five forms were right.
+- Data without any variation were called a "large" effect: the labels of eta-squared,
+  epsilon-squared, Cliff's delta, Kendall's tau, P(X > Y), Cramér's V, McNemar's odds
+  ratio and Cochran's Q now say "undefined" when the effect is NaN, as Cohen's d did.
+  `epsilon_squared` and `test_kruskal` gave 1.0 for values that are all equal; now NaN.
+- Labels at the limits: Cramér's V of tables larger than 4×4 has its own limits (it used
+  those of 4×4), and P(X > Y) = 0.71 is "large", as documented.
+- MCP `describe`: percentiles such as 97.5 keep their name; 97 and 97.5 together lost one.
+- `full_report` on a t-test: printed the interval of the mean difference right after
+  Cohen's d, as if it were that of d ("d = -0.88, 95% CI [-31.00, -1.92]"). The numbers
+  were right; the text now says "95% CI of the mean difference" ("of the mean" for one
+  sample), and the new field `ci_of` says it too.
+- `full_report(confidence=...)` on a Pearson or Fisher result: printed the interval of the
+  result under the level asked for, e.g. the 95% interval as "99% CI" (too narrow).
+- `test_pearson` and `test_fisher` with another `alpha` than .05: log and figure (for
+  Pearson also the text) said "95%
+  CI" for an interval of level 1 - alpha. The numbers were right.
+- `effect_sizes.prob_superiority`: a tie counted as "not greater" instead of one half, so
+  the value was too small with ties (.31 instead of .5 for one sample against itself).
+- `descriptive.quantile`, `q25`, `q50`, `q75`, and `describe` with them, over several
+  dimensions: a quantile of quantiles instead of the quantile of all values.
+- `descriptive.nanquantile`, `nanq25`, `nanq50`, `nanq75` for Torch tensors with missing
+  values: a missing value counted as infinity, so the quantiles were too large. NumPy
+  arrays were right. `nanargmin` and `nanargmax` refuse several dimensions at once;
+  for tensors they returned a position among positions.
+- `descriptive.ci(axis=...)`: `axis` was ignored for two and more dimensions.
+
+### Other changes
+
+- `verify` said "verified" although it had passed over data that the receipt does not
+  know (`data2` or `groups` for an MCP result), or although `source_result` was not the
+  one the report was made from. Groups given as an array no longer fail.
+- `result_preview`: what an evidence viewer shows of a stored result. Live Paper has
+  called it since November; no release had it.
+- `run_test("chi2", data=table)` and `"fisher"` accept the whole contingency table.
+- `describe` and the other descriptive functions start Torch only for Torch tensors
+  (the first call took several seconds for plain numbers).
+- The lint rule `STX-I002` (imports of `scipy.stats`) comes from this package now and
+  ignores package-relative modules named `scipy`.
+- `auto.format_test_line` and `format_test_line_compact` printed the raw p-value when the
+  adjusted one was exactly 0.
+- `run_test` and the MCP tool: a sample the test does not use (a third group in a t-test,
+  `data2` in a one-sample test) was left out silently; now an error that names the test,
+  the number needed and the number given.
+- `p_to_stars` (Python and MCP) refuses NaN, infinity and numbers outside [0, 1]; the MCP
+  tool also cutoffs that are not three ascending probabilities.
+- MCP `run_test` with `"theilsen"` and `"anova_2way"` always failed. `"theilsen"` returns
+  slope, intercept and interval, without a p-value; `"anova_2way"` takes the values and
+  the levels of the two factors and returns three effects.
+- `descriptive.std`, `var`, `zscore`, `skewness` and `kurtosis` are unchanged. They divide
+  by n for a NumPy array and by n - 1 for a Torch tensor, which the documentation did not
+  say; it now does, with the factors. The functions for missing values (`nanstd`,
+  `nanvar`, ...) give the same for both.
+- `descriptive.circular_skewness` and `circular_kurtosis` are unchanged, and are not the
+  standard statistics: they depend on the origin of the angles. The docstrings now give
+  their formula. New: `circular_skewness_fisher` and `circular_kurtosis_fisher`
+  (Fisher 1993), which do not, also as MCP tools. Do not mix the two in one analysis.
+- MCP `run_test` accepts `sep`, as the 1.x notes and the skill already said; only its
+  handler took it, so callers could not pass it.
+- Documentation: every example of the skill pages was run; wrong calls, result keys, test
+  names and commands are corrected, also in the README, the Sphinx pages and the first
+  notebook. Page 22 lists which results of 1.3.0 and earlier have to be computed again.
+
 ## [1.3.0] — 2026-12-17
 
 Stored p-values stay full floats; every place that shows a p-value to a

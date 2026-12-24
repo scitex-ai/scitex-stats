@@ -169,7 +169,7 @@ def _get_tool_module(name: str) -> str:
         return "effect_sizes"
     if "normality" in name:
         return "normality"
-    if "describe" in name:
+    if "describe" in name or "descriptive" in name:
         return "descriptive"
     if "format" in name:
         return "formatting"

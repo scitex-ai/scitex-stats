@@ -10,7 +10,7 @@ Functionalities:
   - Test main effects and interaction effects
   - Compute partial eta-squared for each effect
   - Generate interaction plots and marginal means
-  - Support balanced and unbalanced designs
+  - Support balanced and unbalanced designs (Type II sums of squares)
 
 Dependencies:
   - packages: numpy, pandas, scipy, matplotlib
@@ -31,7 +31,11 @@ from scipy import stats  # noqa: E402
 
 from scitex_stats._utils._formatters import p2stars  # noqa: E402
 
-from ._anova_helpers import interpret_eta_squared, partial_eta_squared  # noqa: E402
+from ._anova_helpers import (  # noqa: E402
+    interpret_eta_squared,
+    partial_eta_squared,
+    two_way_sums_of_squares,
+)
 from ._plot_anova_2way import _plot_anova_2way  # noqa: E402
 from scitex_stats._utils._apa._numbers import format_p_text  # noqa: E402
 
@@ -104,10 +108,20 @@ def test_anova_2way(  # noqa: C901
         - df_effect: Degrees of freedom for effect
         - df_error: Degrees of freedom for error
         - effect_size: Partial eta-squared
-        - rejected: Whether to reject null hypothesis
-        - significant: Same as rejected
+        - significant: Whether to reject null hypothesis
+        - ss_type: 2, the type of the sums of squares (see Notes)
+        - n_obs: Number of observations used
+        - n_dropped: Number of observations left out because the value or a
+          factor level was missing
 
     If plot=True, returns tuple of (result, figure)
+
+    Raises
+    ------
+    ValueError
+        If a factor has fewer than two levels, a combination of levels has no
+        observation, there are no more observations than cells, the values within
+        every cell are all equal, or a value is infinite: no F-test exists then.
 
     Notes
     -----
@@ -118,14 +132,14 @@ def test_anova_2way(  # noqa: C901
 
     **Three Hypotheses Tested**:
 
-    1. **Main effect of Factor A**: Marginal means of A levels differ
-    2. **Main effect of Factor B**: Marginal means of B levels differ
+    1. **Main effect of Factor A**: Levels of A differ, at the same level of B
+    2. **Main effect of Factor B**: Levels of B differ, at the same level of A
     3. **Interaction A×B**: Effect of A depends on level of B (and vice versa)
 
     **Null Hypotheses**:
 
-    - H0_A: All marginal means of Factor A are equal
-    - H0_B: All marginal means of Factor B are equal
+    - H0_A: Factor A has no effect when Factor B is accounted for
+    - H0_B: Factor B has no effect when Factor A is accounted for
     - H0_AB: No interaction between Factors A and B
 
     **Assumptions**:
@@ -136,15 +150,23 @@ def test_anova_2way(  # noqa: C901
 
     **Sum of Squares Decomposition**:
 
+    Type II, by least squares on the design matrix:
+
+    - SS_A: Sum of squares for main effect A, after B
+    - SS_B: Sum of squares for main effect B, after A
+    - SS_AB: Sum of squares for interaction A×B, after A and B
+    - SS_error: Sum of squares for error (within cells)
+
+    With equal cell sizes the main effects are the usual comparison of marginal
+    means, all types of sums of squares agree, and
+
     .. math::
         SS_{total} = SS_A + SS_B + SS_{AB} + SS_{error}
 
-    Where:
-
-    - SS_A: Sum of squares for main effect A
-    - SS_B: Sum of squares for main effect B
-    - SS_AB: Sum of squares for interaction A×B
-    - SS_error: Sum of squares for error (within cells)
+    With unequal cell sizes the parts do not add up to the total. The numbers are
+    then those of ``Anova`` in R's car package and of ``anova_lm(..., typ=2)`` in
+    statsmodels. SPSS and SAS report Type III by default, which differs in the main
+    effects but not in the interaction.
 
     **F-statistics**:
 
@@ -222,14 +244,9 @@ def test_anova_2way(  # noqa: C901
                 "For DataFrame input, must specify factor_a, factor_b, and value column names"
             )
 
-        df = data.copy()
-        y = df[value].values
-        factor_a_vals = df[factor_a].values
-        factor_b_vals = df[factor_b].values
-
-        # Get unique levels
-        a_levels = sorted(df[factor_a].unique())
-        b_levels = sorted(df[factor_b].unique())
+        y = data[value]
+        factor_a_vals = data[factor_a]
+        factor_b_vals = data[factor_b]
 
         # Use actual column names if not specified
         if factor_a_name == "Factor A":
@@ -239,41 +256,46 @@ def test_anova_2way(  # noqa: C901
 
     else:
         # Array input
-        y = np.asarray(data).ravel()
-
         if factor_a is None or factor_b is None:
             raise ValueError(
                 "For array input, must provide factor_a and factor_b arrays"
             )
+        y, factor_a_vals, factor_b_vals = data, factor_a, factor_b
 
-        factor_a_vals = np.asarray(factor_a).ravel()
-        factor_b_vals = np.asarray(factor_b).ravel()
+    y = np.asarray(y, dtype=float).ravel()
+    # As objects, so that a missing level in a list of names stays missing.
+    factor_a_vals = np.asarray(factor_a_vals, dtype=object).ravel()
+    factor_b_vals = np.asarray(factor_b_vals, dtype=object).ravel()
+    if len(y) != len(factor_a_vals) or len(y) != len(factor_b_vals):
+        raise ValueError("data, factor_a, and factor_b must have same length")
 
-        if len(y) != len(factor_a_vals) or len(y) != len(factor_b_vals):
-            raise ValueError("data, factor_a, and factor_b must have same length")
+    # Leave out observations with a missing value or factor level
+    keep = ~(np.isnan(y) | pd.isna(factor_a_vals) | pd.isna(factor_b_vals))
+    n_dropped = int(len(y) - keep.sum())
+    y, factor_a_vals, factor_b_vals = y[keep], factor_a_vals[keep], factor_b_vals[keep]
+    if not np.all(np.isfinite(y)):
+        raise ValueError("Two-way ANOVA needs finite values; the data hold infinity.")
 
-        a_levels = sorted(np.unique(factor_a_vals))
-        b_levels = sorted(np.unique(factor_b_vals))
-
-    # Build design matrix
+    a_levels = sorted(set(factor_a_vals))
+    b_levels = sorted(set(factor_b_vals))
     n = len(y)
     n_a = len(a_levels)
     n_b = len(b_levels)
+    if n_a < 2 or n_b < 2:
+        raise ValueError(
+            "Two-way ANOVA needs at least two levels of each factor "
+            f"(got {n_a} of {factor_a_name} and {n_b} of {factor_b_name})."
+        )
 
-    # Create level indices
+    # Cell of each observation
     a_idx = {level: i for i, level in enumerate(a_levels)}
     b_idx = {level: i for i, level in enumerate(b_levels)}
-
-    # Compute cell counts and means
+    cell = (
+        np.array([a_idx[level] for level in factor_a_vals]),
+        np.array([b_idx[level] for level in factor_b_vals]),
+    )
     cell_counts = np.zeros((n_a, n_b))
-    cell_sums = np.zeros((n_a, n_b))
-    cell_means = np.zeros((n_a, n_b))
-
-    for i in range(n):
-        ai = a_idx[factor_a_vals[i]]
-        bi = b_idx[factor_b_vals[i]]
-        cell_counts[ai, bi] += 1
-        cell_sums[ai, bi] += y[i]
+    np.add.at(cell_counts, cell, 1)
 
     # Check for empty cells
     if np.any(cell_counts == 0):
@@ -281,74 +303,56 @@ def test_anova_2way(  # noqa: C901
             "Empty cells detected. All factor combinations must have at least one observation."
         )
 
-    cell_means = cell_sums / cell_counts
-
-    # Compute marginal means (weighted by cell counts for unbalanced designs)
-    a_marginal_means = np.sum(cell_means * cell_counts, axis=1) / cell_counts.sum(
-        axis=1
-    )
-    b_marginal_means = np.sum(cell_means * cell_counts, axis=0) / cell_counts.sum(
-        axis=0
-    )
-    grand_mean = np.average(y)
-
-    # Compute sum of squares
-    # ss_total = np.sum((y - grand_mean) ** 2)  # Not used in calculations
-
-    # SS for factor A (main effect)
-    ss_a = 0
-    for ai in range(n_a):
-        n_a_level = cell_counts[ai, :].sum()
-        ss_a += n_a_level * (a_marginal_means[ai] - grand_mean) ** 2
-
-    # SS for factor B (main effect)
-    ss_b = 0
-    for bi in range(n_b):
-        n_b_level = cell_counts[:, bi].sum()
-        ss_b += n_b_level * (b_marginal_means[bi] - grand_mean) ** 2
-
-    # SS for interaction
-    ss_ab = 0
-    for ai in range(n_a):
-        for bi in range(n_b):
-            if cell_counts[ai, bi] > 0:
-                n_cell = cell_counts[ai, bi]
-                predicted = (
-                    grand_mean
-                    + (a_marginal_means[ai] - grand_mean)
-                    + (b_marginal_means[bi] - grand_mean)
-                )
-                ss_ab += n_cell * (cell_means[ai, bi] - predicted) ** 2
-
-    # SS error (within cells)
-    ss_error = 0
-    for i in range(n):
-        ai = a_idx[factor_a_vals[i]]
-        bi = b_idx[factor_b_vals[i]]
-        ss_error += (y[i] - cell_means[ai, bi]) ** 2
-
     # Degrees of freedom
     df_a = n_a - 1
     df_b = n_b - 1
     df_ab = df_a * df_b
     df_error = n - n_a * n_b
-    # df_total = n - 1  # Not used in calculations
+    if df_error < 1:
+        raise ValueError(
+            "Two-way ANOVA needs more observations than cells: with one observation "
+            "in every cell there are no residual degrees of freedom."
+        )
+
+    lowest = np.full((n_a, n_b), np.inf)
+    highest = np.full((n_a, n_b), -np.inf)
+    np.minimum.at(lowest, cell, y)
+    np.maximum.at(highest, cell, y)
+    if np.all(lowest == highest):
+        raise ValueError(
+            "Two-way ANOVA needs some spread within the cells: the values within "
+            "every cell are all equal."
+        )
+
+    # Cell means, computed around the grand mean for accuracy
+    grand_mean = np.average(y)
+    cell_sums = np.zeros((n_a, n_b))
+    np.add.at(cell_sums, cell, y - grand_mean)
+    cell_means = grand_mean + cell_sums / cell_counts
+
+    # Marginal means for the plot (weighted by cell counts)
+    a_marginal_means = np.average(cell_means, axis=1, weights=cell_counts)
+    b_marginal_means = np.average(cell_means, axis=0, weights=cell_counts)
+
+    # Sums of squares of the effects (Type II) and of the error (within cells)
+    ss_a, ss_b, ss_ab = two_way_sums_of_squares(cell_means, cell_counts)
+    ss_error = np.sum((y - cell_means[cell]) ** 2)
 
     # Mean squares
-    ms_a = ss_a / df_a if df_a > 0 else 0
-    ms_b = ss_b / df_b if df_b > 0 else 0
-    ms_ab = ss_ab / df_ab if df_ab > 0 else 0
-    ms_error = ss_error / df_error if df_error > 0 else 0
+    ms_a = ss_a / df_a
+    ms_b = ss_b / df_b
+    ms_ab = ss_ab / df_ab
+    ms_error = ss_error / df_error
 
     # F-statistics
-    F_a = ms_a / ms_error if ms_error > 0 else 0
-    F_b = ms_b / ms_error if ms_error > 0 else 0
-    F_ab = ms_ab / ms_error if ms_error > 0 else 0
+    F_a = ms_a / ms_error
+    F_b = ms_b / ms_error
+    F_ab = ms_ab / ms_error
 
     # p-values
-    p_a = stats.f.sf(F_a, df_a, df_error) if df_a > 0 else 1.0
-    p_b = stats.f.sf(F_b, df_b, df_error) if df_b > 0 else 1.0
-    p_ab = stats.f.sf(F_ab, df_ab, df_error) if df_ab > 0 else 1.0
+    p_a = stats.f.sf(F_a, df_a, df_error)
+    p_b = stats.f.sf(F_b, df_b, df_error)
+    p_ab = stats.f.sf(F_ab, df_ab, df_error)
 
     # Effect sizes (partial eta-squared)
     eta2_a = partial_eta_squared(ss_a, ss_error)
@@ -368,6 +372,9 @@ def test_anova_2way(  # noqa: C901
             "pvalue": float(p_a),
             "df_effect": int(df_a),
             "df_error": int(df_error),
+            "ss_type": 2,
+            "n_obs": int(n),
+            "n_dropped": n_dropped,
             "effect_size": float(eta2_a),
             "effect_size_metric": "partial_eta_squared",
             "effect_size_interpretation": interpret_eta_squared(eta2_a),
@@ -388,6 +395,9 @@ def test_anova_2way(  # noqa: C901
             "pvalue": float(p_b),
             "df_effect": int(df_b),
             "df_error": int(df_error),
+            "ss_type": 2,
+            "n_obs": int(n),
+            "n_dropped": n_dropped,
             "effect_size": float(eta2_b),
             "effect_size_metric": "partial_eta_squared",
             "effect_size_interpretation": interpret_eta_squared(eta2_b),
@@ -408,6 +418,9 @@ def test_anova_2way(  # noqa: C901
             "pvalue": float(p_ab),
             "df_effect": int(df_ab),
             "df_error": int(df_error),
+            "ss_type": 2,
+            "n_obs": int(n),
+            "n_dropped": n_dropped,
             "effect_size": float(eta2_ab),
             "effect_size_metric": "partial_eta_squared",
             "effect_size_interpretation": interpret_eta_squared(eta2_ab),
@@ -435,7 +448,9 @@ def test_anova_2way(  # noqa: C901
         from scitex_stats._logging import getLogger
 
         logger = getLogger(__name__)
-        logger.info("Two-way ANOVA Results:")
+        logger.info("Two-way ANOVA Results (Type II sums of squares):")
+        if n_dropped:
+            logger.info(f"  {n_dropped} observations with a missing value left out")
         for r in results:
             logger.info(
                 f"  {r['effect']}: F({r['df_effect']}, {r['df_error']}) = {r['statistic']:.3f}, {format_p_text(r['pvalue'])} {r['stars']}"

@@ -4,7 +4,8 @@
 """
 Circular statistics for angular data.
 
-Uses torch when available (preserves tensor type), falls back to numpy.
+Uses Torch for tensor inputs and NumPy otherwise. API discovery and NumPy
+operations do not initialize the optional tensor engine.
 """
 
 from __future__ import annotations
@@ -14,19 +15,12 @@ import warnings
 from typing import List, Optional, Tuple, Union
 
 import numpy as np
-from scitex_dev import try_import_optional
+
+from ._backend import get_torch_backend as _get_torch_backend
+from ._backend import is_torch_tensor as _is_torch_tensor
 
 __FILE__ = __file__
 __DIR__ = os.path.dirname(__FILE__)
-
-# Optional torch support (numpy fallback when absent)
-torch = try_import_optional("torch", extra="all", pkg="scitex-stats")
-HAS_TORCH = torch is not None
-
-
-def _is_torch_tensor(x):
-    """Check if x is a torch tensor."""
-    return HAS_TORCH and isinstance(x, torch.Tensor)
 
 
 def _normalize_axis(axis, dim):
@@ -45,6 +39,8 @@ def _ensure_more_than_2d(data) -> None:
 def _check_angle_units(angles) -> None:
     """Check if angles might be in degrees and warn user."""
     if _is_torch_tensor(angles):
+        torch = _get_torch_backend()
+
         max_val = torch.max(torch.abs(angles)).item()
     else:
         max_val = np.max(np.abs(angles))
@@ -87,7 +83,9 @@ def describe_circular(
     keepdims : bool, default=False
         Whether to keep reduced dimensions
     funcs : list of str or "all"
-        Circular statistical functions to compute
+        Circular statistical functions to compute. "all" means the four of the
+        default; "circular_skewness_fisher" and "circular_kurtosis_fisher" are
+        computed when named
     device : optional
         Device for torch tensors (ignored for numpy)
     batch_size : int, default=-1
@@ -98,6 +96,8 @@ def describe_circular(
     Tuple[ndarray or Tensor, List[str]]
         Computed circular statistics and their names
     """
+    from ._circular_fisher import circular_kurtosis_fisher, circular_skewness_fisher
+
     dim = _normalize_axis(axis, dim)
     dim = (dim,) if isinstance(dim, int) else tuple(dim) if dim is not None else None
 
@@ -110,14 +110,16 @@ def describe_circular(
     }
 
     if funcs == "all":
-        _funcs = list(func_candidates.values())
-        func_names = list(func_candidates.keys())
-    else:
-        _funcs = [func_candidates[ff] for ff in func_names]
+        func_names = list(func_candidates)
+    func_candidates["circular_skewness_fisher"] = circular_skewness_fisher
+    func_candidates["circular_kurtosis_fisher"] = circular_kurtosis_fisher
+    _funcs = [func_candidates[ff] for ff in func_names]
 
     calculated = [ff(angles, values, dim=dim, keepdims=keepdims) for ff in _funcs]
 
     if _is_torch_tensor(angles):
+        torch = _get_torch_backend()
+
         return torch.stack(calculated, dim=-1), func_names
     else:
         return np.stack(calculated, axis=-1), func_names
@@ -159,6 +161,8 @@ def circular_mean(
     dim = _normalize_axis(axis, dim)
 
     if _is_torch_tensor(angles):
+        torch = _get_torch_backend()
+
         assert angles.shape == values.shape, (
             f"angles shape {angles.shape} must match values shape {values.shape}"
         )
@@ -231,6 +235,8 @@ def circular_concentration(
     dim = _normalize_axis(axis, dim)
 
     if _is_torch_tensor(angles):
+        torch = _get_torch_backend()
+
         assert angles.shape == values.shape
         cos_angles = torch.cos(angles)
         sin_angles = torch.sin(angles)
@@ -261,7 +267,19 @@ def circular_skewness(
     batch_size: int = None,
     keepdims: bool = False,
 ):
-    """Compute circular skewness.
+    r"""Compute a circular skewness that depends on the origin (not the standard one).
+
+    With the weighted means :math:`C_p = \sum w \cos p\theta / \sum w`,
+    :math:`S_p = \sum w \sin p\theta / \sum w` and :math:`R^2 = C_1^2 + S_1^2`
+    it returns
+
+    .. math::
+        \frac{C_2 S_1 - S_2 C_1}{(1 - R^2)^{3/2}}
+
+    This is **not** the standard definition (Fisher 1993), and it **changes when
+    all angles are rotated by the same amount**. It is kept as it is for analyses
+    that already use it. For the standard statistic use
+    :func:`circular_skewness_fisher`; do not mix the two in one analysis.
 
     Parameters
     ----------
@@ -281,7 +299,7 @@ def circular_skewness(
     Returns
     -------
     ndarray or Tensor
-        Circular skewness
+        The origin-dependent skewness above
     """
     _ensure_more_than_2d(angles)
     _check_angle_units(angles)
@@ -289,6 +307,8 @@ def circular_skewness(
     dim = _normalize_axis(axis, dim)
 
     if _is_torch_tensor(angles):
+        torch = _get_torch_backend()
+
         assert angles.shape == values.shape
         cos_angles = torch.cos(angles)
         sin_angles = torch.sin(angles)
@@ -331,7 +351,19 @@ def circular_kurtosis(
     batch_size: int = None,
     keepdims: bool = False,
 ):
-    """Compute circular kurtosis.
+    r"""Compute a circular kurtosis that depends on the origin (not the standard one).
+
+    With the weighted means :math:`C_p = \sum w \cos p\theta / \sum w`,
+    :math:`S_p = \sum w \sin p\theta / \sum w` and :math:`R^2 = C_1^2 + S_1^2`
+    it returns
+
+    .. math::
+        \frac{C_2 C_1 + S_2 S_1}{(1 - R^2)^2}
+
+    This is **not** the standard definition (Fisher 1993), and it **changes when
+    all angles are rotated by the same amount**. It is kept as it is for analyses
+    that already use it. For the standard statistic use
+    :func:`circular_kurtosis_fisher`; do not mix the two in one analysis.
 
     Parameters
     ----------
@@ -351,7 +383,7 @@ def circular_kurtosis(
     Returns
     -------
     ndarray or Tensor
-        Circular kurtosis
+        The origin-dependent kurtosis above
     """
     _ensure_more_than_2d(angles)
     _check_angle_units(angles)
@@ -359,6 +391,8 @@ def circular_kurtosis(
     dim = _normalize_axis(axis, dim)
 
     if _is_torch_tensor(angles):
+        torch = _get_torch_backend()
+
         assert angles.shape == values.shape
         cos_angles = torch.cos(angles)
         sin_angles = torch.sin(angles)

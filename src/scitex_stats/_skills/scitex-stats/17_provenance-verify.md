@@ -1,7 +1,7 @@
 ---
 description: |
   [TOPIC] Provenance receipts and verify()
-  [DETAILS] Every run_test / full_report / MCP run_test result carries result["provenance"] (test + parameters, per-input SHA-256 with n, seed, versions, UTC timestamp, result hash) and result["input_integrity"]; verify(result, data) re-checks hashes and recomputes bit-for-bit.
+  [DETAILS] Every run_test / full_report / MCP run_test result carries result["provenance"] (test + parameters, per-input SHA-256 with n, seed, versions, UTC timestamp, result hash); run_test results also carry result["input_integrity"]; verify(result, data) re-checks hashes and recomputes bit-for-bit.
 tags: [scitex-stats-provenance-verify]
 ---
 
@@ -19,6 +19,17 @@ r = ss.run_test("ttest_ind", data=x, data2=y)
 check = ss.verify(r, data=x, data2=y)   # or ss.verify(r): uses the embedded copy
 assert check["verified"], check["summary"]
 ```
+
+A `full_report` result needs the `run_test` result it was built from; without
+`source_result=` it is never verified:
+
+```python
+report = ss.full_report(r, data=x, data2=y)
+ss.verify(report, data=x, data2=y, source_result=r)
+```
+
+The CLI and the MCP tool have no `source_result`: verify the `run_test` result
+there.
 
 CLI (exit code 0 = verified, 1 = not verified):
 
@@ -66,7 +77,7 @@ record `seed: null`.
 
 ## Input integrity
 
-`result["input_integrity"]` reports, per input, `n_input`, `n_used`,
+`result["input_integrity"]` (`run_test` and MCP `run_test`) reports, per input, `n_input`, `n_used`,
 `n_excluded`, `excluded_indices`, `excluded_reason` and `coercion`.
 `nan_policy="omit"` (default) excludes NaN (pairwise for paired, correlation
 and Friedman designs); `nan_policy="raise"` rejects them. Infinite values,

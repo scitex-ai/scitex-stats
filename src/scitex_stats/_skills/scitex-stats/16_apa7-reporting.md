@@ -75,7 +75,7 @@ and equals `RULES[...].example`.
 | `ttest_rel` | A, B | t(7) = −7.28, p < .001, d_z = −2.58, 95% CI [−4.01, −1.14], n = 8 | *M*, *SD* | §6.43; *d*_z for paired designs (Lakens, 2013) |
 | `ttest_1samp` | A, popmean=5 | t(7) = 3.46, p = .011, d = 1.22, 95% CI [0.31, 2.14], n = 8 | *M*, *SD* | §6.43; *d* = (*M* − μ₀)/*SD* |
 | `mannwhitneyu` | A, B2 | U = 17.00, z = −1.58, p = .127, r_rb = −.47, n₁ = 8, n₂ = 8 | *Mdn*, *IQR* | Table 6.5 (*U*); *z* and effect *r* as in Field (2018, *Discovering Statistics*, ch. 7); *r*_rb = 2*U*/(*n*₁*n*₂) − 1 (Kerby, 2014) |
-| `brunner_munzel` | A, B2 | W_BM(8.06) = 1.61, p = .145, P(X > Y) = .25, n₁ = 8, n₂ = 8 | *Mdn*, *IQR* | Brunner & Munzel (2000): statistic ~ *t*(*df*); layout §6.43 |
+| `brunner_munzel` | A, B2 | W_BM(8.06) = 1.61, p = .145, P(X > Y) = .27, n₁ = 8, n₂ = 8 | *Mdn*, *IQR* | Brunner & Munzel (2000): statistic ~ *t*(*df*); layout §6.43 |
 | `ks_2samp` | A, B2 | D = .62, p = .087, n₁ = 8, n₂ = 8 | *Mdn*, *IQR* | §6.36 (*D* ≤ 1), §6.43 |
 | `ks_1samp` | A | D = 1.00, p < .001, n = 8 | *Mdn*, *IQR* | §6.36, §6.43 |
 | `wilcoxon` | A, B2 | T = 6.00, z = −1.68, p = .102, r_rb = −.67, n = 8 | *Mdn*, *IQR* | Table 6.5 (*T*: Wilcoxon); *z*/*r* as in Field (2018, ch. 7). One-sided tests report *W*₊. |

@@ -4,7 +4,8 @@
 """
 NaN-aware descriptive statistics.
 
-Uses torch when available (preserves tensor type), falls back to numpy.
+Uses Torch for tensor inputs and NumPy otherwise. API discovery and NumPy
+operations do not initialize the optional tensor engine.
 """
 
 from __future__ import annotations
@@ -12,19 +13,12 @@ from __future__ import annotations
 import os
 
 import numpy as np
-from scitex_dev import try_import_optional
+
+from ._backend import get_torch_backend as _get_torch_backend
+from ._backend import is_torch_tensor as _is_torch_tensor
 
 __FILE__ = __file__
 __DIR__ = os.path.dirname(__FILE__)
-
-# Optional torch support (numpy fallback when absent)
-torch = try_import_optional("torch", extra="all", pkg="scitex-stats")
-HAS_TORCH = torch is not None
-
-
-def _is_torch_tensor(x):
-    """Check if x is a torch tensor."""
-    return HAS_TORCH and isinstance(x, torch.Tensor)
 
 
 def _normalize_axis(axis, dim):
@@ -41,6 +35,8 @@ def nanmax(x, axis=-1, dim=None, batch_size=None, keepdims=False):
     """Compute maximum ignoring NaN values."""
     dim = _normalize_axis(axis, dim)
     if _is_torch_tensor(x):
+        torch = _get_torch_backend()
+
         min_value = torch.finfo(x.dtype).min
         if isinstance(dim, (tuple, list)):
             for d in sorted(dim, reverse=True):
@@ -56,6 +52,8 @@ def nanmin(x, axis=-1, dim=None, batch_size=None, keepdims=False):
     """Compute minimum ignoring NaN values."""
     dim = _normalize_axis(axis, dim)
     if _is_torch_tensor(x):
+        torch = _get_torch_backend()
+
         max_value = torch.finfo(x.dtype).max
         if isinstance(dim, (tuple, list)):
             for d in sorted(dim, reverse=True):
@@ -71,6 +69,8 @@ def nansum(x, axis=-1, dim=None, batch_size=None, keepdims=False):
     """Compute sum ignoring NaN values."""
     dim = _normalize_axis(axis, dim)
     if _is_torch_tensor(x):
+        torch = _get_torch_backend()
+
         return torch.nansum(x, dim=dim, keepdim=keepdims)
     return np.nansum(np.asarray(x), axis=dim, keepdims=keepdims)
 
@@ -79,6 +79,8 @@ def nanmean(x, axis=-1, dim=None, batch_size=None, keepdims=False):
     """Compute mean ignoring NaN values."""
     dim = _normalize_axis(axis, dim)
     if _is_torch_tensor(x):
+        torch = _get_torch_backend()
+
         return torch.nanmean(x, dim=dim, keepdim=keepdims)
     return np.nanmean(np.asarray(x), axis=dim, keepdims=keepdims)
 
@@ -87,6 +89,8 @@ def nanvar(x, axis=-1, dim=None, batch_size=None, keepdims=False):
     """Compute variance ignoring NaN values."""
     dim = _normalize_axis(axis, dim)
     if _is_torch_tensor(x):
+        torch = _get_torch_backend()
+
         tensor_mean = torch.nanmean(x, dim=dim, keepdim=True)
         return (x - tensor_mean).square().nanmean(dim=dim, keepdim=keepdims)
     else:
@@ -98,6 +102,8 @@ def nanstd(x, axis=-1, dim=None, batch_size=None, keepdims=False):
     """Compute standard deviation ignoring NaN values."""
     dim = _normalize_axis(axis, dim)
     if _is_torch_tensor(x):
+        torch = _get_torch_backend()
+
         return torch.sqrt(nanvar(x, dim=dim, keepdims=keepdims))
     return np.nanstd(np.asarray(x), axis=dim, keepdims=keepdims)
 
@@ -106,6 +112,8 @@ def nanzscore(x, axis=-1, dim=None, batch_size=None, keepdims=True):
     """Compute z-scores ignoring NaN values."""
     dim = _normalize_axis(axis, dim)
     if _is_torch_tensor(x):
+        torch = _get_torch_backend()
+
         _mean = torch.nanmean(x, dim=dim, keepdim=True)
         _std = nanstd(x, dim=dim, keepdims=True)
         zscores = (x - _mean) / _std
@@ -125,6 +133,8 @@ def nankurtosis(x, axis=-1, dim=None, batch_size=None, keepdims=False):
     dim = _normalize_axis(axis, dim)
     zscores = nanzscore(x, dim=dim, keepdims=True)
     if _is_torch_tensor(x):
+        torch = _get_torch_backend()
+
         return torch.nanmean(torch.pow(zscores, 4.0), dim=dim, keepdim=keepdims) - 3.0
     return np.nanmean(np.power(zscores, 4.0), axis=dim, keepdims=keepdims) - 3.0
 
@@ -134,6 +144,8 @@ def nanskewness(x, axis=-1, dim=None, batch_size=None, keepdims=False):
     dim = _normalize_axis(axis, dim)
     zscores = nanzscore(x, dim=dim, keepdims=True)
     if _is_torch_tensor(x):
+        torch = _get_torch_backend()
+
         return torch.nanmean(torch.pow(zscores, 3.0), dim=dim, keepdim=keepdims)
     return np.nanmean(np.power(zscores, 3.0), axis=dim, keepdims=keepdims)
 
@@ -172,15 +184,22 @@ def nancumsum(x, axis=-1, dim=None, batch_size=None, keepdims=False):
     return np.nancumsum(np.asarray(x), axis=dim)
 
 
+def _one_dimension(dim, name):
+    """The dimension; over several there is no single position along an axis."""
+    if isinstance(dim, (tuple, list)):
+        if len(dim) != 1:
+            raise ValueError(f"{name} works along one dimension, got {tuple(dim)}")
+        return dim[0]
+    return dim
+
+
 def nanargmin(x, axis=-1, dim=None, batch_size=None, keepdims=False):
-    """Compute argmin ignoring NaN values."""
-    dim = _normalize_axis(axis, dim)
+    """Compute argmin ignoring NaN values, along one dimension."""
+    dim = _one_dimension(_normalize_axis(axis, dim), "nanargmin")
     if _is_torch_tensor(x):
+        torch = _get_torch_backend()
+
         max_value = torch.finfo(x.dtype).max
-        if isinstance(dim, (tuple, list)):
-            for d in sorted(dim, reverse=True):
-                x = x.nan_to_num(max_value).argmin(dim=d, keepdim=keepdims)
-            return x
         return x.nan_to_num(max_value).argmin(dim=dim, keepdim=keepdims)
     else:
         x = np.asarray(x)
@@ -192,14 +211,12 @@ def nanargmin(x, axis=-1, dim=None, batch_size=None, keepdims=False):
 
 
 def nanargmax(x, axis=-1, dim=None, batch_size=None, keepdims=False):
-    """Compute argmax ignoring NaN values."""
-    dim = _normalize_axis(axis, dim)
+    """Compute argmax ignoring NaN values, along one dimension."""
+    dim = _one_dimension(_normalize_axis(axis, dim), "nanargmax")
     if _is_torch_tensor(x):
+        torch = _get_torch_backend()
+
         min_value = torch.finfo(x.dtype).min
-        if isinstance(dim, (tuple, list)):
-            for d in sorted(dim, reverse=True):
-                x = x.nan_to_num(min_value).argmax(dim=d, keepdim=keepdims)
-            return x
         return x.nan_to_num(min_value).argmax(dim=dim, keepdim=keepdims)
     else:
         x = np.asarray(x)
@@ -223,28 +240,18 @@ def nanquantile(x, q, axis=-1, dim=None, batch_size=None, keepdims=False):
     dim = _normalize_axis(axis, dim)
 
     if _is_torch_tensor(x):
+        torch = _get_torch_backend()
+
         if isinstance(dim, (tuple, list)):
-            original_shape = x.shape
-            dim_list = list(dim) if isinstance(dim, tuple) else dim
-            dim_list = [d if d >= 0 else len(original_shape) + d for d in dim_list]
-            keep_dims = [i for i in range(len(original_shape)) if i not in dim_list]
-            perm_dims = keep_dims + dim_list
-            x_perm = x.permute(perm_dims)
-            new_shape = [original_shape[i] for i in keep_dims] + [-1]
-            x_flat = x_perm.reshape(new_shape)
-            mask = ~torch.isnan(x_flat)
-            x_filtered = torch.where(mask, x_flat, torch.tensor(float("inf")))
-            result = torch.quantile(x_filtered, q / 100, dim=-1, keepdim=keepdims)
+            dims = [d % x.ndim for d in dim]
+            kept = [d for d in range(x.ndim) if d not in dims]
+            flat = x.permute(*kept, *dims).flatten(start_dim=len(kept))
+            result = torch.nanquantile(flat, q / 100, dim=-1)
             if keepdims:
-                final_shape = list(original_shape)
-                for d in dim_list:
-                    final_shape[d] = 1
-                result = result.reshape(final_shape)
+                shape = [1 if d in dims else n for d, n in enumerate(x.shape)]
+                result = result.reshape(shape)
             return result
-        else:
-            mask = ~torch.isnan(x)
-            x_filtered = torch.where(mask, x, torch.tensor(float("inf")))
-            return torch.quantile(x_filtered, q / 100, dim=dim, keepdim=keepdims)
+        return torch.nanquantile(x, q / 100, dim=dim, keepdim=keepdims)
     else:
         x = np.asarray(x)
         return np.nanquantile(x, q / 100, axis=dim, keepdims=keepdims)
@@ -269,6 +276,8 @@ def nancount(x, axis=-1, dim=None, batch_size=None, keepdims=False):
     """Count non-NaN values along specified dimensions."""
     dim = _normalize_axis(axis, dim)
     if _is_torch_tensor(x):
+        torch = _get_torch_backend()
+
         mask = ~torch.isnan(x)
         if isinstance(dim, (tuple, list)):
             for d in sorted(dim, reverse=True):

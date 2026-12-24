@@ -11,6 +11,8 @@ backwards compatibility.
 from __future__ import annotations
 
 from ._handlers import (
+    circular_kurtosis_fisher_handler,
+    circular_skewness_fisher_handler,
     correct_pvalues_handler,
     describe_handler,
     effect_size_handler,
@@ -38,6 +40,8 @@ __all__ = [
     "normality_test_handler",
     "posthoc_test_handler",
     "p_to_stars_handler",
+    "circular_kurtosis_fisher_handler",
+    "circular_skewness_fisher_handler",
 ]
 
 # EOF
