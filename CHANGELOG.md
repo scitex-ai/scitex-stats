@@ -47,6 +47,18 @@ was wrong and in which direction:
 - `test_anova_2way` refuses designs for which no F-test exists with a `ValueError`: a
   factor with one level, no more values than cells, no spread within the cells,
   infinite values. It returned F = 0 and p = 1 for the first three.
+- `test_anova_rm`, three or more conditions, 0.2.0 to 1.3.0: the Greenhouse-Geisser
+  correction was not applied, neither by `correction="auto"` when sphericity is
+  violated nor by `correction="gg"`; a warning was all. The p-values were too small
+  (in simulated data without any effect and with strongly unequal variances 12 %
+  instead of 6 % were significant). Without pingouin the result named a correction,
+  but its epsilon was always 1, which changes nothing. The omnibus test of
+  `run_posthoc` for repeated measures and `run_all_applicable` had the same error.
+- `test_anova_rm` computes Mauchly's test and the epsilons itself, with or without
+  pingouin, raises a `ValueError` when a correction asked for cannot be applied, and
+  offers `correction="hf"` (Huynh-Feldt). `"auto"` also corrects when there are fewer
+  subjects than conditions, where sphericity cannot be tested. Subjects with a missing
+  value are left out and counted (`n_dropped`); the result was no number before.
 
 ## [1.3.0] — 2026-12-17
 
