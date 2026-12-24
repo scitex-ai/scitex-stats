@@ -5,6 +5,13 @@ All notable changes to `scitex-stats` are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- `scitex-stats docs list` and `docs get PAGE` exist again. They were left out silently
+  because the CLI imported names `scitex_dev` no longer has; a missing name is now an error.
+
 ## [1.4.0] — 2026-12-25
 
 **Many functions gave other numbers than documented, in every release from 0.2.0 to
