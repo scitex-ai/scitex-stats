@@ -31,6 +31,97 @@ refuses two groups without any spread with a `ValueError` instead of returning n
 number; Dunnett gives p = 0, not 1, for different groups without any spread;
 `"tukey"` also returns the unadjusted `p_value`, as the other methods do.
 
+**Check one-sided tests, corrections for several tests and sample sizes made with
+releases up to 1.3.0.** The numbers of the functions named here change; do not mix two
+versions in one analysis.
+
+*Decisions that can change*
+
+- `run_test` with `"ttest_1samp"`, `"ks_1samp"` or `"fisher"`, the MCP tool `run_test`
+  with `"ttest_1samp"` or `"ks_1samp"`, and `run_all_applicable` for Fisher's test:
+  `alternative="greater"` or `"less"` was dropped and the two-sided p-value returned,
+  while the receipt named the side asked for. In the expected direction p was about twice
+  too large (effects missed), in the other direction too small (called significant
+  falsely). The functions `test_ttest_1samp`, `test_ks_1samp` and `test_fisher` were
+  right when called directly.
+- `run_test`, the MCP tool and `run_all_applicable` with a test that has no one-sided
+  form (ANOVA, Kruskal-Wallis, Friedman, chi-square, Shapiro-Wilk, ...): a one-sided
+  request was recorded but answered two-sided. It is now an error; in
+  `run_all_applicable` that test has an `error` and no p-value.
+- `correct_bonferroni`: `alpha=` was ignored for a list of results and for results that
+  carry an `alpha` of their own; .05 was used. With `alpha=.01` tests were rejected that
+  should not be, with `alpha=.1` rejections were missed. The adjusted p-values were
+  right. `alpha=` now always decides; `alpha_adjusted` of `correct_fdr` follows it too.
+- `auto.apply_multiple_correction` with `"sidak"`, `"fdr_by"` or an unknown name:
+  the raw p-values were returned labelled as corrected (too small, falsely significant).
+- `correct_pvalues` (also MCP): an unknown method name, `"by"` for example, was answered
+  with Benjamini-Hochberg under the name asked for; for `"by"` too small. `"by"` and
+  `"bh"` now mean `"fdr_by"` and `"fdr_bh"`; any other name raises `ValueError`.
+- `correct_fdr` with a missing p-value: every adjusted p-value was missing while some
+  rows were rejected. All corrections now leave a missing p-value out, as R's `p.adjust`
+  does: it stays missing, is not rejected and does not count. So with a missing p-value
+  the adjusted p-values of `correct_bonferroni`, `correct_holm`, `correct_sidak` and
+  `correct_pvalues` become smaller.
+- `correct_bonferroni`, `correct_holm`, `correct_fdr`: the key `significant` stayed that
+  of the raw p-value beside `rejected`. It now equals `rejected` (`stars` still belongs
+  to the raw p-value, `pstars` to the adjusted one).
+- MCP `run_test` with `"normality"`: always answered p = 1, "not significant", so every
+  sample looked normal. Now the Shapiro-Wilk p-value.
+
+*Sample size and power*
+
+- `sample_size_ttest` and `power_analysis` without `n`: a sample size beyond the search
+  range came back as the end of the range (10,000 per group for the t-test, 1,000 for
+  ANOVA, 10,000 for chi-square), a study too small: for d = 0.02 it was 10,000 per group
+  (power .29) instead of 39,246. There is no limit any more. The smallest answer was too
+  large as well: never below 3 per group (t-test, ANOVA) or 11 in all (chi-square).
+- The same functions refuse an effect of zero, an effect against the direction tested, a
+  power, alpha or ratio out of range, and a correlation outside (-1, 1).
+- `power` of a one-sided `test_ttest_ind`, `test_ttest_rel` and `test_ttest_1samp`
+  ignored the sign of the effect: for `"less"` with a negative effect it was near 0
+  instead of near 1, for `"greater"` with a negative effect too large. p-values were right.
+- `power_ttest` answered 1.0 for every noncentrality above 37, too large for samples of
+  two or three; the `power` of the t-tests could be missing there.
+
+*Effect sizes, intervals and agreement*
+
+- `effect_sizes.cohens_d(paired=True)` with missing values: they were dropped per sample,
+  so the wrong values were paired; the sign could flip.
+- `effect_size` with missing values: they counted in the group sizes, so the intervals
+  were too narrow and Hedges' g slightly too large; Glass's delta was missing and called
+  "large". Fewer than two values in a group now raise `ValueError` for d, g and delta.
+- `test_theilsen` with `data=` and missing values: the wrong x and y were paired; slope,
+  intercept and interval were wrong in either direction. Arrays were right.
+- REST `agreements` (ICC) with the form `two_way_random_average`, which is also the
+  default: ICC(3,k), consistency, instead of ICC(2,k), agreement. Too large when raters
+  differ in level. The other five forms were right.
+- `full_report(confidence=...)` on a Pearson or Fisher result: printed the interval of the
+  result under the level asked for, e.g. the 95% interval as "99% CI" (too narrow).
+- `test_pearson` with another `alpha` than .05: the text, the log and the figure said "95%
+  CI" for an interval of level 1 - alpha. The numbers were right.
+- `effect_sizes.prob_superiority`: a tie counted as "not greater" instead of one half, so
+  the value was too small with ties (.31 instead of .5 for one sample against itself).
+- `descriptive.quantile`, `q25`, `q50`, `q75`, and `describe` with them, over several
+  dimensions: a quantile of quantiles instead of the quantile of all values.
+- `descriptive.ci(axis=...)`: `axis` was ignored for two and more dimensions.
+
+*Other*
+
+- `auto.format_test_line` and `format_test_line_compact` printed the raw p-value when the
+  adjusted one was exactly 0.
+- `run_test` and the MCP tool: a sample the test does not use (a third group in a t-test,
+  `data2` in a one-sample test) was left out silently; now an error that names the test,
+  the number needed and the number given.
+- `p_to_stars` (Python and MCP) refuses NaN, infinity and numbers outside [0, 1]; the MCP
+  tool also cutoffs that are not three ascending probabilities.
+- MCP `run_test` with `"theilsen"` and `"anova_2way"` always failed. `"theilsen"` returns
+  slope, intercept and interval, without a p-value; `"anova_2way"` takes the values and
+  the levels of the two factors and returns three effects.
+- `descriptive.circular_skewness` and `circular_kurtosis` are unchanged, and are not the
+  standard statistics: they depend on the origin of the angles. The docstrings now give
+  their formula. New: `circular_skewness_fisher` and `circular_kurtosis_fisher`
+  (Fisher 1993), which do not. Do not mix the two in one analysis.
+
 ## [1.3.0] — 2026-12-17
 
 Stored p-values stay full floats; every place that shows a p-value to a
