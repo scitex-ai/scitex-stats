@@ -2,6 +2,9 @@
 
 Registered via entry point 'scitex_linter.plugins' so scitex-linter
 discovers these rules automatically when scitex-stats is installed.
+
+The rules carry no ``requires``: where this plugin is installed, so is the
+``run_test`` they recommend. The umbrella ``scitex`` (``stx.stats``) is not needed.
 """
 
 
@@ -14,8 +17,7 @@ def get_plugin():
         severity="warning",
         category="stats",
         message="`scipy.stats.ttest_ind()` — use `stx.stats.run_test('ttest_ind', ...)` for auto effect size + CI",
-        suggestion="Replace with `stx.stats.run_test('ttest_ind', a, b)` which includes Cohen's d and CI.",
-        requires="scitex",
+        suggestion="Replace with `scitex_stats.run_test('ttest_ind', a, b)` which includes Cohen's d and CI.",
     )
 
     ST002 = Rule(
@@ -23,8 +25,7 @@ def get_plugin():
         severity="warning",
         category="stats",
         message="`scipy.stats.mannwhitneyu()` — use `stx.stats.run_test('mannwhitneyu', ...)` for auto effect size",
-        suggestion="Replace with `stx.stats.run_test('mannwhitneyu', a, b)` which includes Cliff's delta.",
-        requires="scitex",
+        suggestion="Replace with `scitex_stats.run_test('mannwhitneyu', a, b)` which includes Cliff's delta.",
     )
 
     ST003 = Rule(
@@ -32,8 +33,7 @@ def get_plugin():
         severity="warning",
         category="stats",
         message="`scipy.stats.pearsonr()` — use `stx.stats.run_test('pearson', ...)` for auto CI + power",
-        suggestion="Replace with `stx.stats.run_test('pearson', a, b)` which includes CI and power analysis.",
-        requires="scitex",
+        suggestion="Replace with `scitex_stats.run_test('pearson', a, b)` which includes CI and power analysis.",
     )
 
     ST004 = Rule(
@@ -41,8 +41,7 @@ def get_plugin():
         severity="warning",
         category="stats",
         message="`scipy.stats.f_oneway()` — use `stx.stats.run_test('anova', ...)` for post-hoc + effect sizes",
-        suggestion="Replace with `stx.stats.run_test('anova', groups=groups)` which includes eta-squared.",
-        requires="scitex",
+        suggestion="Replace with `scitex_stats.run_test('anova', groups=groups)` which includes eta-squared.",
     )
 
     ST005 = Rule(
@@ -50,8 +49,7 @@ def get_plugin():
         severity="warning",
         category="stats",
         message="`scipy.stats.wilcoxon()` — use `stx.stats.run_test('wilcoxon', ...)` for auto effect size",
-        suggestion="Replace with `stx.stats.run_test('wilcoxon', a, b)` which includes effect size and CI.",
-        requires="scitex",
+        suggestion="Replace with `scitex_stats.run_test('wilcoxon', a, b)` which includes effect size and CI.",
     )
 
     ST006 = Rule(
@@ -59,8 +57,7 @@ def get_plugin():
         severity="warning",
         category="stats",
         message="`scipy.stats.kruskal()` — use `stx.stats.run_test('kruskal', ...)` for post-hoc + effect sizes",
-        suggestion="Replace with `stx.stats.run_test('kruskal', groups=groups)` which includes epsilon-squared.",
-        requires="scitex",
+        suggestion="Replace with `scitex_stats.run_test('kruskal', groups=groups)` which includes epsilon-squared.",
     )
 
     return {

@@ -8,6 +8,9 @@ versions follow [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Fixed
+- The lint rules `STX-ST001` to `STX-ST006` (use `run_test` instead of plain scipy) also
+  run where the umbrella package `scitex` is not installed. Before, they were skipped
+  there without a word, so projects may now see findings that were hidden.
 - `scitex-stats skills install` put the skills into the old folder
   `~/.scitex/dev/skills/`. It now puts them into
   `~/.scitex/skills/stats/public/` and links them into `~/.agents/skills/`
