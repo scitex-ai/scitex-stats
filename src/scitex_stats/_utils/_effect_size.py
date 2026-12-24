@@ -28,127 +28,11 @@ import numpy as np
 import pandas as pd
 
 from scitex_stats._logging import getLogger
+from scitex_stats.effect_sizes._cohens_d import cohens_d, interpret_cohens_d
 
 logger = getLogger(__name__)
 
 """Functions"""
-
-
-def cohens_d(
-    x: Union[np.ndarray, pd.Series],
-    y: Optional[Union[np.ndarray, pd.Series]] = None,
-    paired: bool = False,
-    correction: Literal["hedges", "glass", None] = None,
-) -> float:
-    """
-    Compute Cohen's d effect size.
-
-    Parameters
-    ----------
-    x : array or Series
-        First sample
-    y : array or Series, optional
-        Second sample. If None, computes one-sample effect size against zero.
-    paired : bool, default False
-        Whether samples are paired
-    correction : {'hedges', 'glass', None}, default None
-        Correction method:
-        - None: Standard Cohen's d
-        - 'hedges': Hedges' g (corrected for small samples)
-        - 'glass': Glass's delta (uses only control group SD)
-
-    Returns
-    -------
-    float
-        Effect size value
-
-    Notes
-    -----
-    Cohen's d is calculated as:
-
-    .. math::
-        d = \\frac{\\bar{x}_1 - \\bar{x}_2}{s_{pooled}}
-
-    where :math:`s_{pooled}` is the pooled standard deviation:
-
-    .. math::
-        s_{pooled} = \\sqrt{\\frac{(n_1-1)s_1^2 + (n_2-1)s_2^2}{n_1 + n_2 - 2}}
-
-    Interpretation guidelines (Cohen, 1988):
-    - Small effect: d = 0.2
-    - Medium effect: d = 0.5
-    - Large effect: d = 0.8
-
-    For paired samples, d is computed as:
-
-    .. math::
-        d = \\frac{\\bar{d}}{s_d}
-
-    where :math:`\\bar{d}` is the mean difference and :math:`s_d` is the
-    standard deviation of differences.
-
-    References
-    ----------
-    .. [1] Cohen, J. (1988). Statistical Power Analysis for the Behavioral
-           Sciences (2nd ed.). Routledge.
-
-    Examples
-    --------
-    >>> x = np.array([1, 2, 3, 4, 5])
-    >>> y = np.array([2, 3, 4, 5, 6])
-    >>> cohens_d(x, y)
-    -1.0
-
-    >>> # Paired samples
-    >>> cohens_d(x, y, paired=True)
-    -1.58...
-
-    >>> # With Hedges' correction
-    >>> cohens_d(x, y, correction='hedges')
-    -0.95...
-    """
-    # Convert to numpy arrays
-    x = np.asarray(x)
-    if y is not None:
-        y = np.asarray(y)
-
-    # Remove NaN values
-    x = x[~np.isnan(x)]
-    if y is not None:
-        y = y[~np.isnan(y)]
-
-    # Compute effect size
-    if y is None:
-        # One-sample: compare to zero
-        d = np.mean(x) / np.std(x, ddof=1)
-    elif paired:
-        # Paired samples
-        if len(x) != len(y):
-            raise ValueError("Paired samples must have same length")
-        diff = x - y
-        d = np.mean(diff) / np.std(diff, ddof=1)
-    else:
-        # Independent samples
-        n1, n2 = len(x), len(y)
-        mean_diff = np.mean(x) - np.mean(y)
-
-        if correction == "glass":
-            # Glass's delta: use only control group (y) SD
-            d = mean_diff / np.std(y, ddof=1)
-        else:
-            # Pooled standard deviation
-            var1 = np.var(x, ddof=1)
-            var2 = np.var(y, ddof=1)
-            pooled_std = np.sqrt(((n1 - 1) * var1 + (n2 - 1) * var2) / (n1 + n2 - 2))
-            d = mean_diff / pooled_std
-
-        # Apply Hedges' correction for small samples
-        if correction == "hedges":
-            # Hedges' g correction factor
-            correction_factor = 1 - (3 / (4 * (n1 + n2) - 9))
-            d = d * correction_factor
-
-    return float(d)
 
 
 def cliffs_delta(
@@ -678,41 +562,6 @@ def interpret_epsilon_squared(epsilon2: float) -> str:
     elif epsilon2 < 0.06:
         return "small"
     elif epsilon2 < 0.14:
-        return "medium"
-    else:
-        return "large"
-
-
-def interpret_cohens_d(d: float) -> str:
-    """
-    Interpret Cohen's d effect size.
-
-    Parameters
-    ----------
-    d : float
-        Cohen's d value
-
-    Returns
-    -------
-    str
-        Interpretation string
-
-    Examples
-    --------
-    >>> interpret_cohens_d(0.3)
-    'small'
-    >>> interpret_cohens_d(0.6)
-    'medium'
-    >>> interpret_cohens_d(0.9)
-    'large'
-    """
-    d_abs = abs(d)
-
-    if d_abs < 0.2:
-        return "negligible"
-    elif d_abs < 0.5:
-        return "small"
-    elif d_abs < 0.8:
         return "medium"
     else:
         return "large"
