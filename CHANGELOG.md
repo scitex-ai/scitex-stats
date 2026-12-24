@@ -35,6 +35,14 @@ refuses two groups without any spread with a `ValueError` instead of returning n
 number; Dunnett gives p = 0, not 1, for different groups without any spread;
 `"tukey"` also returns the unadjusted `p_value`, as the other methods do.
 
+- `result_preview`: what an evidence viewer shows of a stored result. Live Paper has
+  called it since November; no release had it.
+- `run_test("chi2", data=table)` and `"fisher"` accept the whole contingency table.
+- `describe` and the other descriptive functions start Torch only for Torch tensors
+  (the first call took several seconds for plain numbers).
+- The lint rule `STX-I002` (imports of `scipy.stats`) comes from this package now and
+  ignores package-relative modules named `scipy`.
+
 ## [1.3.0] — 2026-12-17
 
 Stored p-values stay full floats; every place that shows a p-value to a
