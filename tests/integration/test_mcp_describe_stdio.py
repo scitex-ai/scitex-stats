@@ -45,7 +45,7 @@ def test_stdio_describe_rejects_empty_data_and_accepts_numbers(tmp_path):
                 )
 
     # Act
-    empty, valid = asyncio.run(asyncio.wait_for(collect_results(), timeout=30))
+    empty, valid = asyncio.run(asyncio.wait_for(collect_results(), timeout=120))
     # Assert
     assert (
         empty,

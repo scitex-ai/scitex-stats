@@ -323,7 +323,7 @@ deprecated_alias(main, "report", target="generate-report", remove_in="0.3.0")
 
 # Fleet standard completion drop-in v1 (`completion install` / `status`,
 # plus §1a `install-shell-completion` / `print-shell-completion` shims) +
-# optional scitex-dev docs/skills subcommands — see _integrations.py.
+# scitex-dev's `docs` group — see _integrations.py.
 attach_scitex_dev_integrations(main)
 
 

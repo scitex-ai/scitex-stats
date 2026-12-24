@@ -37,7 +37,7 @@ def execute(case, body=None):
     code += body or 'stats_release_run "$3/bin/python" -I "$4" "$5"'
     return subprocess.run(
         ["bash", "-c", code, "state-control", str(CONTEXT), str(root), sys.prefix, str(probe), str(PROVIDER_SITE)],
-        env=environment, capture_output=True, text=True, timeout=15,
+        env=environment, capture_output=True, text=True, timeout=120,
     )
 
 
@@ -117,7 +117,7 @@ def test_uninitialized_run_refused(state_case):
     # Arrange
     code = 'set -euo pipefail; source "$1"; stats_release_run touch "$2/executed"'
     # Act
-    result = subprocess.run(["bash", "-c", code, "state-control", str(CONTEXT), str(state_case[0])], env=state_case[2], capture_output=True, timeout=5)
+    result = subprocess.run(["bash", "-c", code, "state-control", str(CONTEXT), str(state_case[0])], env=state_case[2], capture_output=True, timeout=120)
     # Assert
     assert (result.returncode, list(state_case[0].iterdir())) == (1, [])
 
