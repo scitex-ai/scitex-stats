@@ -24,6 +24,16 @@ versions follow [Semantic Versioning](https://semver.org/).
 - The import dialog of the page is in Japanese too; it was English on a Japanese page.
 - In the post-hoc table of the page the names moved up when a box before them was empty.
 
+## [1.4.1] — 2026-12-25
+
+The first version on PyPI with the corrections listed under 1.4.0: that tag was never
+published, because its release tests ran into limits for starting a process.
+
+### Fixed
+
+- `scitex-stats docs list` and `docs get PAGE` exist again. They were left out silently
+  because the CLI imported names `scitex_dev` no longer has; a missing name is now an error.
+
 ## [1.4.0] — 2026-12-25
 
 **Many functions gave other numbers than documented, in every release from 0.2.0 to

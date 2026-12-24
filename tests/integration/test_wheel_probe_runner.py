@@ -42,7 +42,7 @@ def test_runner_refuses_wrong_inputs_before_install(tmp_path, wheels, expected):
     result = subprocess.run(
         [sys.executable, "-I", str(RUNNER), "--dist", str(dist),
          "--expected-version", "1.0.0"],
-        cwd=tmp_path, env=env, capture_output=True, text=True, timeout=10,
+        cwd=tmp_path, env=env, capture_output=True, text=True, timeout=120,
     )
     # Assert
     assert (result.returncode != 0, expected in result.stderr,
@@ -68,7 +68,7 @@ def test_runner_propagates_installer_failure_without_fallback(tmp_path):
         [sys.executable, "-I", str(RUNNER), "--dist", str(dist),
          "--expected-version", "1.0.0"],
         cwd=tmp_path, env={"PATH": str(tmp_path), "HOME": str(tmp_path)},
-        capture_output=True, text=True, timeout=10,
+        capture_output=True, text=True, timeout=120,
     )
     # Assert
     assert (result.returncode != 0, "exit status 23" in result.stderr,
@@ -94,6 +94,6 @@ def test_nested_runner_supplies_owned_database_refusal(tmp_path):
     result = subprocess.run([sys.executable, "-I", str(RUNNER), "--dist", str(dist),
                              "--expected-version", "1.0.0"], cwd=tmp_path,
                             env={"PATH":str(tmp_path),"HOME":str(tmp_path)},
-                            capture_output=True, text=True, timeout=10)
+                            capture_output=True, text=True, timeout=120)
     # Assert
     assert (result.returncode != 0, json.loads(marker.read_text())) == (True, {"owned":True,"dsn":True,"port":"1","exists":False})

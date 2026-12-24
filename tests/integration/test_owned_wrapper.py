@@ -119,7 +119,7 @@ def test_legacy_publisher_is_not_executed(outer_case):
     # Arrange
     # Act
     result = subprocess.run(["bash", str(WRAPPER), "publish-in-sif.sh", "3.12"],
-                            cwd=ROOT, env=outer_case["env"], capture_output=True, text=True, timeout=5)
+                            cwd=ROOT, env=outer_case["env"], capture_output=True, text=True, timeout=120)
     # Assert
     assert (result.returncode, "non-publishing" in result.stderr,
             outer_case["marker"].exists()) == (1, True, False)

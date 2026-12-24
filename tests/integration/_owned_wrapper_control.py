@@ -44,7 +44,7 @@ def make_case(directory, tail=""):
 
 def invoke(case):
     return subprocess.run(["bash", str(WRAPPER), "run-in-sif.sh", "3.12"], cwd=ROOT,
-                          env=case["env"], capture_output=True, text=True, timeout=15)
+                          env=case["env"], capture_output=True, text=True, timeout=120)
 
 
 def report(case):

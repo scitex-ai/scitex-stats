@@ -55,7 +55,7 @@ def test_identity_refuses_wrong_source_or_version(tmp_path, change, message):
         [sys.executable, "-I", str(ADAPTER), "write-proof",
          "--commit", values["commit"], "--version", values["version"],
          "--dist", str(tmp_path)],
-        cwd=ROOT, capture_output=True, text=True, timeout=15,
+        cwd=ROOT, capture_output=True, text=True, timeout=120,
     )
     # Assert
     assert (result.returncode != 0, message in result.stderr) == (True, True)
