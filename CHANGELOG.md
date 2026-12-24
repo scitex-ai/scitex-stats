@@ -46,7 +46,7 @@ was wrong and in which direction:
   level are left out and counted (`n_dropped`).
 - `test_anova_2way` refuses designs for which no F-test exists with a `ValueError`: a
   factor with one level, no more values than cells, no spread within the cells,
-  infinite values. It returned F = 0 and p = 1 for the first three.
+  infinite values. It returned F = 0 and p = 1 for what cannot be computed.
 - `test_anova_rm`, three or more conditions, 0.2.0 to 1.3.0: the Greenhouse-Geisser
   correction was not applied, neither by `correction="auto"` when sphericity is
   violated nor by `correction="gg"`; a warning was all. The p-values were too small
