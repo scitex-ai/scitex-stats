@@ -107,7 +107,8 @@ def test_theilsen(
     if data is not None:
         from scitex_stats._utils._csv_support import resolve_columns
 
-        resolved = resolve_columns(data, x=x, y=y)
+        # rows stay aligned: a missing value drops its pair (below), not one value
+        resolved = resolve_columns(data, preserve_rows=True, x=x, y=y)
         x, y = resolved["x"], resolved["y"]
 
     # Convert inputs to numpy arrays

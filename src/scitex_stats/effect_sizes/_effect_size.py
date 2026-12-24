@@ -27,7 +27,8 @@ def effect_size(
     Parameters
     ----------
     group1, group2
-        The two samples.
+        The two samples. Missing values (NaN) are left out, also of the group
+        sizes that the Hedges correction and the intervals use.
     measure
         ``"cohens_d"``, ``"hedges_g"`` (small-sample corrected d),
         ``"glass_delta"`` (difference over `group2`'s SD) or
@@ -42,7 +43,13 @@ def effect_size(
     """
     g1 = np.array(group1, dtype=float)
     g2 = np.array(group2, dtype=float)
+    g1, g2 = g1[~np.isnan(g1)], g2[~np.isnan(g2)]
     n1, n2 = len(g1), len(g2)
+    least = 2 if measure in _STANDARDIZED else 1
+    if min(n1, n2) < least:
+        raise ValueError(
+            f"{measure} needs at least {least} value(s) per group, NaN left out; got {n1} and {n2}"
+        )
 
     if measure == "cohens_d":
         d = cohens_d(g1, g2)

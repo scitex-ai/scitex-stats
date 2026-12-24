@@ -4,7 +4,8 @@
 """
 Descriptive statistics for real-valued data.
 
-Uses torch when available (preserves tensor type), falls back to numpy.
+Uses Torch for tensor inputs and NumPy otherwise. API discovery and NumPy
+operations do not initialize the optional tensor engine.
 """
 
 from __future__ import annotations
@@ -12,19 +13,12 @@ from __future__ import annotations
 import os
 
 import numpy as np
-from scitex_dev import try_import_optional
+
+from ._backend import get_torch_backend as _get_torch_backend
+from ._backend import is_torch_tensor as _is_torch_tensor
 
 __FILE__ = __file__
 __DIR__ = os.path.dirname(__FILE__)
-
-# Optional torch support (numpy fallback when absent)
-torch = try_import_optional("torch", extra="all", pkg="scitex-stats")
-HAS_TORCH = torch is not None
-
-
-def _is_torch_tensor(x):
-    """Check if x is a torch tensor."""
-    return HAS_TORCH and isinstance(x, torch.Tensor)
 
 
 def _normalize_axis(axis, dim):
@@ -63,7 +57,12 @@ def mean(x, axis=-1, dim=None, keepdims=False):
 
 
 def std(x, axis=-1, dim=None, keepdims=False):
-    """Compute standard deviation along specified axis."""
+    """Compute standard deviation along specified axis.
+
+    A NumPy array is divided by n, a Torch tensor by n - 1 (the default of each
+    library), so the two differ for the same data: by the factor sqrt(n / (n - 1)). Do not mix them in one
+    analysis.
+    """
     dim = _normalize_axis(axis, dim)
     if _is_torch_tensor(x):
         return x.std(dim=dim, keepdim=keepdims)
@@ -71,7 +70,12 @@ def std(x, axis=-1, dim=None, keepdims=False):
 
 
 def var(x, axis=-1, dim=None, keepdims=False):
-    """Compute variance along specified axis."""
+    """Compute variance along specified axis.
+
+    A NumPy array is divided by n, a Torch tensor by n - 1 (the default of each
+    library), so the two differ for the same data: by the factor n / (n - 1). Do not mix them in one
+    analysis.
+    """
     dim = _normalize_axis(axis, dim)
     if _is_torch_tensor(x):
         return x.var(dim=dim, keepdim=keepdims)
@@ -79,7 +83,13 @@ def var(x, axis=-1, dim=None, keepdims=False):
 
 
 def zscore(x, axis=-1, dim=None, keepdims=True):
-    """Compute z-scores along specified axis."""
+    """Compute z-scores along specified axis.
+
+    A NumPy array is divided by n, a Torch tensor by n - 1 (the default of each
+    library), so the two differ for the same data: the z-scores of a tensor
+    are smaller by the factor sqrt((n - 1) / n). Do not mix them in one
+    analysis.
+    """
     dim = _normalize_axis(axis, dim)
     if _is_torch_tensor(x):
         _mean = x.mean(dim=dim, keepdim=True)
@@ -97,19 +107,34 @@ def zscore(x, axis=-1, dim=None, keepdims=True):
 
 
 def skewness(x, axis=-1, dim=None, keepdims=False):
-    """Compute skewness along specified axis."""
+    """Compute skewness along specified axis.
+
+    A NumPy array is divided by n, a Torch tensor by n - 1 (the default of each
+    library), so the two differ for the same data: the skewness of a tensor
+    is smaller by the factor ((n - 1) / n)**1.5. Do not mix them in one
+    analysis.
+    """
     dim = _normalize_axis(axis, dim)
     zscores = zscore(x, dim=dim, keepdims=True)
     if _is_torch_tensor(x):
+        torch = _get_torch_backend()
+
         return torch.mean(torch.pow(zscores, 3.0), dim=dim, keepdim=keepdims)
     return np.mean(np.power(zscores, 3.0), axis=dim, keepdims=keepdims)
 
 
 def kurtosis(x, axis=-1, dim=None, keepdims=False):
-    """Compute excess kurtosis along specified axis."""
+    """Compute excess kurtosis along specified axis.
+
+    It is made from `zscore`, which divides by n for a NumPy array and by n - 1 for a
+    Torch tensor: kurtosis + 3 of a tensor is smaller by the factor ((n - 1) / n)**2.
+    Do not mix them in one analysis.
+    """
     dim = _normalize_axis(axis, dim)
     zscores = zscore(x, dim=dim, keepdims=True)
     if _is_torch_tensor(x):
+        torch = _get_torch_backend()
+
         return torch.mean(torch.pow(zscores, 4.0), dim=dim, keepdim=keepdims) - 3.0
     return np.mean(np.power(zscores, 4.0), axis=dim, keepdims=keepdims) - 3.0
 
@@ -126,7 +151,8 @@ def quantile(x, q, axis=-1, dim=None, keepdims=False):
     axis : int, default=-1
         Axis along which to compute
     dim : int or tuple, optional
-        Dimension(s) along which to compute
+        Dimension(s) along which to compute; over several, the quantile of
+        all their values together
     keepdims : bool, default=False
         Keep reduced dimensions
 
@@ -138,19 +164,21 @@ def quantile(x, q, axis=-1, dim=None, keepdims=False):
     dim = _normalize_axis(axis, dim)
 
     if _is_torch_tensor(x):
+        torch = _get_torch_backend()
+
         if isinstance(dim, (tuple, list)):
-            result = x
-            for d in sorted(dim, reverse=True):
-                result = torch.quantile(result, q / 100, dim=d, keepdim=keepdims)
+            dims = [d % x.ndim for d in dim]
+            kept = [d for d in range(x.ndim) if d not in dims]
+            flat = x.permute(*kept, *dims).flatten(start_dim=len(kept))
+            result = torch.quantile(flat, q / 100, dim=-1)
+            if keepdims:
+                result = result.reshape([1 if d in dims else n for d, n in enumerate(x.shape)])
             return result
         return torch.quantile(x, q / 100, dim=dim, keepdim=keepdims)
     else:
         x = np.asarray(x)
-        if isinstance(dim, (tuple, list)):
-            result = x
-            for d in sorted(dim, reverse=True):
-                result = np.quantile(result, q / 100, axis=d, keepdims=keepdims)
-            return result
+        if isinstance(dim, list):
+            dim = tuple(dim)
         return np.quantile(x, q / 100, axis=dim, keepdims=keepdims)
 
 

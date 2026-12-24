@@ -1,7 +1,7 @@
 ---
 description: |
   [TOPIC] Cli Reference
-  [DETAILS] run tests, recommend, describe, power analysis from the terminal.
+  [DETAILS] run tests, recommend, describe from the terminal.
 tags: [scitex-stats-cli-reference, scitex-stats]
 ---
 
@@ -13,28 +13,25 @@ tags: [scitex-stats-cli-reference, scitex-stats]
 scitex-stats <command> [options]
 
 # Run a test
-scitex-stats run ttest_ind --data1 group1.csv --data2 group2.csv
-scitex-stats run anova --data groups.csv
+scitex-stats tests execute ttest_ind data.csv --x group_a --y group_b
+scitex-stats tests execute anova data.csv --groups col1,col2,col3
 
 # Recommend tests
-scitex-stats recommend --data1 group1.csv --data2 group2.csv
+scitex-stats tests recommend --n-groups 2 --sample-sizes 30,28           # from the design
+scitex-stats tests recommend-test data.csv --groups group_a,group_b --design independent
 
 # Descriptive statistics
-scitex-stats describe --data data.csv
+scitex-stats tests describe data.csv -c group_a
 
 # MCP server
 scitex-stats mcp start              # stdio transport (Claude Desktop)
-scitex-stats mcp start -t http      # HTTP transport
+scitex-stats mcp start -t sse       # SSE for HTTP clients
 scitex-stats mcp doctor             # Diagnose MCP setup
 scitex-stats mcp list-tools -vv     # List tools with descriptions
 
 # Skills
 scitex-stats skills list
-scitex-stats skills get
-
-# Documentation
-scitex-stats docs list
-scitex-stats docs get quickstart
+scitex-stats skills get 02_quick-start
 
 # Browse API
 scitex-stats list-python-apis -v

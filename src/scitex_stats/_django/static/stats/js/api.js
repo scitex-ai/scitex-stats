@@ -73,6 +73,10 @@
       if (payload[key] === undefined) return;
       body[key] = key === "alternative" ? String(payload[key]).replace("-", "_") : payload[key];
     });
+    // A one-sided choice is always sent: a test without a one-sided form must
+    // refuse it, not answer with its ordinary p-value.
+    if (payload.alternative && payload.alternative !== "two-sided")
+      body.alternative = String(payload.alternative).replace("-", "_");
     if (body.group_names) {
       var n = body.groups ? body.groups.length : body.data2 ? 2 : 1;
       body.group_names = body.group_names.slice(0, n);

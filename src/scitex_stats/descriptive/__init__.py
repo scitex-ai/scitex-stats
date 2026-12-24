@@ -10,6 +10,7 @@ from ._circular import (
     circular_skewness,
     describe_circular,
 )
+from ._circular_fisher import circular_kurtosis_fisher, circular_skewness_fisher
 from ._describe import describe, verify_non_leakage
 from ._nan import (
     nanargmax,
@@ -75,5 +76,7 @@ __all__ = [
     "circular_concentration",
     "circular_skewness",
     "circular_kurtosis",
+    "circular_skewness_fisher",
+    "circular_kurtosis_fisher",
     "describe_circular",
 ]

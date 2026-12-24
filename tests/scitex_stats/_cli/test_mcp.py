@@ -38,6 +38,7 @@ cli_mcp = importlib.import_module("scitex_stats._cli.mcp")
         ("effect_size", "effect_sizes"),
         ("normality_test", "normality"),
         ("describe_data", "descriptive"),
+        ("descriptive_circular_skewness_fisher", "descriptive"),
         ("format_results", "formatting"),
         ("p_to_stars", "formatting"),
         ("run_test", "general"),

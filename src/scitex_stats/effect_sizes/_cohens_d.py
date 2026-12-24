@@ -57,7 +57,8 @@ def cohens_d(
     y : array or Series, optional
         Second sample. If None, computes one-sample effect size against zero.
     paired : bool, default False
-        Whether samples are paired
+        Whether samples are paired. A pair with a missing value (NaN) on
+        either side is left out as a whole.
     correction : {'hedges', 'glass', None}, default None
         Correction method:
         - None: Standard Cohen's d
@@ -119,10 +120,16 @@ def cohens_d(
     if y is not None:
         y = np.asarray(y)
 
-    # Remove NaN values
-    x = x[~np.isnan(x)]
-    if y is not None:
-        y = y[~np.isnan(y)]
+    # Remove NaN values: whole pairs in a paired design, else per sample
+    if paired and y is not None:
+        if len(x) != len(y):
+            raise ValueError("Paired samples must have same length")
+        complete = ~(np.isnan(x) | np.isnan(y))
+        x, y = x[complete], y[complete]
+    else:
+        x = x[~np.isnan(x)]
+        if y is not None:
+            y = y[~np.isnan(y)]
 
     # Compute effect size
     if y is None:
@@ -130,8 +137,6 @@ def cohens_d(
         d = np.mean(x) / np.std(x, ddof=1)
     elif paired:
         # Paired samples
-        if len(x) != len(y):
-            raise ValueError("Paired samples must have same length")
         diff = x - y
         d = np.mean(diff) / np.std(diff, ddof=1)
     else:
@@ -183,6 +188,8 @@ def interpret_cohens_d(d: float) -> str:
     """
     d_abs = abs(d)
 
+    if np.isnan(d_abs):
+        return "undefined"
     if d_abs < 0.2:
         return "negligible"
     elif d_abs < 0.5:

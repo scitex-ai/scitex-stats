@@ -61,7 +61,9 @@ def correct_bonferroni(
         - List of dicts: multiple test results
         - DataFrame: multiple test results (one per row)
     alpha : float, default 0.05
-        Family-wise error rate (FWER) to control
+        Family-wise error rate (FWER) to control. It decides alone: an
+        ``alpha`` stored in the results is the level of the single test and is
+        overwritten.
     return_as : {'dict', 'dataframe', None}, optional
         Force specific return format. If None, matches input format.
     verbose : bool, default True
@@ -79,12 +81,15 @@ def correct_bonferroni(
         - pvalue_adjusted: Bonferroni-adjusted p-value
         - alpha_adjusted: Bonferroni-adjusted alpha threshold
         - rejected: Whether null hypothesis is rejected (using adjusted values)
+        - significant: the same as ``rejected`` (``stars`` stays that of the raw p-value)
         - pstars: Significance stars (using adjusted p-value)
 
     Notes
     -----
     The Bonferroni correction is the most conservative method for controlling
     the family-wise error rate (FWER) in multiple comparisons.
+
+    A missing p-value (NaN) stays NaN, is not rejected and is not counted in m.
 
     For m tests with family-wise error rate α:
 
@@ -149,6 +154,8 @@ def correct_bonferroni(
     from scitex_stats._utils._formatters import p2stars
     from scitex_stats._utils._normalizers import force_dataframe, to_dict
 
+    from ._adjust import adjust_pvalues
+
     if verbose:
         logger.info("Applying Bonferroni correction")
 
@@ -170,25 +177,22 @@ def correct_bonferroni(
         df = results.copy()
 
     # Number of tests
-    m = len(df)
+    m = int(df["pvalue"].notna().sum())
     if verbose:
         logger.info(f"Number of tests: {m}, alpha: {alpha}")
 
     # Compute adjusted p-values (Bonferroni)
-    df["pvalue_adjusted"] = np.minimum(df["pvalue"] * m, 1.0)
+    df["pvalue_adjusted"] = adjust_pvalues(df["pvalue"], "bonferroni")
 
-    # Compute adjusted alpha threshold
-    if "alpha" in df.columns:
-        alpha_values = df["alpha"].fillna(alpha)
-    else:
-        alpha_values = alpha
-
-    df["alpha_adjusted"] = alpha_values / m
+    # The alpha asked for, never one that a row (or a filled-in default) brings.
+    df["alpha"] = alpha
+    df["alpha_adjusted"] = alpha / m if m else np.nan
 
     # Reject when the adjusted p is below the nominal alpha (equivalently,
     # the raw p below alpha / m). Comparing the adjusted p with the adjusted
     # alpha would apply the correction twice.
-    df["rejected"] = df["pvalue_adjusted"] < alpha_values
+    df["rejected"] = df["pvalue_adjusted"] < alpha
+    df["significant"] = df["rejected"]
 
     # Update significance stars based on adjusted p-values
     df["pstars"] = df["pvalue_adjusted"].apply(p2stars)
@@ -199,7 +203,7 @@ def correct_bonferroni(
         logger.info(
             f"Bonferroni correction complete: {rejections}/{m} hypotheses rejected"
         )
-        logger.info(f"Adjusted alpha threshold: {alpha / m:.6f}")
+        logger.info(f"Adjusted alpha threshold: {alpha / max(m, 1):.6f}")
 
         # Log detailed results if not too many tests
         if m <= 10:
@@ -252,6 +256,7 @@ def correct_bonferroni(
 def _plot_bonferroni(df, alpha, ax):
     """Create visualization for Bonferroni correction on given axes."""
     m = len(df)
+    n_tests = max(int(df['pvalue'].notna().sum()), 1)
     x = np.arange(m)
 
     # Plot original and adjusted p-values
@@ -286,20 +291,20 @@ def _plot_bonferroni(df, alpha, ax):
         label=f"α = {alpha}",
     )
     ax.axhline(
-        alpha / m,
+        alpha / n_tests,
         color="orange",
         linestyle="--",
         linewidth=2,
         alpha=0.5,
-        label=f"α_adj = {alpha / m:.4f}",
+        label=f"α_adj = {alpha / n_tests:.4f}",
     )
 
     # Formatting
     ax.set_xlabel("Test Index")
     ax.set_ylabel("P-value")
     ax.set_title(
-        f"Bonferroni Correction (m={m} tests)\n"
-        f"{df['rejected'].sum()}/{m} hypotheses rejected"
+        f"Bonferroni Correction (m={n_tests} tests)\n"
+        f"{df['rejected'].sum()}/{n_tests} hypotheses rejected"
     )
     ax.set_yscale("log")
     ax.grid(True, alpha=0.3)

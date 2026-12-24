@@ -22,19 +22,22 @@ from ._result import as_result
 
 def _run_one(test_id: str, groups: List[np.ndarray], table: Optional[np.ndarray], alternative: str) -> Dict[str, Any]:
     from scitex_stats import run_test
+    from scitex_stats._dispatch import check_alternative
 
     if test_id == "welch_anova":
+        check_alternative(welch_anova, test_id, alternative)
         return welch_anova(groups)
     if test_id == "anova_rm":
         import pandas as pd
 
         from scitex_stats.tests import test_anova_rm
 
+        check_alternative(test_anova_rm, test_id, alternative)
         return test_anova_rm(pd.DataFrame(np.column_stack(groups)))
     if test_id in ("chi2", "fisher"):
-        return run_test(test_id, groups=table.tolist())
+        return run_test(test_id, groups=table.tolist(), alternative=alternative)
     if test_id in ("anova", "kruskal", "friedman"):
-        return run_test(test_id, groups=[g.tolist() for g in groups])
+        return run_test(test_id, groups=[g.tolist() for g in groups], alternative=alternative)
     return run_test(test_id, data=groups[0].tolist(), data2=groups[1].tolist(), alternative=alternative)
 
 
@@ -56,6 +59,10 @@ def run_all_applicable(
     :func:`recommend_test`'s choice. Every other applicable test is labelled
     ``"sensitivity"``. Nothing here looks at p-values to choose, rank or
     reorder tests; the output carries an explicit p-hacking warning.
+
+    ``alternative`` reaches every test. One without a one-sided form (ANOVA,
+    chi-square, ...) then has an ``error`` and no p-value, never a two-sided
+    p-value under a one-sided heading.
 
     Returns
     -------

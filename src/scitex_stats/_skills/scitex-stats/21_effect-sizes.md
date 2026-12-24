@@ -12,13 +12,13 @@ The `effect_sizes` submodule provides measures of practical significance.
 
 ## Available Measures
 
-| Measure | Module | Use Case |
+| Measure | Function in `effect_sizes` | Use Case |
 |---------|--------|----------|
-| Cohen's d | `effect_sizes` | Standardized mean difference (parametric) |
-| Cliff's delta | `effect_sizes` | Non-overlapping proportion (nonparametric) |
-| Eta squared | `effect_sizes` | ANOVA effect size |
-| Epsilon squared | `effect_sizes` | Kruskal-Wallis effect size |
-| Probability of superiority | `effect_sizes` | P(X > Y) for two groups |
+| Cohen's d | `cohens_d(x, y)` | Standardized mean difference (parametric) |
+| Cliff's delta | `cliffs_delta(x, y)` | Non-overlapping proportion (nonparametric) |
+| Eta squared | `eta_squared([g1, g2, g3])` | ANOVA effect size |
+| Epsilon squared | `epsilon_squared([g1, g2, g3])` | Kruskal-Wallis effect size |
+| Probability of superiority | `prob_superiority(x, y)` | P(X > Y) for two groups |
 
 ## Usage
 

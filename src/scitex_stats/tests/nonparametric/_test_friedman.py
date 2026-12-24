@@ -32,6 +32,7 @@ from scipy import stats
 
 from scitex_stats._logging import getLogger
 from scitex_stats._utils._formatters import fmt_stat, p2stars
+from scitex_stats._utils._long_table import refuse_long_table
 from scitex_stats._utils._apa._numbers import format_p_text  # noqa: E402
 
 __FILE__ = __file__
@@ -47,17 +48,21 @@ def kendall_w(ranks: np.ndarray) -> float:
     Parameters
     ----------
     ranks : array, shape (n_subjects, n_conditions)
-        Rank matrix
+        Rank matrix, ranks within each subject, tied values with their mean rank
 
     Returns
     -------
     W : float
-        Kendall's W (0 to 1)
+        Kendall's W (0 to 1), corrected for ties; NaN if every subject has the
+        same value in all conditions
 
     Notes
     -----
     W = 0: No agreement among subjects
     W = 1: Complete agreement among subjects
+
+    12 S / (n^2 (k^3 - k) - n T), where S is the sum of the squared deviations of
+    the rank sums and T the sum of t^3 - t over all groups of t tied ranks.
     """
     n, k = ranks.shape
 
@@ -71,13 +76,21 @@ def kendall_w(ranks: np.ndarray) -> float:
     S = np.sum((R - R_mean) ** 2)
 
     # Kendall's W
-    W = (12 * S) / (n**2 * (k**3 - k))
+    ties = 0
+    for row in ranks:
+        _, counts = np.unique(row, return_counts=True)
+        ties += np.sum(counts**3 - counts)
+    denominator = n**2 * (k**3 - k) - n * ties
+    if denominator == 0:
+        return float("nan")
 
-    return float(W)
+    return float(12 * S / denominator)
 
 
 def interpret_kendall_w(W: float) -> str:
     """Interpret Kendall's W effect size."""
+    if np.isnan(W):
+        return "undefined"
     if W < 0.1:
         return "negligible agreement"
     elif W < 0.3:
@@ -148,7 +161,8 @@ def test_friedman(  # noqa: C901
         - kendall_w: Kendall's W (coefficient of concordance)
         - effect_size: Kendall's W
         - effect_size_interpretation: interpretation
-        - n_subjects: Number of subjects
+        - n_subjects: Number of subjects used
+        - n_dropped: Number of subjects left out because a value was missing
         - n_conditions: Number of conditions
         - mean_ranks: Mean rank for each condition
         - significant: Whether to reject null hypothesis
@@ -183,7 +197,11 @@ def test_friedman(  # noqa: C901
     **Effect Size (Kendall's W)**:
 
     .. math::
-        W = \frac{12 \sum_{j=1}^{k}(R_j - \bar{R})^2}{n^2(k^3 - k)}
+        W = \frac{12 \sum_{j=1}^{k}(R_j - \bar{R})^2}{n^2(k^3 - k) - n T}
+          = \frac{\chi^2_F}{n(k - 1)}
+
+    Where T is the sum of :math:`t^3 - t` over all groups of t tied ranks within a
+    subject. :math:`\chi^2_F` is corrected for ties in the same way.
 
     Interpretation:
     - W < 0.1: negligible agreement
@@ -267,6 +285,7 @@ def test_friedman(  # noqa: C901
                 condition_names = list(data_wide.columns)
         else:
             # Already wide format
+            refuse_long_table(data)
             data_array = data.values
             if condition_names is None:
                 condition_names = list(data.columns)
@@ -274,6 +293,12 @@ def test_friedman(  # noqa: C901
         data_array = np.asarray(data)
         if data_array.ndim != 2:
             raise ValueError("Data must be 2D (subjects × conditions)")
+
+    # Leave out subjects with a missing value
+    data_array = np.asarray(data_array, dtype=float)
+    complete = ~np.isnan(data_array).any(axis=1)
+    n_dropped = int(len(complete) - complete.sum())
+    data_array = data_array[complete]
 
     n_subjects, n_conditions = data_array.shape
 
@@ -283,7 +308,7 @@ def test_friedman(  # noqa: C901
         )
 
     if n_subjects < 2:
-        raise ValueError("Need at least 2 subjects")
+        raise ValueError("Need at least 2 subjects without missing values")
 
     if condition_names is None:
         condition_names = [f"Condition {i + 1}" for i in range(n_conditions)]
@@ -292,7 +317,7 @@ def test_friedman(  # noqa: C901
     statistic, pvalue = stats.friedmanchisquare(*data_array.T)
 
     # Compute ranks for each subject (across conditions)
-    ranks = np.zeros_like(data_array)
+    ranks = np.zeros(data_array.shape)
     for i in range(n_subjects):
         ranks[i, :] = stats.rankdata(data_array[i, :])
 
@@ -319,6 +344,7 @@ def test_friedman(  # noqa: C901
         "effect_size_metric": "Kendall's W",
         "effect_size_interpretation": W_interpretation,
         "n_subjects": int(n_subjects),
+        "n_dropped": n_dropped,
         "n_conditions": int(n_conditions),
         "condition_names": condition_names,
         "mean_ranks": [float(r) for r in mean_ranks],

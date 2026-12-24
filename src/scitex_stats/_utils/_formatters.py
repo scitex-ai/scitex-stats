@@ -233,6 +233,14 @@ def fmt_stat(
     return line
 
 
+def require_probability(value, name: str = "p_value") -> float:
+    """The value as a float; ``ValueError`` unless it lies in [0, 1] (NaN does not)."""
+    number = float(value)
+    if not 0 <= number <= 1:
+        raise ValueError(f"{name} must lie between 0 and 1, got {value}")
+    return number
+
+
 def p2stars(
     pvalue: Union[float, np.ndarray, pd.Series, pd.DataFrame],
     thresholds: tuple = (0.001, 0.01, 0.05),

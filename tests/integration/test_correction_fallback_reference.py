@@ -6,7 +6,7 @@ from statsmodels.stats.multitest import multipletests
 
 from scitex_stats.correct._correct_pvalues import _correct_without_statsmodels
 
-METHODS = ["bonferroni", "holm", "fdr_bh", "fdr_by", "sidak", "unknown"]
+METHODS = ["bonferroni", "holm", "fdr_bh", "fdr_by", "sidak"]
 INPUTS = [
     pytest.param([0.01, 0.04, 0.03, 0.002], id="ordinary"),
     pytest.param([0.05], id="alpha-boundary"),
@@ -19,8 +19,7 @@ INPUTS = [
 @pytest.mark.parametrize("pvalues", INPUTS)
 def test_fallback_values_match_reference(method, pvalues):
     # Arrange
-    reference_method = "fdr_bh" if method == "unknown" else method
-    _, expected, _, _ = multipletests(pvalues, alpha=0.05, method=reference_method)
+    _, expected, _, _ = multipletests(pvalues, alpha=0.05, method=method)
 
     # Act
     result = _correct_without_statsmodels(pvalues, method, 0.05)
@@ -36,8 +35,7 @@ def test_fallback_decisions_match_reference(method, pvalues):
     # statsmodels rejects at p_adj <= alpha; scitex-stats uses the strict
     # "p < alpha" rule everywhere, so the reference decision is taken on the
     # reference adjusted p-values with "<".
-    reference_method = "fdr_bh" if method == "unknown" else method
-    _, corrected, _, _ = multipletests(pvalues, alpha=0.05, method=reference_method)
+    _, corrected, _, _ = multipletests(pvalues, alpha=0.05, method=method)
     reject = corrected < 0.05
 
     # Act

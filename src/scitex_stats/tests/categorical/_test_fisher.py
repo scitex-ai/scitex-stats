@@ -54,6 +54,9 @@ def odds_ratio_ci(
     Uses log transformation for asymptotic normality.
     Formula: log(OR) ± z * SE(log(OR))
     where SE(log(OR)) = sqrt(1/a + 1/b + 1/c + 1/d)
+
+    With an empty cell, 0.5 is added to all four for the interval only. The odds ratio
+    itself stays 0 or infinite, and so lies outside this approximate interval.
     """
     # Handle zero cells (add 0.5 continuity correction)
     if a == 0 or b == 0 or c == 0 or d == 0:
@@ -88,15 +91,20 @@ def interpret_odds_ratio(or_val: float) -> str:
     Parameters
     ----------
     or_val : float
-        Odds ratio
+        Odds ratio; 0 or infinite if a cell of the table is empty, NaN if a row or
+        a column is
 
     Returns
     -------
     interpretation : str
         Interpretation of effect size
     """
-    if or_val == 1.0:
+    if np.isnan(or_val):
+        return "undefined"
+    elif or_val == 1.0:
         return "no association"
+    elif or_val == 0.0:
+        return "very strong negative association"
     elif or_val > 1.0:
         if or_val < 1.5:
             return "weak positive association"
@@ -328,7 +336,9 @@ def test_fisher(  # noqa: C901
     # Log results if verbose
     if verbose:
         logger.info(f"Fisher: OR = {or_val:.3f}, {format_p_text(pvalue)} {p2stars(pvalue)}")
-        logger.info(f"95% CI [{ci_lower:.3f}, {ci_upper:.3f}], {interpretation}")
+        logger.info(
+            f"{100 * (1 - alpha):g}% CI [{ci_lower:.3f}, {ci_upper:.3f}], {interpretation}"
+        )
 
     # Auto-enable plotting if ax is provided
     if ax is not None:
@@ -347,6 +357,7 @@ def test_fisher(  # noqa: C901
                 var_row,
                 var_col,
                 axes,
+                level=1 - alpha,
             )
         else:
             _plot_fisher_simple(
@@ -358,6 +369,7 @@ def test_fisher(  # noqa: C901
                 var_row,
                 var_col,
                 ax,
+                level=1 - alpha,
             )
 
     # Convert to requested format
@@ -370,7 +382,7 @@ def test_fisher(  # noqa: C901
 
 
 def _plot_fisher_full(
-    observed, or_val, pvalue, ci_lower, ci_upper, var_row, var_col, axes
+    observed, or_val, pvalue, ci_lower, ci_upper, var_row, var_col, axes, level=0.95
 ):
     """Create 2-panel visualization for Fisher's exact test."""
     observed = np.array(observed)
@@ -433,7 +445,7 @@ def _plot_fisher_full(
     text_str = (
         f"$OR$ = {or_val:.3f} {stars_text}\n"
         f"$p$ {format_p(pvalue)}\n"
-        f"95% CI [{ci_lower:.3f}, {ci_upper:.3f}]"
+        f"{100 * level:g}% CI [{ci_lower:.3f}, {ci_upper:.3f}]"
     )
     ax.text(
         0.02,
@@ -447,7 +459,7 @@ def _plot_fisher_full(
 
 
 def _plot_fisher_simple(
-    observed, or_val, pvalue, ci_lower, ci_upper, var_row, var_col, ax
+    observed, or_val, pvalue, ci_lower, ci_upper, var_row, var_col, ax, level=0.95
 ):
     """Create simplified single-panel OR plot on given axes."""
     # Plot OR point estimate
@@ -480,7 +492,7 @@ def _plot_fisher_simple(
     text_str = (
         f"$OR$ = {or_val:.3f} {stars_text}\n"
         f"$p$ {format_p(pvalue)}\n"
-        f"95% CI [{ci_lower:.3f}, {ci_upper:.3f}]"
+        f"{100 * level:g}% CI [{ci_lower:.3f}, {ci_upper:.3f}]"
     )
     ax.text(
         0.02,

@@ -13,22 +13,24 @@ tags: [scitex-stats-workflows, scitex-stats]
 ```python
 import scitex_stats as ss
 
-# Auto-recommend the right test
-recs = ss.recommend_tests(group1, group2)
-# Uses normality check, sample size, paired/independent to suggest
+# Recommend the primary test before looking at any p-value
+rec = ss.recommend_test([group1, group2], design="independent")
+# Uses normality check, variances and the stated design; see rec["primary"]
 
 # Then run it
-result = ss.run_test("ttest_ind", group1, group2)
-# result = {statistic, p_value, effect_size, ci, power, n1, n2, ...}
+result = ss.run_test(rec["primary"]["test_id"], group1, group2)
+# result = {statistic, p_value, effect_size, apa, formatted, n_x, n_y, ...}
+# t-tests add effect_size_ci_lower / effect_size_ci_upper and power
 ```
 
 ## "Compare multiple groups"
 
 ```python
-result = ss.test_anova(group1, group2, group3)
-# If significant, follow up with post-hoc:
-from scitex_stats.posthoc import tukey_hsd, games_howell
-posthoc = tukey_hsd(group1, group2, group3)
+groups = [group1, group2, group3]
+result = ss.test_anova(groups)
+# If significant, follow up with post-hoc (adjusted p-values: "p_adj", "p_adjusted"):
+posthoc = ss.posthoc_test(groups, method="tukey")
+posthoc = ss.run_posthoc(groups)   # Games-Howell; does not assume equal variances
 ```
 
 ## "Check correlation"
@@ -42,12 +44,11 @@ result = ss.test_kendall(x, y)    # ordinal
 ## "Correct for multiple comparisons"
 
 ```python
-from scitex_stats.correct import bonferroni, fdr, holm
-
 p_values = [0.01, 0.04, 0.03, 0.08]
-corrected = fdr(p_values)             # Benjamini-Hochberg
-corrected = bonferroni(p_values)      # Bonferroni
-corrected = holm(p_values)            # Holm-Bonferroni
+corrected = ss.correct_pvalues(p_values, method="fdr_bh")      # Benjamini-Hochberg
+corrected = ss.correct_pvalues(p_values, method="bonferroni")  # Bonferroni
+corrected = ss.correct_pvalues(p_values, method="holm")        # Holm-Bonferroni
+corrected["corrected_pvalues"], corrected["reject_null"]
 ```
 
 ## "Check normality before choosing test"
@@ -55,7 +56,9 @@ corrected = holm(p_values)            # Holm-Bonferroni
 ```python
 result = ss.test_shapiro(data)
 result = ss.test_normality(data)   # combined normality check
-result = ss.test_ks_1samp(data)    # Kolmogorov-Smirnov
+# Kolmogorov-Smirnov compares with N(0, 1) by default. For another mean / SD
+# pass values fixed in advance; estimated from `data` they make p too large.
+result = ss.test_ks_1samp(data, args=(mean, sd))
 ```
 
 ## "Calculate power / sample size"
@@ -64,17 +67,19 @@ result = ss.test_ks_1samp(data)    # Kolmogorov-Smirnov
 from scitex_stats.power import power_analysis
 
 result = power_analysis(
-    test="ttest_ind",
+    test_type="ttest",     # or "anova", "correlation", "chi2"
     effect_size=0.5,    # Cohen's d
     alpha=0.05,
     power=0.8,
 )
-# result.n_per_group → required sample size
+# result["required_n1"], result["required_n2"] → 64, 64
 ```
 
 ## "Format results for publication"
 
 ```python
-result = ss.run_test("ttest_ind", g1, g2, return_as="latex")
-# → "t(28) = 2.45, p = .021, d = 0.89"
+result = ss.run_test("ttest_ind", g1, g2)
+result["apa"]["plain"]
+# → "t(58) = −2.92, p = .005, d = −0.75, 95% CI [−1.28, −0.23], n₁ = 30, n₂ = 30"
+result["apa"]["latex"]   # the same line in LaTeX
 ```

@@ -204,8 +204,9 @@ def _tukey(groups, alpha, level):
     for i, j in _pairs(k):
         diff = groups[i].mean() - groups[j].mean()
         se = np.sqrt(mse / 2 * (1 / ns[i] + 1 / ns[j]))
-        q = abs(diff) / se if se > 0 else 0.0
-        p = float(stats.studentized_range.sf(q, k, df)) if se > 0 else 1.0
+        # Without any spread the smallest difference is beyond every limit, as in posthoc_tukey.
+        q = abs(diff) / se if se > 0 else (np.inf if diff != 0 else 0.0)
+        p = float(stats.studentized_range.sf(q, k, df)) if se > 0 else float(diff == 0)
         out.append({"i": i, "j": j, "statistic": float(q), "stat_symbol": "q", "df": float(df),
                     "p_unadjusted": None, "p_adjusted": min(1.0, p), "mean_diff": float(diff),
                     "diff_ci": (float(diff - q_crit * se), float(diff + q_crit * se))})
@@ -227,9 +228,15 @@ def _games_howell(groups, alpha, level):
             margin = stats.studentized_range.ppf(level, k, df) / np.sqrt(2) * se
             ci = (float(diff - margin), float(diff + margin))
         else:
-            q, p, ci = 0.0, 1.0, None
+            # No variance to estimate, so no q, no degrees of freedom and no p; p = 1
+            # would call two different constants "no difference".
+            out.append({"i": i, "j": j, "statistic": None, "stat_symbol": "q", "df": None,
+                        "p_unadjusted": None, "p_adjusted": None, "mean_diff": float(diff), "diff_ci": None,
+                        "undefined": "both groups are constant: the Games-Howell test is undefined "
+                                     "(zero standard error), so no q and no p exist"})
+            continue
         out.append({"i": i, "j": j, "statistic": float(q), "stat_symbol": "q",
-                    "df": float(df) if np.isfinite(df) else None, "p_unadjusted": None,
+                    "df": float(df), "p_unadjusted": None,
                     "p_adjusted": min(1.0, p), "mean_diff": float(diff), "diff_ci": ci})
     return out
 

@@ -27,10 +27,10 @@ def posthoc_test(
     group_names
         Labels; default ``Group_1``, ``Group_2``, ...
     method
-        ``"tukey"`` (Tukey HSD; Bonferroni t-tests without statsmodels),
-        ``"dunnett"`` (each group vs `control_group`, Bonferroni t-tests),
-        ``"games_howell"`` (Welch t, Bonferroni) or ``"dunn"`` (rank z,
-        Bonferroni). Anything else raises ``ValueError``.
+        ``"tukey"`` (Tukey HSD),
+        ``"dunnett"`` (each group vs `control_group`),
+        ``"games_howell"`` (unequal variances) or ``"dunn"`` (rank z
+        corrected for ties, Bonferroni). Anything else raises ``ValueError``.
     control_group
         Index of the control for ``"dunnett"``.
 
@@ -46,7 +46,17 @@ def posthoc_test(
     run_posthoc : assumption-driven post-hoc on a result's raw groups.
     """
     group_arrays = [np.array(g, dtype=float) for g in groups]
-    names = list(group_names or [f"Group_{i + 1}" for i in range(len(groups))])
+    if group_names is None:
+        group_names = [f"Group_{i + 1}" for i in range(len(groups))]
+    names = list(group_names)
+    if len(names) != len(groups) or len({str(name) for name in names}) != len(names):
+        raise ValueError(
+            f"group_names must hold {len(groups)} different names, got {names}"
+        )
+    if method == "dunnett" and control_group not in range(len(groups)):
+        raise ValueError(
+            f"control_group must be between 0 and {len(groups) - 1}, got {control_group}"
+        )
 
     if method == "tukey":
         comparisons = _tukey_hsd(group_arrays, names)
@@ -68,168 +78,115 @@ def posthoc_test(
 
 
 def _tukey_hsd(group_arrays, names):
-    """Tukey HSD test."""
+    """Tukey HSD; each difference is the second group minus the first."""
     from scipy import stats as scipy_stats
 
-    all_data = np.concatenate(group_arrays)
-    group_labels = np.concatenate(
-        [[names[i]] * len(g) for i, g in enumerate(group_arrays)]
+    from ._tukey_hsd import posthoc_tukey
+
+    df = sum(len(g) for g in group_arrays) - len(group_arrays)
+    # The order of the pairs is that of the names, as statsmodels gives it.
+    order = sorted(range(len(names)), key=lambda i: str(names[i]))
+    rows = posthoc_tukey(
+        [group_arrays[i] for i in order],
+        [names[i] for i in order],
+        return_as="dict",
     )
-
-    comparisons = []
-
-    try:
-        from statsmodels.stats.multicomp import pairwise_tukeyhsd
-
-        tukey = pairwise_tukeyhsd(all_data, group_labels)
-
-        for i in range(len(tukey.summary().data) - 1):
-            row = tukey.summary().data[i + 1]
-            comparisons.append(
-                {
-                    "group1": str(row[0]),
-                    "group2": str(row[1]),
-                    "mean_diff": float(row[2]),
-                    "p_adj": float(row[3]),
-                    "ci_lower": float(row[4]),
-                    "ci_upper": float(row[5]),
-                    "reject": bool(row[6]),
-                }
-            )
-    except ImportError:
-        # Fallback: Bonferroni-corrected t-tests
-        n_comparisons = len(group_arrays) * (len(group_arrays) - 1) // 2
-        for i in range(len(group_arrays)):
-            for j in range(i + 1, len(group_arrays)):
-                stat, p = scipy_stats.ttest_ind(group_arrays[i], group_arrays[j])
-                p_adj = min(p * n_comparisons, 1.0)
-                comparisons.append(
-                    {
-                        "group1": names[i],
-                        "group2": names[j],
-                        "mean_diff": float(
-                            np.mean(group_arrays[i]) - np.mean(group_arrays[j])
-                        ),
-                        "t_statistic": float(stat),
-                        "p_value": float(p),
-                        "p_adj": float(p_adj),
-                        "reject": p_adj < 0.05,
-                    }
-                )
-
-    return comparisons
+    return [
+        {
+            "group1": str(row["group_i"]),
+            "group2": str(row["group_j"]),
+            "mean_diff": -row["mean_diff"],
+            "p_value": float(
+                2 * scipy_stats.t.sf(row["q_statistic"] / np.sqrt(2), df)
+            ),
+            "p_adj": row["pvalue"],
+            "ci_lower": -row["ci_upper"],
+            "ci_upper": -row["ci_lower"],
+            "reject": bool(row["significant"]),
+        }
+        for row in rows
+    ]
 
 
 def _dunnett(group_arrays, names, control_group):
     """Dunnett's test (compare all to control)."""
     from scipy import stats as scipy_stats
 
-    control = group_arrays[control_group]
-    n_comparisons = len(group_arrays) - 1
+    from ._dunnett import posthoc_dunnett
 
-    comparisons = []
-    for i, (name, group) in enumerate(zip(names, group_arrays)):
-        if i == control_group:
-            continue
-        stat, p = scipy_stats.ttest_ind(group, control)
-        p_adj = min(p * n_comparisons, 1.0)
-        comparisons.append(
-            {
-                "group": name,
-                "vs_control": names[control_group],
-                "mean_diff": float(np.mean(group) - np.mean(control)),
-                "t_statistic": float(stat),
-                "p_value": float(p),
-                "p_adj": float(p_adj),
-                "reject": p_adj < 0.05,
-            }
-        )
-
-    return comparisons
+    others = [i for i in range(len(group_arrays)) if i != control_group]
+    df = sum(len(g) for g in group_arrays) - len(group_arrays)
+    rows = posthoc_dunnett(
+        group_arrays[control_group],
+        [group_arrays[i] for i in others],
+        [names[i] for i in others],
+        control_name=names[control_group],
+        return_as="dict",
+    )
+    return [
+        {
+            "group": row["treatment"],
+            "vs_control": row["control"],
+            "mean_diff": row["mean_diff"],
+            "t_statistic": row["t_statistic"],
+            "p_value": float(2 * scipy_stats.t.sf(abs(row["t_statistic"]), df)),
+            "p_adj": row["pvalue"],
+            "reject": bool(row["significant"]),
+        }
+        for row in rows
+    ]
 
 
 def _games_howell(group_arrays, names):
     """Games-Howell test (doesn't assume equal variances)."""
-    from scipy import stats as scipy_stats
+    from ._games_howell import _games_howell_pair
+    from ._simultaneous import checked_groups
 
+    group_arrays = checked_groups(group_arrays, each_needs=2)
+    k = len(group_arrays)
+    shown = ("mean_diff", "t_statistic", "df", "p_value", "p_adj", "reject")
     comparisons = []
-    n_comparisons = len(group_arrays) * (len(group_arrays) - 1) // 2
-
-    for i in range(len(group_arrays)):
-        for j in range(i + 1, len(group_arrays)):
+    for i in range(k):
+        for j in range(i + 1, k):
             g1, g2 = group_arrays[i], group_arrays[j]
-            n1, n2 = len(g1), len(g2)
-            m1, m2 = np.mean(g1), np.mean(g2)
-            v1, v2 = np.var(g1, ddof=1), np.var(g2, ddof=1)
-
-            se = np.sqrt(v1 / n1 + v2 / n2)
-            t_stat = (m1 - m2) / se
-
-            # Welch-Satterthwaite df
-            df = (v1 / n1 + v2 / n2) ** 2 / (
-                (v1 / n1) ** 2 / (n1 - 1) + (v2 / n2) ** 2 / (n2 - 1)
+            pair = _games_howell_pair(
+                np.mean(g1),
+                np.var(g1, ddof=1),
+                len(g1),
+                np.mean(g2),
+                np.var(g2, ddof=1),
+                len(g2),
+                k,
+                0.05,
             )
-
-            p = 2 * scipy_stats.t.sf(abs(t_stat), df)
-            p_adj = min(p * n_comparisons, 1.0)
-
             comparisons.append(
                 {
                     "group1": names[i],
                     "group2": names[j],
-                    "mean_diff": float(m1 - m2),
-                    "t_statistic": float(t_stat),
-                    "df": float(df),
-                    "p_value": float(p),
-                    "p_adj": float(p_adj),
-                    "reject": p_adj < 0.05,
+                    **{key: pair[key] for key in shown},
                 }
             )
-
     return comparisons
 
 
 def _dunn(group_arrays, names):
-    """Dunn's test for Kruskal-Wallis post-hoc."""
-    from scipy import stats as scipy_stats
+    """Dunn's test for Kruskal-Wallis post-hoc, corrected for ties (Dunn, 1964)."""
+    from ._auto import _dunn as dunn_pairs
+    from ._simultaneous import checked_groups
 
-    all_data = np.concatenate(group_arrays)
-    ranks = scipy_stats.rankdata(all_data)
-
-    # Assign ranks to groups
-    idx = 0
-    group_ranks = []
-    for g in group_arrays:
-        group_ranks.append(ranks[idx : idx + len(g)])
-        idx += len(g)
-
-    n_total = len(all_data)
-    n_comparisons = len(group_arrays) * (len(group_arrays) - 1) // 2
-
+    rows = dunn_pairs(checked_groups(group_arrays), 0.05, 0.95)
     comparisons = []
-    for i in range(len(group_arrays)):
-        for j in range(i + 1, len(group_arrays)):
-            n_i, n_j = len(group_arrays[i]), len(group_arrays[j])
-            r_i, r_j = np.mean(group_ranks[i]), np.mean(group_ranks[j])
-
-            se = np.sqrt(n_total * (n_total + 1) / 12 * (1 / n_i + 1 / n_j))
-            z = (r_i - r_j) / se
-            p = 2 * scipy_stats.norm.sf(abs(z))
-            p_adj = min(p * n_comparisons, 1.0)
-
-            comparisons.append(
-                {
-                    "group1": names[i],
-                    "group2": names[j],
-                    "mean_rank_diff": float(r_i - r_j),
-                    "z_statistic": float(z),
-                    "p_value": float(p),
-                    "p_adj": float(p_adj),
-                    "reject": p_adj < 0.05,
-                }
-            )
-
+    for row in rows:
+        p_adj = min(row["p_unadjusted"] * len(rows), 1.0)
+        comparisons.append(
+            {
+                "group1": names[row["i"]],
+                "group2": names[row["j"]],
+                "mean_rank_diff": row["mean_rank_diff"],
+                "z_statistic": row["statistic"],
+                "p_value": row["p_unadjusted"],
+                "p_adj": p_adj,
+                "reject": bool(p_adj < 0.05),
+            }
+        )
     return comparisons
-
-
-# EOF
