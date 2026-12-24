@@ -16,8 +16,11 @@ Right in all releases: the p-values of Student's, Welch's, the paired and the tw
 one-sample t-test, Mann-Whitney, one-way ANOVA, Kruskal-Wallis, chi-square, Pearson and
 Spearman, and those of `run_posthoc` (except its omnibus test for repeated measures).
 
-**To check a stored result:** `scitex_stats.verify(result)` with this version computes it
-again; one that a corrected function had wrong is reported as "NOT verified (recompute)".
+**To check a stored result** of `run_test`, `full_report` or the MCP tool `run_test`:
+`scitex_stats.verify(result)` with this version computes it again; one that a corrected
+function had wrong is reported as "NOT verified (recompute)". It needs the receipt
+(`result["provenance"]`), so results of functions called directly, for example
+`posthoc_tukey` or `test_anova_2way`, have to be computed again from the data.
 
 ### Wrong numbers: post-hoc tests
 
