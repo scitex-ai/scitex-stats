@@ -28,8 +28,9 @@ Statistical symbols are italicized when rendered (`n`, `N`, `p`, `t`, `F`,
 
 ## Use `full_report` for a complete report
 
-`run_test()` / `test_*()` already emit n, statistic, p-value, effect size and
-method, but **not** a CI. To get all six, bundle the result with
+`run_test()` / `test_*()` already emit n, statistic, p-value, method and, where
+defined, an effect size, but only Pearson, Fisher and the t-tests also carry a
+CI. To check that all six are there, bundle the result with
 `scitex_stats.full_report`:
 
 ```python
@@ -40,12 +41,17 @@ x = ss.run_test("ttest_ind", data=g1, data2=g2)
 report = full_report(x, data=g1, data2=g2)
 
 report["formatted"]
-# "Welch's t-test (independent): t(58) = -3.21, p = .002, *d* = -0.83,
-#  95% CI [-1.30, -0.35], n_x = 30, n_y = 30"
+# "Student's t-test (independent): *t*(58.0) = -3.91, *p* < .001 ***,
+#  *d* = -1.01, 95% CI of the mean difference [-1.36, -0.44], *n*_x = 30, *n*_y = 30"
 ```
 
+`"ttest_ind"` is Student's t-test (equal variances assumed); for Welch's test run
+`"ttest_welch"`. For t-tests this CI is that of the **mean difference** (in data
+units), as the text and `report["ci_of"]` say, not that of *d* (up to 1.3.0 the text
+did not say so). Take the CI of *d* from `x["apa"]["plain"]` / `x["effect_size_ci_lower"]`.
+
 `full_report(result, *, data=..., data2=..., ci=..., confidence=0.95,
-n_bootstrap=10000, random_state=..., strict=True)` returns a dict bundling all
+n_bootstrap=10000, seed=42, strict=True)` returns a dict bundling all
 six fields plus a `formatted` string, and — by default — **raises
 `IncompleteReportError` if any of the six cannot be determined**. That makes
 partial reporting a checked invariant, not just a style note.

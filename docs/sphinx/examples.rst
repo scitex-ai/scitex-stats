@@ -50,7 +50,7 @@ Example 1 — Basic t-test
    assert result["stat_symbol"] == "t"
    assert result["effect_size_metric"] == "Cohen's d"
    print(result["formatted"])
-   # → t = -3.2101, p = .002, Cohen's d = -0.829, **
+   # → t = -2.923, p = .005, Cohen's d = -0.755, **
 
 
 Example 2 — Automatic test recommendation
@@ -68,7 +68,7 @@ Example 2 — Automatic test recommendation
        paired=False,
    )
    ss.recommend_tests(ctx, top_k=3)
-   # → ['ttest_ind', 'welch_t', 'brunner_munzel']
+   # → ['brunner_munzel', 'ttest_ind', 'mannwhitneyu']
 
 
 Example 3 — Multiple comparison correction

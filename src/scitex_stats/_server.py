@@ -41,7 +41,7 @@ async def recommend_tests(
     has_control_group: bool = False,
     top_k: int = 3,
 ) -> str:
-    """Recommend appropriate statistical tests based on data characteristics."""
+    """Recommend statistical tests for a stated design; use recommend_test for raw data."""
     from scitex_stats._mcp.handlers import recommend_tests_handler
 
     result = await recommend_tests_handler(
@@ -148,12 +148,14 @@ async def run_test(
     data_file: Optional[str] = None,
     columns: Optional[List[str]] = None,
     alternative: str = "two-sided",
+    sep: Optional[str] = None,
 ) -> str:
     """Execute a statistical test on provided data.
 
     anova_2way takes [values, level of factor A, level of factor B] (levels as numeric
     codes; from a file the levels may be text). A test without a one-sided form
     refuses alternative "less" or "greater".
+    sep: separator of ``data_file`` (" " = whitespace runs); None estimates it.
     """
     from scitex_stats._mcp.handlers import run_test_handler
 
@@ -163,6 +165,7 @@ async def run_test(
         data_file=data_file,
         columns=columns,
         alternative=alternative,
+        sep=sep,
     )
     return _json(result)
 

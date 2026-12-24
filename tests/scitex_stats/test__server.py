@@ -299,6 +299,17 @@ def test_run_test_direct_ttest_ind_value():
     assert "p_value" in out
 
 
+def test_run_test_sep_reads_a_file_with_an_ambiguous_separator(tmp_path):
+    # Arrange
+    path = tmp_path / "data.txt"
+    path.write_text("a;x,y\n1.0;2,3\n2.5;3,1\n2.9;4,9\n4.2;5,2\n", encoding="utf-8")
+    call = _tool_fn("run_test")
+    # Act
+    out = _decode(_run_async(call(test_name="shapiro", data_file=str(path), columns=["a"], sep=";")))
+    # Assert
+    assert out["success"] is True, out
+
+
 def test_format_results_direct_success():
     # Arrange
     # Act

@@ -1,7 +1,7 @@
 ---
 description: |
   [TOPIC] CLI Reference
-  [DETAILS] tests / mcp / python-api / skills / format-pvalue command surface.
+  [DETAILS] tests / mcp / python-api / skills / gui / completion groups and the top-level commands.
 tags: [scitex-stats-cli-reference, scitex-stats]
 ---
 
@@ -14,7 +14,8 @@ scitex-stats --help-recursive   # full tree (root + every subcommand)
 scitex-stats --version
 ```
 
-Top-level groups: `tests`, `mcp`, `python-api`, `skills`. Top-level leaves:
+Top-level groups: `tests`, `mcp`, `python-api`, `skills`, `gui`, `completion`.
+Top-level leaves: `generate-report`, `verify`, `validate-apa`,
 `list-python-apis`, `format-pvalue`.
 
 ## tests — run / describe / recommend statistical tests
@@ -26,7 +27,12 @@ scitex-stats tests execute ttest_ind data.csv \
 scitex-stats tests execute anova data.csv --groups col1,col2,col3
 scitex-stats tests execute pearson data.csv --x x --y y
 scitex-stats tests describe data.csv -c group_a
-scitex-stats tests recommend --n-groups 2 --sample-sizes 30,28
+scitex-stats tests recommend --n-groups 2 --sample-sizes 30,28   # from the design only
+
+# From the data: every column is one group unless --groups names them
+scitex-stats tests recommend-test data.csv --groups group_a,group_b --design independent
+scitex-stats tests check-applicability data.csv --groups group_a,group_b --design independent
+scitex-stats tests execute-all data.csv --groups group_a,group_b --design independent
 ```
 
 `--alternative {two-sided,greater,less}` and `--popmean FLOAT` available
@@ -47,6 +53,14 @@ scitex-stats tests execute-normality-checks --body '{"samples": [[...], [...]]}'
 ```
 
 Each takes exactly one of `--body JSON` / `--body-file PATH` (`-` = stdin).
+
+## generate-report — one bundled report
+
+```bash
+# One column per group. Writes PDF, HTML and Markdown; PDF needs scitex-stats[report]
+scitex-stats generate-report data.csv --out report.pdf
+scitex-stats generate-report data.csv --out report.html --format html,md   # without PDF
+```
 
 ## mcp — MCP server commands
 
@@ -91,7 +105,7 @@ scitex-stats skills install --dry-run
 ## format-pvalue — p-value to significance stars
 
 ```bash
-scitex-stats format-pvalue 0.001    # → ***
+scitex-stats format-pvalue 0.001    # → **   (*** needs p < .001)
 scitex-stats format-pvalue 0.5      # → ns
 ```
 

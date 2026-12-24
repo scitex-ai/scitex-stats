@@ -65,15 +65,17 @@ tags: [scitex-stats-test-catalog, scitex-stats]
 
 ## Dispatcher Coverage
 
-`run_test()` routes 22 aliases; the MCP `run_test` tool routes 23 names.
-Both cover the Parametric/Nonparametric/Correlation/Categorical/Normality
-families fully. Two edge gaps (measured on develop, documented — not
-silent): the Python dispatcher does not route `test_anova_rm`,
+`run_test()` routes 22 names and aliases to 17 tests; the MCP `run_test` tool
+lists 23 names. The Python dispatcher does not route `test_anova_rm`,
 `test_anova_2way`, `test_theilsen`, `test_mcnemar`, `test_cochran_q`,
 `test_kendalls_w`, `test_icc`, or `test_normality` by name (call these
 directly, e.g. `sst.test_mcnemar(...)`), and the MCP tool does not route
-`test_kendalls_w` or `test_icc`. Agreement-family and repeated-measures
-ANOVA go direct; everything else dispatches.
+`test_kendalls_w` or `test_icc`.
+
+Three of the 23 MCP names do not work through MCP `run_test`: `theilsen` and
+`anova_2way` always return `success: false`, and `normality` always returns
+`p_value: 1.0`, whatever the data. Use the direct operations below, or
+`shapiro` for normality.
 
 The 8 direct-call tests answer through `/api/v1/stats` (one operation per
 input shape, never an overload of `tests.run`): `factorial-anovas.run`
@@ -84,6 +86,19 @@ input shape, never an overload of `tests.run`): `factorial-anovas.run`
 (`test_normality`). CLI subcommands carry an `execute-` prefix (`scitex-stats tests
 execute-factorial-anovas --body …`) and MCP tools (`stats_factorial_anovas_run`,
 …).
+
+## Results of 1.3.0 and earlier
+
+These functions gave wrong numbers up to 1.3.0 and are corrected in 1.4.0. A result that
+an older version computed has to be computed again from the data. The changelog of 1.4.0
+has the full list; these are the most used:
+
+- `posthoc.posthoc_tukey`, `posthoc.posthoc_games_howell`: `pvalue` and `pstars` were not
+  adjusted for multiple comparisons, so some pairs had a star wrongly.
+- MCP `run_test("normality")`: always p = 1. `"shapiro"` was right.
+- `test_anova_2way`: all three F tests, when the cells have unequal counts.
+- `test_anova_rm`: no Greenhouse-Geisser correction with pingouin installed.
+- `test_cochran_q`: `effect_size` grew with the number of subjects; Q and p were right.
 
 ## Dispatcher Aliases
 

@@ -211,6 +211,11 @@ spread; `"tukey"` also returns the unadjusted `p_value`, as the other methods do
   standard statistics: they depend on the origin of the angles. The docstrings now give
   their formula. New: `circular_skewness_fisher` and `circular_kurtosis_fisher`
   (Fisher 1993), which do not, also as MCP tools. Do not mix the two in one analysis.
+- MCP `run_test` accepts `sep`, as the 1.x notes and the skill already said; only its
+  handler took it, so callers could not pass it.
+- Documentation: every example of the skill pages was run; wrong calls, result keys, test
+  names and commands are corrected, also in the README, the Sphinx pages and the first
+  notebook. Page 22 lists which results of 1.3.0 and earlier have to be computed again.
 
 ## [1.3.0] — 2026-12-17
 
