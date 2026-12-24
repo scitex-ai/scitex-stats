@@ -96,6 +96,7 @@
     status(_("Drawing plot…"));
     var body = Object.assign({}, payload);
     if (body.groups && body.groups.length >= 3) body.posthoc = "tukey";
+    if (app.valueName && app.valueName()) body.y_label = app.valueName();
     try {
       var res = await fetch(STX_MOUNT + "/api/plot", {
         method: "POST",

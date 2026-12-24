@@ -5,6 +5,25 @@ All notable changes to `scitex-stats` are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- **The page reads a long table:** one row for each value, and one column that names the
+  group. In the import dialog choose the value column and the group column; the groups are
+  listed with their n, and every row without a usable value is named with its reason. The
+  page proposes this form when the table has one column of numbers and a column that repeats
+  a few names. The groups keep their names in the results, the post-hoc table, the figure and
+  the report, and the header of the value column names the axis. Such data are not used for a
+  paired test: the rows of different groups do not belong together.
+
+### Fixed
+
+- A header in Japanese, or with a unit in brackets (`引張強さ (MPa)`), is read as the names of
+  the columns. It was counted as a row of data, and the page showed "Column 3".
+- The import dialog of the page is in Japanese too; it was English on a Japanese page.
+- In the post-hoc table of the page the names moved up when a box before them was empty.
+
 ## [1.4.1] — 2026-12-25
 
 The first version on PyPI with the corrections listed under 1.4.0: that tag was never

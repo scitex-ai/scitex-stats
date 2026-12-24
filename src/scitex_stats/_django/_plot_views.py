@@ -128,6 +128,8 @@ def plot(request):
         spec_kwargs = {k: kwargs[k] for k in ("data", "data2", "groups", "group_names") if k in kwargs}
         if test_name == "ttest_1samp":
             spec_kwargs["popmean"] = kwargs.get("popmean", 0.0)
+        if body.get("y_label"):
+            spec_kwargs["y_label"] = str(body["y_label"])[:80]
         spec = plot_spec(result, posthoc=_posthoc(body, kwargs), stars=bool(body.get("stars")), **spec_kwargs)
         with _RENDER_LOCK:
             out = render(spec, backend=body.get("backend", "auto"))

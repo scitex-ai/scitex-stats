@@ -130,6 +130,27 @@
   margin: 6px 0;
 }
 
+.stats-colpick__list[hidden] {
+  display: none;
+}
+
+.stats-layout {
+  border: 0;
+  margin: 6px 0;
+  padding: 0;
+}
+
+.stats-layout legend {
+  font-size: 0.85rem;
+  padding: 0;
+}
+
+.stats-long__groups {
+  font-size: 0.85rem;
+  margin: 6px 0;
+  padding-left: 1.2em;
+}
+
 .stats-colpick__item {
   display: flex;
   align-items: center;
