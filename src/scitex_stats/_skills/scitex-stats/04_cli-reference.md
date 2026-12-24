@@ -105,7 +105,7 @@ YAML configuration loader is not currently wired into the CLI:
 For skills installation, `--directory` takes precedence over
 `SCITEX_STATS_SKILLS_DIR`; otherwise scitex-dev installs into its layout
 `~/.scitex/skills/stats/public/scitex-stats/` and links each skill into
-`~/.claude/skills/` and `~/.codex/skills/`. The shared installer protects
+`~/.agents/skills/` (read by Codex) and `~/.claude/skills/`. The shared installer protects
 caller-owned files. With a flat destination, the optional `--claude-symlink`
 compatibility flag remains available.
 

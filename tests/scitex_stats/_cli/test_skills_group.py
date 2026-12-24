@@ -301,6 +301,16 @@ def test_skills_install_default_links_claude_harness(home):
     assert link.resolve() == home / ".scitex/skills/stats/public/scitex-stats"
 
 
+@pytest.mark.skipif(not HAS_LAYOUT, reason="scitex-dev predates the skills layout")
+def test_skills_install_default_links_agents_hub(home):
+    # Arrange
+    link = home / ".agents" / "skills" / "scitex-stats"
+    # Act
+    _invoke("install", "--no-link")
+    # Assert
+    assert link.resolve() == home / ".scitex/skills/stats/public/scitex-stats"
+
+
 @pytest.mark.skipif(HAS_LAYOUT, reason="fallback only runs on an older scitex-dev")
 def test_skills_install_default_falls_back_to_old_store(home):
     # Arrange

@@ -168,9 +168,10 @@ def skills_install(
       1. --directory <path>
       2. $SCITEX_STATS_SKILLS_DIR
       3. scitex-dev's layout: ~/.scitex/skills/stats/public/scitex-stats/,
-         each skill linked into ~/.claude/skills/ and ~/.codex/skills/
-      4. ~/.scitex/dev/skills/ (deprecated; only with a scitex-dev that
-         predates the layout)
+         each skill linked into ~/.agents/skills/ (read by Codex) and
+         ~/.claude/skills/
+      4. ~/.scitex/dev/skills/ (deprecated; only with a scitex-dev older
+         than 0.70)
 
     A flat destination (1, 2, 4) gets scitex-dev's managed projection
     (symlinked by default). With it, --claude-symlink also exposes the
