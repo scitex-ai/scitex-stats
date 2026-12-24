@@ -131,7 +131,11 @@ def get_tool_schemas() -> list[types.Tool]:
                     "data": {
                         "type": "array",
                         "items": {"type": "array", "items": {"type": "number"}},
-                        "description": "Data arrays for each group (alternative to data_file+columns)",
+                        "description": (
+                            "Data arrays for each group (alternative to data_file+columns). "
+                            "anova_2way: [values, level of factor A, level of factor B], "
+                            "one entry per observation, levels as numeric codes"
+                        ),
                     },
                     "data_file": {
                         "type": "string",
@@ -144,7 +148,10 @@ def get_tool_schemas() -> list[types.Tool]:
                     },
                     "alternative": {
                         "type": "string",
-                        "description": "Alternative hypothesis",
+                        "description": (
+                            "Alternative hypothesis; a test without a one-sided form "
+                            "(ANOVA, chi2, shapiro, theilsen, ...) refuses less/greater"
+                        ),
                         "enum": ["two-sided", "less", "greater"],
                         "default": "two-sided",
                     },
@@ -461,11 +468,15 @@ def get_tool_schemas() -> list[types.Tool]:
                     "p_value": {
                         "type": "number",
                         "description": "P-value to convert",
+                        "minimum": 0,
+                        "maximum": 1,
                     },
                     "thresholds": {
                         "type": "array",
-                        "items": {"type": "number"},
-                        "description": "Significance thresholds",
+                        "items": {"type": "number", "exclusiveMinimum": 0, "maximum": 1},
+                        "minItems": 3,
+                        "maxItems": 3,
+                        "description": "Significance thresholds: three, ascending",
                         "default": [0.001, 0.01, 0.05],
                     },
                 },

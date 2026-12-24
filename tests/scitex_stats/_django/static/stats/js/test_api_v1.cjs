@@ -58,6 +58,17 @@ test("the alternative uses the API's enum spelling", async () => {
   assert.equal(body.alternative, "two_sided");
 });
 
+test("a one-sided choice reaches a test that lacks it, so that the API refuses it", async () => {
+  // Arrange: dropped up to 1.3.0, so the page showed a two-sided p-value under "less"
+  const { api } = load();
+  api.setCatalogue([{ id: "anova", kind: "groups", required: ["groups"], optional: ["group_names"] }]);
+  const payload = { test_name: "anova", groups: [[1, 2], [3, 4]] };
+  // Act
+  const sent = ["less", "two-sided"].map((side) => api.runBody({ ...payload, alternative: side }).alternative);
+  // Assert
+  assert.deepEqual(sent, ["less", undefined]);
+});
+
 test("group names are trimmed to the samples sent", async () => {
   // Arrange
   const { api } = load();

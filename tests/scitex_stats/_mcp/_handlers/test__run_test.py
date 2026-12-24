@@ -1,0 +1,137 @@
+"""MCP ``run_test``: tests whose result has another shape than one statistic and one p.
+
+Up to 1.3.0 ``normality`` always answered p = 1 "not significant" (no p was found, so 1.0
+was reported), and ``theilsen`` and ``anova_2way`` always failed with a ``TypeError``.
+"""
+
+import asyncio
+
+import numpy as np
+import pandas as pd
+import pytest
+from scipy import stats
+from statsmodels.formula.api import ols
+from statsmodels.stats.anova import anova_lm
+
+import scitex_stats as ss
+from scitex_stats._mcp._handlers._run_test import (
+    _convert_to_mcp_format,
+    run_test_handler,
+    run_test_sync,
+)
+
+SAMPLES = [[1.0] * 9 + [50.0], list(np.random.default_rng(3).normal(size=20))]
+SLOPE = ["slope", "intercept", "low_slope", "high_slope"]
+
+
+def _balanced():
+    a = np.repeat([0, 1, 2], 8)
+    b = np.tile(np.repeat([0, 1], 4), 3)
+    noise = np.tile([-1.3, -0.4, 0.2, 1.5], 6)
+    return 2 * a + 1.2 * b + 1.7 * a * b + noise, a, b
+
+
+def _reference(y, a, b):
+    table = anova_lm(ols("y ~ C(a) * C(b)", pd.DataFrame({"y": y, "a": a, "b": b})).fit())
+    return table["PR(>F)"].iloc[:3].tolist()
+
+
+@pytest.mark.parametrize("sample", SAMPLES)
+def test_normality_is_scipys_shapiro(sample):
+    # Arrange
+    expected = stats.shapiro(sample)
+    # Act
+    out = run_test_sync("normality", [sample])
+    # Assert
+    assert (out["statistic"], out["p_value"], out["significant"], out["all_normal"]) == (
+        pytest.approx(expected.statistic),
+        pytest.approx(expected.pvalue),
+        expected.pvalue < 0.05,
+        expected.pvalue >= 0.05,
+    )
+
+
+@pytest.mark.parametrize("missing", ["pvalue", "statistic"])
+def test_a_result_without_a_number_never_gets_a_placeholder(missing):
+    # Arrange
+    result = {"statistic": 2.0, "pvalue": 0.03}
+    del result[missing]
+    # Act
+    call = lambda: _convert_to_mcp_format(result)  # noqa: E731
+    # Assert
+    with pytest.raises(ValueError, match=f"no {missing}"):
+        call()
+
+
+@pytest.mark.parametrize(
+    "x, y",
+    [
+        ([1, 2, 3, 4], [1, 2, 3, 5]),
+        ([0, 1, 2, 4, 7, 9, 11], [2, 3, 8, 9, 11, 20, 21]),
+        ([1, 2, np.nan, 4, 5, 6], [1, np.nan, 3, 4, 5, 60]),
+    ],
+)
+def test_theilsen_is_scipys_slope_and_interval(x, y):
+    # Arrange
+    keep = np.isfinite(x) & np.isfinite(y)
+    expected = stats.theilslopes(np.array(y)[keep], np.array(x)[keep], alpha=0.95)
+    # Act
+    out = run_test_sync("theilsen", [x, y])
+    # Assert
+    assert [out[k] for k in SLOPE] == pytest.approx(list(expected))
+
+
+def test_theilsen_reports_no_p_value():
+    # Arrange
+    x, y = [1, 2, 3, 4], [1, 2, 3, 5]
+    # Act
+    out = run_test_sync("theilsen", [x, y])
+    # Assert
+    assert {"p_value", "statistic", "significant", "stars"} & set(out) == set()
+
+
+def test_anova_2way_is_statsmodels():
+    # Arrange
+    y, a, b = _balanced()
+    # Act
+    out = run_test_sync("anova_2way", [y.tolist(), a.tolist(), b.tolist()])
+    # Assert
+    assert [e["p_value"] for e in out["effects"]] == pytest.approx(_reference(y, a, b))
+
+
+def test_anova_2way_from_a_file_takes_text_levels(tmp_path):
+    # Arrange
+    y, a, b = _balanced()
+    source = tmp_path / "two_way.csv"
+    pd.DataFrame(
+        {"y": y, "drug": np.array(["none", "low", "high"])[a], "sex": np.array(["m", "f"])[b]}
+    ).to_csv(source, index=False)
+    # Act
+    out = asyncio.run(
+        run_test_handler("anova_2way", data_file=str(source), columns=["y", "drug", "sex"])
+    )
+    # Assert
+    assert (
+        [e["p_value"] for e in out["effects"]],
+        out["provenance"]["source"]["factor_levels"],
+    ) == (
+        pytest.approx(_reference(y, a, b)),
+        {"drug": ["high", "low", "none"], "sex": ["f", "m"]},
+    )
+
+
+@pytest.mark.parametrize(
+    "name, data",
+    [
+        ("normality", [SAMPLES[1]]),
+        ("theilsen", [[1, 2, 3, 4], [1, 2, 3, 5]]),
+        ("anova_2way", [v.tolist() for v in _balanced()]),
+    ],
+)
+def test_receipt_recomputes(name, data):
+    # Arrange
+    out = run_test_sync(name, data)
+    # Act
+    report = ss.verify(out)
+    # Assert
+    assert report["verified"] is True, report

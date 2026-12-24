@@ -149,7 +149,12 @@ async def run_test(
     columns: Optional[List[str]] = None,
     alternative: str = "two-sided",
 ) -> str:
-    """Execute a statistical test on provided data."""
+    """Execute a statistical test on provided data.
+
+    anova_2way takes [values, level of factor A, level of factor B] (levels as numeric
+    codes; from a file the levels may be text). A test without a one-sided form
+    refuses alternative "less" or "greater".
+    """
     from scitex_stats._mcp.handlers import run_test_handler
 
     result = await run_test_handler(
