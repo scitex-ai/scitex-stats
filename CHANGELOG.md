@@ -35,6 +35,13 @@ refuses two groups without any spread with a `ValueError` instead of returning n
 number; Dunnett gives p = 0, not 1, for different groups without any spread;
 `"tukey"` also returns the unadjusted `p_value`, as the other methods do.
 
+- `verify` said "verified" although it had passed over data that the receipt does not
+  know (`data2` or `groups` for an MCP result), or although `source_result` was not the
+  one the report was made from. Groups given as an array no longer fail.
+
+**To check a stored result:** `scitex_stats.verify(result)` with this version computes it
+again; one that a corrected function had wrong is reported as "NOT verified (recompute)".
+
 - `result_preview`: what an evidence viewer shows of a stored result. Live Paper has
   called it since November; no release had it.
 - `run_test("chi2", data=table)` and `"fisher"` accept the whole contingency table.
