@@ -134,15 +134,14 @@ def test_alpha_changes_n_significant():
     assert out_strict["n_significant"] <= out_loose["n_significant"]
 
 
-def test_unknown_method_falls_back_to_fdr_bh():
-    """Method map default routes anything unknown to fdr_bh."""
+def test_unknown_method_is_an_error():
+    """A name the package does not have is never answered with another method."""
     # Arrange
     pv = [0.01, 0.02, 0.03]
-    out_explicit = _run(pvalues=pv, method="fdr_bh")
     # Act
-    out_unknown = _run(pvalues=pv, method="not-a-method")
+    out = _run(pvalues=pv, method="not-a-method")
     # Assert
-    assert out_explicit["corrected_pvalues"] == out_unknown["corrected_pvalues"]
+    assert (out["success"], "not-a-method" in out["error"]) == (False, True)
 
 
 def test_original_pvalues_echoed():

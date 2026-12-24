@@ -45,9 +45,9 @@ def prob_superiority(
     x: Union[np.ndarray, pd.Series], y: Union[np.ndarray, pd.Series]
 ) -> float:
     """
-    Compute probability of superiority P(X > Y).
+    Compute probability of superiority P(X > Y) + P(X = Y) / 2.
 
-    Also known as the common language effect size or probabilistic index.
+    A tie counts one half. Without ties this is P(X > Y). Also known as the common language effect size or probabilistic index.
 
     Parameters
     ----------
@@ -59,21 +59,21 @@ def prob_superiority(
     Returns
     -------
     float
-        Probability that a random value from X is greater than a random value from Y
-        (ranges from 0 to 1)
+        Probability that a random value from X is greater than a random value from Y,
+        plus half the probability that they are equal (ranges from 0 to 1)
 
     Notes
     -----
     The probability of superiority is defined as:
 
     .. math::
-        P(X > Y) = \\frac{\\#(x_i > y_j)}{n_x \\cdot n_y}
+        \\frac{\\#(x_i > y_j) + \\#(x_i = y_j) / 2}{n_x \\cdot n_y}
 
     This is the probabilistic interpretation of effect size and is directly
     related to the Brunner-Munzel statistic and Cliff's delta:
 
     .. math::
-        P(X > Y) = \\frac{1 + \\delta}{2}
+        \\frac{1 + \\delta}{2}
 
     Where δ is Cliff's delta.
 
@@ -107,9 +107,9 @@ def prob_superiority(
     >>> x = np.array([1, 2, 3, 4, 5])
     >>> y = np.array([2, 3, 4, 5, 6])
     >>> prob_superiority(x, y)
-    0.2
+    0.32
 
-    >>> # 20% chance a random X value exceeds a random Y value
+    >>> # 6 of 25 pairs have x > y and 4 are ties: (6 + 4 / 2) / 25
 
     >>> # No difference (chance level)
     >>> x = np.array([1, 2, 3, 4, 5])
@@ -134,13 +134,14 @@ def prob_superiority(
     nx = len(x)
     ny = len(y)
 
-    # Count how many times x > y, without the nx x ny pair matrix
+    # Count how many times x > y and x = y, without the nx x ny pair matrix
     from scitex_stats._utils._pairwise_counts import pairwise_counts
 
-    more, _ = pairwise_counts(x, y)
+    more, less = pairwise_counts(x, y)
+    ties = nx * ny - more - less
 
-    # Compute probability
-    prob = more / (nx * ny)
+    # Compute probability: a tie counts one half
+    prob = (more + ties / 2) / (nx * ny)
 
     return float(prob)
 

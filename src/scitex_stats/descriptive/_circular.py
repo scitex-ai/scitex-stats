@@ -83,7 +83,9 @@ def describe_circular(
     keepdims : bool, default=False
         Whether to keep reduced dimensions
     funcs : list of str or "all"
-        Circular statistical functions to compute
+        Circular statistical functions to compute. "all" means the four of the
+        default; "circular_skewness_fisher" and "circular_kurtosis_fisher" are
+        computed when named
     device : optional
         Device for torch tensors (ignored for numpy)
     batch_size : int, default=-1
@@ -94,6 +96,8 @@ def describe_circular(
     Tuple[ndarray or Tensor, List[str]]
         Computed circular statistics and their names
     """
+    from ._circular_fisher import circular_kurtosis_fisher, circular_skewness_fisher
+
     dim = _normalize_axis(axis, dim)
     dim = (dim,) if isinstance(dim, int) else tuple(dim) if dim is not None else None
 
@@ -106,10 +110,10 @@ def describe_circular(
     }
 
     if funcs == "all":
-        _funcs = list(func_candidates.values())
-        func_names = list(func_candidates.keys())
-    else:
-        _funcs = [func_candidates[ff] for ff in func_names]
+        func_names = list(func_candidates)
+    func_candidates["circular_skewness_fisher"] = circular_skewness_fisher
+    func_candidates["circular_kurtosis_fisher"] = circular_kurtosis_fisher
+    _funcs = [func_candidates[ff] for ff in func_names]
 
     calculated = [ff(angles, values, dim=dim, keepdims=keepdims) for ff in _funcs]
 
@@ -263,7 +267,19 @@ def circular_skewness(
     batch_size: int = None,
     keepdims: bool = False,
 ):
-    """Compute circular skewness.
+    r"""Compute a circular skewness that depends on the origin (not the standard one).
+
+    With the weighted means :math:`C_p = \sum w \cos p\theta / \sum w`,
+    :math:`S_p = \sum w \sin p\theta / \sum w` and :math:`R^2 = C_1^2 + S_1^2`
+    it returns
+
+    .. math::
+        \frac{C_2 S_1 - S_2 C_1}{(1 - R^2)^{3/2}}
+
+    This is **not** the standard definition (Fisher 1993), and it **changes when
+    all angles are rotated by the same amount**. It is kept as it is for analyses
+    that already use it. For the standard statistic use
+    :func:`circular_skewness_fisher`; do not mix the two in one analysis.
 
     Parameters
     ----------
@@ -283,7 +299,7 @@ def circular_skewness(
     Returns
     -------
     ndarray or Tensor
-        Circular skewness
+        The origin-dependent skewness above
     """
     _ensure_more_than_2d(angles)
     _check_angle_units(angles)
@@ -335,7 +351,19 @@ def circular_kurtosis(
     batch_size: int = None,
     keepdims: bool = False,
 ):
-    """Compute circular kurtosis.
+    r"""Compute a circular kurtosis that depends on the origin (not the standard one).
+
+    With the weighted means :math:`C_p = \sum w \cos p\theta / \sum w`,
+    :math:`S_p = \sum w \sin p\theta / \sum w` and :math:`R^2 = C_1^2 + S_1^2`
+    it returns
+
+    .. math::
+        \frac{C_2 C_1 + S_2 S_1}{(1 - R^2)^2}
+
+    This is **not** the standard definition (Fisher 1993), and it **changes when
+    all angles are rotated by the same amount**. It is kept as it is for analyses
+    that already use it. For the standard statistic use
+    :func:`circular_kurtosis_fisher`; do not mix the two in one analysis.
 
     Parameters
     ----------
@@ -355,7 +383,7 @@ def circular_kurtosis(
     Returns
     -------
     ndarray or Tensor
-        Circular kurtosis
+        The origin-dependent kurtosis above
     """
     _ensure_more_than_2d(angles)
     _check_angle_units(angles)

@@ -238,6 +238,8 @@ def test_pearson(  # noqa: C901
     ci_lower = np.tanh(z_lower)
     ci_upper = np.tanh(z_upper)
 
+    ci_text = f"{100 * (1 - alpha):g}% CI [{ci_lower:.3f}, {ci_upper:.3f}]"
+
     # Compute R-squared
     r_squared = r**2
 
@@ -280,7 +282,7 @@ def test_pearson(  # noqa: C901
         direction = "positive" if r > 0 else "negative"
         result["interpretation"] = (
             f"Significant {direction} correlation detected "
-            f"(r = {r:.3f}, 95% CI [{ci_lower:.3f}, {ci_upper:.3f}])"
+            f"(r = {r:.3f}, {ci_text})"
         )
     else:
         result["interpretation"] = f"No significant correlation detected (r = {r:.3f})"
@@ -289,7 +291,7 @@ def test_pearson(  # noqa: C901
     if verbose:
         logger.info(f"Pearson: r = {r:.3f}, {format_p_text(pvalue)} {p2stars(pvalue)}")
         logger.info(
-            f"R² = {r_squared:.3f} ({effect_interp}), 95% CI [{ci_lower:.3f}, {ci_upper:.3f}]"
+            f"R² = {r_squared:.3f} ({effect_interp}), {ci_text}"
         )
 
     # Auto-enable plotting if ax is provided
@@ -325,7 +327,7 @@ def _plot_pearson(x, y, var_x, var_y, result, ax) -> None:
         [
             fmt_stat("r", result["statistic"]),
             fmt_stat("p", result["pvalue"], fmt=".4f", stars=result["stars"]),
-            f"95% CI [{result['ci_lower']:.3f}, {result['ci_upper']:.3f}]",
+            f"{100 * result['ci_level']:g}% CI [{result['ci_lower']:.3f}, {result['ci_upper']:.3f}]",
             fmt_stat("R2", result["r_squared"]),
             f"{fmt_sym('n')} = {result['n']}",
         ],

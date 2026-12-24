@@ -124,7 +124,8 @@ def quantile(x, q, axis=-1, dim=None, keepdims=False):
     axis : int, default=-1
         Axis along which to compute
     dim : int or tuple, optional
-        Dimension(s) along which to compute
+        Dimension(s) along which to compute; over several, the quantile of
+        all their values together
     keepdims : bool, default=False
         Keep reduced dimensions
 
@@ -139,18 +140,18 @@ def quantile(x, q, axis=-1, dim=None, keepdims=False):
         torch = _get_torch_backend()
 
         if isinstance(dim, (tuple, list)):
-            result = x
-            for d in sorted(dim, reverse=True):
-                result = torch.quantile(result, q / 100, dim=d, keepdim=keepdims)
+            dims = [d % x.ndim for d in dim]
+            kept = [d for d in range(x.ndim) if d not in dims]
+            flat = x.permute(*kept, *dims).flatten(start_dim=len(kept))
+            result = torch.quantile(flat, q / 100, dim=-1)
+            if keepdims:
+                result = result.reshape([1 if d in dims else n for d, n in enumerate(x.shape)])
             return result
         return torch.quantile(x, q / 100, dim=dim, keepdim=keepdims)
     else:
         x = np.asarray(x)
-        if isinstance(dim, (tuple, list)):
-            result = x
-            for d in sorted(dim, reverse=True):
-                result = np.quantile(result, q / 100, axis=d, keepdims=keepdims)
-            return result
+        if isinstance(dim, list):
+            dim = tuple(dim)
         return np.quantile(x, q / 100, axis=dim, keepdims=keepdims)
 
 

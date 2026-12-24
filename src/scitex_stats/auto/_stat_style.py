@@ -154,7 +154,8 @@ class StatStyle:
         Parameters
         ----------
         p_value : float
-            P-value.
+            P-value. None (no p-value) gives "ns"; a number outside [0, 1],
+            NaN or infinity raises ``ValueError``.
 
         Returns
         -------
@@ -162,14 +163,14 @@ class StatStyle:
             Stars string ("***", "**", "*", or "ns"). A p-value exactly
             on a threshold falls in the weaker band (strict "<").
         """
-        from scitex_stats._utils._formatters import p2stars
+        from scitex_stats._utils._formatters import p2stars, require_probability
 
         if p_value is None:
             return "ns"
 
         ordered = sorted(self.alpha_thresholds)
         return p2stars(
-            p_value,
+            require_probability(p_value),
             thresholds=tuple(t for t, _ in ordered),
             symbols=tuple(s for _, s in ordered) + ("ns",),
         )

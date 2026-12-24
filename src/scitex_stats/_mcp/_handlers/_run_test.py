@@ -68,7 +68,20 @@ _TWO_GROUP = {
 _ONE_SAMPLE = {"ttest_1samp", "shapiro", "normality", "ks_1samp"}
 _MULTI_GROUP = {"anova", "kruskal"}
 _CONTINGENCY = {"chi2", "fisher_exact", "mcnemar"}
-_DATAFRAME_REQUIRED = {"anova_rm", "anova_2way", "friedman", "cochran_q"}
+_DATAFRAME_REQUIRED = {"anova_rm", "friedman", "cochran_q"}
+#: Data arrays per test: (least, most); None = no upper limit.
+_COUNTS = {
+    **dict.fromkeys(_TWO_GROUP, (2, 2)),
+    **dict.fromkeys(_ONE_SAMPLE, (1, 1)),
+    **dict.fromkeys(_MULTI_GROUP, (2, None)),
+    "chi2": (2, None),
+    "fisher_exact": (2, 2),
+    "mcnemar": (2, 2),
+    "anova_rm": (2, None),
+    "friedman": (3, None),
+    "cochran_q": (3, None),
+    "anova_2way": (3, 3),
+}
 # NaN excluded position-wise across every column for these designs
 _NAN_PAIRWISE = {
     "ttest_paired",
@@ -78,6 +91,7 @@ _NAN_PAIRWISE = {
     "kendall",
     "theilsen",
     "anova_rm",
+    "anova_2way",
     "friedman",
     "cochran_q",
 }
@@ -103,7 +117,11 @@ async def run_test_handler(  # noqa: C901
         - One-sample tests: [[sample...]]
         - Multi-group tests: [[g1...], [g2...], [g3...], ...]
         - Contingency: [[row1...], [row2...]] (2D table)
-        - RM/factorial: [[condition1...], [condition2...], ...] (wide format)
+        - Repeated measures: [[condition1...], [condition2...], ...] (wide format)
+        - anova_2way: [[values...], [level of factor A...], [level of factor B...]],
+          one entry per observation, the levels as numeric codes; from a file,
+          ``columns=[value, factor_a, factor_b]`` and the levels may be text
+        A number of arrays (or columns) the test does not use is an error.
     data_file : str, optional
         Path to CSV file. Use with ``columns`` instead of ``data``.
     columns : list[str], optional
@@ -112,7 +130,8 @@ async def run_test_handler(  # noqa: C901
         Hard file separator (``" "`` = whitespace runs); None estimates
         (tab/comma/semicolon/pipe/space, ``.tsv`` keeps tab).
     alternative : str
-        Alternative hypothesis: "two-sided", "less", or "greater".
+        Alternative hypothesis: "two-sided", "less", or "greater". A test
+        without a one-sided form returns an error for the last two.
     """
     try:
         source = None
@@ -127,8 +146,10 @@ async def run_test_handler(  # noqa: C901
                     f"Columns not found: {missing}. Available: {list(df.columns)}"
                 )
             # NaN is kept so the integrity report can say what was excluded.
-            data = [df[col].tolist() for col in columns]
             source = {"data_file": str(data_file), "columns": list(columns)}
+            if test_name == "anova_2way":
+                df, source["factor_levels"] = _code_factor_levels(df, columns[1:])
+            data = [df[col].tolist() for col in columns]
         elif data is None:
             raise ValueError("Provide 'data' or 'data_file'+'columns'")
 
@@ -154,6 +175,7 @@ def run_test_sync(
 ) -> dict:
     """Synchronous core of the MCP ``run_test`` tool, with integrity report and receipt."""
     from scitex_stats import _provenance, tests
+    from scitex_stats._dispatch import check_alternative, check_count
 
     if test_name not in _TEST_DISPATCH:
         raise ValueError(
@@ -163,6 +185,7 @@ def run_test_sync(
 
     category, func_name = _TEST_DISPATCH[test_name]
     test_func = getattr(getattr(tests, category), func_name)
+    check_count(test_name, len(data), *_COUNTS[test_name], what="data array")
     names = [f"data[{i}]" for i in range(len(data))]
     raw, used, integrity = _provenance.sanitize_inputs(
         dict(zip(names, data)),
@@ -172,29 +195,30 @@ def run_test_sync(
     )
     groups = [used[n] for n in names]
 
+    # {"alternative": ...} for a test that has it; any other refuses a one-sided request.
+    direction = check_alternative(test_func, test_name, alternative)
+
     # Call the test function with appropriate arguments
-    if test_name in _TWO_GROUP:
-        result = test_func(groups[0], groups[1], alternative=alternative)
+    if test_name == "anova_2way":
+        result = _call_two_way(test_func, groups)
+    elif test_name in _TWO_GROUP:
+        result = test_func(groups[0], groups[1], **direction)
     elif test_name in _ONE_SAMPLE:
-        result = test_func(groups[0])
+        result = test_func(groups[0], **direction)
     elif test_name in _MULTI_GROUP:
-        result = test_func(groups)
+        result = test_func(groups, **direction)
     elif test_name in _CONTINGENCY:
-        table = np.array(groups)
-        if test_name == "fisher_exact":
-            result = test_func(table, alternative=alternative)
-        else:
-            result = test_func(table)
+        result = test_func(np.array(groups), **direction)
     elif test_name in _DATAFRAME_REQUIRED:
         result = _call_dataframe_test(test_func, groups, test_name)
     else:
-        result = test_func(*groups, alternative=alternative)
+        raise ValueError(f"No dispatch rule for test: {test_name}")
 
     out = {
         "success": True,
         "test_name": test_name,
         "alternative": alternative,
-        **_convert_to_mcp_format(result),
+        **_to_mcp(test_name, result),
         "input_integrity": integrity,
     }
     extra = None
@@ -222,8 +246,28 @@ def _file_sha256(path: str) -> str:
     return h.hexdigest()
 
 
+def _code_factor_levels(df, factors):
+    """Text factor levels as numeric codes (0, 1, ... in sorted order), with the key."""
+    import pandas as pd
+
+    df, levels = df.copy(), {}
+    for col in factors:
+        if pd.api.types.is_numeric_dtype(df[col]):
+            continue
+        codes, labels = pd.factorize(df[col], sort=True)
+        df[col] = np.where(codes < 0, np.nan, codes)
+        levels[col] = [str(label) for label in labels]
+    return df, levels
+
+
+def _call_two_way(test_func, groups):
+    """groups: the values, the level of factor A and that of factor B of each value."""
+    values, factor_a, factor_b = groups
+    return test_func(values, factor_a=factor_a, factor_b=factor_b)
+
+
 def _call_dataframe_test(test_func, groups, test_name):
-    """Construct DataFrame for RM/factorial tests from wide-format groups."""
+    """Construct DataFrame for repeated-measures tests from wide-format groups."""
     import pandas as pd
 
     # Convert list of conditions to long-format DataFrame
@@ -247,13 +291,47 @@ def _call_dataframe_test(test_func, groups, test_name):
     )
 
 
+def _to_mcp(test_name: str, result) -> dict:
+    """MCP fields of a result; tests with no single p-value say what they have instead."""
+    if test_name == "theilsen":
+        # An estimate with a confidence interval of the slope: there is no p-value.
+        return {
+            "test": "Theil-Sen regression",
+            "result_type": "regression_estimate",
+            "confidence_level": 0.95,
+            **result,
+        }
+    if test_name == "anova_2way":
+        return {
+            "test": "Two-way ANOVA",
+            "effects": [
+                {"effect": r["effect"], "effect_type": r["effect_type"], **_convert_to_mcp_format(r)}
+                for r in result
+            ],
+        }
+    if test_name == "normality":
+        (sample,) = result["results"]
+        return {
+            **_convert_to_mcp_format(sample),
+            "all_normal": result["all_normal"],
+            "recommendation": result["recommendation"],
+        }
+    return _convert_to_mcp_format(result)
+
+
 def _convert_to_mcp_format(test_result: dict) -> dict:
-    """Convert rich test function output to MCP format."""
+    """Convert rich test function output to MCP format.
+
+    A result without a statistic or a p-value raises; no placeholder is reported.
+    """
+    absent = [key for key in ("statistic", "pvalue") if key not in test_result]
+    if absent:
+        raise ValueError(f"the test returned no {' and no '.join(absent)}")
     mcp_result = {
-        "test": test_result.get("test_method", ""),
-        "statistic": test_result.get("statistic", 0.0),
+        "test": test_result.get("test_method") or test_result.get("test", ""),
+        "statistic": test_result["statistic"],
         "statistic_name": test_result.get("statistic_name", ""),
-        "p_value": test_result.get("pvalue", 1.0),
+        "p_value": test_result["pvalue"],
         "stars": test_result.get("stars", "ns"),
         "significant": test_result.get("significant", False),
         "alpha": test_result.get("alpha", 0.05),

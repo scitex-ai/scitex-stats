@@ -19,7 +19,7 @@ IO:
 
 """Imports"""
 import argparse
-from typing import Literal, Optional, Union
+from typing import Callable, Literal, Optional, Union
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -31,6 +31,70 @@ from scitex_stats._logging import getLogger
 logger = getLogger(__name__)
 
 """Functions"""
+
+
+def _t_upper_tail(t: float, df: float, ncp: float) -> float:
+    """P(T > t) of the noncentral t distribution.
+
+    SciPy's noncentral t fails beyond |ncp| = 37. There the probability is
+    computed from the definition T = (Z + ncp) / sqrt(V / df), as the mean over Z
+    of the chi-square probability of V (Gauss-Hermite, Z standard normal).
+    """
+    if abs(ncp) <= 37:
+        return float(stats.nct.sf(t, df, ncp))
+    nodes, weights = np.polynomial.hermite_e.hermegauss(60)
+    top = nodes + ncp
+    if t > 0:
+        inside = np.where(top > 0, stats.chi2.cdf(df * (top / t) ** 2, df), 0.0)
+    elif t < 0:
+        inside = np.where(top < 0, stats.chi2.sf(df * (top / t) ** 2, df), 1.0)
+    else:
+        inside = (top > 0).astype(float)
+    return float(np.sum(weights * inside) / np.sum(weights))
+
+
+def _check_probability(value: float, name: str) -> None:
+    if not 0 < value < 1:
+        raise ValueError(f"{name} must lie strictly between 0 and 1, got {value}")
+
+
+def _check_effect(value: Optional[float], name: str = "effect_size") -> None:
+    """An effect a sample size can be found for: finite and not zero."""
+    if value is None or not np.isfinite(value):
+        raise ValueError(f"{name} must be a finite number, got {value}")
+    if value == 0:
+        raise ValueError(
+            f"{name} is zero: no sample size gives power for an effect of zero"
+        )
+
+
+def smallest_n(reaches: Callable[[int], bool], start: int) -> int:
+    """The smallest n >= start for which `reaches(n)` holds.
+
+    `reaches` must turn from False to True once. The answer is bracketed by
+    doubling and then bisected, so it is never the bound of a search range.
+    """
+    if reaches(start):
+        return start
+    low, high = start, 2 * start
+    while not reaches(high):
+        low, high = high, 2 * high
+        if high > 2**53:
+            raise ValueError(
+                "the effect is too small: the required sample size exceeds 2**53"
+            )
+    while high - low > 1:
+        middle = (low + high) // 2
+        if reaches(middle):
+            high = middle
+        else:
+            low = middle
+    return high
+
+
+def second_n(n1: int, ratio: float) -> int:
+    """Size of the second group, ratio * n1 rounded down (0.29 * 100 is 29, not 28)."""
+    return int(np.floor(n1 * ratio * (1 + 1e-12)))
 
 
 def power_ttest(
@@ -48,7 +112,8 @@ def power_ttest(
     Parameters
     ----------
     effect_size : float
-        Cohen's d effect size
+        Cohen's d effect size, with its sign: a one-sided test has power only
+        for an effect in the direction it tests ("greater": d > 0, "less": d < 0)
     n : int, optional
         Sample size (for one-sample or paired tests)
     n1 : int, optional
@@ -132,44 +197,22 @@ def power_ttest(
     else:
         df = sample_size - 1
 
-    # Determine critical value based on alternative hypothesis
-    if alternative == "two-sided":
-        t_crit = stats.t.ppf(1 - alpha / 2, df)
-    elif alternative == "greater":
-        t_crit = stats.t.ppf(1 - alpha, df)
-    elif alternative == "less":
-        t_crit = stats.t.ppf(alpha, df)
-    else:
-        raise ValueError(f"Unknown alternative: {alternative}")
-
-    # Compute non-centrality parameter
+    # Non-centrality: d * sqrt(n_eff / 2) for two samples, d * sqrt(n) otherwise
     if test_type == "two-sample":
-        # For two-sample, ncp = d * sqrt(n_eff / 2)
         ncp = effect_size * np.sqrt(sample_size / 2)
     else:
-        # For one-sample and paired, ncp = d * sqrt(n)
         ncp = effect_size * np.sqrt(sample_size)
 
-    # Compute power using non-central t-distribution
-    # For very large ncp (>37), power is essentially 1.0 (avoid numerical overflow)
-    if abs(ncp) > 37:
-        # With ncp > 37, the non-central t-distribution is so far from 0
-        # that power approaches 1.0 for correct direction, 0.0 for wrong direction
-        if alternative == "two-sided":
-            power = 1.0
-        elif alternative == "greater":
-            power = 1.0 if ncp > 0 else 0.0
-        else:  # less
-            power = 1.0 if ncp < 0 else 0.0
-    elif alternative == "two-sided":
-        # For two-sided, power = P(|T| > t_crit | ncp)
-        power = 1 - stats.nct.cdf(t_crit, df, ncp) + stats.nct.cdf(-t_crit, df, ncp)
+    if alternative == "two-sided":
+        t_crit = stats.t.isf(alpha / 2, df)
+        power = _t_upper_tail(t_crit, df, ncp) + _t_upper_tail(t_crit, df, -ncp)
     elif alternative == "greater":
-        # For greater, power = P(T > t_crit | ncp)
-        power = 1 - stats.nct.cdf(t_crit, df, ncp)
-    else:  # less
-        # For less, power = P(T < t_crit | ncp)
-        power = stats.nct.cdf(t_crit, df, ncp)
+        power = _t_upper_tail(stats.t.isf(alpha, df), df, ncp)
+    elif alternative == "less":
+        # P(T < -t | ncp) = P(T > t | -ncp)
+        power = _t_upper_tail(stats.t.isf(alpha, df), df, -ncp)
+    else:
+        raise ValueError(f"Unknown alternative: {alternative}")
 
     return float(power)
 
@@ -188,7 +231,8 @@ def sample_size_ttest(
     Parameters
     ----------
     effect_size : float
-        Expected Cohen's d effect size
+        Expected Cohen's d effect size, not zero. For a one-sided test its sign
+        must agree with ``alternative``: positive for "greater", negative for "less"
     power : float, default 0.80
         Desired statistical power (0.80 = 80%)
     alpha : float, default 0.05
@@ -207,6 +251,15 @@ def sample_size_ttest(
         - For one-sample/paired: single integer n
         - For two-sample: tuple (n1, n2)
 
+        The smallest n whose power reaches `power`, however large; at least 2
+        per group.
+
+    Raises
+    ------
+    ValueError
+        If the effect is zero or not finite, if it points away from the
+        direction tested, or if `power`, `alpha` or `ratio` is out of range.
+
     Examples
     --------
     >>> # Sample size for two-sample test with d=0.5, power=0.80
@@ -221,52 +274,49 @@ def sample_size_ttest(
     >>> sample_size_ttest(effect_size=0.5, ratio=2.0)
     (51, 102)
     """
-    # Binary search for required sample size
-    n_min = 2
-    n_max = 10000
+    _check_effect(effect_size)
+    _check_probability(power, "power")
+    _check_probability(alpha, "alpha")
+    if not (np.isfinite(ratio) and ratio > 0):
+        raise ValueError(f"ratio must be positive, got {ratio}")
+    if (alternative == "greater" and effect_size < 0) or (
+        alternative == "less" and effect_size > 0
+    ):
+        raise ValueError(
+            f"effect_size {effect_size} points away from alternative={alternative!r}: "
+            "no sample size reaches the requested power"
+        )
 
     if test_type == "two-sample":
-        # Search for n1
-        while n_max - n_min > 1:
-            n1_mid = (n_min + n_max) // 2
-            n2_mid = int(n1_mid * ratio)
 
-            current_power = power_ttest(
+        def reaches(n1: int) -> bool:
+            n2 = second_n(n1, ratio)
+            if n2 < 2:
+                return False
+            achieved = power_ttest(
                 effect_size=effect_size,
-                n1=n1_mid,
-                n2=n2_mid,
+                n1=n1,
+                n2=n2,
                 alpha=alpha,
                 alternative=alternative,
                 test_type=test_type,
             )
+            return achieved >= power
 
-            if current_power < power:
-                n_min = n1_mid
-            else:
-                n_max = n1_mid
+        n1_required = smallest_n(reaches, 2)
+        return (n1_required, second_n(n1_required, ratio))
 
-        n1_required = n_max
-        n2_required = int(n1_required * ratio)
-        return (n1_required, n2_required)
+    def reaches_one(n: int) -> bool:
+        achieved = power_ttest(
+            effect_size=effect_size,
+            n=n,
+            alpha=alpha,
+            alternative=alternative,
+            test_type=test_type,
+        )
+        return achieved >= power
 
-    else:  # one-sample or paired
-        while n_max - n_min > 1:
-            n_mid = (n_min + n_max) // 2
-
-            current_power = power_ttest(
-                effect_size=effect_size,
-                n=n_mid,
-                alpha=alpha,
-                alternative=alternative,
-                test_type=test_type,
-            )
-
-            if current_power < power:
-                n_min = n_mid
-            else:
-                n_max = n_mid
-
-        return n_max
+    return smallest_n(reaches_one, 2)
 
 
 """Main function"""
