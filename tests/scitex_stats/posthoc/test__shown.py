@@ -90,7 +90,7 @@ def test_two_groups_with_the_same_name_keep_their_places():
             "anova",
             "within",
             {},
-            "No brackets: the data are paired and this test takes the groups as independent.",
+            "No brackets: The data are paired and this test takes the groups as independent, so the pairs are not compared.",
         ),
     ],
 )

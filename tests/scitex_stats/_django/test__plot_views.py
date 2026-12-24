@@ -127,11 +127,11 @@ def test_plot_returns_versioned_spec(client):
         ({"test_name": "friedman", "design": "within"}, "Nemenyi test"),
         (
             {"test_name": "anova", "design": "within"},
-            "No brackets: the data are paired",
+            "No brackets: The data are paired",
         ),
         (
             {"test_name": "anova", "groups": [A, B, C] * 7},
-            "No brackets: pairs are compared for at most 20 groups",
+            "No brackets: Pairs are compared for at most 20 groups",
         ),
     ],
 )

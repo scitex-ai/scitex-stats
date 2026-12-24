@@ -780,3 +780,6 @@ msgstr "%s は scitex-stats %s で計算されています。次の検定を計�
 
 msgid "This project holds an analysis of three or more groups, or a figure, that was or may have been made with scitex-stats 1.4.2 or earlier. Some comparisons between groups were wrong there. Please make these again: figures of three or more groups made with 1.3.0 or earlier; figures of three or more groups made with 1.4.2 or earlier after another test than one-way ANOVA; comparisons with Tukey, Games-Howell or Dunnett made with 1.3.0 or earlier. The comparisons of the automatic choice and of the PDF report did not have this error."
 msgstr "このプロジェクトには、scitex-stats 1.4.2 以前で作った、または作った可能性のある、3群以上の解析か図があります。これらの版では、群どうしの比較の一部に誤りがありました。次のものは作り直してください。1.3.0 以前で作った3群以上の図。1.4.2 以前で、一元配置分散分析以外の検定のあとに作った3群以上の図。1.3.0 以前で、Tukey、Games–Howell、Dunnett を選んだ群どうしの比較。自動で選ばれた方法での比較と、PDF の報告書の群どうしの比較には、この誤りはありません。"
+
+msgid "The data are paired and this test takes the groups as independent, so the pairs are not compared."
+msgstr "データは対応のあるデータですが、この検定は独立した群を前提としているため、群どうしの比較は行いません。"
