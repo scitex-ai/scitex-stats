@@ -457,4 +457,4 @@ def test_the_interval_named_mean_difference_is_that_of_the_mean_difference():
     # Act
     low, high = full_report(scitex_stats.test_ttest_ind(x, y), data=x, data2=y)["ci"]
     # Assert
-    np.testing.assert_allclose((low, high), (x.mean() - y.mean() - half, x.mean() - y.mean() + half), rtol=1e-8)
+    assert (low, high) == pytest.approx((x.mean() - y.mean() - half, x.mean() - y.mean() + half), rel=1e-8)

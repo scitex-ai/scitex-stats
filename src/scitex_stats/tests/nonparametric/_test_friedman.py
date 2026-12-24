@@ -32,6 +32,7 @@ from scipy import stats
 
 from scitex_stats._logging import getLogger
 from scitex_stats._utils._formatters import fmt_stat, p2stars
+from scitex_stats._utils._long_table import refuse_long_table
 from scitex_stats._utils._apa._numbers import format_p_text  # noqa: E402
 
 __FILE__ = __file__
@@ -284,6 +285,7 @@ def test_friedman(  # noqa: C901
                 condition_names = list(data_wide.columns)
         else:
             # Already wide format
+            refuse_long_table(data)
             data_array = data.values
             if condition_names is None:
                 condition_names = list(data.columns)

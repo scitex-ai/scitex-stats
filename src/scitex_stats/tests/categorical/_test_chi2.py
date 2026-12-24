@@ -187,6 +187,11 @@ def test_chi2(  # noqa: C901
     - 0 = no association
     - 1 = perfect association
 
+    It is computed from the chi-square value reported beside it. For a 2×2 table that
+    is by default the one with Yates' correction, which makes V smaller (.303 instead
+    of .354 for [[8, 12], [15, 5]]). For the uncorrected V, which
+    ``scipy.stats.contingency.association`` gives, use ``correction=False``.
+
     References
     ----------
     Cramér, H. (1946). Mathematical Methods of Statistics. Princeton University Press.

@@ -31,6 +31,7 @@ import pandas as pd  # noqa: E402
 from scipy import stats  # noqa: E402
 
 from scitex_stats._utils._formatters import p2stars  # noqa: E402
+from scitex_stats._utils._long_table import refuse_long_table  # noqa: E402
 
 from ._anova_helpers import (  # noqa: E402
     greenhouse_geisser_epsilon,
@@ -84,15 +85,18 @@ def test_anova_rm(  # noqa: C901
     correction : {'auto', 'none', 'gg', 'hf'}, default 'auto'
         Correction method:
 
-        - 'auto': Apply GG correction if sphericity violated (Mauchly's test,
-          p < alpha), and also if there are fewer subjects than conditions, so
-          that Mauchly's test does not exist
+        - 'auto': Apply GG correction unless Mauchly's test finds no violation of
+          sphericity (p >= alpha). So it is also applied when that test was not
+          asked for, or does not exist (fewer subjects than conditions)
         - 'none': No correction
         - 'gg': Always apply Greenhouse-Geisser correction
         - 'hf': Always apply Huynh-Feldt correction
     check_sphericity : bool, default True
         Whether to test sphericity assumption. Without the test, 'auto' applies
-        no correction; 'gg' and 'hf' are applied all the same.
+        the GG correction; for uncorrected degrees of freedom ask for 'none'.
+
+        .. versionchanged:: 1.4.0
+           Without the test, 'auto' applied no correction and did not say so.
     plot : bool, default False
         Whether to generate profile plot
     ax : matplotlib.axes.Axes, optional
@@ -252,6 +256,7 @@ def test_anova_rm(  # noqa: C901
                 condition_names = list(data_wide.columns)
         else:
             # Already wide format
+            refuse_long_table(data)
             data_array = data.values
             if condition_names is None:
                 condition_names = list(data.columns)
@@ -319,7 +324,7 @@ def test_anova_rm(  # noqa: C901
 
     # Correct the degrees of freedom. Without any variance of the differences, F is
     # infinite and its p-value the same for every epsilon, so "auto" has nothing to do.
-    apply_auto = correction == "auto" and test_sphericity and not sphericity_met
+    apply_auto = correction == "auto" and n_conditions > 2 and not sphericity_met
     if correction == "gg" or (apply_auto and epsilon_gg is not None):
         epsilon, correction_applied = epsilon_gg, "greenhouse-geisser"
     elif correction == "hf":

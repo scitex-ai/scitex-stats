@@ -14,7 +14,8 @@ versions in one analysis.
 
 Right in all releases: the p-values of Student's, Welch's, the paired and the two-sided
 one-sample t-test, Mann-Whitney, one-way ANOVA, Kruskal-Wallis, chi-square, Pearson and
-Spearman, and those of `run_posthoc` (except its omnibus test for repeated measures).
+Spearman, and those of `run_posthoc` (except its omnibus test for repeated measures, and
+groups without any spread).
 
 **To check a stored result** of `run_test`, `full_report` or the MCP tool `run_test`:
 `scitex_stats.verify(result)` with this version computes it again; one that a corrected
@@ -47,8 +48,19 @@ Games-Howell refuses two groups without any spread with a `ValueError` instead o
 returning no number; Dunnett gives p = 0, not 1, for different groups without any
 spread; `"tukey"` also returns the unadjusted `p_value`, as the other methods do.
 
+`run_posthoc`, groups without any spread (for example all 1, all 2, all 3): Tukey and
+Games-Howell answered p = 1, "not significant", for different groups. Tukey now gives
+p = 0, as `posthoc_tukey` does; Games-Howell has no p-value there and says why
+(`undefined`).
+
 ### Wrong numbers: ANOVA and tests on ranks
 
+- `test_anova_rm(check_sphericity=False)` with the default `correction="auto"`: applied no
+  correction and did not say so, so its p-value could be too small. It now applies
+  Greenhouse-Geisser's; ask for `correction="none"` to leave it out.
+- `test_anova_rm` and `test_friedman`, a long table (subject, condition, value) without
+  the names of its columns: was read as three conditions, with the subject numbers as
+  measurements. Now a `ValueError` that says what to give.
 - `test_anova_2way`, groups (cells) of different size, 0.2.0 to 1.3.0: the main
   effects and the interaction were computed as if the cells were of equal size and
   overlapped. An effect could be called significant because of another one (in
