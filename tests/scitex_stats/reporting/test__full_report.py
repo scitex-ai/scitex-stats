@@ -418,3 +418,43 @@ def test_full_report_exposed_at_package_top_level():
     # Assert — the public-API contract includes full_report
     assert callable(ss.full_report)
 
+
+# --- whose interval it is: the one of a t-test is not that of Cohen's d ------
+_X = [52.0, 47.0, 61.0, 55.0, 49.0, 58.0, 44.0, 63.0]
+_Y = [66.0, 59.0, 71.0, 62.0, 75.0, 57.0, 69.0, 80.0]
+
+
+@pytest.mark.parametrize(
+    "name, args, whose",
+    [
+        ("test_ttest_ind", (_X, _Y), "mean difference"),
+        ("test_ttest_rel", (_X, _Y), "mean difference"),
+        ("test_ttest_1samp", (_X,), "mean"),
+        ("test_pearson", (_X, _Y), None),
+        ("test_mannwhitneyu", (_X, _Y), None),
+    ],
+)
+def test_full_report_says_what_its_interval_is_of(name, args, whose):
+    # Arrange
+    import scitex_stats
+
+    arrays = [np.array(values) for values in args]
+    result = getattr(scitex_stats, name)(*arrays)
+    # Act
+    report = full_report(result, **dict(zip(("data", "data2"), arrays)))
+    # Assert
+    printed = f"95% CI of the {whose} [" if whose else "95% CI ["
+    assert (report["ci_of"], printed in report["formatted"]) == (whose, True)
+
+
+def test_the_interval_named_mean_difference_is_that_of_the_mean_difference():
+    # Arrange
+    import scitex_stats
+
+    x, y = np.array(_X), np.array(_Y)
+    pooled = np.sqrt((x.var(ddof=1) + y.var(ddof=1)) / 2)
+    half = 2.1447866879 * pooled * np.sqrt(2 / 8)  # t(0.975; 14), from the printed table
+    # Act
+    low, high = full_report(scitex_stats.test_ttest_ind(x, y), data=x, data2=y)["ci"]
+    # Assert
+    np.testing.assert_allclose((low, high), (x.mean() - y.mean() - half, x.mean() - y.mean() + half), rtol=1e-8)

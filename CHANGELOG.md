@@ -162,6 +162,10 @@ spread; `"tukey"` also returns the unadjusted `p_value`, as the other methods do
 - REST `agreements` (ICC) with the form `two_way_random_average`, which is also the
   default: ICC(3,k), consistency, instead of ICC(2,k), agreement. Too large when raters
   differ in level. The other five forms were right.
+- `full_report` on a t-test: printed the interval of the mean difference right after
+  Cohen's d, as if it were that of d ("d = -0.88, 95% CI [-31.00, -1.92]"). The numbers
+  were right; the text now says "95% CI of the mean difference" ("of the mean" for one
+  sample), and the new field `ci_of` says it too.
 - `full_report(confidence=...)` on a Pearson or Fisher result: printed the interval of the
   result under the level asked for, e.g. the 95% interval as "99% CI" (too narrow).
 - `test_pearson` and `test_fisher` with another `alpha` than .05: log and figure (for

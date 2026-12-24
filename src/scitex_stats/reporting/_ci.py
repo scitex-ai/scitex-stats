@@ -333,6 +333,20 @@ def _derive_ci(
     return None
 
 
+def _ci_of(result, data2, ci, ci_tuple, confidence) -> Optional[str]:
+    """What the interval is of, when it is not of the effect size beside which it is printed.
+
+    The interval derived for a t-test is on the scale of the data, while its effect
+    size is standardized (Cohen's d); a correlation's and the rank-biserial interval
+    are those of the effect size itself. A supplied interval is the caller's to name.
+    """
+    if ci_tuple is None or ci is not None or _has_ci_at(result, confidence):
+        return None
+    if _ci_at_other_level(result, confidence) is not None or _ci_kind(result) != "t":
+        return None
+    return "mean" if data2 is None else "mean difference"
+
+
 def _ci_method(result, data, ci, ci_tuple, confidence) -> Optional[str]:
     """How the CI was obtained: supplied / result / analytic / fisher_z / log_odds / bootstrap."""
     if ci_tuple is None:
