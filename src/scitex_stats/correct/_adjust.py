@@ -32,7 +32,7 @@ def resolve_method(method: str) -> str:
 
 def check_alpha(alpha: float) -> float:
     """*alpha* itself; ``ValueError`` when it is no probability."""
-    if not 0 <= alpha <= 1:  # also refuses NaN
+    if alpha < 0 or alpha > 1 or np.isnan(alpha):
         raise ValueError(f"alpha must lie between 0 and 1, got {alpha!r}")
     return alpha
 
