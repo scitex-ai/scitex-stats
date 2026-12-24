@@ -13,12 +13,14 @@ pytest.importorskip("django")
 pytest.importorskip("scitex_sdk")
 
 from scitex_stats._django import _projects  # noqa: E402
+from scitex_stats._django._figure_version import with_version  # noqa: E402
 
 from .test__projects import _projects_root  # noqa: E402
 from .test_views import client  # noqa: E402,F401
 
 OLD = Path(__file__).resolve().parents[1] / "fixtures_1_3_0"
 ADDRESS = "/api/compute-again?project=cohort"
+PNG = b"\x89PNG\r\n\x1a\n" + bytes(25) + b"the picture"
 
 
 @pytest.fixture
@@ -51,7 +53,40 @@ def test_what_is_no_result_is_passed_over(saved, client):  # noqa: F811
     # Act
     answer = client.get(ADDRESS)
     # Assert
-    assert (answer.status_code, answer.json()) == (200, {"results": []})
+    assert (answer.status_code, answer.json()) == (
+        200,
+        {"results": [], "pairs": False},
+    )
+
+
+@pytest.mark.parametrize(
+    "name, pairs", [("friedman_with_ties", True), ("welch", False)]
+)
+def test_the_page_is_told_of_comparisons_it_never_saved(
+    saved, client, name, pairs  # noqa: F811
+):
+    # Arrange
+    shutil.copy(OLD / f"{name}.json", saved / "result.json")
+    # Act
+    answer = client.get(ADDRESS).json()
+    # Assert
+    assert answer["pairs"] is pairs
+
+
+@pytest.mark.parametrize(
+    "version, pairs", [(None, True), ("1.3.0", True), ("1.4.2", False)]
+)
+def test_a_figure_may_be_old_unless_it_says_a_corrected_version(
+    saved, client, version, pairs  # noqa: F811
+):
+    # Arrange
+    figure = saved.parent / "plots/plot.png"
+    figure.parent.mkdir()
+    figure.write_bytes(PNG if version is None else with_version(PNG, version))
+    # Act
+    answer = client.get(ADDRESS).json()
+    # Assert
+    assert answer == {"results": [], "pairs": pairs}
 
 
 def test_a_link_is_not_followed(saved, client):  # noqa: F811

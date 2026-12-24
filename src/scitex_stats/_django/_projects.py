@@ -62,6 +62,8 @@ except ImportError as exc:
         "Install the optional stack: pip install 'scitex-stats[server]'"
     ) from exc
 
+from ._figure_version import ENOUGH as FIGURE_START
+
 # Where standalone looks for projects. Overridable so tests — and users whose
 # data lives elsewhere — do not have to write into $HOME.
 ROOT_ENV = "SCITEX_STATS_PROJECTS_ROOT"
@@ -582,12 +584,14 @@ def read_data_file(project_id: Optional[str], name: str, request: Any = None) ->
     return b"".join(chunks).decode("utf-8", errors="replace")
 
 
-#: So many saved results are read for one page, the newest first.
-MAX_RESULTS_READ = 50
+#: So many saved files of one kind are read for one page, the newest first.
+MAX_SAVED_READ = 50
 
 
-def saved_results(project_id: Optional[str], request: Any = None) -> List[tuple]:
-    """``[(name, text)]`` of the results the page saved, the newest first.
+def _saved(
+    project_id: Optional[str], request: Any, kind: str, extension: str, length: int
+) -> List[tuple]:
+    """``[(name, first bytes)]`` of what the page saved, the newest first.
 
     Empty for every refusal, like :func:`read_data_file`. No link is followed.
     """
@@ -596,30 +600,42 @@ def saved_results(project_id: Optional[str], request: Any = None) -> List[tuple]
         return []
     fds = [dir_fd]
     try:
-        for folder in (ARTIFACT_DIR, "results"):
+        for folder in (ARTIFACT_DIR, kind):
             child = _open_child_dir(fds[-1], folder)
             if child is None:
                 return []
             fds.append(child)
-        cap = KIND_POLICY["results"][".json"]
+        cap = KIND_POLICY[kind][extension]
         files = []
         for name in os.listdir(fds[-1]):
-            if not is_safe_name(name) or not name.lower().endswith(".json"):
+            if not is_safe_name(name) or not name.lower().endswith(extension):
                 continue
             info = os.stat(name, dir_fd=fds[-1], follow_symlinks=False)
             if stat.S_ISREG(info.st_mode) and info.st_size <= cap:
                 files.append((info.st_mtime, name))
-        texts = []
-        for _modified, name in sorted(files, reverse=True)[:MAX_RESULTS_READ]:
+        found = []
+        for _modified, name in sorted(files, reverse=True)[:MAX_SAVED_READ]:
             fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW, dir_fd=fds[-1])
             with os.fdopen(fd, "rb") as handle:
-                texts.append((name, handle.read(cap).decode("utf-8", errors="replace")))
-        return texts
+                found.append((name, handle.read(length)))
+        return found
     except OSError:
         return []
     finally:
         for fd in fds:
             os.close(fd)
+
+
+def saved_results(project_id: Optional[str], request: Any = None) -> List[tuple]:
+    """``[(name, text)]`` of the results the page saved, the newest first."""
+    cap = KIND_POLICY["results"][".json"]
+    found = _saved(project_id, request, "results", ".json", cap)
+    return [(name, body.decode("utf-8", errors="replace")) for name, body in found]
+
+
+def saved_figures(project_id: Optional[str], request: Any = None) -> List[tuple]:
+    """``[(name, start of the file)]`` of the figures the page saved, the newest first."""
+    return _saved(project_id, request, "plots", ".png", FIGURE_START)
 
 
 # Temp names must be unique per WRITER, not per process: two threads saving the

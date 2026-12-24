@@ -23,7 +23,8 @@ except ImportError as exc:
         "Install the optional stack: pip install 'scitex-stats[server]'"
     ) from exc
 
-from .._compute_again import compute_again
+from .._compute_again import compared_groups, compute_again, may_be_old
+from ._figure_version import version_of
 
 
 @require_GET
@@ -31,15 +32,22 @@ def results_to_compute_again(request):
     from . import _projects
 
     found = []
+    pairs = False
     active = _projects.current_project_id(request)
     for name, text in _projects.saved_results(active, request):
         try:
-            again = compute_again(json.loads(text))
+            result = json.loads(text)
+            again = compute_again(result)
+            pairs = pairs or compared_groups(result)
         except (ValueError, RecursionError):
             continue  # not a result of this package
         if again is not None:
             found.append({"name": name, **again})
-    return JsonResponse({"results": found})
+    pairs = pairs or any(
+        may_be_old(version_of(start))
+        for _name, start in _projects.saved_figures(active, request)
+    )
+    return JsonResponse({"results": found, "pairs": pairs})
 
 
 __all__ = ["results_to_compute_again"]

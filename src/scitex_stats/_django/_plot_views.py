@@ -29,6 +29,8 @@ except ImportError as exc:
         "Install the optional stack: pip install 'scitex-stats[server]'"
     ) from exc
 
+from ._figure_version import with_version
+
 # pyplot (FigRecipe backend) is process-global state; one render at a time.
 _RENDER_LOCK = threading.Lock()
 
@@ -112,7 +114,8 @@ def _data_uri(mime: str, payload: bytes) -> str:
 @require_POST
 def plot(request):
     """Run the test, build its plot spec, return the spec plus SVG and 300 dpi PNG."""
-    from scitex_stats import plot as render, plot_spec, run_test
+    from scitex_stats import __version__, plot_spec, run_test
+    from scitex_stats import plot as render
     from scitex_stats._utils._serialize import to_json_safe
 
     try:
@@ -135,7 +138,7 @@ def plot(request):
             out = render(spec, backend=body.get("backend", "auto"))
             try:
                 svg = out.to_bytes("svg")
-                png = out.to_bytes("png")
+                png = with_version(out.to_bytes("png"), __version__)
             finally:
                 out.close()
     except (ValueError, TypeError) as e:

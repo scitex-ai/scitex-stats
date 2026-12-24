@@ -73,6 +73,35 @@ def test_plot_returns_png_data_uri(client):
     assert body["png"].startswith("data:image/png;base64,")
 
 
+def _png(client):
+    import base64
+
+    body = _post(client, {"test_name": "ttest_ind", "data": A, "data2": B}).json()
+    return base64.b64decode(body["png"].partition(",")[2])
+
+
+def test_the_png_says_which_version_made_it(client):
+    # Arrange
+    import scitex_stats
+    from scitex_stats._django._figure_version import ENOUGH, version_of
+    # Act
+    said = version_of(_png(client)[:ENOUGH])
+    # Assert
+    assert said == scitex_stats.__version__
+
+
+def test_the_png_with_its_version_is_a_whole_picture(client):
+    # Arrange
+    import io
+
+    from PIL import Image
+    # Act
+    picture = Image.open(io.BytesIO(_png(client)))
+    picture.load()
+    # Assert
+    assert "scitex-stats" in picture.text
+
+
 def test_plot_returns_versioned_spec(client):
     # Arrange
     payload = {"test_name": "ttest_ind", "data": A, "data2": B}
