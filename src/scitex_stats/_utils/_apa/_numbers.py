@@ -81,11 +81,16 @@ def format_df(df: Any) -> Optional[str]:
     return str(int(df)) if float(df).is_integer() else format_number(df, STAT_DECIMALS)
 
 
+def format_level(level: Any) -> str:
+    """Level of an interval in percent, its digits kept: ``95``, ``97.5``, ``99.9``."""
+    return f"{100 * float(level):g}"
+
+
 def format_ci(lo: Any, hi: Any, level: Any = 0.95, leading_zero: bool = True) -> Optional[str]:
     """``95% CI [−4.12, −2.24]`` (APA 7 §6.43)."""
     if not (is_num(lo) and is_num(hi)):
         return None
-    pct = round(float(level) * 100) if is_num(level) else 95
+    pct = format_level(level) if is_num(level) else "95"
     lo_s = format_number(lo, STAT_DECIMALS, leading_zero)
     hi_s = format_number(hi, STAT_DECIMALS, leading_zero)
     return f"{pct}% CI [{lo_s}, {hi_s}]"
@@ -93,7 +98,7 @@ def format_ci(lo: Any, hi: Any, level: Any = 0.95, leading_zero: bool = True) ->
 
 __all__ = [
     "STAT_DECIMALS", "P_DECIMALS", "MISSING", "is_num", "format_number",
-    "format_p", "format_p_text", "format_p_exact", "format_df", "format_ci",
+    "format_p", "format_p_text", "format_p_exact", "format_df", "format_level", "format_ci",
 ]
 
 # EOF

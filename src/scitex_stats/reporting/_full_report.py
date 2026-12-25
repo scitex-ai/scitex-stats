@@ -53,7 +53,7 @@ __DIR__ = os.path.dirname(__FILE__)
 
 from scitex_stats._logging import getLogger
 from scitex_stats._utils._formatters import fmt_sym_md
-from scitex_stats._utils._apa._numbers import format_p_text  # noqa: E402
+from scitex_stats._utils._apa._numbers import format_level, format_p_text  # noqa: E402
 from scitex_stats.reporting._ci import (  # noqa: E402, F401
     _ci_kind,
     _ci_method,
@@ -185,9 +185,8 @@ def _format_six_stat(
         segments.append(f"{es_sym_md} = {effect_size:.2f}")
 
     if ci is not None:
-        level_pct = int(round(confidence * 100))
         whose = f" of the {ci_of}" if ci_of else ""
-        segments.append(f"{level_pct}% CI{whose} [{ci[0]:.2f}, {ci[1]:.2f}]")
+        segments.append(f"{format_level(confidence)}% CI{whose} [{ci[0]:.2f}, {ci[1]:.2f}]")
 
     if n:
         n_segments = []

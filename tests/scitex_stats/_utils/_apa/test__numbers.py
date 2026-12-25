@@ -96,3 +96,45 @@ def test_format_p_exact_keeps_every_other_text(p, expected):
     text = format_p_exact(p)
     # Assert
     assert text == expected
+
+
+@pytest.mark.parametrize(
+    "level, expected",
+    [
+        (0.9, "90"),
+        (0.95, "95"),
+        (0.975, "97.5"),
+        (0.99, "99"),
+        (0.995, "99.5"),
+        (0.999, "99.9"),
+        (1 - 0.001, "99.9"),
+    ],
+)
+def test_format_level_keeps_the_digits_of_the_percent(level, expected):
+    # Arrange
+    from scitex_stats._utils._apa._numbers import format_level
+
+    # Act
+    text = format_level(level)
+    # Assert
+    assert text == expected
+
+
+@pytest.mark.parametrize(
+    "level, expected",
+    [
+        (0.95, "95% CI [0.10, 1.30]"),
+        (0.975, "97.5% CI [0.10, 1.30]"),
+        (0.995, "99.5% CI [0.10, 1.30]"),
+        (0.999, "99.9% CI [0.10, 1.30]"),
+        (None, "95% CI [0.10, 1.30]"),
+    ],
+)
+def test_format_ci_names_the_level_it_was_given(level, expected):
+    # Arrange
+    from scitex_stats._utils._apa import format_ci
+
+    # Act
+    text = format_ci(0.1, 1.3, level)
+    # Assert
+    assert text == expected
