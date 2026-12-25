@@ -11,6 +11,7 @@ positioning and styling metadata for GUI annotation and export.
 """
 
 import json
+import math
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Any, Dict, Literal, Optional
@@ -323,14 +324,18 @@ class StatResult:
 
     def get_interpretation(self) -> str:
         """Get human-readable interpretation of the result."""
-        is_sig = self.p_value < 0.05
-        sig_str = "significant" if is_sig else "non-significant"
+        if self.p_value is None or math.isnan(self.p_value):
+            sig_str = "significance unknown"
+        else:
+            sig_str = "significant" if self.p_value < 0.05 else "non-significant"
 
         if self.test_category == "correlation":
-            stat_val = self.statistic.get("value", 0.0)
-            abs_val = abs(stat_val)
+            stat_val = self.statistic.get("value")
+            if stat_val is None or not math.isfinite(stat_val):
+                return "The correlation could not be calculated"
             if stat_val == 0:
-                return f"No correlation ({sig_str}, r={stat_val})"
+                return f"No correlation ({sig_str}, r=0.0)"
+            abs_val = abs(stat_val)
             direction = "positive" if stat_val > 0 else "negative"
 
             if abs_val >= 0.7:
@@ -347,8 +352,12 @@ class StatResult:
 
         else:
             stat_name = self.statistic.get("name", "stat")
-            stat_val = self.statistic.get("value", 0.0)
-            return f"{sig_str.capitalize()} difference ({stat_name}={stat_val:.2f}, {format_p_text(self.p_value, leading_zero=True)})"
+            stat_val = self.statistic.get("value")
+            compared = self.test_category in ("parametric", "non-parametric")
+            noun = "difference" if compared else "result"  # normality, independence ...
+            if stat_val is None or math.isnan(stat_val) or sig_str == "significance unknown":
+                return f"The {noun} could not be tested"
+            return f"{sig_str.capitalize()} {noun} ({stat_name}={stat_val:.2f}, {format_p_text(self.p_value, leading_zero=True)})"
 
     def to_annotation_dict(self) -> Dict[str, Any]:
         """Convert to annotation dictionary for GUI use."""
