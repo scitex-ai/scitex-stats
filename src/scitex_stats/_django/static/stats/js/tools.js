@@ -77,10 +77,13 @@
           // ran=false: the omnibus test was not significant (the reason says so).
           setInfo(res.ran ? res.label + " · " + _("correction") + ": " + res.correction + ". " + res.reason : _(res.reason));
         } else {
-          setInfo("");
+          var shown = omnibus === "anova" && groups.length > 2 && $("statsDesign").value !== "paired";
+          setInfo(!omnibus || groups.length < 3 ? "" : shown
+            ? _("The figure shows this comparison. The report keeps the one that fits the test by rule.")
+            : _("This comparison does not fit the selected test: figure and report show the one that does."));
         }
         rows(out, (res.comparisons || []).map(function (c) {
-          return [pairLabel(c), [S("p"), T(" " + c.p_apa + (c.significant ? " *" : "") + " " + (c.pstars || ""))]];
+          return [pairLabel(c), [S("p"), T(" " + c.p_apa + " " + (c.pstars || (c.significant ? "*" : "")))]];
         }));
       } catch (e) {
         if (requestCurrent(request)) rows(out, [[_("Error"), _("Could not reach the Statistics service.")]]);

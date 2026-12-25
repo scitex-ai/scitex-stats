@@ -783,3 +783,9 @@ msgstr "このプロジェクトには、scitex-stats 1.4.2 以前で作った�
 
 msgid "The data are paired and this test takes the groups as independent, so the pairs are not compared."
 msgstr "データは対応のあるデータですが、この検定は独立した群を前提としているため、群どうしの比較は行いません。"
+
+msgid "The figure shows this comparison. The report keeps the one that fits the test by rule."
+msgstr "図にも、この比較を表示します。レポートには、検定に合わせて決まる比較が入ります。"
+
+msgid "This comparison does not fit the selected test: figure and report show the one that does."
+msgstr "この比較は、選んだ検定に合いません。図とレポートには、検定に合う比較を表示します。"

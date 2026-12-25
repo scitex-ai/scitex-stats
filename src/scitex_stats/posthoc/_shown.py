@@ -6,6 +6,10 @@ One place for both, so the same data never get two answers: which procedure
 follows the test and the design (:func:`compare_pairs`), which pairs get a
 bracket (:func:`bracket_pairs`), and the sentence that names the procedure or
 says why there is no bracket (:func:`bracket_note`).
+
+A person may also choose the procedure by hand (:func:`compare_chosen`): then the
+table and the figure of the page show that one, from the same calculation. The
+report keeps the procedure that its rule names.
 """
 
 from __future__ import annotations
@@ -17,7 +21,18 @@ from scitex_stats._utils._apa import format_number
 
 from ._auto import _BLOCKED, _canonical, run_posthoc
 
-__all__ = ["bracket_note", "bracket_pairs", "compare_pairs", "not_compared"]
+__all__ = [
+    "CHOSEN",
+    "bracket_note",
+    "bracket_pairs",
+    "chosen_brackets",
+    "compare_chosen",
+    "compare_pairs",
+    "not_compared",
+]
+
+#: The procedures a person may choose by hand; all three compare independent means.
+CHOSEN = {"tukey": "Tukey HSD", "games_howell": "Games–Howell", "dunnett": "Dunnett"}
 
 _WITHIN = ("within", "paired")
 
@@ -95,6 +110,43 @@ def bracket_note(compared: Optional[Dict[str, Any]]) -> str:
         if undefined
         else ""
     )
+
+
+def compare_chosen(
+    method: str, groups: Sequence[Sequence[float]], names: Sequence[str], control: int = 0
+) -> List[Dict[str, Any]]:
+    """The rows of one procedure of :data:`CHOSEN`, as the table of the page shows them."""
+    from scitex_stats import posthoc
+
+    if method not in CHOSEN:
+        raise ValueError(f"unknown comparison {method!r}: use {', '.join(CHOSEN)}")
+    if method == "tukey":
+        return posthoc.posthoc_tukey(groups, group_names=names, return_as="list")
+    if method == "games_howell":
+        return posthoc.posthoc_games_howell(groups, group_names=names, return_as="list")
+    others = [i for i in range(len(groups)) if i != control]
+    return posthoc.posthoc_dunnett(
+        groups[control],
+        [groups[i] for i in others],
+        treatment_names=[names[i] for i in others],
+        control_name=names[control],
+        return_as="list",
+    )
+
+
+def chosen_brackets(method: str, groups: Sequence[Sequence[float]]) -> Dict[str, Any]:
+    """``posthoc`` and ``note`` of a figure for a procedure chosen by hand, from the rows of :func:`compare_chosen`."""
+    names = [str(i) for i in range(len(groups))]  # by position: two groups may have the same name
+    pairs = []
+    for row in compare_chosen(method, groups, names):
+        ends = (row["treatment"], row["control"]) if "treatment" in row else (row["group_i"], row["group_j"])
+        i, j = sorted(map(int, ends))
+        if row.get("significant"):
+            pairs.append({"i": i, "j": j, "group_i": i, "group_j": j, "pvalue_adjusted": row["pvalue"]})
+    against = ", each group against the first" if method == "dunnett" else ""
+    by = f"{CHOSEN[method]}{against}, α = {format_number(0.05, 2, False)}"
+    note = f"Brackets: significant pairs ({by})." if pairs else f"No brackets: no pair is significant ({by})."
+    return {"posthoc": pairs, "note": note}
 
 
 # EOF
