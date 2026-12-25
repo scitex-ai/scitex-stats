@@ -18,15 +18,15 @@ import numpy as np
 
 from ._backend import get_torch_backend as _get_torch_backend
 from ._backend import is_torch_tensor as _is_torch_tensor
-from ._nan import _wide
+from ._nan import _normalize_axis, _wide
 
 __FILE__ = __file__
 __DIR__ = os.path.dirname(__FILE__)
 
 
-def _normalize_axis(axis, dim):
-    """Normalize axis/dim parameter."""
-    return dim if dim is not None else axis
+def _without_reduced(x, dim):
+    """The result without its reduced dimensions; ``dim=None`` reduced all of them."""
+    return x.squeeze() if dim is None else x.squeeze(dim)
 
 
 def _ensure_more_than_2d(data) -> None:
@@ -116,7 +116,7 @@ def describe_circular(
     func_candidates["circular_kurtosis_fisher"] = circular_kurtosis_fisher
     _funcs = [func_candidates[ff] for ff in func_names]
 
-    calculated = [ff(angles, values, dim=dim, keepdims=keepdims) for ff in _funcs]
+    calculated = [ff(angles, values, axis=dim, keepdims=keepdims) for ff in _funcs]
 
     if _is_torch_tensor(angles):
         torch = _get_torch_backend()
@@ -178,7 +178,7 @@ def circular_mean(
 
         mean_angle = torch.atan2(sin_component, cos_component)
         mean_angle = torch.where(mean_angle < 0, mean_angle + 2 * np.pi, mean_angle)
-        return mean_angle if keepdims else mean_angle.squeeze(dim)
+        return mean_angle if keepdims else _without_reduced(mean_angle, dim)
     else:
         angles = _wide(angles)
         values = _wide(values)
@@ -197,7 +197,7 @@ def circular_mean(
 
         mean_angle = np.arctan2(sin_component, cos_component)
         mean_angle = np.where(mean_angle < 0, mean_angle + 2 * np.pi, mean_angle)
-        return mean_angle if keepdims else np.squeeze(mean_angle, axis=dim)
+        return mean_angle if keepdims else _without_reduced(mean_angle, dim)
 
 
 def circular_concentration(
@@ -323,7 +323,7 @@ def circular_skewness(
         s2 = torch.sum(values * sin_2angles, dim=dim, keepdim=True) / value_sum
 
         skewness = (c2 * s1 - s2 * c1) / (1 - (c1**2 + s1**2)) ** (3 / 2)
-        return skewness if keepdims else skewness.squeeze(dim)
+        return skewness if keepdims else _without_reduced(skewness, dim)
     else:
         angles = _wide(angles)
         values = _wide(values)
@@ -341,7 +341,7 @@ def circular_skewness(
         s2 = np.sum(values * sin_2angles, axis=dim, keepdims=True) / value_sum
 
         skewness = (c2 * s1 - s2 * c1) / (1 - (c1**2 + s1**2)) ** (3 / 2)
-        return skewness if keepdims else np.squeeze(skewness, axis=dim)
+        return skewness if keepdims else _without_reduced(skewness, dim)
 
 
 def circular_kurtosis(
@@ -407,7 +407,7 @@ def circular_kurtosis(
         s2 = torch.sum(values * sin_2angles, dim=dim, keepdim=True) / value_sum
 
         kurtosis = (c2 * c1 + s2 * s1) / (1 - (c1**2 + s1**2)) ** 2
-        return kurtosis if keepdims else kurtosis.squeeze(dim)
+        return kurtosis if keepdims else _without_reduced(kurtosis, dim)
     else:
         angles = _wide(angles)
         values = _wide(values)
@@ -425,7 +425,7 @@ def circular_kurtosis(
         s2 = np.sum(values * sin_2angles, axis=dim, keepdims=True) / value_sum
 
         kurtosis = (c2 * c1 + s2 * s1) / (1 - (c1**2 + s1**2)) ** 2
-        return kurtosis if keepdims else np.squeeze(kurtosis, axis=dim)
+        return kurtosis if keepdims else _without_reduced(kurtosis, dim)
 
 
 # EOF

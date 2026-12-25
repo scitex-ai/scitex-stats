@@ -13,6 +13,22 @@ OutputTarget = Literal["latex", "html", "plain"]
 
 __all__ = ["StatStyle", "OutputTarget"]
 
+# Statistics and effect sizes that cannot lie outside -1 to 1 (APA 7, 6.36).
+# "W" is not here: the same symbol stands for the unbounded Wilcoxon statistic,
+# so the W of Shapiro-Wilk and of Kendall keeps its zero.
+_WITHIN_ONE = frozenset(
+    {
+        "r",
+        "τ",
+        "D",
+        "effect_size_r",
+        "cliffs_delta",
+        "eta_squared",
+        "partial_eta_squared",
+        "prob_superiority",
+    }
+)
+
 
 @dataclass
 class StatStyle:
@@ -45,6 +61,9 @@ class StatStyle:
         Decimal places for test statistics.
     decimal_places_effect : int
         Decimal places for effect sizes.
+    leading_zero : bool
+        False drops the zero before the point for values that cannot exceed 1
+        (``p = .028``, ``r = .45``), as APA 7 asks. Others keep it (``d = 0.72``).
     """
 
     id: str
@@ -60,6 +79,16 @@ class StatStyle:
     decimal_places_p: int = 3
     decimal_places_stat: int = 2
     decimal_places_effect: int = 2
+    leading_zero: bool = True
+
+    def _number(self, value: float, decimals: int, name: str) -> str:
+        """Round ``value``; without the leading zero where this style drops it."""
+        text = f"{value:.{decimals}f}"
+        if self.leading_zero or name not in _WITHIN_ONE:
+            return text
+        if text.startswith(("0.", "-0.")):
+            return text.replace("0.", ".", 1)
+        return text
 
     def format_stat(
         self,
@@ -83,12 +112,14 @@ class StatStyle:
         str
             Formatted statistic string.
         """
+        from scitex_stats._utils._apa._numbers import format_df
+
         fmt_symbol = self.stat_symbol_format.get(symbol, symbol)
         dp = self.decimal_places_stat
 
         if df is not None:
-            return f"{fmt_symbol}({df:.1f}) = {value:.{dp}f}"
-        return f"{fmt_symbol} = {value:.{dp}f}"
+            return f"{fmt_symbol}({format_df(df)}) = {self._number(value, dp, symbol)}"
+        return f"{fmt_symbol} = {self._number(value, dp, symbol)}"
 
     def format_p(self, p_value: float, adjusted: bool = False) -> str:
         """Format a p-value.
@@ -115,7 +146,7 @@ class StatStyle:
                 "plain": "_adj",
             }[self.target]
         return format_p_text(
-            p_value, p_symbol, self.decimal_places_p, leading_zero=True
+            p_value, p_symbol, self.decimal_places_p, leading_zero=self.leading_zero
         )
 
     def format_effect(self, name: str, value: float) -> str:
@@ -135,10 +166,14 @@ class StatStyle:
         """
         label = self.effect_label_format.get(name, name)
         dp = self.decimal_places_effect
-        return f"{label} = {value:.{dp}f}"
+        return f"{label} = {self._number(value, dp, name)}"
 
     def format_ci(
-        self, lower: float, upper: float, level: Optional[float] = None
+        self,
+        lower: float,
+        upper: float,
+        level: Optional[float] = None,
+        name: str = "",
     ) -> str:
         """Format a confidence interval.
 
@@ -149,6 +184,8 @@ class StatStyle:
         level : float, optional
             Confidence level between 0 and 1. Without it no percentage is
             printed: the level is not known.
+        name : str, optional
+            Effect size the interval belongs to; its bounds are written like it.
 
         Returns
         -------
@@ -158,7 +195,8 @@ class StatStyle:
         from scitex_stats._utils._apa._numbers import format_level
 
         dp = self.decimal_places_effect
-        text = f"CI [{lower:.{dp}f}, {upper:.{dp}f}]"
+        low, high = (self._number(bound, dp, name) for bound in (lower, upper))
+        text = f"CI [{low}, {high}]"
         if level is None:
             return text
         if not 0 < level < 1:

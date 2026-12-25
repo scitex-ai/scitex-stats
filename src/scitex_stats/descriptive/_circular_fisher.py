@@ -20,8 +20,8 @@ import numpy as np
 
 from ._backend import get_torch_backend as _get_torch_backend
 from ._backend import is_torch_tensor as _is_torch_tensor
-from ._circular import _check_angle_units, _ensure_more_than_2d, _normalize_axis
-from ._nan import _wide
+from ._circular import _check_angle_units, _ensure_more_than_2d, _without_reduced
+from ._nan import _normalize_axis, _wide
 
 
 def _moments(angles, values, axis, dim):
@@ -93,7 +93,7 @@ def circular_skewness_fisher(
     """
     lib, dim, r1, r2, turn = _moments(angles, values, axis, dim)
     skewness = r2 * lib.sin(turn) / (1 - r1) ** (3 / 2)
-    return skewness if keepdims else skewness.squeeze(dim)
+    return skewness if keepdims else _without_reduced(skewness, dim)
 
 
 def circular_kurtosis_fisher(
@@ -139,7 +139,7 @@ def circular_kurtosis_fisher(
     """
     lib, dim, r1, r2, turn = _moments(angles, values, axis, dim)
     kurtosis = (r2 * lib.cos(turn) - r1**4) / (1 - r1) ** 2
-    return kurtosis if keepdims else kurtosis.squeeze(dim)
+    return kurtosis if keepdims else _without_reduced(kurtosis, dim)
 
 
 # EOF
