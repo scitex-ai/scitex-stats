@@ -56,3 +56,37 @@ def test_a_control_that_does_not_exist_is_refused(index):
     # Assert
     with pytest.raises(ValueError, match="control_group must be between 0 and 2"):
         posthoc_test(groups, method="dunnett", control_group=index)
+
+
+#: The first two groups differ below 0.05 as a single pair, and above it after the correction.
+CLOSE = [[1.0, 2.0, 3.0, 4.0, 5.0], [3.5, 4.5, 5.5, 6.5, 7.6], [2.0, 3.0, 4.1, 5.0, 6.0], [2.3, 3.3, 4.3, 5.2, 6.3]]
+
+
+@pytest.mark.parametrize("method", ["tukey", "games_howell", "dunn", "dunnett"])
+def test_the_common_names_hold_the_adjusted_p_value_and_its_verdict(method):
+    # Arrange
+    result = posthoc_test(CLOSE, method=method)
+    # Act
+    common = [(r["pvalue_adjusted"], r["significant"]) for r in result["comparisons"]]
+    # Assert
+    assert common == [(r["p_adj"], r["reject"]) for r in result["comparisons"]]
+
+
+@pytest.mark.parametrize("groups", [GROUPS, CLOSE], ids=["apart", "close"])
+@pytest.mark.parametrize("method", ["tukey", "games_howell", "dunn", "dunnett"])
+def test_a_pair_has_stars_only_when_it_is_significant_after_the_correction(method, groups):
+    # Arrange
+    result = posthoc_test(groups, method=method)
+    # Act
+    starred = ["*" in r["pstars"] for r in result["comparisons"]]
+    # Assert
+    assert starred == [r["reject"] for r in result["comparisons"]]
+
+
+def test_the_close_example_would_get_a_star_from_the_p_value_of_the_pair_alone():
+    # Arrange
+    result = posthoc_test(CLOSE, method="tukey")
+    # Act
+    lost = [r for r in result["comparisons"] if r["p_value"] < 0.05 <= r["pvalue_adjusted"]]
+    # Assert
+    assert lost

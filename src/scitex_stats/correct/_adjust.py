@@ -9,7 +9,7 @@ not count in the number of tests (as R's ``p.adjust`` does it).
 
 from __future__ import annotations
 
-from typing import Sequence
+from typing import Optional, Sequence
 
 import numpy as np
 
@@ -49,6 +49,13 @@ def settled(value: float) -> float:
 def is_below(p: float, alpha: float) -> bool:
     """Whether an adjusted p-value lies below *alpha*; one on the line does not."""
     return settled(p) < settled(alpha)
+
+
+def adjusted_stars(p: Optional[float]) -> str:
+    """The stars of an adjusted p-value, by the same rule as :func:`is_below`; none without a p-value."""
+    from .._utils._formatters import p2stars
+
+    return "" if p is None or np.isnan(p) else str(p2stars(settled(p)))
 
 
 def harmonic(m: int) -> float:
