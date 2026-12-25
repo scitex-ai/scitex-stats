@@ -153,7 +153,7 @@ def nanskewness(x, axis=-1, dim=None, batch_size=None, keepdims=False):
 
 
 def _wide(x):
-    """Integers, booleans and half precision as float64: their products run over."""
+    """Integers, booleans and half precision as float64: products and sums run over."""
     if _is_torch_tensor(x):
         torch = _get_torch_backend()
         small = not (x.is_floating_point() or x.is_complex()) or x.dtype == torch.float16

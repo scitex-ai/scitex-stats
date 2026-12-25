@@ -21,6 +21,7 @@ import numpy as np
 from ._backend import get_torch_backend as _get_torch_backend
 from ._backend import is_torch_tensor as _is_torch_tensor
 from ._circular import _check_angle_units, _ensure_more_than_2d, _normalize_axis
+from ._nan import _wide
 
 
 def _moments(angles, values, axis, dim):
@@ -35,7 +36,7 @@ def _moments(angles, values, axis, dim):
         lib, keep = _get_torch_backend(), {"dim": dim, "keepdim": True}
     else:
         lib, keep = np, {"axis": dim, "keepdims": True}
-        angles, values = np.asarray(angles), np.asarray(values)
+        angles, values = _wide(angles), _wide(values)
     assert angles.shape == values.shape, (
         f"angles shape {angles.shape} must match values shape {values.shape}"
     )

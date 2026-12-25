@@ -11,7 +11,7 @@ import numpy as np
 import pytest
 from scipy import stats
 
-from scitex_stats import effect_sizes, power_analysis, tests
+from scitex_stats import descriptive, effect_sizes, power_analysis, tests
 from scitex_stats._as_float import as_float
 from scitex_stats._provenance import InputIntegrityError
 from scitex_stats.descriptive import nancumprod, nanprod
@@ -179,6 +179,43 @@ def test_nancumprod_of_an_integer_tensor_ends_with_the_product():
     result = nancumprod(x)
     # Assert
     assert float(result[-1]) == pytest.approx(1e27)
+
+
+CIRCULAR = [
+    "circular_concentration",
+    "circular_kurtosis",
+    "circular_kurtosis_fisher",
+    "circular_mean",
+    "circular_skewness",
+    "circular_skewness_fisher",
+]
+
+
+@pytest.mark.parametrize("dtype", ["int8", "uint8", "int16", "uint16", "int32", "float16"])
+@pytest.mark.parametrize("name", CIRCULAR)
+def test_a_circular_statistic_is_that_of_the_float_values(name, dtype):
+    """NumPy gives the cosine of an int8 in half precision, whose sums end at 65504."""
+    # Arrange
+    angles = np.tile(np.arange(7), 100).reshape(1, 1, -1)
+    values = np.tile([120, 90, 127, 3, 60, 77, 31], 100).reshape(1, 1, -1)
+    function = getattr(descriptive, name)
+    expected = function(angles.astype(float), values.astype(float)).item()
+    # Act
+    result = function(angles.astype(dtype), values.astype(dtype)).item()
+    # Assert
+    assert result == pytest.approx(expected, rel=1e-9)
+
+
+def test_the_circular_concentration_is_the_length_of_the_mean_vector():
+    # Arrange
+    angles, values = [0, 1, 2, 3, 4, 5, 6] * 100, [120, 90, 127, 3, 60, 77, 31] * 100
+    x = math.fsum(v * math.cos(a) for a, v in zip(angles, values)) / sum(values)
+    y = math.fsum(v * math.sin(a) for a, v in zip(angles, values)) / sum(values)
+    as_int8 = [np.array([[data]], dtype="int8") for data in (angles, values)]
+    # Act
+    result = descriptive.circular_concentration(*as_int8)
+    # Assert
+    assert result.item() == pytest.approx(math.hypot(x, y))
 
 
 @pytest.mark.parametrize("dtype", ["int8", "uint8", "int16", "int32"])
