@@ -80,6 +80,8 @@ and equals `RULES[...].example`.
 | `ks_1samp` | A | D = 1.00, p < .001, n = 8 | *Mdn*, *IQR* | §6.36, §6.43 |
 | `wilcoxon` | A, B2 | T = 6.00, z = −1.68, p = .102, r_rb = −.67, n = 8 | *Mdn*, *IQR* | Table 6.5 (*T*: Wilcoxon); *z*/*r* as in Field (2018, ch. 7). One-sided tests report *W*₊. |
 | `anova` | A, B, C | F(2, 21) = 23.36, p < .001, η² = .69, N = 24 | *M*, *SD* | §6.43 (*F*(2, 27)), Table 6.5 (η²); table note: Levene's *p* |
+| `welch_anova` | A, B2, C | F(2, 12.44) = 6.40, p = .012, η² = .26, N = 24 | *M*, *SD* | §6.43 *F* with two *df*; fractional *df* §6.36 |
+| `anova_rm` | A, B, C (as columns) | F(2, 14) = 36.95, p < .001, η²ₚ = .84 | *M*, *SD* | §6.43 *F* with two *df*; Table 6.5 partial η² |
 | `kruskal` | A, B, C | H(2) = 16.72, p < .001, ε² = .70, N = 24 | *Mdn*, *IQR* | Table 6.5 (*H*); *df* = *k* − 1 |
 | `friedman` | A, B, C (as columns) | χ²_F(2, N = 8) = 14.25, p < .001, W = .89 | *Mdn*, *IQR* | §6.43 χ² layout with *N* = subjects; χ²_F per Field (2018, ch. 7); Kendall's *W* |
 | `pearson` | A, B | r(6) = .24, 95% CI [−.56, .81], p = .569 | *M*, *SD* | §6.43 (*r*(28) = .45, *df* = *N* − 2), §6.36 |

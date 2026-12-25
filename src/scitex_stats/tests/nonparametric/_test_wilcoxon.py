@@ -302,7 +302,7 @@ def _plot_wilcoxon(x, y, var_x, var_y, result, ax):
         ax,
         [
             fmt_stat("W", result["statistic"]),
-            fmt_stat("p", result["pvalue"], fmt=".4f", stars=result["stars"]),
+            fmt_stat("p", result["pvalue"], stars=result["stars"]),
             fmt_stat("r", result["effect_size"]),
             f"{fmt_sym('n')} = {result['n_pairs']}",
         ],

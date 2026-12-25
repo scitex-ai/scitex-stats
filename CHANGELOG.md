@@ -7,11 +7,23 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `test_welch_anova`: Welch's one-way ANOVA as a test of its own, with eta squared, the APA line and a plot. The formula was there for the recommendation only.
+- `run_test` takes `welch_anova` and `anova_rm`. The groups of `anova_rm` are the conditions, with one value per subject in the same order.
+
 ### Fixed
 
+- **The statistics page offers the two tests it recommends for three or more normal groups**, Welch's ANOVA and the repeated-measures ANOVA, with figure and pair comparisons. It named them as the recommended test, but they could not be chosen.
 - **The statistics page no longer shifts the pairs of a paired analysis when a box holds a gap.** A word such as `NA`, or an empty place between the numbers typed or pasted into a box, was left out without a word; with one gap in each box a paired t-test, a correlation or a Friedman test ran on wrong pairs. The page now names what is not a number beside the count, and refuses the analyses that need the pairs. Imported files were refused already.
 - The correction for multiple comparisons on the page refuses a list with an entry that is no number, such as `<.001`, and names it. The entry was left out, and the others were corrected for too few tests.
 - The report reads the boxes as the page does, also with `|` between the numbers.
+- **The figure of a test (`plot=True`) wrote a tiny p-value as `p = 0.0000`.** It writes `p < .001` now, and others as `p = .028`, as the APA line does. The result itself was right. The Greek letters of some effect sizes were drawn as words, `eta` instead of η.
+
+## [1.7.1] — 2026-12-25
+
+### Fixed
+
 - **`skewness` and `kurtosis` over a whole table (`axis=None`) were wrong**, and so were `nanskewness`, `nankurtosis` and `describe(axis=None)` where it uses them. They took the z-scores of each row and averaged those: -0.055 instead of 0.982 in the example of the test. If you used `axis=None` with these, calculate again. Along one axis, the default, they were right.
 - `nanstd(tensor, axis=None)` gave one value per row; it gives one for the whole tensor.
 - A list of axes (`axis=[0, 1]`) works for an array as it did for a tensor, and `nanprod`, `nancumsum`, `nancumprod` and the circular functions take `axis=None` for a tensor.

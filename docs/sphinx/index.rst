@@ -8,11 +8,11 @@ SciTeX Stats
 
 .. raw:: html
 
-   <p align="center"><b>Publication-ready statistical testing with 25 tests, effect sizes, power analysis, and APA formatting</b></p>
+   <p align="center"><b>Publication-ready statistical testing with 26 tests, effect sizes, power analysis, and APA formatting</b></p>
    <br>
 
 **SciTeX Stats** provides a unified interface for the full statistical workflow:
-from test recommendation through execution to publication-ready output. All 25
+from test recommendation through execution to publication-ready output. All 26
 tests return a consistent result dictionary with test statistics, p-values,
 effect sizes, power analysis, and APA-formatted strings.
 

@@ -1,7 +1,7 @@
 ---
 description: |
   [TOPIC] Python API
-  [DETAILS] dispatcher, 25 test_* functions, descriptives, bootstrap CIs, effect sizes, helpers.
+  [DETAILS] dispatcher, 26 test_* functions, descriptives, bootstrap CIs, effect sizes, helpers.
 tags: [scitex-stats-python-api, scitex-stats]
 ---
 
@@ -40,9 +40,9 @@ The file separator is estimated (tab / comma / semicolon / pipe / whitespace;
 Separator choice and a column picker; `resolve_columns(..., sep=";")` and the
 MCP `run_test` `sep` parameter specify it programmatically.
 
-## Statistical tests (25 callables)
+## Statistical tests (26 callables)
 
-(25 statistical tests; `test_result_to_stats`, the bundle-I/O helper,
+(26 statistical tests; `test_result_to_stats`, the bundle-I/O helper,
 is not counted here.)
 
 ```python
@@ -50,7 +50,8 @@ sst.test_ttest_1samp(x, popmean=0.0)
 sst.test_ttest_ind(group_a, group_b)
 sst.test_ttest_rel(paired_a, paired_b)
 
-sst.test_anova([g1, g2, g3])         # 1-way
+sst.test_anova([g1, g2, g3])         # 1-way, equal variances
+sst.test_welch_anova([g1, g2, g3])   # 1-way, variances may differ (the default recommendation)
 sst.test_anova_2way(df, factor_a="a", factor_b="b", value="y")
 sst.test_anova_rm(df, subject_col="s", condition_col="c", value_col="y")
 # Name all three columns: a DataFrame without them is read as a wide

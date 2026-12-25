@@ -44,7 +44,7 @@
 
     // The omnibus tests a post-hoc follows (scitex_stats.posthoc.run_posthoc);
     // the package chooses the procedure and its correction, not this page.
-    var OMNIBUS = { anova: "anova", kruskal: "kruskal", friedman: "friedman" };
+    var OMNIBUS = { anova: "anova", welch_anova: "welch_anova", anova_rm: "anova_rm", kruskal: "kruskal", friedman: "friedman" };
 
     function setInfo(text) { $("statsPhInfo").textContent = text; }
 

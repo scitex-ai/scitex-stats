@@ -104,6 +104,7 @@ def get_tool_schemas() -> list[types.Tool]:
                             "ttest_1samp",
                             "anova",
                             "anova_rm",
+                            "welch_anova",
                             "anova_2way",
                             # Nonparametric (5)
                             "brunner_munzel",

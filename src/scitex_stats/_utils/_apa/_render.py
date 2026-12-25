@@ -175,7 +175,8 @@ def table_rows(rule: TestRule, result: Dict[str, Any], parts: Dict[str, Any]) ->
     if rule.show_statistic:
         add("statistic", [T("Statistic"), T(" ("), *sym, T(")")], parts["stat"])
     if rule.df == "two":
-        a, b = format_df(result.get("df_between")), format_df(result.get("df_within"))
+        a = format_df(result.get("df_between", result.get("df_effect")))
+        b = format_df(result.get("df_within", result.get("df_error")))
         add("df", [T("Degrees of freedom"), T(" ("), S("df"), T(")")], f"{a}, {b}" if a and b else None)
     elif rule.df != "none":
         add("df", [T("Degrees of freedom"), T(" ("), S("df"), T(")")], format_df(result.get("df")))

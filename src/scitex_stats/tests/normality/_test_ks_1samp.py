@@ -297,7 +297,7 @@ def _plot_ks_1samp_full(x, cdf_func, var_x, result, ref_dist_name, axes):
         ax,
         [
             fmt_stat("D", result["statistic"]),
-            fmt_stat("p", result["pvalue"], fmt=".4f", stars=result["stars"]),
+            fmt_stat("p", result["pvalue"], stars=result["stars"]),
             f"Matches: {result['matches_distribution']}",
             f"{fmt_sym('n')} = {result['n']}",
         ],
@@ -371,7 +371,7 @@ def _plot_ks_1samp_simple(x, cdf_func, var_x, result, ref_dist_name, ax):
         ax,
         [
             fmt_stat("D", result["statistic"]),
-            fmt_stat("p", result["pvalue"], fmt=".4f", stars=result["stars"]),
+            fmt_stat("p", result["pvalue"], stars=result["stars"]),
             f"Matches: {result['matches_distribution']}",
             f"{fmt_sym('n')} = {result['n']}",
         ],

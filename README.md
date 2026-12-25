@@ -6,7 +6,7 @@
   </a>
 </p>
 
-<p align="center"><b>Publication-ready statistical testing with 25 test functions, effect sizes, power analysis, and APA formatting</b></p>
+<p align="center"><b>Publication-ready statistical testing with 26 test functions, effect sizes, power analysis, and APA formatting</b></p>
 
 <p align="center">
   <a href="https://scitex-stats.readthedocs.io/">Full Documentation</a> · <code>uv pip install "scitex-stats[all]"</code>
@@ -130,10 +130,10 @@ print(ss.recommend_tests(ctx, top_k=3))
 
 ### 2. Run the test, get the unified result
 
-`run_test` dispatches 17 of the 25 test functions by name: `available_tests()`
-lists 22 names, aliases included (`ttest` and `ttest_ind`, `mann_whitney` and
-`mannwhitneyu`, …). The other 8 take tables, factor designs or rating matrices
-instead of samples — `test_anova_2way`, `test_anova_rm`, `test_cochran_q`,
+`run_test` dispatches 19 of the 26 test functions by name: `available_tests()`
+lists 24 names, aliases included (`ttest` and `ttest_ind`, `mann_whitney` and
+`mannwhitneyu`, …). The other 7 take tables, factor designs or rating matrices
+instead of samples — `test_anova_2way`, `test_cochran_q`,
 `test_icc`, `test_kendalls_w`, `test_mcnemar`, `test_theilsen` and the
 `test_normality` helper — and are called directly as `ss.test_*`. The same
 result dict shape (`statistic`, `pvalue`, `effect_size`, `power`, `apa`,
@@ -240,7 +240,7 @@ ss.run_test("shapiro", data=group1)         # normality check, same result dict 
 
 ```mermaid
 flowchart LR
-    All[25 test functions] --> P[Parametric]
+    All[26 test functions] --> P[Parametric]
     All --> N[Nonparametric]
     All --> C[Correlation]
     All --> Cat[Categorical]
@@ -248,7 +248,7 @@ flowchart LR
     All --> Agr[Agreement]
 
     P --> P1[t-test ind / paired / 1-samp]
-    P --> P2[ANOVA 1-way / RM / 2-way]
+    P --> P2[ANOVA 1-way / Welch / RM / 2-way]
 
     N --> N1[Mann-Whitney U]
     N --> N2[Wilcoxon]

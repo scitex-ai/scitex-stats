@@ -367,6 +367,7 @@ def _table(x, y):
 #: Every public function that takes a sample, a matrix or a table of counts.
 CALLS = {
     "test_anova": lambda f, x, y: f([x, y]),
+    "test_welch_anova": lambda f, x, y: f([x, y]),
     "test_anova_2way": lambda f, x, y: f(
         np.concatenate([x, y]), factor_a=["a", "b"] * 7, factor_b=list("cccddddccccddd")
     ),

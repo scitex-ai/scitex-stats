@@ -5,7 +5,7 @@
 
 Functionalities
 ---------------
-- `run_test(name, ...)` — single dispatcher across 25 tests (parametric,
+- `run_test(name, ...)` — single dispatcher across 26 tests (parametric,
   nonparametric, correlation, categorical, normality, agreement) returning a unified
   result dict (statistic, pvalue, effect_size, power, formatted, ...).
 - `recommend_tests(StatContext(...))` — design-driven test selection from
@@ -168,13 +168,14 @@ _LAZY_ATTRS: dict[str, str] = {
     # Descriptive
     "describe": "descriptive",
     "bootstrap_ci": "descriptive",
-    # Parametric (6)
+    # Parametric (7)
     "test_ttest_ind": "tests",
     "test_ttest_rel": "tests",
     "test_ttest_1samp": "tests",
     "test_anova": "tests",
     "test_anova_rm": "tests",
     "test_anova_2way": "tests",
+    "test_welch_anova": "tests",
     # Nonparametric (5)
     "test_brunner_munzel": "tests",
     "test_wilcoxon": "tests",
@@ -304,6 +305,7 @@ __all__ = [
     "test_anova",
     "test_anova_rm",
     "test_anova_2way",
+    "test_welch_anova",
     # Nonparametric (5)
     "test_brunner_munzel",
     "test_wilcoxon",

@@ -266,7 +266,7 @@ def _plot_qq_full(x, var_x, result, axes):
         ax,
         [
             fmt_stat("W", result["statistic"], fmt=".4f"),
-            fmt_stat("p", result["pvalue"], fmt=".4f", stars=result["stars"]),
+            fmt_stat("p", result["pvalue"], stars=result["stars"]),
             f"Normal: {result['normal']}",
             f"{fmt_sym('n')} = {len(x)}",
         ],
@@ -312,7 +312,7 @@ def _plot_qq_simple(x, var_x, result, ax):
         ax,
         [
             fmt_stat("W", result["statistic"], fmt=".4f"),
-            fmt_stat("p", result["pvalue"], fmt=".4f", stars=result["stars"]),
+            fmt_stat("p", result["pvalue"], stars=result["stars"]),
             f"Normal: {result['normal']}",
             f"{fmt_sym('n')} = {len(x)}",
         ],
