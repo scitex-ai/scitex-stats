@@ -41,6 +41,19 @@ logger = getLogger(__name__)
 
 """Functions"""
 
+#: Said when a standardized difference has nothing to be divided by.
+NO_SPREAD = "the values have no spread: a difference in standard deviations is undefined"
+
+
+def _divided(difference: float, spread: float, *values) -> float:
+    """``difference / spread``; NaN with a warning when the spread is rounding noise of *values*."""
+    from scitex_stats._utils._no_spread import has_no_spread  # _utils imports this module
+
+    if has_no_spread(spread, *values):
+        logger.warning(NO_SPREAD)
+        return float("nan")
+    return difference / spread
+
 
 def cohens_d(
     x: Union[np.ndarray, pd.Series],
@@ -69,7 +82,9 @@ def cohens_d(
     Returns
     -------
     float
-        Effect size value
+        Effect size value. NaN, with a warning, when the standard deviation it is
+        divided by is zero or only rounding noise: constant groups, or pairs that
+        all differ by the same amount.
 
     Notes
     -----
@@ -135,11 +150,11 @@ def cohens_d(
     # Compute effect size
     if y is None:
         # One-sample: compare to zero
-        d = np.mean(x) / np.std(x, ddof=1)
+        d = _divided(np.mean(x), np.std(x, ddof=1), x)
     elif paired:
         # Paired samples
         diff = x - y
-        d = np.mean(diff) / np.std(diff, ddof=1)
+        d = _divided(np.mean(diff), np.std(diff, ddof=1), x, y)
     else:
         # Independent samples
         n1, n2 = len(x), len(y)
@@ -147,13 +162,15 @@ def cohens_d(
 
         if correction == "glass":
             # Glass's delta: use only control group (y) SD
-            d = mean_diff / np.std(y, ddof=1)
+            d = _divided(mean_diff, np.std(y, ddof=1), y)
         else:
+            from scitex_stats._utils._no_spread import groups_have_no_spread
+
             # Pooled standard deviation
             var1 = np.var(x, ddof=1)
             var2 = np.var(y, ddof=1)
             pooled_std = np.sqrt(((n1 - 1) * var1 + (n2 - 1) * var2) / (n1 + n2 - 2))
-            d = mean_diff / pooled_std
+            d = _divided(mean_diff, 0.0 if groups_have_no_spread([x, y]) else pooled_std)
 
         # Apply Hedges' correction for small samples
         if correction == "hedges":

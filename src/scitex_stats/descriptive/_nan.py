@@ -115,20 +115,26 @@ def nanstd(x, axis=-1, dim=None, batch_size=None, keepdims=False):
 
 
 def nanzscore(x, axis=-1, dim=None, batch_size=None, keepdims=True):
-    """Compute z-scores ignoring NaN values."""
+    """Compute z-scores ignoring NaN values.
+
+    Constant values have no spread: the result is NaN, with a warning.
+    """
+    from ._real import _nan_without_spread  # _real imports this module
+
     dim = _normalize_axis(axis, dim)
     x = _wide(x)
     if _is_torch_tensor(x):
         torch = _get_torch_backend()
 
         _mean = torch.nanmean(x, dim=dim, keepdim=True)
-        _std = nanstd(x, dim=dim, keepdims=True)
+        _std = _nan_without_spread(nanstd(x, dim=dim, keepdims=True), _fill_nan(x, 0), dim)
         zscores = (x - _mean) / _std
         return zscores if keepdims else zscores.squeeze(dim)
     else:
         x = np.asarray(x)
         _mean = np.nanmean(x, axis=dim, keepdims=True)
         _std = np.nanstd(x, axis=dim, keepdims=True)
+        _std = _nan_without_spread(_std, np.where(np.isnan(x), 0.0, x), dim)
         zscores = (x - _mean) / _std
         if not keepdims and dim is not None:
             zscores = np.squeeze(zscores, axis=dim)

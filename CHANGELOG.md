@@ -10,6 +10,7 @@ versions follow [Semantic Versioning](https://semver.org/).
 ### Please check: saved bundles may hold wrong numbers
 
 - **Bundles written with `save_stats` (up to 1.5.3) from the results of this package's own tests.** They hold p = 1.0, statistic 0 and "not significant", whatever the test gave, because `save_stats` and `test_result_to_stats` looked for other names. Save them again from the results. `load_stats` now warns when a file looks like one of these.
+- **Effect sizes and shapes of data without any spread (up to 1.5.3).** `cohens_d` and `effect_size` divided by rounding noise: three times 0.1 against three times 0.3 gave d = -1.7e16. `nanzscore`, `nanskewness` and `nankurtosis` of constant values with a gap gave -1, -1 and -2. All of them are now undefined (NaN; `None` with the reason in `undefined` for `effect_size`), with a warning.
 - A result corrected for several tests was called significant in a bundle by its uncorrected p-value. The bundle now holds both p-values and the verdict of the corrected one.
 
 ### Changed

@@ -25,6 +25,7 @@ from scitex_stats.descriptive._nan import (
     nanskewness,
     nanstd,
     nanvar,
+    nanzscore,
 )
 
 
@@ -690,3 +691,42 @@ if __name__ == "__main__":
 # --------------------------------------------------------------------------------
 # End of Source Code from: /home/ywatanabe/proj/scitex-code/src/scitex/stats/descriptive/_nan.py
 # --------------------------------------------------------------------------------
+
+
+# --- constant values with a gap: the z-scores were -1, the skewness -1, the kurtosis -2 ---
+GAPPED = [[0.1, 0.1, np.nan, 0.1], [0.7, np.nan, 0.7, 0.7], [1.0, 1.0, np.nan], [0.0, 0.0, np.nan]]
+MAKERS = [np.array, lambda v: torch.tensor(v, dtype=torch.float64), torch.tensor]
+
+
+@pytest.mark.parametrize("make", MAKERS, ids=["numpy", "tensor64", "tensor32"])
+@pytest.mark.parametrize("function", [nanzscore, nanskewness, nankurtosis])
+@pytest.mark.parametrize("values", GAPPED, ids=str)
+def test_constant_values_with_a_gap_have_no_shape(values, function, make):
+    # Arrange
+    x = make(values)
+    # Act
+    result = np.asarray(function(x))
+    # Assert
+    assert np.isnan(result).all()
+
+
+@pytest.mark.parametrize("make", MAKERS, ids=["numpy", "tensor64", "tensor32"])
+def test_only_the_constant_row_with_a_gap_is_undefined(make):
+    # Arrange
+    table = make([[0.1, 0.1, 0.1, np.nan], [1.0, 2.0, 6.0, np.nan]])
+    # Act
+    result = np.asarray(nanskewness(table))
+    # Assert
+    assert np.isnan(result).tolist() == [True, False]
+
+
+@pytest.mark.parametrize("function, plain", [(nanskewness, "skew"), (nankurtosis, "kurtosis")])
+def test_the_shape_of_values_with_a_gap_is_that_of_scipy(function, plain):
+    # Arrange
+    from scipy import stats
+
+    values = [1.0, 2.0, 6.0, 4.5, 3.0]
+    # Act
+    result = function(np.array([*values, np.nan]))
+    # Assert
+    assert result == pytest.approx(getattr(stats, plain)(values))
