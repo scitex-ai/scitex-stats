@@ -7,6 +7,8 @@ import json
 
 import pytest
 
+from scitex_stats._recommend import CATALOG
+
 pytest.importorskip("fastmcp")
 
 from scitex_stats import _server  # noqa: E402
@@ -33,7 +35,7 @@ def test_check_applicability_tool_returns_rows():
     # Act
     out = _call("check_applicability", groups=SAMPLE, design="independent")
     # Assert
-    assert len(out["applicability"]) == 13
+    assert len(out["applicability"]) == len(CATALOG)
 
 
 def test_run_all_applicable_tool_warns():

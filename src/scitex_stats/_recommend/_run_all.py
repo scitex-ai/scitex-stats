@@ -34,7 +34,7 @@ def _run_one(test_id: str, groups: List[np.ndarray], table: Optional[np.ndarray]
 
         check_alternative(test_anova_rm, test_id, alternative)
         return test_anova_rm(pd.DataFrame(np.column_stack(groups)))
-    if test_id in ("chi2", "fisher"):
+    if test_id in ("chi2", "fisher", "mcnemar"):
         return run_test(test_id, groups=table.tolist(), alternative=alternative)
     if test_id in ("anova", "kruskal", "friedman"):
         return run_test(test_id, groups=[g.tolist() for g in groups], alternative=alternative)

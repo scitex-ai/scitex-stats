@@ -172,8 +172,17 @@ msgstr "連続データが必要です（データは%s）"
 msgid "Needs continuous or ordinal data; the data are %s"
 msgstr "連続または順序データが必要です（データは%s）"
 
-msgid "Needs independent observations; paired counts need McNemar's test (not covered here)"
-msgstr "独立な観測が必要です。対応のある度数には McNemar 検定が必要です（ここでは対象外）"
+msgid "Needs independent observations; paired counts need McNemar's test"
+msgstr "独立な観測が必要です。対応のある度数には McNemar 検定を使います"
+
+msgid "Each pair counts once: the rows are the first measurement, the columns the second, in the same order"
+msgstr "1組を1回だけ数えます。行が1回目、列が2回目の測定で、順番は同じです"
+
+msgid "No pair changed: there is nothing to test"
+msgstr "変化した組がないため、検定できません"
+
+msgid "Only %s pairs changed (fewer than %s): the chi-square approximation is less accurate"
+msgstr "変化した組が %s 組だけです（%s 組未満）。カイ二乗近似の精度が下がります"
 
 msgid "Independent groups"
 msgstr "独立した群"
@@ -268,8 +277,17 @@ msgstr "群の長さが同じです。同じ対象者の反復測定なら、デ
 msgid "Contingency table (%s × %s)"
 msgstr "分割表（%s × %s）"
 
-msgid "Paired counts need McNemar's test, which this recommender does not cover"
-msgstr "対応のある度数には McNemar 検定が必要ですが、この推奨機能の対象外です"
+msgid "Paired counts are tested here only as a 2 × 2 table"
+msgstr "対応のある度数は、ここでは 2 × 2 の表だけを検定できます"
+
+msgid "McNemar's test compares two yes/no answers of the same subjects, by the pairs whose answer changed. Each row (box) is a first answer, each column a second answer, in the same order."
+msgstr "McNemar 検定は、同じ対象の2回の「はい・いいえ」を、答えが変わった組で比べます。1つの枠（行）が1回目の答え、枠の中の数（列）が2回目の答えごとの人数で、順番は同じです。"
+
+msgid "McNemar's test"
+msgstr "McNemar 検定"
+
+msgid "McNemar's test (paired)"
+msgstr "McNemar 検定（対応あり）"
 
 msgid "All expected counts ≥ %s"
 msgstr "すべての期待度数が %s 以上"
