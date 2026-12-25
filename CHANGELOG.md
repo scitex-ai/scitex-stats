@@ -7,6 +7,16 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Please check: saved bundles may hold wrong numbers
+
+- **Bundles written with `save_stats` (up to 1.5.3) from the results of this package's own tests.** They hold p = 1.0, statistic 0 and "not significant", whatever the test gave, because `save_stats` and `test_result_to_stats` looked for other names. Save them again from the results. `load_stats` now warns when a file looks like one of these.
+- A result corrected for several tests was called significant in a bundle by its uncorrected p-value. The bundle now holds both p-values and the verdict of the corrected one.
+
+### Changed
+
+- A number that a test did not give is stored in a bundle as missing, no longer as 1.0 or 0.
+- **Comparisons of pairs use the names of every other result.** The pairs of `posthoc_test` and `run_posthoc` now also hold `pvalue_adjusted`, `significant` and `pstars`, all three from the adjusted p-value; `p_adj`, `p_adjusted` and `reject` stay. A figure could take the uncorrected `p_value` of a pair for the one to show.
+
 ## [1.5.3] — 2026-12-25
 
 Contains everything listed under 1.5.2, which was never published.
@@ -94,10 +104,6 @@ Versions 0.2.0 to 0.2.25 have a second fault in `test_ttest_1samp`, for **every*
 - `nanmax`, `nanmin` and their positions, for tensors: a slice of nothing but NaN gives NaN (or an error for the position), and infinity stays infinity.
 - **A comparison chosen by hand is shown in the figure of the page too.** After a one-way ANOVA the table showed Tukey, Games-Howell or Dunnett as chosen, the figure always Games-Howell. The report keeps the comparison that fits the test by rule, and the page says so.
 - The table of the comparisons shows the stars of a pair once, not `* ***`.
-- **Comparisons of pairs use the names of every other result.** The pairs of `posthoc_test` and
-  `run_posthoc` now also hold `pvalue_adjusted`, `significant` and `pstars`, all three from the
-  adjusted p-value; `p_adj`, `p_adjusted` and `reject` stay. A figure could take the uncorrected
-  `p_value` of a pair for the one to show.
 
 ### Changed
 
