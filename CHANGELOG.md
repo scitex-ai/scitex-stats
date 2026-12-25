@@ -10,6 +10,7 @@ versions follow [Semantic Versioning](https://semver.org/).
 ### Added
 
 - `run_test("mcnemar", data=table)`: McNemar's test with the receipt that `verify` checks (#218). It could only be called directly, and such a result is never verified.
+- The page and `recommend_test` offer McNemar's test for paired counts in a 2 × 2 table. They said that it is needed and not covered. They name the layout of the table and warn when fewer than 25 pairs changed.
 
 ### Fixed
 

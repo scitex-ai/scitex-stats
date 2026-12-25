@@ -45,6 +45,7 @@ CATALOG: List[Spec] = [
     Spec("friedman", "Friedman test", "χ²", _RANK, "paired", 3, None),
     Spec("chi2", "Chi-square test of independence", "χ²", ("categorical",), "independent", 2, None, table=True),
     Spec("fisher", "Fisher's exact test", "OR", ("categorical",), "independent", 2, 2, table=True),
+    Spec("mcnemar", "McNemar's test", "χ²", ("categorical",), "paired", 2, 2, table=True),
 ]
 SPECS: Dict[str, Spec] = {s.test_id: s for s in CATALOG}
 
@@ -60,10 +61,10 @@ def _scale_items(spec: Spec, prep: Prepared) -> List[Dict[str, Any]]:
 
 
 def _design_items(spec: Spec, prep: Prepared) -> List[Dict[str, Any]]:
-    if spec.table and prep.table is not None and prep.design == "paired":
-        return [fail("Needs independent observations; paired counts need McNemar's test (not covered here)")]
-    if spec.table:
+    if spec.table and prep.table is None:
         return []
+    if spec.table and spec.design == "independent":
+        return [] if prep.design != "paired" else [fail("Needs independent observations; paired counts need McNemar's test")]
     if spec.design == prep.design:
         return [ok("Independent groups" if spec.design == "independent" else "Paired (repeated) measurements")]
     if spec.design == "independent":
@@ -133,7 +134,7 @@ def _variance_items(spec: Spec, checks: Dict[str, Any]) -> List[Dict[str, Any]]:
 
 def _special_items(spec: Spec, prep: Prepared, checks: Dict[str, Any], th: Dict[str, Any]) -> List[Dict[str, Any]]:
     items: List[Dict[str, Any]] = []
-    if spec.test_id == "chi2" and prep.table is not None:
+    if spec.test_id == "chi2" and prep.table is not None and prep.design != "paired":
         ec = checks["expected_counts"]
         if ec["status"] == "met":
             items.append(ok("All expected counts ≥ %s (minimum %s)", th["chi2_min_expected"], round(ec["min_expected"], 2)))
@@ -143,6 +144,13 @@ def _special_items(spec: Spec, prep: Prepared, checks: Dict[str, Any], th: Dict[
             items.append(fail("Expected counts cannot be computed (a row or column total is zero)"))
     if spec.test_id == "fisher" and prep.table is not None:
         items.append(ok("Exact test: valid at any expected count"))
+    if spec.test_id == "mcnemar" and prep.design == "paired" and prep.table is not None and prep.table.shape == (2, 2):
+        changed = int(prep.table[0, 1] + prep.table[1, 0])
+        items.append(note("Each pair counts once: the rows are the first measurement, the columns the second, in the same order"))
+        if changed == 0:
+            items.append(fail("No pair changed: there is nothing to test"))
+        elif changed < th["mcnemar_min_changed"]:
+            items.append(note("Only %s pairs changed (fewer than %s): the chi-square approximation is less accurate", changed, th["mcnemar_min_changed"]))
     if spec.test_id == "wilcoxon" and prep.design == "paired" and prep.k == 2 and not prep.paired_length_mismatch and prep.groups:
         if len(prep.groups[0]) and np.all(prep.groups[0] == prep.groups[1]):
             items.append(fail("All paired differences are zero"))

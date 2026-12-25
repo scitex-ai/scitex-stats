@@ -247,3 +247,50 @@ def test_unknown_design_raises(sample_ui):
     # Assert
     with pytest.raises(ValueError, match="design"):
         call()
+
+
+# ----- paired counts: McNemar's test -------------------------------------- #
+
+PAIRED_COUNTS = {
+    "changed": ([[10, 60], [5, 25]], "paired", "mcnemar"),
+    "few changed": ([[10, 6], [5, 25]], "paired", "mcnemar"),
+    "nobody changed": ([[10, 0], [0, 25]], "paired", None),
+    "three answers": ([[1, 2, 3], [4, 5, 6], [7, 8, 9]], "paired", None),
+    "independent": ([[20, 60], [25, 25]], "independent", "chi2"),
+}
+
+
+@pytest.mark.parametrize("table, design, expected", PAIRED_COUNTS.values(), ids=PAIRED_COUNTS.keys())
+def test_mcnemar_is_recommended_for_paired_two_by_two_counts_only(table, design, expected):
+    # Arrange
+    from scitex_stats._recommend import run_all_applicable
+
+    # Act
+    primary = run_all_applicable(table, design=design, scale="categorical")["primary_test"]
+    # Assert
+    assert primary == expected
+
+
+def _reasons_of_mcnemar(table):
+    from scitex_stats._recommend import check_applicability
+
+    tests = check_applicability(table, design="paired", scale="categorical")
+    return " | ".join(next(t for t in tests if t["test_id"] == "mcnemar")["reasons"])
+
+
+def test_the_layout_of_the_paired_table_is_named():
+    # Arrange
+    table = [[10, 60], [5, 25]]
+    # Act
+    reasons = _reasons_of_mcnemar(table)
+    # Assert
+    assert "the rows are the first measurement, the columns the second" in reasons
+
+
+def test_few_changed_pairs_are_named():
+    # Arrange
+    table = [[10, 6], [5, 25]]
+    # Act
+    reasons = _reasons_of_mcnemar(table)
+    # Assert
+    assert "Only 11 pairs changed (fewer than 25)" in reasons

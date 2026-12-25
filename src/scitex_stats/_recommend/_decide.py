@@ -23,6 +23,7 @@ DECISION_RULES: List[Dict[str, str]] = [
     {"when": "3+ paired groups, residuals not normal, or ordinal", "primary": "friedman", "why": ""},
     {"when": "contingency table, all expected counts ≥ 5", "primary": "chi2", "why": ""},
     {"when": "2 × 2 table, some expected count < 5", "primary": "fisher", "why": ""},
+    {"when": "2 × 2 table of paired counts", "primary": "mcnemar", "why": "only the pairs that changed say something about the change"},
 ]
 
 _REASON = {
@@ -39,6 +40,7 @@ _REASON = {
     "friedman": "The Friedman test compares three or more related conditions by ranks, so it does not rely on normality.",
     "chi2": "The chi-square test of independence applies because every expected count is at least 5.",
     "fisher": "Fisher's exact test is used because some expected counts are below 5, where the chi-square approximation is unreliable.",
+    "mcnemar": "McNemar's test compares two yes/no answers of the same subjects, by the pairs whose answer changed. Each row (box) is a first answer, each column a second answer, in the same order.",
 }
 
 _SECONDARY = {
@@ -65,8 +67,14 @@ def _path_and_primary(prep: Prepared, checks: Dict[str, Any], th: Dict[str, Any]
     if prep.table is not None:
         path.append(ok("Contingency table (%s × %s)", *prep.table.shape))
         if prep.design == "paired":
-            path.append(fail("Paired counts need McNemar's test, which this recommender does not cover"))
-            return path, None
+            path.append(ok("Paired (repeated) measurements"))
+            if prep.table.shape != (2, 2):
+                path.append(fail("Paired counts are tested here only as a 2 × 2 table"))
+                return path, None
+            if prep.table[0, 1] + prep.table[1, 0] == 0:
+                path.append(fail("No pair changed: there is nothing to test"))
+                return path, None
+            return path, "mcnemar"
         ec = checks["expected_counts"]
         if ec["status"] == "met":
             path.append(ok("All expected counts ≥ %s", th["chi2_min_expected"]))
