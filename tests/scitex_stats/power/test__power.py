@@ -179,3 +179,64 @@ def test_alternative_kwarg_accepted(alt):
     p = power_ttest(effect_size=effect_size, n1=n1, n2=n2, alternative=alt)
     # Assert
     assert 0.0 <= p <= 1.0
+
+
+# ----- impossible input is refused at the door ----------------------------- #
+
+
+@pytest.mark.parametrize("test_type", ["one-sample", "paired"])
+@pytest.mark.parametrize("n", [-5, 0, 1, 10.7, float("nan")])
+def test_power_ttest_refuses_a_size_that_is_no_whole_number_of_at_least_two(test_type, n):
+    # Arrange
+    effect_size = 0.5
+    # Act
+    call = lambda: power_ttest(effect_size, n=n, test_type=test_type)  # noqa: E731
+    # Assert
+    with pytest.raises(ValueError, match="n must be a whole number of at least 2, got"):
+        call()
+
+
+@pytest.mark.parametrize(
+    "sizes, name",
+    [
+        (dict(n1=-5, n2=30), "n1"),
+        (dict(n1=1, n2=30), "n1"),
+        (dict(n1=10.7, n2=30), "n1"),
+        (dict(n1=30, n2=-6), "n2"),
+        (dict(n1=30, n2=1), "n2"),
+        (dict(n1=30, n2=10.7), "n2"),
+    ],
+)
+def test_power_ttest_refuses_a_group_that_is_no_whole_number_of_at_least_two(sizes, name):
+    # Arrange
+    effect_size = 0.5
+    # Act
+    call = lambda: power_ttest(effect_size, **sizes)  # noqa: E731
+    # Assert
+    with pytest.raises(ValueError, match=f"{name} must be a whole number of at least 2, got"):
+        call()
+
+
+@pytest.mark.parametrize("alpha", [5, 1, 0, -0.1, float("nan")])
+def test_power_ttest_refuses_alpha_outside_zero_to_one(alpha):
+    # Arrange
+    effect_size, n1, n2 = 0.5, 30, 30
+    # Act
+    call = lambda: power_ttest(effect_size, n1=n1, n2=n2, alpha=alpha)  # noqa: E731
+    # Assert
+    with pytest.raises(ValueError, match="alpha must lie strictly between 0 and 1, got"):
+        call()
+
+
+@pytest.mark.parametrize("test_type", ["one-sample", "two-sample", "paired"])
+@pytest.mark.parametrize("power", [0.01, 0.05])
+def test_sample_size_ttest_refuses_target_power_not_above_alpha(test_type, power):
+    # Arrange
+    effect_size, alpha = 0.5, 0.05
+    # Act
+    call = lambda: sample_size_ttest(  # noqa: E731
+        effect_size, power=power, alpha=alpha, test_type=test_type
+    )
+    # Assert
+    with pytest.raises(ValueError, match=r"power must lie above alpha \(0.05\) and below 1, got"):
+        call()

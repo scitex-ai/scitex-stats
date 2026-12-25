@@ -5,6 +5,7 @@ runs over in the same way. The right values are written out here on Python float
 library given the same integers can run over itself.
 """
 
+import functools
 import math
 
 import numpy as np
@@ -210,6 +211,60 @@ def test_a_tensor_of_half_precision_does_not_run_over(name):
     result = function(x)
     # Assert
     assert torch.allclose(result, function(x.to(torch.float64)), rtol=1e-9)
+
+
+@functools.lru_cache(maxsize=1)
+def _two_columns_of_single_precision():
+    """2 000 000 rows around 100 in two columns: down a column NumPy adds one by one."""
+    values = np.random.default_rng(0).normal(100, 1, (2_000_000, 2)).astype("float32")
+    values.setflags(write=False)
+    return values
+
+
+@pytest.mark.parametrize("name", OF_MANY_VALUES)
+def test_many_rows_of_single_precision_are_calculated_in_float64(name):
+    # Arrange
+    x, function = _two_columns_of_single_precision(), getattr(descriptive, name)
+    # Act
+    result = function(x, axis=0)
+    # Assert
+    assert np.allclose(result, function(x.astype(float), axis=0), rtol=1e-9, atol=0)
+
+
+def _exact_mean_and_population_sd(values):
+    """By exact sums, not by the package."""
+    values = [float(v) for v in values]
+    mean = math.fsum(values) / len(values)
+    return mean, math.sqrt(math.fsum((v - mean) ** 2 for v in values) / len(values))
+
+
+def test_the_mean_of_many_rows_is_the_exact_one():
+    # Arrange
+    x = _two_columns_of_single_precision()
+    exact = math.fsum(x[:, 0].tolist()) / len(x)
+    # Act
+    result = descriptive.mean(x, axis=0)[0]
+    # Assert
+    assert result == pytest.approx(exact, rel=1e-12)
+
+
+def test_the_sd_of_many_values_of_half_precision_is_the_exact_one():
+    # Arrange
+    x = _many_values()
+    # Act
+    result = descriptive.std(x)
+    # Assert
+    assert result == pytest.approx(_exact_mean_and_population_sd(x)[1], rel=1e-9)
+
+
+@pytest.mark.parametrize("dtype", ["uint8", "int64", "bool"])
+def test_the_running_sum_of_whole_numbers_stays_a_whole_number(dtype):
+    # Arrange
+    x = np.array([1, 0, 1], dtype=dtype)
+    # Act
+    result = descriptive.nancumsum(x)
+    # Assert
+    assert result.dtype.kind in "iu"
 
 
 @pytest.mark.parametrize("dtype", ["uint8", "int64", "bool"])

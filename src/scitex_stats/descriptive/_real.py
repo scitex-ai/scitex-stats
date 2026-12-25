@@ -49,7 +49,8 @@ def mean(x, axis=-1, dim=None, keepdims=False):
     Returns
     -------
     ndarray or Tensor
-        Mean values; float64 for integers, booleans and half precision
+        Mean values; float64 for integers, booleans, half precision and,
+        in a NumPy array, single precision
     """
     dim = _normalize_axis(axis, dim)
     x = _wide(x)
