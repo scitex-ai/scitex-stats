@@ -59,6 +59,7 @@ APA_LATEX_STYLE = StatStyle(
     decimal_places_p=3,
     decimal_places_stat=2,
     decimal_places_effect=2,
+    leading_zero=False,
 )
 
 # =============================================================================
@@ -102,6 +103,7 @@ APA_HTML_STYLE = StatStyle(
     decimal_places_p=3,
     decimal_places_stat=2,
     decimal_places_effect=2,
+    leading_zero=False,
 )
 
 # =============================================================================

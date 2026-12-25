@@ -157,7 +157,7 @@ class TestFormatStat:
         # Act
         result = style.format_stat("t", 2.31, df=28)
         # Assert
-        assert result == "t(28.0) = 2.31"
+        assert result == "t(28) = 2.31"
 
     def test_format_t_statistic_without_df(self):
         """Test formatting t-statistic without degrees of freedom."""
@@ -199,7 +199,7 @@ class TestFormatStat:
         # Act
         result = style.format_stat("t", 2.31, df=28)
         # Assert
-        assert "28.0" in result
+        assert result == "\\mathit{t}(28) = 2.31"
 
     def test_format_unknown_symbol_uses_raw(self):
         """Test that unknown symbols are used as-is."""
@@ -235,7 +235,7 @@ class TestFormatP:
         # Act
         result = style.format_p(0.032)
         # Assert
-        assert "0.032" in result
+        assert result == "\\mathit{p} = .032"
 
     def test_format_standard_p_value_mathit(self):
         """Test formatting a standard p-value."""
@@ -253,7 +253,7 @@ class TestFormatP:
         # Act
         result = style.format_p(0.0001)
         # Assert
-        assert "0.001" in result or "0.000" in result
+        assert result == "\\mathit{p} < .001"
 
     def test_format_p_html_style(self):
         """Test formatting p-value with HTML style."""

@@ -27,6 +27,10 @@ _STAT_SYMBOLS: Dict[str, str] = {
     "anova_twoway": "F",
     "anova_twoway_mixed": "F",
     "welch_anova": "F",
+    "ttest_welch": "t",
+    "anova": "F",
+    "anova_rm": "F",
+    "anova_2way": "F",
     # Nonparametric
     "brunner_munzel": "BM",
     "mannwhitneyu": "U",
@@ -37,10 +41,16 @@ _STAT_SYMBOLS: Dict[str, str] = {
     "chi2_independence": "chi2",
     "chi2": "χ²",
     "fisher_exact": "OR",
+    "fisher": "OR",
+    "cochran_q": "Q",
     "mcnemar": "chi2",
     # Correlation
     "pearsonr": "r",
     "spearmanr": "r",
+    "pearson": "r",
+    "spearman": "r",
+    "kendall": "τ",
+    "kendalls_w": "W",
     # Normality
     "shapiro": "W",
     "ks_1samp": "D",

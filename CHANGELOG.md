@@ -7,6 +7,14 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **The APA line follows APA for numbers below 1.** `format_results` (style `apa`) and the styles `apa_latex` and `apa_html` print `p = .028` and `r = .45`, without the zero before the point, for p and for the values that cannot exceed 1 (r, eta squared, Cliff's delta, probability of superiority) and their intervals. They printed `p = 0.028`, which `validate_apa` reports as a mistake. The other journal styles keep the zero.
+- `format_results` knows the names of this package's own tests (`pearson`, `anova`, `kendall` ...). It printed `stat = 0.45` for them; only SciPy's names (`pearsonr`) had a symbol.
+- `format_results` prints whole degrees of freedom whole, `t(28)`, and others with two decimals, `t(8.21)`. It printed `t(28.0)`. This holds for all styles.
+
+## [1.7.0] — 2026-12-25
+
 ### Added
 
 - `load_stats` also returns `statistic`, `statistic_name`, `df`, `df1`, `df2` and `groups`.
