@@ -109,12 +109,12 @@ def _compared(body: Dict[str, Any], groups: Any, result: Dict[str, Any]) -> Opti
         return None
     if len(groups) > MAX_AUTO_GROUPS or sum(map(len, groups)) > MAX_AUTO_VALUES:
         return not_compared(
-            f"pairs are compared for at most {MAX_AUTO_GROUPS} groups and {MAX_AUTO_VALUES} values."
+            f"Pairs are compared for at most {MAX_AUTO_GROUPS} groups and {MAX_AUTO_VALUES} values."
         )
     try:
         return compare_pairs(groups, test, design=body.get("design"), omnibus_pvalue=result.get("pvalue"))
     except (ValueError, TypeError, ArithmeticError) as exc:
-        return not_compared(f"the comparison of the pairs failed ({exc}).")
+        return not_compared(f"The comparison of the pairs failed ({exc}).")
 
 
 def _data_uri(mime: str, payload: bytes) -> str:

@@ -35,6 +35,9 @@ versions follow [Semantic Versioning](https://semver.org/).
   paired t-tests after repeated-measures ANOVA. Brackets stand for the significant pairs, and the
   figure names the comparison. When there is none, no bracket is drawn and the figure says why.
   Please make figures again that have three or more groups and come from another test than one-way ANOVA.
+- **"Compare groups" knows the design.** After a one-way ANOVA of paired data the automatic choice
+  compared the groups as if they were independent. It now makes no comparison and says why, like the
+  figure. The API operation `posthoc_auto` takes the new optional field `design` (`between`, `within`).
 - The report no longer says that no pair was significant when the pairs were not compared.
 - The lint rules `STX-ST001` to `STX-ST006` (use `run_test` instead of plain scipy) also
   run where the umbrella package `scitex` is not installed. Before, they were skipped
