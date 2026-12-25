@@ -763,6 +763,12 @@ msgstr "区切り文字を 1 つに決められません。取り込む前に選
 msgid "This analysis needs matching source rows. Imported data contain missing or invalid cells, or have changed. Reload a complete CSV or TSV file with one observation per row."
 msgstr "この解析では、元の行どうしが対応している必要があります。取り込んだデータに欠けや無効な値があるか、内容が変わっています。1 行に 1 つの観測がある、欠けのない CSV または TSV ファイルを取り込み直してください。"
 
+msgid "This analysis compares the values pair by pair, and a box holds an empty place or a word instead of a number. Leaving it out would shift the pairs. Remove the whole pair from every box, or import the table as a file."
+msgstr "この解析は、値を組ごとに比べます。入力欄に、空いた所か、数でない語があります。それだけを除くと、組がずれます。すべての欄からその組を除くか、表をファイルで取り込んでください。"
+
+msgid "not a number: %s"
+msgstr "数でないもの：%s"
+
 msgid "Using: %s (.tsv default)"
 msgstr "使用中: %s（.tsv の既定）"
 

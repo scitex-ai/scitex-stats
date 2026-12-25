@@ -65,6 +65,8 @@
       if (method === "auto") {
         body.omnibus = omnibus;
         body.design = $("statsDesign").value === "paired" ? "within" : "between";
+        var alignmentError = window.stxStatsApp.rowIntegrityError(null, body.design);
+        if (alignmentError) return rows(out, [[_("Error"), alignmentError]]);
       }
       var request = beginRequest("posthoc");
       try {

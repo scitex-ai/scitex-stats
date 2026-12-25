@@ -101,6 +101,31 @@
       .filter(function (n) { return Number.isFinite(n); });
   }
 
+  // What parseNumbers leaves out of a box: the words that are no number, and
+  // whether a place in the row of values is lost (a word such as NA between the
+  // numbers, two separators with nothing between them, a blank line in a column
+  // of single values). A label before the first number loses no place.
+  function leftOut(text) {
+    var raw = String(text || "");
+    var sep = estimateSep(raw);
+    var tokens = raw.split(splitPattern(sep)).filter(Boolean);
+    var isWord = function (token) { return !Number.isFinite(Number(token)); };
+    var words = tokens.filter(isWord);
+    var label = 0;
+    while (label < tokens.length && isWord(tokens[label])) label++;
+    if (tokens.slice(0, label).some(function (token) { return /^([-+]?(nan|inf|infinity)|null|none|n\/?a|[-–—.?*#]+|欠損|無回答|不明)$/i.test(token); })) label = 0;
+    var gap = words.length > label;
+    if (sep) {
+      var one = "\\" + sep;
+      if (sep === "\t") one = "\\t";
+      gap = gap || new RegExp(one + " *" + one).test(raw);
+    }
+    var lines = raw.replace(/\s+$/, "").split(/\r?\n/);
+    var filled = lines.filter(function (line) { return line.trim(); });
+    if (filled.length > 1 && filled.length < lines.length && filled.every(function (line) { return !/\S[\s,;|]+\S/.test(line.trim()); })) gap = true;
+    return { words: words, gap: gap };
+  }
+
   // Recognize only an unambiguous label row; numeric-looking/missing markers
   // never grant alignment. Letters of every script count, and units in brackets
   // (引張強さ (MPa)). Unsupported header syntax remains uncertain.
@@ -130,5 +155,5 @@
     };
   }
 
-  window.stxStatsCsv = { estimateSep: estimateSep, csvLines: csvLines, inspectFileSep: inspectFileSep, splitLine: splitLine, splitPattern: splitPattern, parseNumbers: parseNumbers, isHeaderRow: isHeaderRow, csvRowIntegrity: csvRowIntegrity };
+  window.stxStatsCsv = { estimateSep: estimateSep, csvLines: csvLines, inspectFileSep: inspectFileSep, splitLine: splitLine, splitPattern: splitPattern, parseNumbers: parseNumbers, leftOut: leftOut, isHeaderRow: isHeaderRow, csvRowIntegrity: csvRowIntegrity };
 })();
