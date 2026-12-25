@@ -25,6 +25,7 @@ _WITHIN = ("within", "paired")
 def not_compared(reason: str) -> Dict[str, Any]:
     """The answer when pairs cannot be compared, with the reason."""
     return {
+        "applicable": False,
         "ran": False,
         "method": None,
         "label": None,
@@ -51,7 +52,8 @@ def compare_pairs(
     """
     if design in _WITHIN and _canonical(test) not in _BLOCKED:
         return not_compared(
-            "the data are paired and this test takes the groups as independent."
+            "The data are paired and this test takes the groups as independent, "
+            "so the pairs are not compared."
         )
     return run_posthoc(groups, test, **options)
 

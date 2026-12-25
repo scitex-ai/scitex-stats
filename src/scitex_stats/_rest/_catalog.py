@@ -99,7 +99,8 @@ POSTHOC = {
         "correction: ANOVA -> Games-Howell (Tukey HSD when equal variances are "
         "declared), Welch's ANOVA -> Games-Howell, Kruskal-Wallis -> Dunn (Holm), "
         "Friedman -> Nemenyi, repeated-measures ANOVA -> paired t-tests (Holm). "
-        "Runs after a significant omnibus test only; otherwise says why not.",
+        "Runs after a significant omnibus test only, and not for paired data (design "
+        "within) after a test for independent groups; otherwise says why not.",
     ),
 }
 KINDS["posthoc"]["sets"] = set(POSTHOC)
@@ -138,7 +139,7 @@ def _describe_posthoc(test_id: str) -> Dict:
     required = list(spec["required"]) + (["omnibus"] if method == "auto" else [])
     optional = list(spec["optional"]) + {
         "dunnett": ["control_group"],
-        "auto": ["equal_variances"],
+        "auto": ["equal_variances", "design"],
     }.get(method, [])
     return {
         "id": test_id,

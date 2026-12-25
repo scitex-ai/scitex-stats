@@ -676,3 +676,16 @@ for (const [design, sent] of [["paired", "within"], ["independent", "between"]])
     assert.deepEqual([body.design, body.posthoc], [sent, undefined]);
   });
 }
+
+for (const [design, sent] of [["paired", "within"], ["independent", "between"]]) {
+  test(`the automatic post-hoc is asked for with the design (${design})`, async (t) => {
+    const ui = await page(t);
+    await threeGroups(ui);
+    ui.change("statsDesign", design); await tick();
+    ui.routes.set("/api/run", () => response(result("ANOVA_RESULT")));
+    ui.routes.set("/api/posthoc", () => response({ ran: false, reason: "SYNTHETIC_REASON", comparisons: [] }));
+    ui.select("anova"); await tick(); await tick();
+    const body = JSON.parse(ui.sent("/api/posthoc").at(-1).options.body);
+    assert.deepEqual([body.design, ui.el("statsPhInfo").textContent], [sent, "SYNTHETIC_REASON"]);
+  });
+}

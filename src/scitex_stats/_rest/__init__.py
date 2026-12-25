@@ -209,6 +209,14 @@ OPERATIONS = (
                 False,
                 "Equal variances declared in advance (posthoc_auto after ANOVA: Tukey HSD)",
             ),
+            ApiField(
+                "design",
+                "string",
+                False,
+                "How the data were taken (posthoc_auto): within for paired data, "
+                "which are not compared after a test for independent groups",
+                enum=("between", "within"),
+            ),
             GROUP_NAMES,
         ),
         errors=(NOT_FOUND, BAD_INPUT, TOO_MANY_VALUES),

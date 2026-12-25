@@ -494,6 +494,35 @@ def test_posthoc_auto_does_not_run_after_a_non_significant_test():
     assert response.json()["data"]["ran"] is False
 
 
+@pytest.mark.parametrize(
+    "omnibus, design, ran",
+    [
+        ("anova", "within", False),
+        ("kruskal", "within", False),
+        ("anova", "between", True),
+        ("friedman", "within", True),
+    ],
+)
+def test_posthoc_auto_compares_only_what_fits_the_design(omnibus, design, ran):
+    # Arrange
+    people = [1.0, 2.0, 3.0, 4.0, 5.0, 6.0]
+    groups = [[value + step for value in people] for step in (0, 10, 20)]
+    body = {"groups": groups, "omnibus": omnibus, "design": design}
+    # Act
+    data = post("tests/posthoc_auto/run", body).json()["data"]
+    # Assert
+    assert (data["ran"], "The data are paired" in data["reason"]) == (ran, not ran)
+
+
+def test_posthoc_auto_refuses_an_unknown_design():
+    # Arrange
+    body = {"groups": [A, B, C], "omnibus": "anova", "design": "crossed"}
+    # Act
+    response = post("tests/posthoc_auto/run", body)
+    # Assert
+    assert response.status_code == 400
+
+
 def test_posthoc_auto_refuses_a_control_group():
     # Arrange
     body = {"groups": [A, B, C], "omnibus": "anova", "control_group": 0}
