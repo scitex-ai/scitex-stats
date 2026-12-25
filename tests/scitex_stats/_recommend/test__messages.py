@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
+
 from scitex_stats._recommend import recommend_test, run_all_applicable
 from scitex_stats._recommend import _messages as messages
 
@@ -85,3 +87,13 @@ def test_fmt_stat_keeps_leading_zero_for_unbounded_f():
     text = messages.fmt_stat(0.004, "F")
     # Assert
     assert text == "0.00"
+
+
+@pytest.mark.parametrize("alpha, printed", [(0.05, ".05"), (0.001, ".001"), (0.0001, ".0001"), (0.0125, ".0125")])
+def test_a_level_is_told_with_all_its_digits(alpha, printed):
+    # Arrange
+    tell = messages.fmt_alpha
+    # Act
+    text = tell(alpha)
+    # Assert
+    assert text == printed

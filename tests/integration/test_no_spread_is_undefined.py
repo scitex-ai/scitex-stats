@@ -208,6 +208,15 @@ def test_a_small_but_real_spread_is_still_tested_as_scipy_does():
     assert result["pvalue"] == pytest.approx(stats.ttest_rel(x, X).pvalue, rel=1e-12)
 
 
+def test_milliseconds_in_unix_seconds_are_a_real_spread():
+    # Arrange
+    times = 1.7e9 + np.array([0.0, 1.0, -1.0, 2.0, 0.5]) * 1e-3
+    # Act
+    result = ttest_1samp(times, popmean=1.7e9)
+    # Assert
+    assert result["pvalue"] == pytest.approx(stats.ttest_1samp(times, 1.7e9).pvalue, rel=1e-9)
+
+
 # --- ranks: differences that are equal on paper are ties ---------------------------
 STEPS = np.array([1, 1, -1, 1, 1, 1, 2])
 BASE = np.arange(1, 8)

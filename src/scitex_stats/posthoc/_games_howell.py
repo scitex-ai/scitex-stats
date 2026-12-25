@@ -150,8 +150,8 @@ def posthoc_games_howell(
         - df: Welch-Satterthwaite degrees of freedom
         - pvalue: p-value
         - significant: Whether difference is significant
-        - ci_lower: Lower bound of 95% CI
-        - ci_upper: Upper bound of 95% CI
+        - ci_lower: Lower bound of the (1 - alpha) CI
+        - ci_upper: Upper bound of the (1 - alpha) CI
 
     Notes
     -----

@@ -53,7 +53,7 @@ dependencies = [
     # SciTeX logger — _logging.py prefers it over stdlib logging
     "scitex-logging>=0.1",
     # MCP server stack — bundled in default install so `scitex-stats mcp …` works out-of-the-box
-    "mcp",
+    "mcp>=2.0.0",  # the tool descriptions use input_schema, which 1.x refuses
     "fastmcp>=2.0.0",
     # Pingouin — sphericity (Mauchly) in test_anova_rm and other advanced
     # parametric paths. scitex-stats is a stats package; users expect these

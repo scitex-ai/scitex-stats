@@ -16,7 +16,9 @@ from scitex_stats._logging import getLogger
 logger = getLogger(__name__)
 
 #: A spread at or below this share of the size of the values is rounding noise.
-RELATIVE_TOLERANCE = 1e-12
+#: Measured on constant data and constant differences of 2 to 100,000 values, the
+#: noise stays below 1e-15. A real spread of 1 ms in Unix seconds is 6e-13.
+RELATIVE_TOLERANCE = 1e-14
 
 #: Said for every comparison that needs an error variance when there is none.
 NO_ERROR_VARIANCE = (

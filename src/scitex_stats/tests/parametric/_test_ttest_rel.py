@@ -153,7 +153,6 @@ def test_ttest_rel(
     from scitex_stats._utils._effect_size_ci import cohens_d_ci
     from scitex_stats._utils._formatters import p2stars
     from scitex_stats._utils._no_spread import paired_reason, without_spread
-    from scitex_stats._utils._no_spread import paired_reason, without_spread
     from scitex_stats._utils._normalizers import force_dataframe
     from scitex_stats._utils._power import power_ttest
 

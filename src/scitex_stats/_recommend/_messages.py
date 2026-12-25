@@ -37,11 +37,10 @@ def fmt_p(p: Any) -> str:
 
 
 def fmt_alpha(alpha: Any) -> str:
-    """APA α / p threshold: '.05' (no leading zero; a third decimal only when needed)."""
-    from scitex_stats._utils._apa import format_number
+    """APA α / p threshold with the digits it has: '.05', '.0001'."""
+    from scitex_stats._utils._apa import format_alpha
 
-    digits = 2 if round(float(alpha), 2) == float(alpha) else 3
-    return format_number(alpha, digits, leading_zero=False)
+    return format_alpha(alpha)
 
 
 def fmt_stat(value: Any, symbol: Any) -> str:
