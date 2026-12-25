@@ -164,7 +164,14 @@ def correct_fdr(
     from scitex_stats._utils._formatters import p2stars
     from scitex_stats._utils._normalizers import force_dataframe, to_dict
 
-    from ._adjust import adjust_pvalues, ascending_ranks, check_alpha, harmonic
+    from ._adjust import (
+        adjust_pvalues,
+        ascending_ranks,
+        check_alpha,
+        harmonic,
+        is_below,
+        settled,
+    )
 
     check_alpha(alpha)
 
@@ -208,11 +215,11 @@ def correct_fdr(
     df["alpha_adjusted"] = alpha * ranks / max(m, 1) / factor
 
     # q_i < alpha is the step-up rule: some p_j with j >= i lies below its threshold
-    df["rejected"] = df["pvalue_adjusted"] < alpha
+    df["rejected"] = [is_below(p, alpha) for p in df["pvalue_adjusted"]]
     df["significant"] = df["rejected"]
 
     # Update significance stars based on adjusted p-values
-    df["pstars"] = df["pvalue_adjusted"].apply(p2stars)
+    df["pstars"] = df["pvalue_adjusted"].apply(settled).apply(p2stars)
     df_result = df
 
     # Log results summary

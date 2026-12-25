@@ -34,6 +34,7 @@ import pandas as pd
 from scipy import stats
 
 from scitex_stats._logging import getLogger
+from scitex_stats._provenance import as_float  # noqa: E402
 from scitex_stats._utils._formatters import fmt_stat
 from scitex_stats._utils._apa._numbers import format_p_text  # noqa: E402
 
@@ -220,7 +221,7 @@ def test_kruskal(  # noqa: C901
         raise ValueError("Kruskal-Wallis test requires at least 2 groups")
 
     # Convert to numpy arrays and remove NaN
-    groups = [np.asarray(g) for g in groups]
+    groups = [as_float(g, "groups") for g in groups]
     groups = [g[~np.isnan(g)] for g in groups]
 
     # Check if all groups have at least 5 observations (recommended)

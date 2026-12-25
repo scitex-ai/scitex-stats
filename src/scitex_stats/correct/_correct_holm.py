@@ -147,7 +147,7 @@ def correct_holm(
     """
     from scitex_stats._utils._normalizers import force_dataframe
 
-    from ._adjust import adjust_pvalues, ascending_ranks, check_alpha
+    from ._adjust import adjust_pvalues, ascending_ranks, check_alpha, is_below
 
     check_alpha(alpha)
 
@@ -182,7 +182,7 @@ def correct_holm(
         corrected["pvalue_adjusted"] = float(p_adj)
         corrected["alpha"] = alpha
         corrected["alpha_adjusted"] = float(alpha / (m - rank + 1))  # For reference
-        corrected["rejected"] = bool(p_adj < alpha)
+        corrected["rejected"] = is_below(p_adj, alpha)
         corrected["significant"] = corrected["rejected"]
         corrected_results.append(corrected)
 

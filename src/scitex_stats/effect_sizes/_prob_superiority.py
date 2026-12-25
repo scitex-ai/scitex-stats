@@ -35,6 +35,7 @@ import numpy as np
 import pandas as pd
 
 from scitex_stats._logging import getLogger
+from scitex_stats._provenance import as_float  # noqa: E402
 
 logger = getLogger(__name__)
 
@@ -124,8 +125,8 @@ def prob_superiority(
     1.0
     """
     # Convert to numpy arrays
-    x = np.asarray(x)
-    y = np.asarray(y)
+    x = as_float(x, "x")
+    y = as_float(y, "y")
 
     # Remove NaN values
     x = x[~np.isnan(x)]

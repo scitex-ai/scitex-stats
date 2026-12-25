@@ -10,7 +10,7 @@ from typing import Sequence
 import numpy as np
 
 from ._adjust import METHODS as _METHODS  # noqa: F401 - earlier name
-from ._adjust import adjust_pvalues, check_alpha, resolve_method
+from ._adjust import adjust_pvalues, check_alpha, is_below, resolve_method
 
 __all__ = ["correct_pvalues"]
 
@@ -46,7 +46,7 @@ def correct_pvalues(
     pvalues = list(pvalues)
     corrected = adjust_pvalues(pvalues, method)
     # Strict, as everywhere in the package: significant means p < alpha.
-    reject = corrected < alpha
+    reject = np.array([is_below(p, alpha) for p in corrected], dtype=bool)
     return {
         "method": method,
         "alpha": alpha,
