@@ -7,6 +7,8 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.7.1] — 2026-12-25
+
 ### Fixed
 
 - **`skewness` and `kurtosis` over a whole table (`axis=None`) were wrong**, and so were `nanskewness`, `nankurtosis` and `describe(axis=None)` where it uses them. They took the z-scores of each row and averaged those: -0.055 instead of 0.982 in the example of the test. If you used `axis=None` with these, calculate again. Along one axis, the default, they were right.
