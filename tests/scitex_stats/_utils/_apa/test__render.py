@@ -138,3 +138,20 @@ def test_html_escapes_untrusted_metric():
     html = apa_render(result)["html"]
     # Assert
     assert "<script>" not in html
+
+
+@pytest.mark.parametrize(
+    "alpha, shown",
+    [
+        (0.05, "Significance (α = .05)"),
+        (0.001, "Significance (α = .001)"),
+        (0.025, "Significance (α = .025)"),
+    ],
+)
+def test_the_significance_row_names_the_level_with_the_digits_it_has(results, alpha, shown):
+    # Arrange
+    result = {**results["ttest_ind"], "stars": "***", "alpha": alpha}
+    # Act
+    labels = {row["key"]: row["label_plain"] for row in apa_render(result)["table"]}
+    # Assert
+    assert labels["significance"] == shown

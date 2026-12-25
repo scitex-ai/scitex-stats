@@ -85,9 +85,31 @@ def format_ci(lo: Any, hi: Any, level: Any = 0.95, leading_zero: bool = True) ->
     return f"{pct}% CI [{lo_s}, {hi_s}]"
 
 
+ALPHA_SIGNIFICANT = 6
+
+
+def format_alpha(alpha: Any) -> str:
+    """Significance level with the digits it has, no leading zero: ``.05``, ``.001``, ``.025``.
+
+    Two decimals at least (``.10``), then as many as the level needs, so a
+    stricter level is never printed as ``.00`` or as its neighbour (``.005``
+    as ``.01``). A level with no short decimal form (``.05 / 3``) stops at
+    ``ALPHA_SIGNIFICANT`` significant digits, as ``%g`` does.
+    """
+    if not is_num(alpha):
+        return MISSING
+    value = float(alpha)
+    zeros = max(0, -int(f"{abs(value):e}".split("e")[1]) - 1) if value else 0
+    digits = STAT_DECIMALS
+    while digits < zeros + ALPHA_SIGNIFICANT and float(f"{value:.{digits}f}") != value:
+        digits += 1
+    return format_number(value, digits, leading_zero=False)
+
+
 __all__ = [
     "STAT_DECIMALS", "P_DECIMALS", "MISSING", "is_num", "format_number",
     "format_p", "format_p_text", "format_p_exact", "format_df", "format_ci",
+    "ALPHA_SIGNIFICANT", "format_alpha",
 ]
 
 # EOF

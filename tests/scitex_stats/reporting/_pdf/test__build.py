@@ -283,4 +283,17 @@ def test_the_report_shows_both_digests_with_their_labels():
     assert ("Input SHA-256" in text, "Analysis data SHA-256" in text, model["summary"]["input_sha256"][:12] in text) == (True, True, True)
 
 
+
+@pytest.mark.parametrize("alpha, shown", [(0.05, ".05"), (0.001, ".001")])
+def test_the_report_names_the_level_with_the_digits_it_has(alpha, shown):
+    # Arrange
+    from scitex_stats._utils._apa import plain
+
+    model = build_report(TWO, "between", alpha=alpha, timestamp=STAMP)
+    rows = _section(model, "meta")["blocks"][0]["rows"]
+    # Act
+    said = {plain(label): plain(value) for label, value in rows}
+    # Assert
+    assert said["Significance level (α)"] == shown
+
 # EOF

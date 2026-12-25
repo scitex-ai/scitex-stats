@@ -20,6 +20,31 @@ def test_format_p_never_prints_zero_or_leading_zero(p, expected):
 
 
 @pytest.mark.parametrize(
+    "alpha, expected",
+    [
+        (0.05, ".05"),
+        (0.01, ".01"),
+        (0.10, ".10"),
+        (0.001, ".001"),
+        (0.025, ".025"),
+        (0.005, ".005"),
+        (0.0001, ".0001"),
+        (5e-8, ".00000005"),
+        (0.05 / 3, ".0166667"),
+        (None, "—"),
+    ],
+)
+def test_format_alpha_keeps_the_digits_the_level_has(alpha, expected):
+    # Arrange
+    from scitex_stats._utils._apa import format_alpha
+
+    # Act
+    text = format_alpha(alpha)
+    # Assert
+    assert text == expected
+
+
+@pytest.mark.parametrize(
     "value, leading_zero, expected",
     [(-6.3542, True, MINUS + "6.35"), (-0.001, True, "0.00"), (0.239, False, ".24")],
 )
