@@ -794,4 +794,23 @@ def test_a_saved_result_keeps_the_name_of_its_correction(tmp_path):
     assert [row["correction_method"] for row in back] == ["holm", "holm"]
 
 
+@pytest.mark.parametrize(
+    ("method", "name"),
+    [
+        ("tukey", "Tukey HSD"),
+        ("games_howell", "Games-Howell"),
+        ("dunn", "Dunn's test"),
+        ("dunnett", "Dunnett's test"),
+    ],
+)
+def test_a_saved_pair_keeps_the_name_of_its_test(tmp_path, method, name):
+    # Arrange
+    groups = [[1.0, 2.0, 3.0], [4.0, 5.5, 6.0], [7.0, 8.0, 9.5]]
+    rows = posthoc.posthoc_test(groups, method=method)["comparisons"]
+    # Act
+    path = scitex_stats.save_stats(rows, tmp_path / "pairs.zip", as_zip=True)
+    # Assert
+    assert {row["method"] for row in scitex_stats.load_stats(path)["comparisons"]} == {name}
+
+
 # EOF

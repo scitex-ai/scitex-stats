@@ -11,6 +11,13 @@ import numpy as np
 
 __all__ = ["posthoc_test"]
 
+_NAMES = {
+    "tukey": "Tukey HSD",
+    "dunnett": "Dunnett's test",
+    "games_howell": "Games-Howell",
+    "dunn": "Dunn's test",
+}
+
 
 def posthoc_test(
     groups: Sequence[Sequence[float]],
@@ -43,6 +50,7 @@ def posthoc_test(
         ``pstars``, both from the adjusted p-value. ``p_adj`` and ``reject``
         are older names of the first two. ``p_value`` is the p-value of the
         pair alone; do not judge by it.
+        ``test_method`` names the test.
         ``difference`` says what was subtracted from what, e.g. ``"B - A"``. It is not
         the same for every method: ``"tukey"`` gives the second group minus the first
         (as statsmodels does), ``"games_howell"`` and ``"dunn"`` the first minus the
@@ -79,6 +87,7 @@ def posthoc_test(
         raise ValueError(f"Unknown method: {method}")
 
     for row in comparisons:
+        row["test_method"] = _NAMES[method]
         row["pvalue_adjusted"] = row["p_adj"]
         row["significant"] = row["reject"]
         row["pstars"] = adjusted_stars(row["p_adj"])

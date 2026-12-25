@@ -18,6 +18,7 @@ versions follow [Semantic Versioning](https://semver.org/).
 ### Added
 
 - `posthoc_test`: each pair has `difference`, e.g. `"B - A"`: what was subtracted from what. **Look at it if you report which group is higher:** `mean_diff` of `method="tukey"` is the second group minus the first (as in statsmodels), that of `"games_howell"` and `"dunn"` the first minus the second. This was not documented. The numbers and signs are unchanged.
+- `posthoc_test`: each pair names its test in `test_method`, e.g. `"Tukey HSD"`; a saved pair came back with the method "unknown".
 - `load_stats` gives back `correction_method`, and for a pair of a post-hoc test `difference` and `mean_diff` (Dunn: `mean_rank_diff`). They were lost when a result was saved or read. In bundles saved before, the differences are missing (`None`).
 
 ### Documentation
