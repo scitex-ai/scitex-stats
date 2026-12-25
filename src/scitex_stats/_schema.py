@@ -328,6 +328,8 @@ class StatResult:
         if self.test_category == "correlation":
             stat_val = self.statistic.get("value", 0.0)
             abs_val = abs(stat_val)
+            if stat_val == 0:
+                return f"No correlation ({sig_str}, r={stat_val})"
             direction = "positive" if stat_val > 0 else "negative"
 
             if abs_val >= 0.7:
@@ -345,7 +347,7 @@ class StatResult:
         else:
             stat_name = self.statistic.get("name", "stat")
             stat_val = self.statistic.get("value", 0.0)
-            return f"Significant difference ({stat_name}={stat_val:.2f}, {format_p_text(self.p_value, leading_zero=True)})"
+            return f"{sig_str.capitalize()} difference ({stat_name}={stat_val:.2f}, {format_p_text(self.p_value, leading_zero=True)})"
 
     def to_annotation_dict(self) -> Dict[str, Any]:
         """Convert to annotation dictionary for GUI use."""
