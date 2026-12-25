@@ -294,10 +294,12 @@ def test_mcnemar(  # noqa: C901
         "var_before": var_before,
         "var_after": var_after,
         "statistic": float(statistic),
+        "stat_symbol": "χ²",
         "pvalue": float(pvalue),
         "df": 1,
         "b": int(b),  # Changed (0→1)
         "c": int(c),  # Changed (1→0)
+        "n": int(np.sum(observed_array)),
         "n_discordant": int(n_discordant),
         "odds_ratio": (
             float(odds_ratio)

@@ -130,11 +130,11 @@ print(ss.recommend_tests(ctx, top_k=3))
 
 ### 2. Run the test, get the unified result
 
-`run_test` dispatches 19 of the 26 test functions by name: `available_tests()`
-lists 24 names, aliases included (`ttest` and `ttest_ind`, `mann_whitney` and
-`mannwhitneyu`, …). The other 7 take tables, factor designs or rating matrices
+`run_test` dispatches 20 of the 26 test functions by name: `available_tests()`
+lists 25 names, aliases included (`ttest` and `ttest_ind`, `mann_whitney` and
+`mannwhitneyu`, …). The other 6 take factor designs or rating matrices
 instead of samples — `test_anova_2way`, `test_cochran_q`,
-`test_icc`, `test_kendalls_w`, `test_mcnemar`, `test_theilsen` and the
+`test_icc`, `test_kendalls_w`, `test_theilsen` and the
 `test_normality` helper — and are called directly as `ss.test_*`. The same
 result dict shape (`statistic`, `pvalue`, `effect_size`, `power`, `apa`,
 `formatted`, …) makes the downstream code test-agnostic.

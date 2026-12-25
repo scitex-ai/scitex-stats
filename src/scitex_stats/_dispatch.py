@@ -57,7 +57,7 @@ _GROUP = {"anova", "welch_anova", "kruskal"}
 _STACKED_GROUP = {"friedman", "anova_rm"}
 
 # Contingency-table tests
-_CONTINGENCY = {"chi2", "fisher"}
+_CONTINGENCY = {"chi2", "fisher", "mcnemar"}
 
 # NaN must be excluded position-wise across all inputs for these
 _NAN_PAIRWISE = _PAIRED | _STACKED_GROUP | {"pearson", "spearman", "kendall"}
@@ -82,6 +82,7 @@ _ALIASES = {
     "friedman": "test_friedman",
     "chi2": "test_chi2",
     "fisher": "test_fisher",
+    "mcnemar": "test_mcnemar",
     "shapiro": "test_shapiro",
     "ks_1samp": "test_ks_1samp",
     "ks_2samp": "test_ks_2samp",
@@ -192,7 +193,7 @@ def run_test(
         See :func:`available_tests` for the full list including aliases.
     data : array-like, optional
         Primary data array, or the complete two-dimensional contingency table
-        for chi-square and Fisher tests.
+        for the chi-square, Fisher and McNemar tests.
     data2 : array-like, optional
         Second data array (for two-sample / paired tests).
     groups : list of array-like, optional

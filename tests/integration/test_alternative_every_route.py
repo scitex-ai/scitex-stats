@@ -73,7 +73,7 @@ def _expected(name, side):
 
 def _run(route, name, side):
     if route == "run_test":
-        if name in ("chi2", "fisher"):
+        if name in ("chi2", "fisher", "mcnemar"):
             data = {"groups": TABLE}
         elif name in ("anova", "welch_anova", "anova_rm", "kruskal", "friedman"):
             data = {"groups": [X, Y, Z]}

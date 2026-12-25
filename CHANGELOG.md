@@ -7,6 +7,23 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `run_test("mcnemar", data=table)`: McNemar's test with the receipt that `verify` checks (#218). It could only be called directly, and such a result is never verified.
+
+### Fixed
+
+- `annotate` says what it needs when it is given the axes of plain matplotlib. It stopped with "no attribute 'add_stat_annotation'", although its description promised any axes.
+- `run_test("chi2", data=table, plot_spec=True)`, also for `fisher`, draws the table. It stopped with an error unless the table was given as `groups` or as two rows.
+
+### Documentation
+
+- The catalog of tests said that the MCP names `theilsen` and `anova_2way` always fail and that `normality` always gives p = 1.0. All three work.
+
+## [1.9.0] — 2026-12-25
+
+1.8.0 was tagged but not published; its changes come with this version.
+
 ### Fixed
 
 - **A long table (one row for each value) without the names of its columns is no longer read as a wide one** when its rows are shuffled or it has further columns. Its subject numbers counted as measurements. Only the sorted form with three columns was refused. From ten rows on every order is recognised; a shuffled table of six to nine rows still is not, because a few genuine ratings can look like one; `test_icc` and `test_kendalls_w` check too, which they did not. An array gives a warning.

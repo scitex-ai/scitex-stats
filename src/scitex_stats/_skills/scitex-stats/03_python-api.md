@@ -22,7 +22,7 @@ import scitex_stats as sst
 | `sst.check_applicability(groups, design)` | Decide for every test whether it applies to the data |
 | `sst.run_all_applicable(groups, design)` | Run the primary test plus sensitivity analyses (never picks by p-value) |
 | `sst.describe(data, funcs=None)` | Descriptive statistics of an array, as `(values, names)`; `std` divides by *n* (not *n* − 1) |
-| `sst.available_tests()` | The 22 names and aliases `run_test` accepts (no `test_` prefix) |
+| `sst.available_tests()` | The 25 names and aliases `run_test` accepts (no `test_` prefix) |
 
 `run_test` and every `test_*` function except `test_normality` accept
 `return_as="dict"` (default) or `"dataframe"`. For other values see

@@ -66,17 +66,16 @@ tags: [scitex-stats-test-catalog, scitex-stats]
 
 ## Dispatcher Coverage
 
-`run_test()` routes 24 names and aliases to 19 tests; the MCP `run_test` tool
+`run_test()` routes 25 names and aliases to 20 tests; the MCP `run_test` tool
 lists 24 names. The Python dispatcher does not route
-`test_anova_2way`, `test_theilsen`, `test_mcnemar`, `test_cochran_q`,
+`test_anova_2way`, `test_theilsen`, `test_cochran_q`,
 `test_kendalls_w`, `test_icc`, or `test_normality` by name (call these
-directly, e.g. `sst.test_mcnemar(...)`), and the MCP tool does not route
+directly, e.g. `sst.test_cochran_q(...)`), and the MCP tool does not route
 `test_kendalls_w` or `test_icc`.
 
-Three of the 24 MCP names do not work through MCP `run_test`: `theilsen` and
-`anova_2way` always return `success: false`, and `normality` always returns
-`p_value: 1.0`, whatever the data. Use the direct operations below, or
-`shapiro` for normality.
+Two of the MCP names answer in their own form: `theilsen` gives the slope with its
+interval and no p-value, `anova_2way` one entry per effect (it needs three arrays:
+the values, the level of factor A and that of factor B of each value).
 
 The 8 direct-call tests answer through `/api/v1/stats` (one operation per
 input shape, never an overload of `tests.run`): `factorial-anovas.run`

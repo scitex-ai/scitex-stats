@@ -45,6 +45,7 @@ FAMILIES = {
     "ks_1samp": ("one_sample", "median_iqr"),
     "pearson": ("correlation", None), "spearman": ("correlation", None), "kendall": ("correlation", None),
     "chi2": ("contingency", None), "fisher": ("contingency", None),
+    "mcnemar": ("contingency", None),
 }
 
 
@@ -327,7 +328,10 @@ def build_plot_spec(
 
     elif kind == "contingency":
         if table is None:
-            table = groups if groups is not None else np.vstack([data, data2])
+            if groups is not None:
+                table = groups
+            else:
+                table = data if data2 is None else np.vstack([data, data2])
         counts = np.asarray(table, dtype=float)
         if counts.ndim != 2:
             raise ValueError("contingency plot needs a 2-D table")

@@ -65,7 +65,7 @@ Fixture: `A = [5.1, 4.9, 5.6, 5.8, 6.0, 5.4, 5.2, 5.7]`,
 `B = [6.3, 6.8, 6.1, 7.0, 6.6, 6.9, 6.4, 7.2]`,
 `B2 = [6.3, 4.8, 7.1, 7.9, 5.6, 6.9, 8.4, 5.2]`,
 `C = [5.9, 6.2, 5.5, 6.4, 6.1, 5.8, 6.0, 6.3]`, table `[[12, 5], [4, 9]]`.
-Every line below is asserted verbatim in `tests/scitex_stats/_utils/test__apa.py`
+Every line below is asserted verbatim in `tests/scitex_stats/_utils/_apa/`
 and equals `RULES[...].example`.
 
 | `run_test` name | Call | Plain output | Descriptives | Reference |
@@ -90,6 +90,7 @@ and equals `RULES[...].example`.
 | `shapiro` | A | W = .97, p = .921, n = 8 | *M*, *SD* | §6.36 (*W* ≤ 1), §6.43 |
 | `chi2` | table | χ²(1, N = 30) = 3.23, p = .072, V = .33 | — | §6.43: χ²(4, *N* = 90) = 0.89, *p* = .926; table note: Yates' correction on 2×2 |
 | `fisher` | table | p = .063, OR = 5.40, 95% CI [1.12, 26.04], N = 30 | — | §6.43 (exact *p*), Table 6.5 (*OR*) |
+| `mcnemar` | [[10, 60], [5, 25]] | χ²(1, N = 100) = 44.86, p < .001, OR = 12.00 | — | §6.43 χ² with *N* = pairs; table note: continuity correction |
 
 Plain text uses Unicode sub/superscripts where Unicode has them (₁ ₂ ₛ ²) and
 `_x` otherwise (`r_rb`, `d_z`, `τ_b`, `χ²_F`, `W_BM`); HTML and LaTeX use real
@@ -100,7 +101,6 @@ holds the corrected *p* and its method: `p_adj = .048 (Holm)`. The table has bot
 
 ## Choices where APA 7 is silent or ambiguous
 
-- **Spearman**: *r*ₛ (Table 6.5), not ρ.
 - **Wilcoxon statistic**: *T* (Table 6.5 "Wilcoxon's test"), not scipy's "W".
 - **Nonparametric effect size**: rank-biserial *r*_rb (library's measure), with
   *z* from the tie-corrected normal approximation (no continuity correction).
@@ -110,14 +110,12 @@ holds the corrected *p* and its method: `p_adj = .048 (Holm)`. The table has bot
 - **Brunner–Munzel**: no APA symbol exists; *W*_BM with its Satterthwaite *df*.
   scipy's sign convention (positive when the second group tends to be larger).
   Complete separation gives NaN statistic and *p* (scipy), shown as "—".
-- **Kendall's τ**: *N* after *p* instead of *df*.
 - **Decimals**: two for all statistics (§6.36 allows fewer/more "as needed");
   *p* always three.
 - ***p* ≥ .9995**: `p > .999`.
 - **CI of *d***: normal approximation (Hedges & Olkin, 1985), not the
   noncentral-*t* interval.
-- **ANOVA effect size**: η² (the library's measure); ω² is less biased but not
-  computed yet.
+- **ANOVA effect size**: η²; ω² is less biased but not computed yet.
 
 ## Validator codes
 

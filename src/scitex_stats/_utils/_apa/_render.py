@@ -232,6 +232,8 @@ def method_notes(rule: TestRule, result: Dict[str, Any]) -> List[List[Segment]]:
         notes.append([T("Welch's correction for unequal variances (fractional "), S("df"), T(")")])
     if result.get("yates_correction"):
         notes.append([T("Yates' continuity correction applied")])
+    if rule.key == "mcnemar" and result.get("correction"):
+        notes.append([T("Continuity correction applied")])
     if is_num(result.get("levene_pvalue")):
         notes.append([T("Levene's test "), S("p"), T(" " + format_p(result["levene_pvalue"]))])
     for w in result.get("assumption_warnings") or []:

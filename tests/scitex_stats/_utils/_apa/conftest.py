@@ -36,6 +36,7 @@ CASES = {
     "shapiro": dict(data=A),
     "chi2": dict(groups=TABLE),
     "fisher": dict(groups=TABLE),
+    "mcnemar": dict(groups=[[10, 60], [5, 25]]),
 }
 
 EXPECTED = {
@@ -59,6 +60,7 @@ EXPECTED = {
     "shapiro": "W = .97, p = .921, n = 8",
     "chi2": "χ²(1, N = 30) = 3.23, p = .072, V = .33",
     "fisher": "p = .063, OR = 5.40, 95% CI [1.12, 26.04], N = 30",
+    "mcnemar": "χ²(1, N = 100) = 44.86, p < .001, OR = 12.00",
 }
 
 
