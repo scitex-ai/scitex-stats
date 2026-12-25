@@ -86,10 +86,14 @@ def test_the_p_values_are_scipys(seed):
     )
 
 
-def test_groups_without_spread_are_refused():
+@pytest.mark.parametrize("pair", [1, 2])
+def test_a_pair_without_spread_does_not_stop_the_other_pairs(pair):
     # Arrange
-    groups = [[0.0] * 4, [1.0] * 4]
+    groups = [[1.0] * 4, [2.0] * 4, [1.0, 2.0, 3.0, 5.0]]
+    # With one constant group Welch's t is the one-sample t with n - 1 df.
+    t = stats.ttest_1samp(groups[2], groups[pair - 1][0]).statistic
+    expected = stats.studentized_range.sf(abs(t) * np.sqrt(2), 3, 3)
     # Act
+    rows = posthoc_games_howell(groups, return_as="dict")
     # Assert
-    with pytest.raises(ValueError, match="finite positive standard error"):
-        posthoc_games_howell(groups)
+    assert (rows[0]["pvalue"], rows[pair]["pvalue"]) == (None, pytest.approx(expected, abs=1e-6))

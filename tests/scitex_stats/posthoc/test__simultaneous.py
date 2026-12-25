@@ -177,16 +177,7 @@ def test_the_shared_entry_point_knows_the_control():
     )
 
 
-def test_games_howell_refuses_groups_without_any_spread():
-    # Arrange
-    groups = [[0.0] * 4, [1.0] * 4, [2.0] * 4]
-    # Act
-    # Assert
-    with pytest.raises(ValueError, match="requires finite positive"):
-        posthoc_test(groups, method="games_howell")
-
-
-@pytest.mark.parametrize("method", ["tukey", "dunnett"])
+@pytest.mark.parametrize("method", ["tukey", "dunnett", "games_howell"])
 def test_different_groups_without_any_spread_have_no_p(method):
     # Arrange
     groups = [[0.0] * 4, [1.0] * 4, [2.0] * 4]

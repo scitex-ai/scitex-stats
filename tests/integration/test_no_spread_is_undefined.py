@@ -11,7 +11,7 @@ from scipy import stats
 
 import scitex_stats as ss
 from scitex_stats._mcp._handlers._run_test import run_test_sync
-from scitex_stats.posthoc import posthoc_dunnett, posthoc_test, posthoc_tukey, run_posthoc
+from scitex_stats.posthoc import posthoc_dunnett, posthoc_games_howell, posthoc_test, posthoc_tukey, run_posthoc
 from scitex_stats.tests import test_anova_rm as anova_rm
 from scitex_stats.tests import test_ttest_1samp as ttest_1samp
 from scitex_stats.tests import test_ttest_ind as ttest_ind
@@ -120,6 +120,16 @@ def test_posthoc_dunnett_gives_neither(groups):
     assert [[r[k] for k in keys] for r in rows] == [[None] * 4 + [False]] * 2
 
 
+@pytest.mark.parametrize("groups", [NOISE, WHOLE], ids=["noise", "whole"])
+def test_posthoc_games_howell_gives_neither(groups):
+    # Arrange
+    keys = ("t_statistic", "df", "pvalue", "ci_lower", "ci_upper", "significant")
+    # Act
+    rows = posthoc_games_howell(groups, return_as="dict")
+    # Assert
+    assert [[r[k] for k in keys] for r in rows] == [[None] * 5 + [False]] * 3
+
+
 @pytest.mark.parametrize("method", ["tukey", "dunnett"])
 def test_posthoc_test_says_why(method):
     # Arrange
@@ -139,13 +149,13 @@ def test_a_missing_number_in_a_table_of_tukey_can_be_compared():
     assert not below.any()
 
 
-def test_games_howell_refuses_rounding_noise_as_it_refuses_zero():
+def test_posthoc_test_says_why_a_games_howell_pair_has_no_p():
     # Arrange
     groups = NOISE
     # Act
+    row = posthoc_test(groups, method="games_howell")["comparisons"][0]
     # Assert
-    with pytest.raises(ValueError, match="finite positive standard error"):
-        posthoc_test(groups, method="games_howell")
+    assert (row["p_adj"], row["pstars"], "both groups are constant" in row["undefined"]) == (None, "", True)
 
 
 @pytest.mark.parametrize(
