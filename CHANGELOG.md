@@ -7,6 +7,8 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.5.0] — 2026-12-25
+
 ### Added
 
 - **Results of older versions:** the page names the saved results of the open project that were made
