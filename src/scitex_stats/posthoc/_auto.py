@@ -31,6 +31,8 @@ from scitex_stats._utils._no_spread import (
 )
 from scitex_stats.correct._adjust import is_below
 
+from ._simultaneous import all_pairs_pvalue
+
 __all__ = ["select_posthoc", "run_posthoc", "OMNIBUS_TESTS", "POSTHOC_REFERENCES"]
 
 OMNIBUS_TESTS = ("anova", "welch_anova", "kruskal", "friedman", "anova_rm")
@@ -215,7 +217,7 @@ def _tukey(groups, alpha, level):
                         "undefined": NO_ERROR_VARIANCE.format(test="the Tukey test", symbol="q")})
             continue
         q = abs(diff) / se
-        p = float(stats.studentized_range.sf(q, k, df))
+        p = all_pairs_pvalue(q / np.sqrt(2), k, df)
         out.append({"i": i, "j": j, "statistic": float(q), "stat_symbol": "q", "df": float(df),
                     "p_unadjusted": None, "p_adjusted": min(1.0, p), "mean_diff": float(diff),
                     "diff_ci": (float(diff - q_crit * se), float(diff + q_crit * se))})
@@ -233,7 +235,7 @@ def _games_howell(groups, alpha, level):
         diff = x.mean() - y.mean()
         if se > 0 and not groups_have_no_spread([x, y]):
             q = abs(diff) / se * np.sqrt(2)
-            p = float(stats.studentized_range.sf(q, k, df))
+            p = all_pairs_pvalue(q / np.sqrt(2), k, df)
             margin = stats.studentized_range.ppf(level, k, df) / np.sqrt(2) * se
             ci = (float(diff - margin), float(diff + margin))
         else:
@@ -282,7 +284,7 @@ def _nemenyi(blocks, alpha, level):
     for i, j in _pairs(k):
         diff = mean_ranks[i] - mean_ranks[j]
         q = abs(diff) / se * np.sqrt(2)
-        p = float(stats.studentized_range.sf(q, k, _Q_DF_INF))
+        p = all_pairs_pvalue(q / np.sqrt(2), k, _Q_DF_INF)
         out.append({"i": i, "j": j, "statistic": float(q), "stat_symbol": "q", "df": None,
                     "p_unadjusted": None, "p_adjusted": min(1.0, p), "mean_rank_diff": float(diff)})
     return out
