@@ -3,6 +3,10 @@
 Up to 1.3.0 ``full_report(confidence=.99)`` printed the 95% interval of a Pearson or Fisher
 result as "99% CI" (and a result tested at alpha = .01 as "95% CI"), and the text of
 ``test_pearson`` said "95% CI" at any alpha.
+
+The interval counts the pairs the test counted. Up to 1.5.1 the interval that ``full_report``
+derives for a correlation (Spearman, or Pearson without an interval of its own) was computed
+with the length of the arrays, the pairs with a missing value included, and so too narrow.
 """
 
 import numpy as np
@@ -14,6 +18,23 @@ from scitex_stats import full_report
 
 X, Y = [1, 2, 3, 4, 5, 6], [2, 1, 4, 3, 6, 5]
 TABLE = [[8, 2], [1, 5]]
+
+
+def _forty_pairs_twelve_complete(gaps="first"):
+    """The case of the second reading; the complete pairs are the last 12 either way."""
+    rng = np.random.default_rng(5)
+    u = rng.normal(size=40)
+    v = u * 0.4 + rng.normal(size=40)
+    if gaps == "first":
+        u[:28] = np.nan
+    else:
+        u[:14], v[14:28] = np.nan, np.nan
+    return u, v
+
+
+def _fisher_z_interval(r, n, level=0.95):
+    half = stats.norm.isf((1 - level) / 2) / np.sqrt(n - 3)
+    return np.tanh(np.arctanh(r) - half), np.tanh(np.arctanh(r) + half)
 
 
 def _odds_ratio_interval(table, level):
@@ -109,3 +130,55 @@ def test_pearson_figure_names_the_level():
     plt.close(fig)
     # Assert
     assert ("99% CI" in texts, "95% CI" in texts) == (True, False)
+
+
+@pytest.mark.parametrize("gaps", ["first", "both"])
+def test_spearman_interval_with_missing_pairs_is_that_of_the_complete_pairs(gaps):
+    # Arrange
+    u, v = _forty_pairs_twelve_complete(gaps)
+    alone = full_report(ss.test_spearman(u[28:], v[28:]), data=u[28:], data2=v[28:])
+    # Act
+    report = full_report(ss.test_spearman(u, v), data=u, data2=v)
+    # Assert
+    assert report["ci"] == pytest.approx(alone["ci"])
+
+
+def test_spearman_interval_counts_the_n_of_the_result():
+    # Arrange
+    u, v = _forty_pairs_twelve_complete()
+    result = ss.test_spearman(u, v)
+    # Act
+    report = full_report(result, data=u, data2=v)
+    # Assert
+    assert report["ci"] == pytest.approx(_fisher_z_interval(result["statistic"], result["n"]))
+
+
+def test_case_of_the_second_reading():
+    # Arrange
+    u, v = _forty_pairs_twelve_complete()
+    # Act
+    report = full_report(ss.run_test("spearman", data=u, data2=v), data=u, data2=v)
+    # Assert: 1.5.1 gave [0.38, 0.78], the interval of 40 pairs
+    assert np.round(report["ci"], 2).tolist() == [0.06, 0.88]
+
+
+def test_pearson_without_its_own_interval_counts_the_complete_pairs():
+    # Arrange
+    u, v = _forty_pairs_twelve_complete()
+    expected = stats.pearsonr(u[28:], v[28:]).confidence_interval(0.95)
+    own = ("ci_lower", "ci_upper")
+    result = {key: x for key, x in ss.test_pearson(u, v).items() if key not in own}
+    # Act
+    report = full_report(result, data=u, data2=v)
+    # Assert
+    assert report["ci"] == pytest.approx(tuple(expected))
+
+
+def test_three_complete_pairs_are_too_few_for_the_closed_form():
+    # Arrange: 3 complete pairs of 40; the Fisher z interval needs 4
+    u = np.r_[1.0, 2.0, 3.0, np.full(37, np.nan)]
+    v = np.r_[1.0, 3.0, 2.0, np.arange(37.0)]
+    # Act
+    report = full_report(ss.test_spearman(u, v), data=u, data2=v)
+    # Assert
+    assert report["ci_method"] == "bootstrap"

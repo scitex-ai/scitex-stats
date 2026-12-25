@@ -61,6 +61,7 @@ interval for a non-mean statistic):
 
 - **t-tests** → analytic mean-difference CI (`scipy.stats.ttest_*.confidence_interval`)
 - **Pearson / Spearman** → Fisher-z CI on the correlation (perfect |r| ≥ 1 → `[r, r]`)
+  of the complete pairs: a pair with a missing value is left out, as the test leaves it out
 - **Mann-Whitney U** → percentile bootstrap of the rank-biserial r (bounded [-1, 1])
 - **other tests** (Friedman, RM-ANOVA, Kruskal, chi-square, …) → no generic
   interval; pass an explicit `ci=(lo, hi)` or the report marks `ci` missing
