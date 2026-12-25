@@ -174,6 +174,24 @@ def _analytic_ci(
     return (low, high) if _valid_ci(low, high) else None
 
 
+def _complete_pairs(
+    data: Optional[np.ndarray], data2: Optional[np.ndarray]
+) -> Optional[Tuple[np.ndarray, np.ndarray]]:
+    """The pairs without a missing value: the ones the correlation tests count.
+
+    A pair is left out when either of its two values is NaN, so the interval is
+    that of the n the result reports. None unless there are two arrays of one size.
+    """
+    if data is None or data2 is None:
+        return None
+    x = np.asarray(data, dtype=float).ravel()
+    y = np.asarray(data2, dtype=float).ravel()
+    if x.size != y.size:
+        return None
+    keep = ~(np.isnan(x) | np.isnan(y))
+    return x[keep], y[keep]
+
+
 def _correlation_ci(
     result: Dict[str, Any],
     data: Optional[np.ndarray],
@@ -189,14 +207,14 @@ def _correlation_ci(
     sample size. Falls back to a percentile bootstrap of the Fisher-z
     transformed correlation when the analytic form is undefined (e.g. a
     perfect |r| = 1.0, where arctanh diverges) or the sample is tiny.
+    Pairs with a missing value are left out first, as the tests leave them out:
+    the sample size is the number of complete pairs, not the length of the arrays.
     Returns None when no data / cannot be computed.
     """
-    if data is None or data2 is None:
+    pairs = _complete_pairs(data, data2)
+    if pairs is None or pairs[0].size < 3:
         return None
-    data = np.asarray(data, dtype=float)
-    data2 = np.asarray(data2, dtype=float)
-    if data.size != data2.size or data.size < 3:
-        return None
+    data, data2 = pairs
 
     method = _method_string(result).lower()
     is_spearman = "spearman" in method
@@ -211,7 +229,7 @@ def _correlation_ci(
         return float(np.corrcoef(x, y)[0, 1])
 
     r = result.get("effect_size", result.get("statistic"))
-    n = data.size
+    n = data.size  # complete pairs only
 
     # Analytic Fisher-z from the reported r. A perfect correlation has no sampling
     # variance: [r, r] rather than a wide, misleading interval.
@@ -347,7 +365,7 @@ def _ci_of(result, data2, ci, ci_tuple, confidence) -> Optional[str]:
     return "mean" if data2 is None else "mean difference"
 
 
-def _ci_method(result, data, ci, ci_tuple, confidence) -> Optional[str]:
+def _ci_method(result, data, data2, ci, ci_tuple, confidence) -> Optional[str]:
     """How the CI was obtained: supplied / result / analytic / fisher_z / log_odds / bootstrap."""
     if ci_tuple is None:
         return None
@@ -363,7 +381,8 @@ def _ci_method(result, data, ci, ci_tuple, confidence) -> Optional[str]:
         return "bootstrap"
     if kind == "correlation":
         r = result.get("effect_size", result.get("statistic"))
-        n = 0 if data is None else np.asarray(data).size
+        pairs = _complete_pairs(data, data2)
+        n = 0 if pairs is None else pairs[0].size
         closed_form = _is_finite_num(r) and (abs(float(r)) >= 1.0 - 1e-12 or n >= 4)
         return "fisher_z" if closed_form else "bootstrap"
     return "analytic"

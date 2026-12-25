@@ -13,7 +13,7 @@ from typing import Any, Dict, List, Optional, Sequence
 
 import numpy as np
 
-from scitex_stats._utils._apa import format_number, format_p
+from scitex_stats._utils._apa import format_alpha, format_number, format_p
 from scitex_stats._utils._apa._segments import S, Segment, T, plain, seg
 from scitex_stats.posthoc._auto import RANK_METHODS
 
@@ -74,7 +74,7 @@ def _meta(prep: Prepared, ctx: Dict[str, Any]) -> List[Dict[str, Any]]:
         (_t("Design"), _t(("Within-subject (repeated measures)" if prep.design == "within" else "Between-group (independent)")
                           + f", {len(prep.names)} {'conditions' if prep.design == 'within' else 'groups'}")),
         (_t("Groups"), _t(", ".join(prep.names))),
-        ([T("Significance level ("), seg("α", "greek"), T(")")], _t(format_number(ctx["alpha"], 2, False))),
+        ([T("Significance level ("), seg("α", "greek"), T(")")], _t(format_alpha(ctx["alpha"]))),
         (_t("Random seed"), _t(ctx["seed"])),
         (_t("Python"), _t(f"{v.get('python')} ({v.get('platform')})")),
         (_t("Libraries"), _t(libs)),
@@ -133,12 +133,12 @@ def _assumptions(an: Dict[str, Any]) -> List[Dict[str, Any]]:
         else:
             stat = _t("not testable")
         met = CHECK if r["ok"] is True else CROSS if r["ok"] is False else "—"
-        threshold = [S("p"), T(f" ≥ {format_number(r['alpha'], 2, False)}")] if r["ok"] is not None or r["statistic"] is None else _t("—")
+        threshold = [S("p"), T(f" ≥ {format_alpha(r['alpha'])}")] if r["ok"] is not None or r["statistic"] is None else _t("—")
         rows.append([_t("Normality" if r["check"] == "normality" else "Equal variances"), _t(r["test"]), _t(r["target"]),
                      stat, _p_cell(r["pvalue"]) if r["pvalue"] is not None else _t("—"), threshold, _t(met)])
         if r.get("note") and r["note"] not in caveats:
             caveats.append(f"{r['target']}: {r['note']}" if r["check"] == "normality" else f"{r['test']}: {r['note']}")
-    alpha = format_number(an["thresholds"]["alpha"], 2, False)
+    alpha = format_alpha(an["thresholds"]["alpha"])
     note = [T("A check is met when its test does not reject at "), seg("α", "greek"),
             T(f" = {alpha}. Failing to reject is not proof that the assumption holds. ")]
     note += _methods.marked(" ".join(c.rstrip(".") + "." for c in caveats))
@@ -182,7 +182,7 @@ def _sensitivity(others: List[Dict[str, Any]], agree: Dict[str, Any], alpha: flo
                      _t(verdict), _t(agrees)])
     decision = "significant" if agree["primary_significant"] else "not significant"
     summary = (f"{agree['n_agree']} of {agree['n_total']} sensitivity {'analysis agrees' if agree['n_total'] == 1 else 'analyses agree'} "
-               f"with the primary conclusion ({decision} at α = {format_number(alpha, 2, False)}).")
+               f"with the primary conclusion ({decision} at α = {format_alpha(alpha)}).")
     if not agree["all_agree"]:
         summary += " The conclusion depends on the choice of test; report it with that caveat."
     return [
@@ -251,7 +251,7 @@ def _posthoc(ph: Optional[Dict[str, Any]], k: int) -> List[Dict[str, Any]]:
         row.append(_t(CHECK if c["significant"] else "—"))
         rows.append(row)
     note = [T(f"Correction: {ph['correction']}. The adjusted "), S("p"), T(" is the family-wise value used for decisions at "),
-            seg("α", "greek"), T(f" = {format_number(ph['alpha'], 2, False)}. ")]
+            seg("α", "greek"), T(f" = {format_alpha(ph['alpha'])}. ")]
     if first.get("effect_ci_method"):
         note.append(T(f"Effect-size CIs: {first['effect_ci_method']}. "))
     if first.get("mean_diff_ci_kind") == "simultaneous":

@@ -11,6 +11,7 @@ positioning and styling metadata for GUI annotation and export.
 """
 
 import json
+import math
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Any, Dict, Literal, Optional
@@ -305,7 +306,8 @@ class StatResult:
             return format_p_text(self.p_value, leading_zero=True)
         elif style == "detailed":
             p_str = format_p_exact(self.p_value)
-            result = f"{stat_name} = {stat_val:.3f}, p = {p_str}"
+            relation = "" if p_str.startswith(">") else "= "
+            result = f"{stat_name} = {stat_val:.3f}, p {relation}{p_str}"
             if self.effect_size:
                 es_name = self.effect_size.get("name", "effect")
                 es_val = self.effect_size.get("value", 0.0)
@@ -322,11 +324,17 @@ class StatResult:
 
     def get_interpretation(self) -> str:
         """Get human-readable interpretation of the result."""
-        is_sig = self.p_value < 0.05
-        sig_str = "significant" if is_sig else "non-significant"
+        if self.p_value is None or math.isnan(self.p_value):
+            sig_str = "significance unknown"
+        else:
+            sig_str = "significant" if self.p_value < 0.05 else "non-significant"
 
         if self.test_category == "correlation":
-            stat_val = self.statistic.get("value", 0.0)
+            stat_val = self.statistic.get("value")
+            if stat_val is None or not math.isfinite(stat_val):
+                return "The correlation could not be calculated"
+            if stat_val == 0:
+                return f"No correlation ({sig_str}, r=0.0)"
             abs_val = abs(stat_val)
             direction = "positive" if stat_val > 0 else "negative"
 
@@ -344,8 +352,12 @@ class StatResult:
 
         else:
             stat_name = self.statistic.get("name", "stat")
-            stat_val = self.statistic.get("value", 0.0)
-            return f"Significant difference ({stat_name}={stat_val:.2f}, {format_p_text(self.p_value, leading_zero=True)})"
+            stat_val = self.statistic.get("value")
+            compared = self.test_category in ("parametric", "non-parametric")
+            noun = "difference" if compared else "result"  # normality, independence ...
+            if stat_val is None or math.isnan(stat_val) or sig_str == "significance unknown":
+                return f"The {noun} could not be tested"
+            return f"{sig_str.capitalize()} {noun} ({stat_name}={stat_val:.2f}, {format_p_text(self.p_value, leading_zero=True)})"
 
     def to_annotation_dict(self) -> Dict[str, Any]:
         """Convert to annotation dictionary for GUI use."""
