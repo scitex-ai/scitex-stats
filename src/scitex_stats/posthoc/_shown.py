@@ -109,8 +109,8 @@ def bracket_note(compared: Optional[Dict[str, Any]]) -> str:
 
 
 def _untested(undefined: int) -> str:
-    """The sentence for pairs whose values do not vary; empty when there is none."""
-    return f" Without variation, so not tested: {undefined} of the pairs." if undefined else ""
+    """The sentence for pairs without an estimate of the variation; empty when there is none."""
+    return f" No variation to test against, so not tested: {undefined} of the pairs." if undefined else ""
 
 
 def compare_chosen(

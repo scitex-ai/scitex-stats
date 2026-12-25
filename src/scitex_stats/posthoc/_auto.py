@@ -229,6 +229,13 @@ def _games_howell(groups, alpha, level):
     out = []
     for i, j in _pairs(k):
         x, y = groups[i], groups[j]
+        if min(len(x), len(y)) < 2:
+            out.append({"i": i, "j": j, "statistic": None, "stat_symbol": "q", "df": None,
+                        "p_unadjusted": None, "p_adjusted": None,
+                        "mean_diff": float(x.mean() - y.mean()), "diff_ci": None,
+                        "undefined": "a group has only one value: the Games-Howell test needs the variance "
+                                     "of each group, which takes two values, so no q and no p exist"})
+            continue
         vx, vy = np.var(x, ddof=1) / len(x), np.var(y, ddof=1) / len(y)
         se = np.sqrt(vx + vy)
         df = (vx + vy) ** 2 / (vx ** 2 / (len(x) - 1) + vy ** 2 / (len(y) - 1)) if se > 0 else np.nan
