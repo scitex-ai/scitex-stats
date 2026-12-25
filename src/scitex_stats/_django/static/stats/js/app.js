@@ -27,12 +27,14 @@
   var importedSnapshot = null;
   var ROW_DEPENDENT = { ttest_rel: 1, wilcoxon: 1, pearson: 1, spearman: 1, kendall: 1, friedman: 1 };
 
-  function groupSnapshot() {
-    return JSON.stringify(Array.prototype.map.call(
+  function boxTexts() {
+    return Array.prototype.map.call(
       $("statsGroups").querySelectorAll(".stats-group__input"),
       function (area) { return area.value; }
-    ));
+    );
   }
+
+  function groupSnapshot() { return JSON.stringify(boxTexts()); }
 
   function invalidateImportedRows() {
     if (rowIntegrity.source === "csv") {
@@ -55,6 +57,9 @@
     var integrity = currentRowIntegrity();
     if ((ROW_DEPENDENT[testName] || design === "within") && integrity.status === "uncertain") {
       return _("This analysis needs matching source rows. Imported data contain missing or invalid cells, or have changed. Reload a complete CSV or TSV file with one observation per row.");
+    }
+    if ((ROW_DEPENDENT[testName] || design === "within") && boxTexts().some(function (text) { return CSV.leftOut(text).gap; })) {
+      return _("This analysis compares the values pair by pair, and a box holds an empty place or a word instead of a number. Leaving it out would shift the pairs. Remove the whole pair from every box, or import the table as a file.");
     }
     return "";
   }
@@ -97,7 +102,11 @@
       renumber();
     });
     function updateCount() {
-      setSegments(count, withSymbol(fmt(_("n = %s"), [parseNumbers(area.value).length]), "n"));
+      var segments = withSymbol(fmt(_("n = %s"), [parseNumbers(area.value).length]), "n");
+      var words = CSV.leftOut(area.value).words;
+      // Say what is not counted; a long list is cut after three words.
+      if (words.length) segments.push(T(" · " + fmt(_("not a number: %s"), [words.slice(0, 3).map(function (word) { return word.slice(0, 20); }).join(", ") + (words.length > 3 ? " …" : "")])));
+      setSegments(count, segments);
     }
     area.addEventListener("input", function () {
       invalidateImportedRows();
