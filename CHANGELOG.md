@@ -19,6 +19,7 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- **Installing next to packages that need mcp 1.x** (since 1.5.3). `mcp>=2.0.0` could not be met together with scitex-audio, which needs `mcp<2`, so `pip install scitex` had no solution. Both mcp 1.x and 2.x work now.
 - **Games-Howell with two constant groups.** `posthoc_games_howell` and `posthoc_test(method="games_howell")` raised a `ValueError` when two of the groups had no spread, so the comparisons with the other groups were lost too. Only the pair of two constant groups is undefined now (None, NaN in a table), with the reason in `undefined`, as for Tukey and Dunnett.
 - The examples of `test_anova`, `test_chi2` and `test_spearman` for saving a result called `convert_results(..., path=...)`, which cannot write a file. They now show `export_results`.
 
