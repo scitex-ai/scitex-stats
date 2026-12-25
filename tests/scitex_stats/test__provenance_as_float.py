@@ -231,6 +231,42 @@ def test_many_rows_of_single_precision_are_calculated_in_float64(name):
     assert np.allclose(result, function(x.astype(float), axis=0), rtol=1e-9, atol=0)
 
 
+def _exact_mean_and_population_sd(values):
+    """By exact sums, not by the package."""
+    values = [float(v) for v in values]
+    mean = math.fsum(values) / len(values)
+    return mean, math.sqrt(math.fsum((v - mean) ** 2 for v in values) / len(values))
+
+
+def test_the_mean_of_many_rows_is_the_exact_one():
+    # Arrange
+    x = _two_columns_of_single_precision()
+    exact = math.fsum(x[:, 0].tolist()) / len(x)
+    # Act
+    result = descriptive.mean(x, axis=0)[0]
+    # Assert
+    assert result == pytest.approx(exact, rel=1e-12)
+
+
+def test_the_sd_of_many_values_of_half_precision_is_the_exact_one():
+    # Arrange
+    x = _many_values()
+    # Act
+    result = descriptive.std(x)
+    # Assert
+    assert result == pytest.approx(_exact_mean_and_population_sd(x)[1], rel=1e-9)
+
+
+@pytest.mark.parametrize("dtype", ["uint8", "int64", "bool"])
+def test_the_running_sum_of_whole_numbers_stays_a_whole_number(dtype):
+    # Arrange
+    x = np.array([1, 0, 1], dtype=dtype)
+    # Act
+    result = descriptive.nancumsum(x)
+    # Assert
+    assert result.dtype.kind in "iu"
+
+
 @pytest.mark.parametrize("dtype", ["uint8", "int64", "bool"])
 def test_the_sum_of_whole_numbers_stays_a_whole_number(dtype):
     # Arrange
