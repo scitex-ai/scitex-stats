@@ -22,8 +22,11 @@ async function page(t, texts, { testName, design = "independent" }) {
   const { document } = dom.window;
   document.querySelector(`meta[name="stx-mount"]`).content = "";
   const requests = [];
+  const bodies = [];
   dom.window.fetch = v1Fetch(dom.window, async (url, options = {}) => {
     requests.push(String(url));
+    bodies.push(options.body);
+    if (String(url).endsWith("/api/report/capabilities")) return { ok: true, status: 200, json: async () => ({ pdf: true, save_to_files: true }) };
     return { ok: false, status: 503, json: async () => ({ error: "synthetic service unavailable" }) };
   });
   Object.defineProperty(document, "readyState", { value: "complete" });
@@ -45,6 +48,7 @@ async function page(t, texts, { testName, design = "independent" }) {
   return {
     window: dom.window,
     requests,
+    bodies,
     ran: () => requests.some((url) => url.endsWith("/api/run")),
     error: () => document.getElementById("statsError").textContent,
     counts: () => [...document.querySelectorAll(".stats-group__count")].map((el) => el.textContent),
@@ -88,6 +92,45 @@ test("a figure of pairs is refused like the test", async (t) => {
   await ui.window.stxStatsPlot.draw({ test_name: "ttest_ind", groups: [[1, 3, 0], [10, 20, 40]] });
   // Assert
   assert.equal(ui.requests.some((url) => url.endsWith("/api/plot")), false);
+});
+
+async function correct(t, text) {
+  const ui = await page(t, ["1 2 3 0", "10 20 30 40"], { testName: "ttest_ind" });
+  const { document } = ui.window;
+  document.getElementById("statsCorrP").value = text;
+  ui.requests.length = 0;
+  document.getElementById("statsCorrect").click();
+  await tick();
+  return [ui.requests.some((url) => /correct/.test(url)), document.getElementById("statsCorrOut").textContent];
+}
+
+test("the correction refuses a list with a p-value that is no number and names it", async (t) => {
+  // Arrange
+  const text = "0.04 <.001 0.02";
+  // Act
+  const [asked, answer] = await correct(t, text);
+  // Assert
+  assert.deepEqual([asked, answer.includes("Not a number: <.001.")], [false, true]);
+});
+
+test("the correction asks the server for a list of numbers", async (t) => {
+  // Arrange
+  const text = "0.04, 0.0004, 0.02";
+  // Act
+  const [asked] = await correct(t, text);
+  // Assert
+  assert.equal(asked, true);
+});
+
+test("the report holds the numbers the page has counted", async (t) => {
+  // Arrange
+  const ui = await page(t, ["1|2|3", "10|20|40"], { testName: "ttest_ind" });
+  ui.bodies.length = ui.requests.length = 0;
+  // Act
+  ui.window.document.getElementById("statsReportPdf").click();
+  await tick();
+  // Assert
+  assert.deepEqual(JSON.parse(ui.bodies[ui.requests.findIndex((url) => url.endsWith("/api/report/pdf"))]).groups, [[1, 2, 3], [10, 20, 40]]);
 });
 
 const leftOut = (() => {

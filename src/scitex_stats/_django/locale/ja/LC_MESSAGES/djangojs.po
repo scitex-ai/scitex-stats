@@ -766,6 +766,9 @@ msgstr "この解析では、元の行どうしが対応している必要があ
 msgid "This analysis compares the values pair by pair, and a box holds an empty place or a word instead of a number. Leaving it out would shift the pairs. Remove the whole pair from every box, or import the table as a file."
 msgstr "この解析は、値を組ごとに比べます。入力欄に、空いた所か、数でない語があります。それだけを除くと、組がずれます。すべての欄からその組を除くか、表をファイルで取り込んでください。"
 
+msgid "Not a number: %s. The correction needs every p-value as a number, for example 0.0004."
+msgstr "数でないもの：%s。補正には、すべての p 値を数で入れてください（例：0.0004）。"
+
 msgid "not a number: %s"
 msgstr "数でないもの：%s"
 

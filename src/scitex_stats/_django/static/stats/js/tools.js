@@ -8,6 +8,7 @@
   window.stxStatsModules.tools = function (ctx) {
     var $ = ctx['$'];
     var _ = ctx['_'];
+    var fmt = window.stxStatsText.fmt;
     var T = ctx['T'];
     var S = ctx['S'];
     var readGroups = ctx['readGroups'];
@@ -22,6 +23,9 @@
     async function correct() {
       var pvalues = parseNumbers($("statsCorrP").value);
       var out = $("statsCorrOut");
+      // A p-value left out (such as "<.001") would correct for too few tests.
+      var words = window.stxStatsCsv.leftOut($("statsCorrP").value).words;
+      if (words.length) return rows(out, [[_("Error"), fmt(_("Not a number: %s. The correction needs every p-value as a number, for example 0.0004."), [words.slice(0, 3).join(", ") + (words.length > 3 ? " …" : "")])]]);
       if (!pvalues.length) return rows(out, [[_("Error"), _("Enter p-values.")]]);
       var request = beginRequest("correct");
       try {
