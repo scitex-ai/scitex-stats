@@ -15,6 +15,12 @@ versions follow [Semantic Versioning](https://semver.org/).
   test by rule, and the page says so. A choice that does not fit the test (Tukey after
   Kruskal-Wallis) stays out of the figure, and the page says that as well.
 - The table of the comparisons shows the stars of a pair once, not `* ***`.
+- **A saved bundle keeps the numbers of the test.** `save_stats` and `test_result_to_stats` stored a
+  result of this package's own tests as p = 1.0, statistic 0, not significant, because they looked for
+  other names. Bundles written from such results hold wrong numbers: save them again from the results.
+  A result corrected for multiple tests was called significant by its uncorrected p-value; the bundle
+  now holds both p-values and the verdict of the corrected one. A number the test did not give is
+  stored as missing, no longer as 1.0 or 0. `load_stats` warns when a file looks like one of those.
 
 ## [1.5.0] — 2026-12-25
 

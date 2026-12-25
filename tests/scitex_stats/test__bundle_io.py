@@ -165,6 +165,159 @@ def test_nested_result_preserves_effect_size():
 
 
 # ---------------------------------------------------------------------------
+# test_result_to_stats — results of this package's own tests
+# ---------------------------------------------------------------------------
+_X = [4.1, 5.0, 4.6, 5.3, 4.8, 4.4, 5.1, 4.9]
+_Y = [5.6, 6.1, 5.2, 6.4, 5.9, 5.5, 6.0, 5.7]
+
+
+def _own_result():
+    from scitex_stats.tests.parametric import test_ttest_ind
+
+    return test_ttest_ind(_X, _Y)
+
+
+def _stored(result):
+    return _bundle_io.test_result_to_stats(result).analyses[0].to_dict()
+
+
+def test_own_result_keeps_its_p_value():
+    """It was stored as p = 1.0: only the key ``p_value`` was read, the tests say ``pvalue``."""
+    # Arrange
+    result = _own_result()
+
+    # Act
+    stored = _stored(result)
+
+    # Assert
+    assert stored["results"]["p_value"] == result["pvalue"]
+
+
+def test_own_result_keeps_its_statistic():
+    # Arrange
+    result = _own_result()
+
+    # Act
+    stored = _stored(result)
+
+    # Assert
+    assert stored["results"]["statistic"] == result["statistic"]
+
+
+def test_own_result_keeps_the_name_of_the_test():
+    # Arrange
+    result = _own_result()
+
+    # Act
+    stored = _stored(result)
+
+    # Assert
+    assert stored["method"]["name"] == result["test_method"]
+
+
+def test_own_result_keeps_the_name_of_its_effect_size():
+    # Arrange
+    result = _own_result()
+
+    # Act
+    stored = _stored(result)
+
+    # Assert
+    assert stored["results"]["effect_size"]["name"] == result["effect_size_metric"]
+
+
+def _corrected_result():
+    """Below .05 alone, not after the correction for five tests."""
+    from scitex_stats.correct import correct_bonferroni
+
+    single = {"test_method": "t-test", "statistic": 2.2, "pvalue": 0.04}
+    return correct_bonferroni([dict(single) for _ in range(5)])[0]
+
+
+def test_corrected_result_is_judged_by_its_corrected_p_value():
+    # Arrange
+    result = _corrected_result()
+
+    # Act
+    stored = _stored(result)
+
+    # Assert
+    assert stored["results"]["significant"] is False
+
+
+def test_corrected_result_gets_the_stars_of_its_corrected_p_value(tmp_path):
+    # Arrange
+    out = _bundle_io.save_stats([_corrected_result()], tmp_path / "corrected")
+
+    # Act
+    [loaded] = _bundle_io.load_stats(out)["comparisons"]
+
+    # Assert
+    assert (loaded["formatted"], loaded["pvalue_adjusted"]) == ("ns", 0.2)
+
+
+@pytest.mark.parametrize("key", ["statistic", "p_value"])
+@pytest.mark.parametrize("value", [None, float("nan")])
+def test_a_number_the_test_did_not_give_is_not_made_up(key, value):
+    # Arrange
+    result = {**_flat_result(), key: value}
+
+    # Act
+    stored = _stored(result)
+
+    # Assert
+    assert stored["results"][key] is None
+
+
+def _saved(tmp_path, **changed):
+    return _bundle_io.save_stats([{**_flat_result(), **changed}], tmp_path / "saved")
+
+
+def test_numbers_an_older_version_made_up_are_named_on_loading(tmp_path):
+    # Arrange
+    out = _saved(tmp_path, p_value=1.0, statistic=0.0, statistic_name="")
+
+    # Act
+    # Assert
+    with pytest.warns(UserWarning, match="1 of 1 results have p = 1.0"):
+        _bundle_io.load_stats(out)
+
+
+def test_a_true_p_value_of_one_loads_without_a_warning(tmp_path, recwarn):
+    # Arrange
+    out = _saved(tmp_path, p_value=1.0, statistic=0.0, statistic_name="t")
+
+    # Act
+    _bundle_io.load_stats(out)
+
+    # Assert
+    assert [w for w in recwarn if "made" in str(w.message) or "p = 1.0" in str(w.message)] == []
+
+
+def test_a_missing_verdict_is_not_read_as_significant():
+    # Arrange
+    result = {**_flat_result(), "p_value": None, "rejected": float("nan")}
+
+    # Act
+    stored = _stored(result)
+
+    # Assert
+    assert "significant" not in stored["results"]
+
+
+def test_a_result_without_a_p_value_comes_back_without_stars(tmp_path):
+    # Arrange
+    result = {**_flat_result(), "p_value": None}
+    out = _bundle_io.save_stats([result], tmp_path / "no-p")
+
+    # Act
+    [loaded] = _bundle_io.load_stats(out)["comparisons"]
+
+    # Assert
+    assert (loaded["p_value"], loaded["formatted"], loaded["significant"]) == (None, "", None)
+
+
+# ---------------------------------------------------------------------------
 # save_stats / load_stats round-trip
 # ---------------------------------------------------------------------------
 @pytest.fixture

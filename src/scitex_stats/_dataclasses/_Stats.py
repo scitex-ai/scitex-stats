@@ -182,7 +182,7 @@ class EffectSize:
     """Effect size with confidence interval."""
 
     name: str  # cohens_d, hedges_g, eta_squared, r_squared, etc.
-    value: float
+    value: Optional[float]
     ci_lower: Optional[float] = None
     ci_upper: Optional[float] = None
     ci_level: float = 0.95
@@ -201,7 +201,7 @@ class EffectSize:
     def from_dict(cls, data: Dict[str, Any]) -> "EffectSize":
         return cls(
             name=data.get("name", ""),
-            value=data.get("value", 0.0),
+            value=data.get("value"),
             ci_lower=data.get("ci_lower"),
             ci_upper=data.get("ci_upper"),
             ci_level=data.get("ci_level", 0.95),
@@ -235,15 +235,17 @@ class StatMethod:
 
 @dataclass
 class StatResult:
-    """Statistical test result."""
+    """Statistical test result. What a test did not give is ``None``, never a number."""
 
-    statistic: float
+    statistic: Optional[float]
     statistic_name: str  # t, F, chi2, r, etc.
-    p_value: float
+    p_value: Optional[float]  # as the test gave it, before any correction
     df: Optional[float] = None
     effect_size: Optional[EffectSize] = None
-    significant: Optional[bool] = None
+    significant: Optional[bool] = None  # decided by the corrected p-value when there is one
     alpha: float = 0.05
+    pvalue_adjusted: Optional[float] = None
+    correction_method: Optional[str] = None
 
     def to_dict(self) -> Dict[str, Any]:
         result = {
@@ -259,6 +261,10 @@ class StatResult:
             result["significant"] = self.significant
         if self.alpha != 0.05:
             result["alpha"] = self.alpha
+        if self.pvalue_adjusted is not None:
+            result["pvalue_adjusted"] = self.pvalue_adjusted
+        if self.correction_method:
+            result["correction_method"] = self.correction_method
         return result
 
     @classmethod
@@ -267,13 +273,15 @@ class StatResult:
         if "effect_size" in data:
             effect_size = EffectSize.from_dict(data["effect_size"])
         return cls(
-            statistic=data.get("statistic", 0.0),
+            statistic=data.get("statistic"),
             statistic_name=data.get("statistic_name", ""),
-            p_value=data.get("p_value", 1.0),
+            p_value=data.get("p_value"),
             df=data.get("df"),
             effect_size=effect_size,
             significant=data.get("significant"),
             alpha=data.get("alpha", 0.05),
+            pvalue_adjusted=data.get("pvalue_adjusted"),
+            correction_method=data.get("correction_method"),
         )
 
 
