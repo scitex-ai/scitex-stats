@@ -187,13 +187,13 @@ def test_games_howell_refuses_groups_without_any_spread():
 
 
 @pytest.mark.parametrize("method", ["tukey", "dunnett"])
-def test_different_groups_without_any_spread_are_different(method):
+def test_different_groups_without_any_spread_have_no_p(method):
     # Arrange
     groups = [[0.0] * 4, [1.0] * 4, [2.0] * 4]
     # Act
     rows = posthoc_test(groups, method=method)["comparisons"]
     # Assert
-    assert [r["p_adj"] for r in rows] == [0.0] * len(rows)
+    assert [r["p_adj"] for r in rows] == [None] * len(rows)
 
 
 @pytest.mark.parametrize("method", ["tukey", "dunnett", "games_howell", "dunn"])

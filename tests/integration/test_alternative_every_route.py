@@ -29,7 +29,11 @@ REFERENCE = {
     "test_ttest_1samp": lambda side: stats.ttest_1samp(X, 0, alternative=side),
     "test_brunner_munzel": lambda side: stats.brunnermunzel(X, Y, alternative=side),
     "test_mannwhitneyu": lambda side: stats.mannwhitneyu(X, Y, alternative=side),
-    "test_wilcoxon": lambda side: stats.wilcoxon(X, Y, alternative=side),
+    # In twentieths, the unit of the data: 0.1 - 0.5 and 0.4 - 0.8 are ties on paper,
+    # but SciPy ranks the floating point differences and gives them two ranks.
+    "test_wilcoxon": lambda side: stats.wilcoxon(
+        np.rint(np.subtract(X, Y) * 20), alternative=side
+    ),
     "test_ks_1samp": lambda side: stats.ks_1samp(X, stats.norm.cdf, alternative=side),
     "test_ks_2samp": lambda side: stats.ks_2samp(X, Y, alternative=side),
     "test_pearson": lambda side: stats.pearsonr(X, Y, alternative=side),

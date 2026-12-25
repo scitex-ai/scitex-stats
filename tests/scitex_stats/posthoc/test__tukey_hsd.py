@@ -300,8 +300,8 @@ class TestEdgeCases:
     def test_very_large_differences_significant_iloc_results(self):
         """Test with very large mean differences."""
         # Arrange
-        group1 = np.array([0, 0, 0, 0, 0])
-        group2 = np.array([100, 100, 100, 100, 100])
+        group1 = np.array([0, 1, 0, 1, 0])
+        group2 = np.array([100, 101, 100, 101, 100])
         # Act
         results = posthoc_tukey([group1, group2])
         # Assert
@@ -310,8 +310,8 @@ class TestEdgeCases:
     def test_very_large_differences_pvalue_iloc_results(self):
         """Test with very large mean differences."""
         # Arrange
-        group1 = np.array([0, 0, 0, 0, 0])
-        group2 = np.array([100, 100, 100, 100, 100])
+        group1 = np.array([0, 1, 0, 1, 0])
+        group2 = np.array([100, 101, 100, 101, 100])
         # Act
         results = posthoc_tukey([group1, group2])
         # Assert

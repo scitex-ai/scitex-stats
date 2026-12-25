@@ -124,7 +124,7 @@ def test_wilcoxon(  # noqa: C901
     - Ordinal or continuous data
 
     **How it works:**
-    1. Compute differences: d = x - y
+    1. Compute differences: d = x - y (without rounding noise: 0.2 - 0.1 ties with 0.3 - 0.2)
     2. Remove zero differences
     3. Rank absolute differences
     4. Sum ranks of positive differences (W+)
@@ -176,6 +176,7 @@ def test_wilcoxon(  # noqa: C901
 
     from scitex_stats._utils._formatters import p2stars
     from scitex_stats._utils._effect_size_ci import wilcoxon_z
+    from scitex_stats._utils._no_spread import paired_differences
     from scitex_stats._utils._normalizers import force_dataframe
 
     # Convert to numpy arrays and remove NaN
@@ -190,14 +191,14 @@ def test_wilcoxon(  # noqa: C901
     if len(x) != len(y):
         raise ValueError(f"Paired samples must have same length: {len(x)} vs {len(y)}")
 
-    # Compute differences
-    diff = x - y
+    # Compute differences; those equal on paper are ties, not two ranks
+    diff = paired_differences(x, y)
 
     # Count zeros (ties)
     n_zeros = np.sum(diff == 0)
 
     # Perform Wilcoxon signed-rank test
-    w_result = stats.wilcoxon(x, y, alternative=alternative, zero_method="wilcox")
+    w_result = stats.wilcoxon(diff, alternative=alternative, zero_method="wilcox")
     w_stat = float(w_result.statistic)
     pvalue = float(w_result.pvalue)
 

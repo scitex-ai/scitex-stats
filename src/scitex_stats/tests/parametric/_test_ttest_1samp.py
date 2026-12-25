@@ -131,6 +131,7 @@ def test_ttest_1samp(
     from scitex_stats._utils._effect_size import cohens_d, interpret_cohens_d
     from scitex_stats._utils._effect_size_ci import cohens_d_ci
     from scitex_stats._utils._formatters import p2stars
+    from scitex_stats._utils._no_spread import groups_have_no_spread, without_spread
     from scitex_stats._utils._normalizers import force_dataframe
     from scitex_stats._utils._power import power_ttest
 
@@ -156,14 +157,16 @@ def test_ttest_1samp(
     effect_size = cohens_d(x - popmean, y=None, paired=False)
     effect_size_interpretation = interpret_cohens_d(effect_size)
 
-    # Compute statistical power
-    power = power_ttest(
-        effect_size=effect_size,  # with its sign: a one-sided test has a direction
-        n=n_x,
-        alpha=alpha,
-        alternative=alternative,
-        test_type="one-sample",
-    )
+    # Compute statistical power; without any spread there is no effect size to use
+    power = None
+    if np.isfinite(effect_size):
+        power = power_ttest(
+            effect_size=effect_size,  # with its sign: a one-sided test has a direction
+            n=n_x,
+            alpha=alpha,
+            alternative=alternative,
+            test_type="one-sample",
+        )
 
     # Create null hypothesis description
     if alternative == "two-sided":
@@ -195,6 +198,12 @@ def test_ttest_1samp(
         "power": power,
         "H0": H0,
     }
+    if groups_have_no_spread([x]):
+        without_spread(
+            result,
+            "all values are the same: the t-test is undefined (zero standard "
+            "error), so no t and no p exist",
+        )
 
     # Auto-enable plotting if ax is provided
     if ax is not None:

@@ -65,6 +65,26 @@ def test_an_anonymous_run_matches_the_python_api():
     assert response.json()["data"]["pvalue"] == expected
 
 
+@pytest.mark.filterwarnings("ignore")
+@pytest.mark.parametrize(
+    "test, body",
+    [
+        ("ttest_rel", {"data": [2.0, 3.0, 4.0], "data2": [1.0, 2.0, 3.0]}),
+        ("ttest_rel", {"data": [1.0, 2.0, 3.0], "data2": [1.0, 2.0, 3.0]}),
+        ("ttest_ind", {"data": [1.0] * 3, "data2": [3.0] * 3}),
+        ("ttest_welch", {"data": [1.0] * 3, "data2": [3.0] * 3}),
+        ("ttest_1samp", {"data": [1.0] * 3}),
+    ],
+)
+def test_data_without_spread_get_an_answer_without_a_p(test, body):
+    # Arrange
+    keys = ("statistic", "pvalue", "power")
+    # Act
+    data = post(f"tests/{test}/run", body).json().get("data", {})
+    # Assert
+    assert [data.get(k, "no answer") for k in keys] == [None, None, None]
+
+
 def test_running_an_unknown_test_is_a_404():
     # Arrange
     # Act

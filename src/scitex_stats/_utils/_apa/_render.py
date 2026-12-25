@@ -177,13 +177,17 @@ def table_rows(rule: TestRule, result: Dict[str, Any], parts: Dict[str, Any]) ->
         add("df", [T("Degrees of freedom"), T(" ("), S("df"), T(")")], format_df(result.get("df")))
     if parts["z"]:
         add("z", [T("Standardized statistic"), T(" ("), S("z"), T(")")], parts["z"])
-    add("p", [S("p"), T(" value")], parts["p"].replace("= ", ""))
+    corrected = result.get("pvalue_adjusted")
+    raw = [T(", uncorrected")] if is_num(corrected) else []
+    add("p", [S("p"), T(" value"), *raw], parts["p"].replace("= ", ""))
     exact = format_p_exact(result.get("pvalue", result.get("p_value")))
     if " × 10" in exact:  # real <sup> in HTML; superscript minus is missing from many UI fonts
         mant, exp = exact.split(" × 10")
         exponent = exp.translate(str.maketrans("⁻⁰¹²³⁴⁵⁶⁷⁸⁹", "−0123456789"))
         exact = [T(f"{mant} × 10"), seg(exponent, "sup")]
-    add("p_exact", [T("Exact "), S("p")], exact)
+    add("p_exact", [T("Exact "), S("p"), *raw], exact)
+    if raw:  # the verdict and the asterisks below are those of this p
+        add("p_adjusted", [S("p"), T(" value, corrected")], format_p(corrected).replace("= ", ""))
     if parts["effect"]:
         eff = parts["effect_symbol"]
         name = _EFFECT_NAMES.get(eff, symbol_segments(eff))

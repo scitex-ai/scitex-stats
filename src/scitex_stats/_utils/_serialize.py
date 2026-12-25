@@ -88,7 +88,7 @@ def to_json_safe(result: Dict[str, Any]) -> Dict[str, Any]:
         if "effect_size" in out and out["effect_size"] is not None:
             metric = out.get("effect_size_metric", "d")
             parts.append(f"{metric} = {out['effect_size']:.3f}")
-        if "stars" in out:
+        if out.get("stars"):
             parts.append(out["stars"])
         out["formatted"] = ", ".join(parts)
 

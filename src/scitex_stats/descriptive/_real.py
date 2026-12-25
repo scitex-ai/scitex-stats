@@ -14,9 +14,14 @@ import os
 
 import numpy as np
 
+from scitex_stats._logging import getLogger
+from scitex_stats._utils._no_spread import RELATIVE_TOLERANCE
+
 from ._backend import get_torch_backend as _get_torch_backend
 from ._backend import is_torch_tensor as _is_torch_tensor
 from ._nan import _wide
+
+logger = getLogger(__name__)
 
 __FILE__ = __file__
 __DIR__ = os.path.dirname(__FILE__)
@@ -87,6 +92,34 @@ def var(x, axis=-1, dim=None, keepdims=False):
     return np.var(np.asarray(x), axis=dim, keepdims=keepdims)
 
 
+def _nan_without_spread(spread, x, dim):
+    """``spread`` (dimensions kept) with NaN where it is only the rounding noise of ``x``.
+
+    The standard deviation of [0.1, 0.1, 0.1] is 1.4e-17, not 0. A tensor of single
+    precision has coarser noise, so its tolerance is a few steps of its own type.
+    """
+    if _is_torch_tensor(x):
+        torch = _get_torch_backend()
+        if x.numel() == 0:
+            return spread
+        tolerance = max(RELATIVE_TOLERANCE, 4 * torch.finfo(x.dtype).eps)
+        size = x.abs().amax(dim=() if dim is None else dim, keepdim=True)
+        none = spread <= tolerance * size
+        found = bool(none.any())
+        spread = torch.where(none, torch.full_like(spread, float("nan")), spread)
+    else:
+        size = np.max(np.abs(x), axis=dim, keepdims=True, initial=0.0)
+        none = spread <= RELATIVE_TOLERANCE * size
+        found = bool(np.any(none))
+        spread = np.where(none, np.nan, spread)
+    if found:
+        logger.warning(
+            "constant values have no spread: their z-scores, skewness and kurtosis "
+            "are undefined (NaN)"
+        )
+    return spread
+
+
 def zscore(x, axis=-1, dim=None, keepdims=True):
     """Compute z-scores along specified axis.
 
@@ -94,18 +127,20 @@ def zscore(x, axis=-1, dim=None, keepdims=True):
     library), so the two differ for the same data: the z-scores of a tensor
     are smaller by the factor sqrt((n - 1) / n). Do not mix them in one
     analysis.
+
+    Constant values have no spread: the result is NaN, with a warning.
     """
     dim = _normalize_axis(axis, dim)
     x = _wide(x)
     if _is_torch_tensor(x):
         _mean = x.mean(dim=dim, keepdim=True)
-        _std = x.std(dim=dim, keepdim=True)
+        _std = _nan_without_spread(x.std(dim=dim, keepdim=True), x, dim)
         zscores = (x - _mean) / _std
         return zscores if keepdims else zscores.squeeze(dim)
     else:
         x = np.asarray(x)
         _mean = np.mean(x, axis=dim, keepdims=True)
-        _std = np.std(x, axis=dim, keepdims=True)
+        _std = _nan_without_spread(np.std(x, axis=dim, keepdims=True), x, dim)
         zscores = (x - _mean) / _std
         if not keepdims and dim is not None:
             zscores = np.squeeze(zscores, axis=dim)

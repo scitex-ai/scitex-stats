@@ -34,6 +34,7 @@ def format_results(
     style: str = "apa",
     ci_lower: Optional[float] = None,
     ci_upper: Optional[float] = None,
+    ci_level: Optional[float] = None,
 ) -> dict:
     """Format a statistic, p-value and optional effect size in journal style.
 
@@ -42,7 +43,11 @@ def format_results(
     test_name, statistic, p_value, df
         The test and its result.
     effect_size, effect_size_name, ci_lower, ci_upper
-        Optional effect size (default label "Cohen's d") and its CI.
+        Optional effect size (default label "Cohen's d") and its CI. The CI
+        needs both bounds and the effect size it belongs to.
+    ci_level
+        Confidence level of that CI, e.g. 0.95. Without it the line says
+        ``CI [...]`` with no percentage.
     style
         ``"apa"`` (default; unknown names fall back to it), ``"nature"``,
         ``"science"`` or ``"brief"``.
@@ -60,6 +65,13 @@ def format_results(
     if df is not None:
         test_result["df"] = df
 
+    if effect_size is None and (ci_lower, ci_upper, ci_level) != (None, None, None):
+        raise ValueError(
+            "ci_lower, ci_upper and ci_level belong to an effect size; give effect_size too"
+        )
+    if ci_level is not None and None in (ci_lower, ci_upper):
+        raise ValueError("ci_level needs both ci_lower and ci_upper")
+
     effects = None
     if effect_size is not None:
         effects = [
@@ -69,6 +81,7 @@ def format_results(
                 value=effect_size,
                 ci_lower=ci_lower,
                 ci_upper=ci_upper,
+                ci_level=ci_level,
             )
         ]
 

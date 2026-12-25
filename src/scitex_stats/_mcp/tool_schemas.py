@@ -213,6 +213,13 @@ def get_tool_schemas() -> list[types.Tool]:
                         "type": "number",
                         "description": "Upper bound of confidence interval",
                     },
+                    "ci_level": {
+                        "type": "number",
+                        "description": (
+                            "Confidence level of that interval, e.g. 0.95; "
+                            "without it no percentage is printed"
+                        ),
+                    },
                 },
                 "required": ["test_name", "statistic", "p_value"],
             },

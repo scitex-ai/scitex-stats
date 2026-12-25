@@ -250,15 +250,15 @@ def test_describe_single_point_counts_one():
     assert out["n"] == 1
 
 
-def test_describe_single_point_std_defaults_to_zero():
+def test_describe_single_point_std_is_missing():
     # Arrange
-    data = [42.0]  # n=1: std/var/sem default to 0.0 (avoid division by n-1)
+    data = [42.0]  # n=1: std/var/sem need two values
 
     # Act
     out = _arun(h.describe_handler(data=data))
 
     # Assert
-    assert out["std"] == 0.0
+    assert out["std"] is None
 
 
 def test_describe_single_point_mean_is_the_point():

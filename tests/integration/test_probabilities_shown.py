@@ -20,10 +20,10 @@ NO_PROBABILITY = [-0.001, 1.001, NAN, INF, -INF]
 @pytest.mark.parametrize(
     "adjusted, raw, shown",
     [
-        (0.0, 0.04, "p < 0.001"),
-        (0.0, None, "p < 0.001"),
+        (0.0, 0.04, "p_adj < 0.001"),
+        (0.0, None, "p_adj < 0.001"),
         (None, 0.04, "p = 0.040"),
-        (0.03, 0.04, "p = 0.030"),
+        (0.03, 0.04, "p_adj = 0.030"),
         (None, 0.0, "p < 0.001"),
     ],
 )

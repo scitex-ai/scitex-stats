@@ -152,6 +152,8 @@ def test_ttest_rel(
     from scitex_stats._utils._effect_size import cohens_d, interpret_cohens_d
     from scitex_stats._utils._effect_size_ci import cohens_d_ci
     from scitex_stats._utils._formatters import p2stars
+    from scitex_stats._utils._no_spread import paired_reason, without_spread
+    from scitex_stats._utils._no_spread import paired_reason, without_spread
     from scitex_stats._utils._normalizers import force_dataframe
     from scitex_stats._utils._power import power_ttest
 
@@ -180,14 +182,16 @@ def test_ttest_rel(
     effect_size = cohens_d(x, y, paired=True)
     effect_size_interpretation = interpret_cohens_d(effect_size)
 
-    # Compute statistical power
-    power = power_ttest(
-        effect_size=effect_size,  # with its sign: a one-sided test has a direction
-        n=n_pairs,
-        alpha=alpha,
-        alternative=alternative,
-        test_type="paired",
-    )
+    # Compute statistical power; without any spread there is no effect size to use
+    power = None
+    if np.isfinite(effect_size):
+        power = power_ttest(
+            effect_size=effect_size,  # with its sign: a one-sided test has a direction
+            n=n_pairs,
+            alpha=alpha,
+            alternative=alternative,
+            test_type="paired",
+        )
 
     # Create null hypothesis description
     if alternative == "two-sided":
@@ -218,6 +222,9 @@ def test_ttest_rel(
         "power": power,
         "H0": H0,
     }
+    undefined = paired_reason(x, y)
+    if undefined:
+        without_spread(result, undefined)
 
     # Auto-enable plotting if ax is provided
     if ax is not None:
