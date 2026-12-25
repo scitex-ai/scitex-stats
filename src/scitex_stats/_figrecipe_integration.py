@@ -65,6 +65,9 @@ def _with_shown_p(result: Dict[str, Any]) -> Dict[str, Any]:
     if is_num(p.value):
         out["p_value"] = p.value
         out.setdefault("stars", result.get("pstars") or p2stars(settled(p.value)))
+    else:  # its stars are the text "NaN", which would be drawn
+        out.pop("stars", None)
+        out.pop("pstars", None)
     for first, second in _PAIR_KEYS:
         if first in result and second in result:
             out.setdefault("name", f"{result[first]} vs {result[second]}")
@@ -88,7 +91,7 @@ def to_figrecipe(
         Figrecipe-compatible format with 'comparisons' list.
     """
     if not _AVAILABLE:
-        raise ImportError("figrecipe >= 0.13.0 required: pip install figrecipe")
+        raise ImportError("figrecipe >= 0.58.0 required: pip install 'scitex-stats[figrecipe]'")
     if isinstance(stats_result, dict):
         stats_result = stats_result.get("comparisons", [stats_result])
     return _fr_convert([_with_shown_p(r) for r in _rows(stats_result)])
@@ -120,7 +123,7 @@ def annotate(
         Created matplotlib artist objects.
     """
     if not _AVAILABLE:
-        raise ImportError("figrecipe >= 0.13.0 required: pip install figrecipe")
+        raise ImportError("figrecipe >= 0.58.0 required: pip install 'scitex-stats[figrecipe]'")
 
     # Convert if needed
     if isinstance(stats, (list, pd.DataFrame)) or "comparisons" not in stats:
@@ -164,7 +167,7 @@ def load_and_annotate(
         Created matplotlib artist objects.
     """
     if not _AVAILABLE:
-        raise ImportError("figrecipe >= 0.13.0 required: pip install figrecipe")
+        raise ImportError("figrecipe >= 0.58.0 required: pip install 'scitex-stats[figrecipe]'")
 
     fr_stats = _fr_load_bundle(path)
     return annotate(ax, fr_stats, positions=positions, style=style, **kwargs)
