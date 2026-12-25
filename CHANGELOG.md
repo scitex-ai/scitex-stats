@@ -7,6 +7,8 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.8.0] — 2026-12-25
+
 ### Added
 
 - `test_welch_anova`: Welch's one-way ANOVA as a test of its own, with eta squared, the APA line and a plot. The formula was there for the recommendation only.
