@@ -296,4 +296,17 @@ def test_the_report_names_the_level_with_the_digits_it_has(alpha, shown):
     # Assert
     assert said["Significance level (α)"] == shown
 
+
+@pytest.mark.parametrize(
+    "alpha, said",
+    [(0.001, "each at α = .001."), (0.1, "two-sided with α = .10.")],
+)
+def test_the_methods_paragraph_names_the_level_that_was_used(alpha, said):
+    # Arrange
+    model = build_report(TWO, "between", alpha=alpha, timestamp=STAMP)
+    # Act
+    text = " ".join(_text(_section(model, "methods")["blocks"]).split())
+    # Assert
+    assert said in text
+
 # EOF

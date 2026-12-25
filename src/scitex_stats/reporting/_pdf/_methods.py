@@ -7,6 +7,7 @@ from __future__ import annotations
 import re
 from typing import Any, Dict, List
 
+from scitex_stats._utils._apa import format_alpha
 from scitex_stats._utils._apa._segments import S, Segment, T, seg
 from scitex_stats.posthoc._auto import POSTHOC_REFERENCES
 
@@ -80,7 +81,7 @@ def marked(text: str) -> List[Segment]:
 def methods_segments(ctx: Dict[str, Any]) -> List[Segment]:
     primary = ctx["primary"]
     within = ctx["design"] == "within"
-    alpha = f"{ctx['alpha']:g}".lstrip("0")
+    alpha = format_alpha(ctx["alpha"])
     k = ctx["k"]
     center = "medians (*Mdn*) and interquartile ranges (*IQR*)" if primary in _RANK else "means (*M*) and standard deviations (*SD*)"
     parts = [f"Descriptive statistics are reported as {center} per {'condition' if within else 'group'}."]
@@ -91,7 +92,7 @@ def methods_segments(ctx: Dict[str, Any]) -> List[Segment]:
                      "Shapiro–Wilk test (Shapiro & Wilk, 1965).")
     else:
         parts.append("Normality within each group was assessed with the Shapiro–Wilk test (Shapiro & Wilk, 1965) and "
-                     "homogeneity of variance with the Brown–Forsythe test (Brown & Forsythe, 1974), each at α = .05.")
+                     f"homogeneity of variance with the Brown–Forsythe test (Brown & Forsythe, 1974), each at α = {alpha}.")
     verb = "Differences between conditions" if within else "Group differences"
     parts.append(f"{verb} were assessed with {_PROSE[primary]}, chosen by a rule fixed before inspecting test results "
                  f"({ctx['rationale_short']}). Effect sizes are reported as {_EFFECT[primary]} with 95% confidence intervals where computable.")
