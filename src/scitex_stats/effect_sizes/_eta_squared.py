@@ -34,8 +34,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from scitex_stats._as_float import as_float  # noqa: E402
 from scitex_stats._logging import getLogger
+from scitex_stats._provenance import as_float  # noqa: E402
 
 logger = getLogger(__name__)
 

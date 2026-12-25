@@ -12,8 +12,7 @@ import pytest
 from scipy import stats
 
 from scitex_stats import descriptive, effect_sizes, power_analysis, tests
-from scitex_stats._as_float import as_float
-from scitex_stats._provenance import InputIntegrityError
+from scitex_stats._provenance import InputIntegrityError, as_float
 from scitex_stats.descriptive import nancumprod, nanprod
 from scitex_stats.effect_sizes import cohens_d
 from scitex_stats.power import power_ttest

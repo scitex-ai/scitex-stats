@@ -164,6 +164,16 @@ def _to_float_array(name: str, values: Any) -> Tuple[np.ndarray, Optional[str], 
     return out, coercion, n_none
 
 
+def as_float(values: Any, name: str = "data") -> np.ndarray:
+    """``values`` as float64, before anything is calculated from them.
+
+    NumPy calculates in the type of its input. In uint8 10 - 12 is 254, and SciPy hands
+    the type on, so a test of small integers has to start with this conversion. None
+    becomes NaN; text raises ``InputIntegrityError`` and is never read as a number.
+    """
+    return _to_float_array(name, values)[0]
+
+
 def _check_finite(name: str, arr: np.ndarray) -> None:
     if np.isinf(arr).any():
         idx = np.flatnonzero(np.isinf(arr.ravel()))[:10].tolist()

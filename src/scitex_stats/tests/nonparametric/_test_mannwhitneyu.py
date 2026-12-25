@@ -32,8 +32,8 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
-from scitex_stats._as_float import as_float  # noqa: E402
 from scitex_stats._logging import getLogger
+from scitex_stats._provenance import as_float  # noqa: E402
 from scitex_stats._utils._formatters import fmt_stat, fmt_sym
 from scitex_stats._utils._apa._numbers import format_p_text  # noqa: E402
 

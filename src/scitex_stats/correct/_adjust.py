@@ -37,13 +37,13 @@ def check_alpha(alpha: float) -> float:
     return alpha
 
 
-def settled(p: float) -> float:
-    """*p* to 13 digits, for a comparison: without the rounding of the correction.
+def settled(value: float) -> float:
+    """*value* to 13 digits, for a comparison: without the rounding of the correction.
 
     0.03 * 5 / 3 is 0.049999999999999996 and not 0.05. Such a last digit must not
     decide whether a test is significant. The adjusted p-values stay as computed.
     """
-    return float(f"{p:.13g}")
+    return float(f"{value:.13g}")
 
 
 def is_below(p: float, alpha: float) -> bool:
