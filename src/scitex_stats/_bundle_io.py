@@ -256,6 +256,10 @@ def test_result_to_stats(result: Dict[str, Any]):
         value = value if isinstance(value, str) else _number(value)
         if value is not None:
             inputs.setdefault(key, value)
+    # Under these names it is always the first minus the second (posthoc_tukey, posthoc_dunnett ...).
+    ordered = _pair(result, _GROUP_PAIRS[:2])
+    if ordered and "mean_diff" in inputs:
+        inputs.setdefault("difference", f"{ordered[0]} - {ordered[1]}")
     analysis_name = analysis_name or ("analysis" if nested else "comparison")
 
     inputs["comparison_name"] = analysis_name
@@ -343,8 +347,9 @@ def load_stats(path: Union[str, Path]) -> Dict[str, Any]:
         ``{"comparisons": [...], "metadata": {...}}`` where each comparison
         is a flat dict (name, method, statistic, statistic_name, df, df1, df2,
         groups, p_value, pvalue_adjusted, correction_method, difference,
-        mean_diff, mean_rank_diff, significant, effect_size, ci95, formatted). ``formatted`` holds the stars of the corrected p-value when
-        there is one. ``df1`` and ``df2`` belong to an F test, ``groups`` to a
+        mean_diff, mean_rank_diff, significant, effect_size, ci95, formatted).
+        ``formatted`` holds the stars of the corrected p-value when there is one.
+        ``difference`` says what was subtracted from what, e.g. ``"B - A"``. ``df1`` and ``df2`` belong to an F test, ``groups`` to a
         pair of a post-hoc test. What was not stored is ``None``.
 
     Warns

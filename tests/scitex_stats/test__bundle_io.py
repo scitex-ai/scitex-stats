@@ -813,4 +813,22 @@ def test_a_saved_pair_keeps_the_name_of_its_test(tmp_path, method, name):
     assert {row["method"] for row in scitex_stats.load_stats(path)["comparisons"]} == {name}
 
 
+@pytest.mark.parametrize(
+    "rows",
+    [
+        lambda a, b: posthoc.posthoc_tukey([a, b, b], ["A", "B", "C"], return_as="dict"),
+        lambda a, b: posthoc.posthoc_games_howell([a, b, b], ["A", "B", "C"], return_as="dict"),
+        lambda a, b: posthoc.posthoc_dunnett(b, [a], ["A"], control_name="B", return_as="dict"),
+    ],
+    ids=["tukey", "games_howell", "dunnett"],
+)
+def test_a_saved_row_of_a_single_function_says_its_direction(rows):
+    # Arrange: A is lower than B, so A - B is below zero
+    row = rows([1.0, 2.0, 3.0], [7.0, 8.0, 9.5])[0]
+    # Act
+    inputs = scitex_stats.test_result_to_stats(row).analyses[0].inputs
+    # Assert
+    assert (inputs["difference"], inputs["mean_diff"] < 0) == ("A - B", True)
+
+
 # EOF
