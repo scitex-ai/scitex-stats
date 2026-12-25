@@ -120,6 +120,21 @@ def test_anova_2way_from_a_file_takes_text_levels(tmp_path):
     )
 
 
+def test_anova_2way_from_a_file_keeps_a_level_named_none(tmp_path):
+    # Arrange
+    y, a, b = _balanced()
+    source = tmp_path / "long.csv"
+    pd.DataFrame(
+        {"y": y, "drug": np.take(["None", "low", "high"], a), "sex": np.take(["f", "m"], b)}
+    ).to_csv(source, index=False)
+    # Act
+    out = asyncio.run(
+        run_test_handler("anova_2way", data_file=str(source), columns=["y", "drug", "sex"])
+    )
+    # Assert
+    assert out["provenance"]["source"]["factor_levels"]["drug"] == ["None", "high", "low"]
+
+
 @pytest.mark.parametrize(
     "name, data",
     [

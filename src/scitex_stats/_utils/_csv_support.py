@@ -6,7 +6,7 @@ from __future__ import annotations
 import csv
 from collections import Counter
 from pathlib import Path
-from typing import Any, Dict, List, Tuple, Union
+from typing import Any, Dict, List, Sequence, Tuple, Union
 
 import numpy as np
 import pandas as pd
@@ -69,7 +69,9 @@ def detect_separator(text: str, *, filename: str = "") -> str:
     return ","
 
 
-def _load_file(path: str, sep: str | None = None) -> pd.DataFrame:
+def _load_file(
+    path: str, sep: str | None = None, *, labels: Sequence[str] = ()
+) -> pd.DataFrame:
     """Load a tabular file as DataFrame.
 
     Parameters
@@ -79,6 +81,10 @@ def _load_file(path: str, sep: str | None = None) -> pd.DataFrame:
     sep : str or None
         Hard separator specification; ``" "`` splits on whitespace runs.
         None (default) estimates via :func:`detect_separator`.
+    labels : sequence of str
+        Columns that hold names (groups, factor levels). There "None", "NA" and
+        "null" are names like any other, and only an empty cell is missing. In
+        every other column they mean a missing value.
     """
     if sep is None:
         if str(path).lower().endswith(".tsv"):
@@ -86,9 +92,17 @@ def _load_file(path: str, sep: str | None = None) -> pd.DataFrame:
         else:
             with open(path, encoding="utf-8-sig") as f:
                 sep = detect_separator(f.read(65536))
-    if sep == " ":
-        return pd.read_csv(path, sep=r"\s+", encoding="utf-8-sig")
-    return pd.read_csv(path, sep=sep, encoding="utf-8-sig")
+    options = {"sep": r"\s+" if sep == " " else sep, "encoding": "utf-8-sig"}
+    frame = pd.read_csv(path, **options)
+    lost = [c for c in labels if c in frame.columns and frame[c].isna().any()]
+    if lost:
+        text = pd.read_csv(path, dtype=str, keep_default_na=False, **options)
+        for column in lost:
+            names = text[column].where(text[column] != "")
+            # Only empty cells were missing: the column stays as it is, numbers too.
+            if names.isna().sum() < frame[column].isna().sum():
+                frame[column] = names
+    return frame
 
 
 def resolve_columns(
@@ -166,7 +180,8 @@ def resolve_groups(
     value_col : str
         Column containing measurement values.
     group_col : str
-        Column containing group labels.
+        Column containing group labels. In a file "None", "NA" and "null" are
+        names of groups; a row with an empty cell belongs to no group.
     sep : str or None, default None
         Hard file separator (``" "`` = whitespace runs); None estimates.
 
@@ -190,7 +205,7 @@ def resolve_groups(
     ['A', 'B']
     """
     if isinstance(data, (str, Path)):
-        data = _load_file(str(data), sep=sep)
+        data = _load_file(str(data), sep=sep, labels=[group_col])
 
     for col_name, col_label in [
         (value_col, "value_col"),

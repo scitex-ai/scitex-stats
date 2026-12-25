@@ -139,7 +139,8 @@ async def run_test_handler(  # noqa: C901
         if data_file and columns:
             from scitex_stats._utils._csv_support import _load_file
 
-            df = _load_file(data_file, sep=sep)
+            factors = columns[1:] if test_name == "anova_2way" else ()
+            df = _load_file(data_file, sep=sep, labels=factors)
             missing = [c for c in columns if c not in df.columns]
             if missing:
                 raise ValueError(

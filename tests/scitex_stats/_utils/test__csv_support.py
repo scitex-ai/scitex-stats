@@ -736,3 +736,68 @@ def test_quoted_whitespace_labels_and_bom_keep_numeric_columns(tmp_path):
     assert frame["label"].tolist() == ["control one", "case two"] and frame[
         "value"
     ].tolist() == [1, 2]
+
+
+@pytest.mark.parametrize("name", ["None", "NA", "null"])
+def test_a_group_with_a_name_that_pandas_reads_as_missing_is_kept(tmp_path, name):
+    # Arrange
+    path = tmp_path / "long.csv"
+    path.write_text(f"value,treatment\n1,{name}\n2,{name}\n5,Drug\n6,Drug\n")
+    # Act
+    groups, names = resolve_groups(path, "value", "treatment")
+    # Assert
+    assert dict(zip(names, map(list, groups))) == {name: [1, 2], "Drug": [5, 6]}
+
+
+@pytest.mark.parametrize("cell", ["None", "NA", "null", ""])
+def test_the_same_words_stay_missing_in_the_value_column(tmp_path, cell):
+    # Arrange
+    path = tmp_path / "long.csv"
+    path.write_text(f"value,treatment\n1,None\n{cell},None\n5,Drug\n6,Drug\n")
+    # Act
+    groups, names = resolve_groups(path, "value", "treatment")
+    # Assert
+    assert dict(zip(names, map(list, groups))) == {"None": [1], "Drug": [5, 6]}
+
+
+def test_a_row_with_an_empty_group_cell_belongs_to_no_group(tmp_path):
+    # Arrange
+    path = tmp_path / "long.csv"
+    path.write_text("value,treatment\n1,None\n2,\n5,Drug\n6,Drug\n")
+    # Act
+    _, names = resolve_groups(path, "value", "treatment")
+    # Assert
+    assert names == ["Drug", "None"]
+
+
+def test_numbered_groups_keep_their_numeric_order(tmp_path):
+    # Arrange
+    path = tmp_path / "long.csv"
+    path.write_text("value,dose\n1,10\n2,2\n5,1\n")
+    # Act
+    _, names = resolve_groups(path, "value", "dose")
+    # Assert
+    assert names == ["1", "2", "10"]
+
+
+def test_numbered_groups_beside_a_group_named_none_keep_their_names(tmp_path):
+    # Arrange
+    path = tmp_path / "long.csv"
+    path.write_text("value,dose\n1,10\n2,2\n5,None\n")
+    # Act
+    _, names = resolve_groups(path, "value", "dose")
+    # Assert
+    assert names == ["10", "2", "None"]
+
+
+def test_kruskal_of_a_file_counts_the_group_named_none(tmp_path):
+    # Arrange
+    from scitex_stats.tests.nonparametric import test_kruskal as kruskal
+
+    path = tmp_path / "long.csv"
+    rows = [(v + 10 * k, g) for k, g in enumerate(["None", "A", "B"]) for v in range(5)]
+    path.write_text("value,treatment\n" + "".join(f"{v},{g}\n" for v, g in rows))
+    # Act
+    result = kruskal(data=str(path), value_col="value", group_col="treatment")
+    # Assert
+    assert result["n_groups"] == 3
