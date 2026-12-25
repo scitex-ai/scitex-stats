@@ -4,7 +4,10 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from scitex_stats._utils._long_table import refuse_long_table
+from scitex_stats._utils._long_table import looks_long, refuse_long_table
+from scitex_stats.tests.agreement import test_icc as icc
+from scitex_stats.tests.agreement import test_kendalls_w as kendalls_w
+from scitex_stats.tests.categorical import test_cochran_q as cochran_q
 from scitex_stats.tests.nonparametric import test_friedman as friedman
 from scitex_stats.tests.parametric import test_anova_rm as anova_rm
 
@@ -54,3 +57,81 @@ def test_ratings_in_a_wide_table_are_read_as_before(rows):
     refused = refuse_long_table(table)
     # Assert
     assert refused is None
+
+
+_SHUFFLED = _LONG.sample(frac=1, random_state=2)
+_BY_NAME = {
+    anova_rm: ("subject_col", "condition_col", "value_col"),
+    friedman: ("subject_col", "condition_col", "value_col"),
+    cochran_q: ("subject_col", "condition_col", "value_col"),
+    icc: ("subj_col", "rater_col", "score_col"),
+    kendalls_w: ("subj_col", "rater_col", "score_col"),
+}
+
+
+@pytest.mark.parametrize("test", [anova_rm, friedman, icc, kendalls_w])
+@pytest.mark.parametrize(
+    "table",
+    [
+        _SHUFFLED,
+        _LONG.assign(age=np.repeat([31, 45, 28, 60, 52], 4)),
+        _SHUFFLED.assign(site=1)[["site", "v", "c", "s"]],
+    ],
+    ids=["shuffled", "a fourth column", "both"],
+)
+def test_a_long_table_is_refused_in_any_order_and_beside_other_columns(test, table):
+    # Arrange
+    says = f"long table .* {_BY_NAME[test][0]}, "
+    # Act
+    # Assert
+    with pytest.raises(ValueError, match=says):
+        test(table)
+
+
+@pytest.mark.parametrize("test", [anova_rm, friedman, icc, kendalls_w])
+def test_a_long_table_as_an_array_gives_a_warning(test):
+    # Arrange
+    array = _SHUFFLED.to_numpy()
+    # Act
+    # Assert
+    with pytest.warns(UserWarning, match="looks like a long table"):
+        test(array)
+
+
+@pytest.mark.parametrize("test", list(_BY_NAME))
+def test_a_mistyped_column_is_named(test):
+    # Arrange
+    names = dict(zip(_BY_NAME[test], ["s", "c", "score"]))
+    # Act
+    # Assert
+    with pytest.raises(ValueError, match="No such column: .*_col='score'"):
+        test(_LONG, **names)
+
+
+@pytest.mark.parametrize("test", list(_BY_NAME))
+def test_two_names_of_three_are_not_enough(test):
+    # Arrange
+    names = dict(zip(_BY_NAME[test][:2], ["s", "c"]))
+    # Act
+    # Assert
+    with pytest.raises(ValueError, match=f"missing: {_BY_NAME[test][2]}"):
+        test(_LONG, **names)
+
+
+def test_ratings_of_genuine_wide_tables_are_not_taken_for_labels():
+    # Arrange
+    rng = np.random.default_rng(6)
+    tables = [
+        pd.DataFrame(rng.integers(1, points + 1, (rows, columns)))
+        for points in (2, 3, 4, 5, 7)
+        for rows in (10, 12, 16, 20, 25)
+        for columns in (3, 5)
+        for _ in range(12)
+    ]
+    # Act
+    taken = [table for table in tables if looks_long(table)]
+    # Assert
+    assert taken == []
+
+
+# EOF

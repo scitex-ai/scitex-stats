@@ -54,8 +54,10 @@ sst.test_anova([g1, g2, g3])         # 1-way, equal variances
 sst.test_welch_anova([g1, g2, g3])   # 1-way, variances may differ (the default recommendation)
 sst.test_anova_2way(df, factor_a="a", factor_b="b", value="y")
 sst.test_anova_rm(df, subject_col="s", condition_col="c", value_col="y")
-# Name all three columns: a DataFrame without them is read as a wide
-# subjects x conditions table, and the wrong table still gives a p-value.
+# Name all three columns. A DataFrame without them is read as a wide subjects x
+# conditions table. A long one is refused from 10 rows on; below that only when it
+# is sorted, so a small shuffled one still gives a wrong p-value. Same for
+# test_friedman, test_icc and test_kendalls_w (subj_col, rater_col, score_col).
 
 sst.test_mannwhitneyu(a, b)
 sst.test_wilcoxon(a, b)              # paired non-parametric
@@ -133,6 +135,8 @@ result["apa"]["plain"]       # APA line of a run_test result
 sst.format_results("ttest_ind", statistic=2.45, p_value=0.021, df=28)["formatted"]
 sst.correct_pvalues(pvals, method="fdr_bh")
 sst.posthoc_test([g1, g2, g3], method="tukey")
+# Read row["difference"] (e.g. "B - A") before you say which group is higher: tukey
+# gives second minus first, games_howell and dunn first minus second.
 sst.power_analysis(test_type="ttest", n=30, effect_size=0.5, alpha=0.05)
 ```
 

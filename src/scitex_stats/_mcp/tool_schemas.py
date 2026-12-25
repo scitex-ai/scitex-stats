@@ -199,7 +199,7 @@ def get_tool_schemas() -> list[types.Tool]:
                     },
                     "style": {
                         "type": "string",
-                        "description": "Journal formatting style",
+                        "description": "Style of the text (APA rules for numbers)",
                         "enum": ["apa"],
                         "default": "apa",
                     },

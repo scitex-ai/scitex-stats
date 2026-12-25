@@ -132,29 +132,6 @@ def test_annotate_passes_through_already_converted_dict():
     plt.close(fig)
 
 
-@pytest.mark.skipif(
-    not hasattr(figrecipe, "save_stats_bundle"),
-    reason="figrecipe.save_stats_bundle not available in this version",
-)
-def test_load_and_annotate_round_trip(tmp_path):
-    """Persist a stats bundle via figrecipe, then load + annotate from disk."""
-    # Arrange
-    bundle_dir = tmp_path / "stats_bundle"
-    bundle_dir.mkdir()
-    converted = fri.to_figrecipe(_stats_result())
-    bundle_path = bundle_dir / "stats.statsz"
-    figrecipe.save_stats_bundle(converted, str(bundle_path))
-    fig, ax = plt.subplots()
-    ax.bar(["control", "treatment"], [1.0, 2.0])
-    # Act
-    artists = fri.load_and_annotate(
-        ax, str(bundle_path), positions={"control": 0, "treatment": 1}
-    )
-    # Assert
-    assert isinstance(artists, list)
-    plt.close(fig)
-
-
 # --- what is drawn for the results of this package ---------------------------
 _DATA = {
     "A": [1.0, 2.0, 3.0, 2.5, 1.5],
@@ -174,11 +151,12 @@ def _t_tests(pairs=("AB", "AC", "BC")):
 
 
 def _drawn(stats, style="stars"):
-    """The texts that ``annotate`` writes over the groups A to E."""
+    """The texts that ``annotate`` writes over the groups A to E ("n.s." of figrecipe as "ns")."""
     fig, ax = figrecipe.subplots()
     artists = fri.annotate(ax, stats, positions={n: i for i, n in enumerate("ABCDE")}, style=style)
     plt.close(fig)
-    return [artist.get_text() for artist in artists if hasattr(artist, "get_text")]
+    texts = [artist.get_text() for artist in artists if hasattr(artist, "get_text")]
+    return [text.replace("n.s.", "ns") for text in texts]
 
 
 @pytest.mark.parametrize("style", ["stars", "p_value", "both"])

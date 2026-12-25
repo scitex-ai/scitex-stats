@@ -48,7 +48,8 @@ class StatStyle:
     stat_symbol_format : dict
         Maps statistic symbols to their formatted versions.
     p_format : str
-        Format string for p-values.
+        Not read any more (kept so that existing styles still load). ``format_p``
+        writes p from the symbol, ``decimal_places_p`` and ``leading_zero``.
     alpha_thresholds : list of (float, str)
         P-value thresholds for stars.
     effect_label_format : dict

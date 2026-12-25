@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "scitex-stats"
-version = "1.8.0"
+version = "1.9.0"
 description = "Publication-ready statistical testing framework with 26 tests, effect sizes, power analysis, and MCP server"
 readme = "README.md"
 license = "AGPL-3.0-only"
@@ -73,7 +73,7 @@ dependencies = [
 # document `.[dev]` for contributors.
 all = [
     "scitex-stats[bundle,dev,docs,report,server]",
-    "figrecipe>=0.28.0",
+    "figrecipe>=0.58.0",
     "torch>=2.0",
 ]
 # PDF output of scitex_stats.report (HTML and Markdown need nothing extra).
@@ -84,7 +84,7 @@ report = [
 # Plot results as editable FigRecipe recipes (scitex_stats.plot, backend="auto").
 # Looked up at call time only; without it plots render with plain matplotlib.
 figrecipe = [
-    "figrecipe>=0.28.0",
+    "figrecipe>=0.58.0",
 ]
 # Stats ↔ SciTeX bundle I/O: test_result_to_stats / save_stats / load_stats
 # in scitex_stats._bundle_io require scitex-io's bundle subpackage. scitex-io
@@ -126,7 +126,7 @@ dev = [
     # Optional cross-package integrations whose tests live in the suite,
     # so a fresh `pip install -e .[dev]` runs the full suite (PS-210).
     "scitex-io>=0.2.16",  # [bundle] extra: stats↔bundle I/O round-trip tests
-    "figrecipe>=0.28.0",  # [all] extra: stats↔figrecipe annotation tests
+    "figrecipe>=0.58.0",  # [all] extra: stats↔figrecipe annotation tests
     # [server] extra: shared SDK App/UI contracts and Django boot/mount
     # tests, at the same released floor as [server] (PS-210).
     "django>=4.2",

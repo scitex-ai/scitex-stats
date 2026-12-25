@@ -11,7 +11,7 @@ data context, experimental design, and assumption checks.
 Key Features:
 - Automatic test recommendation based on data characteristics
 - Right-click menu generation with applicable tests
-- Journal-style formatting (APA, Nature, Cell, Elsevier)
+- Style presets for the text (APA; defaults named nature, cell and elsevier)
 - Summary statistics computation
 - Multiple comparison correction
 

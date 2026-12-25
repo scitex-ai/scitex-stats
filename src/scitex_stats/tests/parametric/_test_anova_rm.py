@@ -32,7 +32,7 @@ from scipy import stats  # noqa: E402
 
 from scitex_stats._utils._formatters import p2stars  # noqa: E402
 from scitex_stats._utils._no_spread import paired_reason, without_spread  # noqa: E402
-from scitex_stats._utils._long_table import refuse_long_table  # noqa: E402
+from scitex_stats._utils._long_table import names_given, refuse_long_table  # noqa: E402
 
 from ._anova_helpers import (  # noqa: E402
     greenhouse_geisser_epsilon,
@@ -243,10 +243,11 @@ def test_anova_rm(  # noqa: C901
 
     # Convert data to wide format array
     if isinstance(data, pd.DataFrame):
-        if (
-            subject_col is not None
-            and condition_col is not None
-            and value_col is not None
+        if names_given(
+            data,
+            subject_col=subject_col,
+            condition_col=condition_col,
+            value_col=value_col,
         ):
             # Long format - pivot to wide
             data_wide = data.pivot(
@@ -265,6 +266,7 @@ def test_anova_rm(  # noqa: C901
         data_array = np.asarray(data)
         if data_array.ndim != 2:
             raise ValueError("Data must be 2D (subjects × conditions)")
+        refuse_long_table(data_array)
 
     # Leave out subjects with a missing value
     data_array = np.asarray(data_array, dtype=float)

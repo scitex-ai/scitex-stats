@@ -2,13 +2,16 @@
 # Timestamp: "2026-01-24 (ywatanabe)"
 # File: scitex_stats/auto/_styles.py
 
-"""Journal Style Presets - Publication-ready statistical formatting.
+"""Style presets for statistical text.
 
-This module defines formatting styles for major journal families:
-- APA (American Psychological Association)
-- Nature (Nature family journals)
-- Cell (Cell Press journals)
-- Elsevier (Generic biomedical)
+``apa`` follows the APA rules for numbers (no leading zero for p and r, ``p < .001``).
+``nature``, ``cell`` and ``elsevier`` are defaults of this package, named after the look
+they are modelled on. They are NOT the rules of a journal: those differ from title to
+title, for example in the leading zero. Check the author guidelines of your journal.
+
+- ``nature``: capital P, leading zero
+- ``cell``: small p, leading zero, ``****`` below .0001
+- ``elsevier``: small p, leading zero, three decimals
 
 Each style specifies:
 - How to format statistics (italic, symbols)
