@@ -7,6 +7,26 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.7.0] — 2026-12-25
+
+### Added
+
+- `load_stats` also returns `statistic`, `statistic_name`, `df`, `df1`, `df2` and `groups`.
+- `save_stats` keeps what it dropped: the two degrees of freedom of an F test (`df1`, `df2`), the confidence interval of a correlation, the side of a one-sided test, and for a pair of a post-hoc test the names of its groups, its t, q or z, its uncorrected p-value and the interval of its effect size.
+- `load_stats` warns about more of the results for which versions up to 1.5.3 made up p = 1.0: also when the statistic was stored.
+
+### Removed
+
+- `export_excel_styled` (in `scitex_stats._utils._normalizers`). It wrote nothing and returned the path as if it had. `export_results(results, "results.xlsx")` writes an Excel file.
+
+### Fixed
+
+- **Installing next to packages that need mcp 1.x** (since 1.5.3). `mcp>=2.0.0` could not be met together with scitex-audio, which needs `mcp<2`, so `pip install scitex` had no solution. Both mcp 1.x and 2.x work now. `fastmcp>=3.0.0` is asked for: 2.14 can be installed with mcp 2, but does not start with it.
+- **`annotate` and `to_figrecipe` take a DataFrame again** (#286), as `correct_holm(DataFrame)` returns it. 1.6.0 raised a `ValueError`.
+- **`annotate` draws the results of this package.** For a t-test without a correction, and for the tables of `posthoc_tukey`, `posthoc_games_howell` and `posthoc_dunnett`, it drew nothing and did not say so. The two groups of a t-test are found by `var_x` and `var_y`.
+- **Games-Howell with two constant groups.** `posthoc_games_howell` and `posthoc_test(method="games_howell")` raised a `ValueError` when two of the groups had no spread, so the comparisons with the other groups were lost too. Only the pair of two constant groups is undefined now (None, NaN in a table), with the reason in `undefined`, as for Tukey and Dunnett.
+- The examples of `test_anova`, `test_chi2` and `test_spearman` for saving a result called `convert_results(..., path=...)`, which cannot write a file. They now show `export_results`.
+
 ## [1.6.0] — 2026-12-25
 
 ### Please check: texts made with versions up to 1.5.3

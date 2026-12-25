@@ -67,6 +67,42 @@ jobs:
     with:
       fail_on_warning: true
 
+  # scitex-audio needs mcp<2, others take the newest: both majors must work.
+  # 1.5.3 to 1.6.0 asked for mcp>=2, and `pip install scitex` had no solution.
+  mcp-majors:
+    name: mcp ${{ matrix.mcp }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {mcp: 1.x beside scitex-audio, packages: "mcp<2 scitex-audio"}
+          - {mcp: 2.x, packages: "mcp>=2"}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        env:
+          PACKAGES: ${{ matrix.packages }}
+        run: |
+          read -ra packages <<< "$PACKAGES"
+          python -m pip install --quiet -e . pytest pytest-asyncio pytest-timeout pytest-cov "${packages[@]}"
+          python -m pip check
+          python -m pip list | grep -iE '^(mcp|fastmcp|scitex-(stats|audio)) '
+      - name: Test the MCP server and its tool descriptions
+        run: >-
+          python -m pytest -q --no-cov
+          tests/scitex_stats/_mcp
+          tests/scitex_stats/test__server.py
+          tests/integration/test_mcp_describe_stdio.py
+
   native-qualified-test:
     if: github.event_name == 'workflow_dispatch' && inputs.native_test_profile
     permissions:

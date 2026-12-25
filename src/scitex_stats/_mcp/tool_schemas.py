@@ -30,7 +30,7 @@ def get_tool_schemas() -> list[types.Tool]:
                 "design (between/within/mixed), and paired flag; returns a ranked "
                 "list with rationale for each recommendation."
             ),
-            input_schema={
+            inputSchema={
                 "type": "object",
                 "properties": {
                     "n_groups": {
@@ -91,7 +91,7 @@ def get_tool_schemas() -> list[types.Tool]:
                 "Returns test statistic, p-value, effect size, and confidence "
                 "intervals in one call."
             ),
-            input_schema={
+            inputSchema={
                 "type": "object",
                 "properties": {
                     "test_name": {
@@ -169,7 +169,7 @@ def get_tool_schemas() -> list[types.Tool]:
                 "'write this up in APA', 'give me the stats sentence', or needs "
                 "manuscript-ready statistics reporting. Any other style is an error."
             ),
-            input_schema={
+            inputSchema={
                 "type": "object",
                 "properties": {
                     "test_name": {
@@ -234,7 +234,7 @@ def get_tool_schemas() -> list[types.Tool]:
                 "analysis', or is planning an experiment. Pass effect_size + alpha "
                 "+ power to get n; pass effect_size + alpha + n to get power."
             ),
-            input_schema={
+            inputSchema={
                 "type": "object",
                 "properties": {
                     "test_type": {
@@ -287,7 +287,7 @@ def get_tool_schemas() -> list[types.Tool]:
                 "tests and needs adjusted p-values. Returns adjusted p-values and "
                 "a reject/accept mask at the specified alpha."
             ),
-            input_schema={
+            inputSchema={
                 "type": "object",
                 "properties": {
                     "pvalues": {
@@ -322,7 +322,7 @@ def get_tool_schemas() -> list[types.Tool]:
                 "distribution', 'get mean and std', 'compute quartiles', 'check "
                 "skewness/kurtosis', or wants a one-glance numeric summary."
             ),
-            input_schema={
+            inputSchema={
                 "type": "object",
                 "properties": {
                     "data": {
@@ -353,7 +353,7 @@ def get_tool_schemas() -> list[types.Tool]:
                 "or needs to report effect size alongside a p-value. A p-value "
                 "alone is incomplete — reviewers ask for effect sizes."
             ),
-            input_schema={
+            inputSchema={
                 "type": "object",
                 "properties": {
                     "group1": {
@@ -395,7 +395,7 @@ def get_tool_schemas() -> list[types.Tool]:
                 "that assumes normality. Returns test statistic and p-value; p<0.05 "
                 "rejects normality."
             ),
-            input_schema={
+            inputSchema={
                 "type": "object",
                 "properties": {
                     "data": {
@@ -427,7 +427,7 @@ def get_tool_schemas() -> list[types.Tool]:
                 "'follow-up after ANOVA', 'pairwise comparisons', or has a "
                 "significant omnibus test and needs to localize the differences."
             ),
-            input_schema={
+            inputSchema={
                 "type": "object",
                 "properties": {
                     "groups": {
@@ -466,7 +466,7 @@ def get_tool_schemas() -> list[types.Tool]:
                 "the conventional journal notation (p<0.05 → *, p<0.01 → **, "
                 "p<0.001 → ***). Customizable thresholds."
             ),
-            input_schema={
+            inputSchema={
                 "type": "object",
                 "properties": {
                     "p_value": {
@@ -497,7 +497,7 @@ def get_tool_schemas() -> list[types.Tool]:
                 "recompute is bit-identical. Use before reporting any number from "
                 "run_test, or to audit a saved result JSON."
             ),
-            input_schema={
+            inputSchema={
                 "type": "object",
                 "properties": {
                     "result": {

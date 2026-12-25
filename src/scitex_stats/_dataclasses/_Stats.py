@@ -246,6 +246,8 @@ class StatResult:
     alpha: float = 0.05
     pvalue_adjusted: Optional[float] = None
     correction_method: Optional[str] = None
+    df1: Optional[float] = None  # an F test has two: of the effect ...
+    df2: Optional[float] = None  # ... and of the error; ``df`` is None then
 
     def to_dict(self) -> Dict[str, Any]:
         result = {
@@ -265,6 +267,10 @@ class StatResult:
             result["pvalue_adjusted"] = self.pvalue_adjusted
         if self.correction_method:
             result["correction_method"] = self.correction_method
+        if self.df1 is not None:
+            result["df1"] = self.df1
+        if self.df2 is not None:
+            result["df2"] = self.df2
         return result
 
     @classmethod
@@ -282,6 +288,8 @@ class StatResult:
             alpha=data.get("alpha", 0.05),
             pvalue_adjusted=data.get("pvalue_adjusted"),
             correction_method=data.get("correction_method"),
+            df1=data.get("df1"),
+            df2=data.get("df2"),
         )
 
 

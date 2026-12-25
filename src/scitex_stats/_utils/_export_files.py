@@ -7,8 +7,7 @@ from __future__ import annotations
 
 Split out from `_normalizers.py` so the file-size budget stays
 honoured. Re-exported through `_normalizers.export_results`,
-`export_summary`, `export_excel_styled`, `convert_results` for
-backward compatibility.
+`export_summary`, `convert_results` for backward compatibility.
 """
 
 import json as _json
@@ -75,15 +74,6 @@ def export_results(
     return path
 
 
-def export_excel_styled(
-    results: Union[Dict[str, Any], List[Dict[str, Any]], pd.DataFrame],
-    path: str,
-    **kwargs,
-) -> str:
-    """Reserved for future styled Excel output (currently a no-op)."""
-    return path
-
-
 def export_summary(
     results: Union[Dict[str, Any], List[Dict[str, Any]], pd.DataFrame],
     path: str,
@@ -133,7 +123,7 @@ def convert_results(
     ] = "dict",
     **kwargs,
 ) -> Union[dict, List[dict], pd.DataFrame, str]:
-    """Convert results between in-memory formats (no file I/O)."""
+    """Convert results between in-memory formats; `export_results` writes a file."""
     if return_as == "dict":
         if isinstance(results, dict):
             return results

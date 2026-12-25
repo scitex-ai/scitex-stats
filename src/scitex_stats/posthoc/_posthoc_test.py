@@ -183,6 +183,7 @@ def _games_howell(group_arrays, names):
                     "group1": names[i],
                     "group2": names[j],
                     **{key: pair[key] for key in shown},
+                    **_reason(pair),
                 }
             )
     return comparisons

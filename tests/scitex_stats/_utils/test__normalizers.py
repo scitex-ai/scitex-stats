@@ -4,10 +4,13 @@
 
 """Tests for scitex.stats._utils._normalizers module."""
 
+import os
+
 import numpy as np
 import pandas as pd
 import pytest
 
+import scitex_stats
 from scitex_stats._utils._normalizers import (
     combine_results,
     convert_results,
@@ -1480,3 +1483,21 @@ def test_export_report_text(tmp_path):
     text = (tmp_path / "report.txt").read_text()
     # Assert
     assert "Text Report" in text
+
+
+@pytest.mark.parametrize(
+    "call, name",
+    [
+        (lambda: scitex_stats.test_anova([[1, 2, 3], [2, 4, 5], [5, 6, 9]]), "r.xlsx"),
+        (lambda: scitex_stats.test_chi2([[10, 20], [30, 15]]), "r.tex"),
+        (lambda: scitex_stats.test_spearman([1, 2, 3, 4], [2, 1, 4, 5]), "r.csv"),
+    ],
+    ids=["anova", "chi2", "spearman"],
+)
+def test_a_result_is_saved_as_the_examples_of_the_tests_show(tmp_path, call, name):
+    # Arrange
+    result = call()
+    # Act
+    path = _nrm.export_results(result, str(tmp_path / name))
+    # Assert
+    assert os.path.getsize(path) > 0
