@@ -300,6 +300,94 @@ def test_a_tensor_of_whole_numbers_has_nothing_to_leave_out(function, expected):
     assert result.tolist() == expected
 
 
+# A tensor reduced over several axes, some of them counted from the end ----------
+
+UNEVEN = [
+    [[1.0, NAN, 3.0, 2.0], [2.0, 3.0, NAN, 1.0], [NAN, 1.0, 2.0, 3.0]],
+    [[3.0, 2.0, 1.0, NAN], [NAN, NAN, 2.0, 3.0], [1.0, 3.0, 2.0, 2.0]],
+]  # 2 x 3 x 4: no two sides are equal, so a wrong axis shows in the shape
+FROM_THE_END = {
+    (-2, -1): (1, 2),
+    (-1, -2): (2, 1),
+    (-3, -1): (0, 2),
+    (-3, -2): (0, 1),
+    (-1, -3): (2, 0),
+    (-3, -2, -1): (0, 1, 2),
+    (0, -1): (0, 2),
+    (-2, 2): (1, 2),
+}
+
+
+@pytest.mark.parametrize(
+    "function, expected", [(nancount, [0, 12]), (nanprod, [1.0, 4096.0])]
+)
+def test_the_last_two_axes_of_a_tensor_give_one_number_for_each_block(
+    function, expected
+):
+    # Arrange
+    x = torch.full((2, 3, 4), 2.0, dtype=torch.float64)
+    x[0] = NAN
+    # Act
+    result = function(x, dim=(-2, -1))
+    # Assert
+    assert result.tolist() == expected
+
+
+@pytest.mark.parametrize("function", [nancount, nanprod], ids=lambda f: f.__name__)
+@pytest.mark.parametrize("keepdims", [False, True])
+@pytest.mark.parametrize("from_the_end", list(FROM_THE_END), ids=str)
+def test_axes_counted_from_the_end_are_those_counted_from_the_front(
+    function, keepdims, from_the_end
+):
+    # Arrange
+    x = torch.tensor(UNEVEN, dtype=torch.float64)
+    expected = function(x, dim=FROM_THE_END[from_the_end], keepdims=keepdims)
+    # Act
+    result = function(x, dim=from_the_end, keepdims=keepdims)
+    # Assert
+    assert result.tolist() == expected.tolist()
+
+
+@pytest.mark.parametrize("function", [nancount, nanprod], ids=lambda f: f.__name__)
+@pytest.mark.parametrize("keepdims", [False, True])
+@pytest.mark.parametrize("axes", list(FROM_THE_END), ids=str)
+def test_a_tensor_is_reduced_over_axes_from_the_end_as_an_array_is(
+    function, keepdims, axes
+):
+    # Arrange
+    expected = function(np.array(UNEVEN), axis=axes, keepdims=keepdims)
+    # Act
+    result = function(
+        torch.tensor(UNEVEN, dtype=torch.float64), dim=axes, keepdims=keepdims
+    )
+    # Assert
+    assert result.tolist() == expected.tolist()
+
+
+@pytest.mark.parametrize("function", [nancount, nanprod], ids=lambda f: f.__name__)
+@pytest.mark.parametrize("axes", [(1, -2), (-1, 2), (1, 1), (-3, 0)], ids=str)
+def test_one_axis_of_a_tensor_named_twice_is_refused_as_for_an_array(function, axes):
+    # Arrange
+    x = torch.tensor(UNEVEN, dtype=torch.float64)
+    # Act
+    call = lambda: function(x, dim=axes)  # noqa: E731
+    # Assert
+    with pytest.raises(ValueError, match="twice"):
+        call()
+
+
+@pytest.mark.parametrize("function", [nancount, nanprod], ids=lambda f: f.__name__)
+@pytest.mark.parametrize("axes", [(-4, -1), (-1, -4), (0, 3), (3, -3)], ids=str)
+def test_an_axis_a_tensor_does_not_have_is_refused(function, axes):
+    # Arrange
+    x = torch.tensor(UNEVEN, dtype=torch.float64)
+    # Act
+    call = lambda: function(x, dim=axes)  # noqa: E731
+    # Assert
+    with pytest.raises(IndexError):
+        call()
+
+
 if __name__ == "__main__":
     import os
 
