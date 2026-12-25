@@ -157,14 +157,16 @@ def test_ttest_1samp(
     effect_size = cohens_d(x - popmean, y=None, paired=False)
     effect_size_interpretation = interpret_cohens_d(effect_size)
 
-    # Compute statistical power
-    power = power_ttest(
-        effect_size=effect_size,  # with its sign: a one-sided test has a direction
-        n=n_x,
-        alpha=alpha,
-        alternative=alternative,
-        test_type="one-sample",
-    )
+    # Compute statistical power; without any spread there is no effect size to use
+    power = None
+    if np.isfinite(effect_size):
+        power = power_ttest(
+            effect_size=effect_size,  # with its sign: a one-sided test has a direction
+            n=n_x,
+            alpha=alpha,
+            alternative=alternative,
+            test_type="one-sample",
+        )
 
     # Create null hypothesis description
     if alternative == "two-sided":

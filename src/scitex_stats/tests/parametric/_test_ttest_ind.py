@@ -191,15 +191,17 @@ def test_ttest_ind(
     effect_size = cohens_d(x, y, paired=False)
     effect_size_interpretation = interpret_cohens_d(effect_size)
 
-    # Compute statistical power
-    power = power_ttest(
-        effect_size=effect_size,  # with its sign: a one-sided test has a direction
-        n1=n_x,
-        n2=n_y,
-        alpha=alpha,
-        alternative=alternative,
-        test_type="two-sample",
-    )
+    # Compute statistical power; without any spread there is no effect size to use
+    power = None
+    if np.isfinite(effect_size):
+        power = power_ttest(
+            effect_size=effect_size,  # with its sign: a one-sided test has a direction
+            n1=n_x,
+            n2=n_y,
+            alpha=alpha,
+            alternative=alternative,
+            test_type="two-sample",
+        )
 
     # Determine test method name
     if equal_var:

@@ -182,14 +182,16 @@ def test_ttest_rel(
     effect_size = cohens_d(x, y, paired=True)
     effect_size_interpretation = interpret_cohens_d(effect_size)
 
-    # Compute statistical power
-    power = power_ttest(
-        effect_size=effect_size,  # with its sign: a one-sided test has a direction
-        n=n_pairs,
-        alpha=alpha,
-        alternative=alternative,
-        test_type="paired",
-    )
+    # Compute statistical power; without any spread there is no effect size to use
+    power = None
+    if np.isfinite(effect_size):
+        power = power_ttest(
+            effect_size=effect_size,  # with its sign: a one-sided test has a direction
+            n=n_pairs,
+            alpha=alpha,
+            alternative=alternative,
+            test_type="paired",
+        )
 
     # Create null hypothesis description
     if alternative == "two-sided":
