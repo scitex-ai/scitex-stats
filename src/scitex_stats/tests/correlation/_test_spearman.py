@@ -21,6 +21,7 @@ import pandas as pd
 import matplotlib.pyplot as _mpl_plt  # noqa: E402
 from scipy import stats
 
+from scitex_stats._as_float import as_float  # noqa: E402
 from scitex_stats._logging import getLogger
 from scitex_stats._utils._formatters import fmt_stat, fmt_sym, p2stars
 from scitex_stats._utils._normalizers import convert_results, force_dataframe
@@ -180,8 +181,8 @@ def test_spearman(  # noqa: C901
         x, y = resolved["x"], resolved["y"]
 
     # Convert to arrays
-    x = np.asarray(x)
-    y = np.asarray(y)
+    x = as_float(x, "x")
+    y = as_float(y, "y")
 
     # Check lengths
     if len(x) != len(y):

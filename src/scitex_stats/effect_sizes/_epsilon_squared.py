@@ -35,6 +35,7 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
+from scitex_stats._as_float import as_float  # noqa: E402
 from scitex_stats._logging import getLogger
 
 logger = getLogger(__name__)
@@ -102,7 +103,7 @@ def epsilon_squared(groups: List[np.ndarray]) -> float:
     0.0
     """
     # Convert all groups to numpy arrays and remove NaN
-    groups = [np.asarray(g) for g in groups]
+    groups = [as_float(g, "groups") for g in groups]
     groups = [g[~np.isnan(g)] for g in groups]
 
     # Get group sizes

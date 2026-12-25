@@ -16,6 +16,7 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
+from scitex_stats._as_float import as_float
 from scitex_stats._logging import getLogger
 
 logger = getLogger(__name__)
@@ -112,8 +113,8 @@ def test_theilsen(
         x, y = resolved["x"], resolved["y"]
 
     # Convert inputs to numpy arrays
-    x = np.asarray(x).flatten()
-    y = np.asarray(y).flatten()
+    x = as_float(x, "x").flatten()
+    y = as_float(y, "y").flatten()
 
     # Remove NaN/Inf
     mask = np.isfinite(x) & np.isfinite(y)

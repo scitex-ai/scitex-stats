@@ -35,6 +35,7 @@ import pandas as pd  # noqa: E402
 import matplotlib.pyplot as _mpl_plt  # noqa: E402
 from scipy import stats  # noqa: E402
 
+from scitex_stats._as_float import as_float  # noqa: E402
 from scitex_stats._logging import getLogger
 from scitex_stats._utils._formatters import fmt_stat, fmt_sym  # noqa: E402
 from scitex_stats._utils._apa._numbers import format_p_text  # noqa: E402
@@ -157,7 +158,7 @@ def test_shapiro(  # noqa: C901
         x = resolved["x"]
 
     # Convert to numpy array and remove NaN
-    x = np.asarray(x)
+    x = as_float(x, "x")
     x = x[~np.isnan(x)]
 
     n_x = len(x)

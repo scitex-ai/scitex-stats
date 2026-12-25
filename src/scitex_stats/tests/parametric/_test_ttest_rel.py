@@ -37,6 +37,7 @@ import pandas as pd  # noqa: E402
 from scipy import stats  # noqa: E402
 
 import matplotlib.pyplot as _mpl_plt  # noqa: E402
+from scitex_stats._as_float import as_float  # noqa: E402
 from scitex_stats._logging import getLogger
 from scitex_stats._utils._formatters import fmt_stat, fmt_sym  # noqa: E402
 
@@ -155,8 +156,8 @@ def test_ttest_rel(
     from scitex_stats._utils._power import power_ttest
 
     # Convert to numpy arrays and remove NaN
-    x = np.asarray(x)
-    y = np.asarray(y)
+    x = as_float(x, "x")
+    y = as_float(y, "y")
 
     # Check for paired NaN removal
     valid_mask = ~(np.isnan(x) | np.isnan(y))

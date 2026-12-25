@@ -150,9 +150,20 @@ def nanskewness(x, axis=-1, dim=None, batch_size=None, keepdims=False):
     return np.nanmean(np.power(zscores, 3.0), axis=dim, keepdims=keepdims)
 
 
+def _wide(x):
+    """Integers, booleans and half precision as float64: their products run over."""
+    if _is_torch_tensor(x):
+        torch = _get_torch_backend()
+        small = not (x.is_floating_point() or x.is_complex()) or x.dtype == torch.float16
+        return x.to(torch.float64) if small else x
+    x = np.asarray(x)
+    return x.astype(float) if x.dtype.kind in "iub" or x.dtype == np.float16 else x
+
+
 def nanprod(x, axis=-1, dim=None, batch_size=None, keepdims=False):
-    """Compute product ignoring NaN values (treated as 1)."""
+    """Compute product ignoring NaN values (treated as 1). Integers give a float."""
     dim = _normalize_axis(axis, dim)
+    x = _wide(x)
     if _is_torch_tensor(x):
         if isinstance(dim, (tuple, list)):
             for d in sorted(dim, reverse=True):
@@ -160,18 +171,18 @@ def nanprod(x, axis=-1, dim=None, batch_size=None, keepdims=False):
             return x
         return x.nan_to_num(1).prod(dim=dim, keepdim=keepdims)
     else:
-        x = np.asarray(x)
         return np.nanprod(x, axis=dim, keepdims=keepdims)
 
 
 def nancumprod(x, axis=-1, dim=None, batch_size=None, keepdims=False):
-    """Compute cumulative product ignoring NaN values."""
+    """Compute cumulative product ignoring NaN values. Integers give floats."""
     dim = _normalize_axis(axis, dim)
     if isinstance(dim, (tuple, list)):
         raise ValueError("cumprod does not support multiple dimensions")
+    x = _wide(x)
     if _is_torch_tensor(x):
         return x.nan_to_num(1).cumprod(dim=dim)
-    return np.nancumprod(np.asarray(x), axis=dim)
+    return np.nancumprod(x, axis=dim)
 
 
 def nancumsum(x, axis=-1, dim=None, batch_size=None, keepdims=False):

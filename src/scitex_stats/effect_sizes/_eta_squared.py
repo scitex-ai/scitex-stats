@@ -34,6 +34,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
+from scitex_stats._as_float import as_float  # noqa: E402
 from scitex_stats._logging import getLogger
 
 logger = getLogger(__name__)
@@ -108,7 +109,7 @@ def eta_squared(groups: List[Union[np.ndarray, pd.Series]], ddof: int = 1) -> fl
     0.0
     """
     # Convert all groups to numpy arrays and remove NaN
-    groups = [np.asarray(g) for g in groups]
+    groups = [as_float(g, "groups") for g in groups]
     groups = [g[~np.isnan(g)] for g in groups]
 
     # Compute grand mean

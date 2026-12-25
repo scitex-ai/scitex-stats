@@ -24,6 +24,7 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
+from scitex_stats._as_float import as_float
 from scitex_stats._logging import getLogger
 from scitex_stats._utils._formatters import p2stars
 from scitex_stats._utils._apa._numbers import format_p, format_p_text  # noqa: E402
@@ -308,6 +309,7 @@ def test_cochran_q(  # noqa: C901
         if data_array.ndim != 2:
             raise ValueError("Data must be 2D (subjects × conditions)")
 
+    data_array = as_float(data_array)
     n_subjects, n_conditions = data_array.shape
 
     if n_conditions < 3:

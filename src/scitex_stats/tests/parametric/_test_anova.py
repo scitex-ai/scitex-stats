@@ -30,6 +30,7 @@ import pandas as pd  # noqa: E402
 from scipy import stats  # noqa: E402
 
 import matplotlib.pyplot as _mpl_plt  # noqa: E402
+from scitex_stats._as_float import as_float  # noqa: E402
 from scitex_stats._logging import getLogger
 from scitex_stats._utils._formatters import fmt_stat, fmt_sym  # noqa: E402
 from scitex_stats._utils._apa._numbers import format_p_text  # noqa: E402
@@ -224,7 +225,7 @@ def test_anova(  # noqa: C901
         raise ValueError("ANOVA requires at least 2 groups")
 
     # Convert to numpy arrays and remove NaN
-    groups = [np.asarray(g) for g in groups]
+    groups = [as_float(g, "groups") for g in groups]
     groups = [g[~np.isnan(g)] for g in groups]
 
     # Generate default names if not provided

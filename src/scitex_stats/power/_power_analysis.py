@@ -12,6 +12,7 @@ import numpy as np
 from ._power import (
     _check_effect,
     _check_probability,
+    plain_n,
     power_ttest,
     sample_size_ttest,
     second_n,
@@ -56,6 +57,7 @@ def power_analysis(
         JSON-native: ``test_type``, ``mode`` (``"power_calculation"`` or
         ``"sample_size_calculation"``) and the computed quantities.
     """
+    n, n_groups = plain_n(n), plain_n(n_groups)
     if test_type == "ttest":
         result = _power_ttest_mode(effect_size, alpha, power, n, ratio)
     elif test_type == "anova":

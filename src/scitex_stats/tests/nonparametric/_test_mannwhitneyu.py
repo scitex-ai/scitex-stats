@@ -32,6 +32,7 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
+from scitex_stats._as_float import as_float  # noqa: E402
 from scitex_stats._logging import getLogger
 from scitex_stats._utils._formatters import fmt_stat, fmt_sym
 from scitex_stats._utils._apa._numbers import format_p_text  # noqa: E402
@@ -204,8 +205,8 @@ def test_mannwhitneyu(  # noqa: C901
     from scitex_stats._utils._normalizers import convert_results, force_dataframe
 
     # Convert to numpy arrays and remove NaN
-    x = np.asarray(x)
-    y = np.asarray(y)
+    x = as_float(x, "x")
+    y = as_float(y, "y")
     x = x[~np.isnan(x)]
     y = y[~np.isnan(y)]
 
