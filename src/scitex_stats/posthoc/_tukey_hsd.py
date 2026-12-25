@@ -105,8 +105,8 @@ def posthoc_tukey(
         - q_critical: Critical value
         - pvalue: P-value, adjusted for all pairs
         - significant: Whether difference is significant
-        - ci_lower: Lower bound of 95% CI
-        - ci_upper: Upper bound of 95% CI
+        - ci_lower: Lower bound of the (1 - alpha) CI
+        - ci_upper: Upper bound of the (1 - alpha) CI
 
     Notes
     -----

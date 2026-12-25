@@ -35,7 +35,7 @@ import numpy as np
 import pandas as pd
 
 from scitex_stats._logging import getLogger
-from scitex_stats._utils._apa._numbers import format_p_text  # noqa: E402
+from scitex_stats._utils._apa._numbers import format_alpha, format_p_text  # noqa: E402
 
 logger = getLogger(__name__)
 
@@ -298,7 +298,7 @@ def _plot_bonferroni(df, alpha, ax):
         linestyle="--",
         linewidth=2,
         alpha=0.5,
-        label=f"α_adj = {alpha / n_tests:.4f}",
+        label=f"α_adj = {format_alpha(alpha / n_tests)}",
     )
 
     # Formatting

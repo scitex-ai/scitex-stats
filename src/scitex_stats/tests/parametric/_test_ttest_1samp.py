@@ -33,6 +33,7 @@ from scipy import stats  # noqa: E402
 import matplotlib.pyplot as _mpl_plt  # noqa: E402
 from scitex_stats._logging import getLogger
 from scitex_stats._provenance import as_float  # noqa: E402
+from scitex_stats._utils._apa._numbers import format_level  # noqa: E402
 from scitex_stats._utils._formatters import fmt_stat, fmt_sym  # noqa: E402
 
 __FILE__ = __file__
@@ -227,7 +228,7 @@ def _plot_ttest_1samp(x, popmean, var_x, result, ax):
     ci = stats.t.interval(
         1 - result["alpha"], len(x) - 1, loc=np.mean(x), scale=stats.sem(x)
     )
-    ax.plot([0, 0], ci, label=f"{int((1 - result['alpha']) * 100)}% CI")
+    ax.plot([0, 0], ci, label=f"{format_level(1 - result['alpha'])}% CI")
 
     ax.set_xticks([0])
     ax.set_xticklabels([var_x])
