@@ -14,6 +14,7 @@ from scipy import stats
 
 from scitex_stats._logging import getLogger
 from scitex_stats._provenance import as_float
+from scitex_stats._utils._apa._numbers import format_p_text
 from scitex_stats._utils._formatters import fmt_stat, fmt_sym
 
 logger = getLogger(__name__)
@@ -158,7 +159,7 @@ def test_welch_anova(
     if constant:
         without_spread(result, CONSTANT_GROUP)
     if verbose and not constant:
-        logger.info(f"Welch's ANOVA: F({df1:.0f}, {df2:.2f}) = {f:.3f}, p = {p:.4f}")
+        logger.info(f"Welch's ANOVA: F({df1:.0f}, {df2:.2f}) = {f:.3f}, {format_p_text(p)}")
     if plot or ax is not None:
         _plot(groups, var_names, result, ax if ax is not None else _mpl_plt.subplots()[1])
     if return_as == "dataframe":
@@ -177,7 +178,7 @@ def _plot(groups, var_names, result, ax) -> None:
         return
     stats_text_box(ax, [
         fmt_stat("F", result["statistic"], df=f"{result['df_between']:.0f}, {result['df_within']:.2f}"),
-        fmt_stat("p", result["pvalue"], fmt=".4f", stars=result["stars"]),
+        fmt_stat("p", result["pvalue"], stars=result["stars"]),
         fmt_stat("eta^2", result["effect_size"]),
         f"{fmt_sym('n')} = {result['n_total']}",
     ])

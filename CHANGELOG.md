@@ -18,6 +18,7 @@ versions follow [Semantic Versioning](https://semver.org/).
 - **The statistics page no longer shifts the pairs of a paired analysis when a box holds a gap.** A word such as `NA`, or an empty place between the numbers typed or pasted into a box, was left out without a word; with one gap in each box a paired t-test, a correlation or a Friedman test ran on wrong pairs. The page now names what is not a number beside the count, and refuses the analyses that need the pairs. Imported files were refused already.
 - The correction for multiple comparisons on the page refuses a list with an entry that is no number, such as `<.001`, and names it. The entry was left out, and the others were corrected for too few tests.
 - The report reads the boxes as the page does, also with `|` between the numbers.
+- **The figure of a test (`plot=True`) wrote a tiny p-value as `p = 0.0000`.** It writes `p < .001` now, and others as `p = .028`, as the APA line does. The result itself was right. The Greek letters of some effect sizes were drawn as words, `eta` instead of η.
 
 ## [1.7.1] — 2026-12-25
 

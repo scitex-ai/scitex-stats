@@ -251,7 +251,7 @@ def _plot_ks_2samp_full(x, y, var_x, var_y, result, axes):
         ax,
         [
             fmt_stat("D", result["statistic"]),
-            fmt_stat("p", result["pvalue"], fmt=".4f", stars=result["stars"]),
+            fmt_stat("p", result["pvalue"], stars=result["stars"]),
             f"Same dist: {result['same_distribution']}",
             f"{fmt_sym('n_x')} = {result['n_x']}, {fmt_sym('n_y')} = {result['n_y']}",
         ],
@@ -304,7 +304,7 @@ def _plot_ks_2samp_simple(x, y, var_x, var_y, result, ax):
         ax,
         [
             fmt_stat("D", result["statistic"]),
-            fmt_stat("p", result["pvalue"], fmt=".4f", stars=result["stars"]),
+            fmt_stat("p", result["pvalue"], stars=result["stars"]),
             f"Same dist: {result['same_distribution']}",
             f"{fmt_sym('n_x')} = {result['n_x']}, {fmt_sym('n_y')} = {result['n_y']}",
         ],

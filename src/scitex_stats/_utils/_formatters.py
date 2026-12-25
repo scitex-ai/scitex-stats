@@ -60,9 +60,14 @@ _MATHTEXT = {
     "epsilon2": "$\\epsilon^2$",
     "eta2": "$\\eta^2$",
     "eta_p2": "$\\eta_p^2$",
+    "eta^2": "$\\eta^2$",
+    "eta_p^2": "$\\eta_p^2$",
     "R2": "$\\mathit{R}^2$",
     "rho": "$\\rho$",
+    "rho2": "$\\rho^2$",
     "tau": "$\\tau$",
+    "tau2": "$\\tau^2$",
+    "ICC": "$\\mathrm{ICC}$",
 }
 
 
@@ -199,7 +204,8 @@ def fmt_stat(
     value : float or str
         Statistic value.
     fmt : str
-        Format spec for the value (default '.3f').
+        Format spec for the value (default '.3f'). Not used for ``p``, which is always
+        shown as :func:`format_p` shows it: a small p is ``< .001``, never ``= 0.0000``.
     df : str or tuple, optional
         Degrees of freedom. Shown as symbol(df) = value.
     stars : str, optional
@@ -216,10 +222,14 @@ def fmt_stat(
     '$\\\\mathit{t}$ = -10.521 ***'
     >>> fmt_stat('F', 119.265, df='2, 147', stars='***')
     '$\\\\mathit{F}$(2, 147) = 119.265 ***'
-    >>> fmt_stat('p', 0.0001, fmt='.4f')
-    '$\\\\mathit{p}$ = 0.0001'
+    >>> fmt_stat('p', 0.0001)
+    '$\\\\mathit{p}$ < .001'
     """
     sym = fmt_sym(symbol)
+    if symbol == "p" and not isinstance(value, str):
+        from ._apa._numbers import format_p
+
+        return f"{sym} {format_p(value)}" + (f" {stars.replace('ns', '$ns$')}" if stars else "")
     if value is None:
         val = "NA"
     else:

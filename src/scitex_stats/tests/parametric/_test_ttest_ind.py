@@ -297,7 +297,7 @@ def _plot_ttest_ind(x, y, var_x, var_y, result, ax):
     # Stats text box
     lines = [
         fmt_stat("t", result["statistic"]),
-        fmt_stat("p", result["pvalue"], fmt=".4f", stars=result["stars"]),
+        fmt_stat("p", result["pvalue"], stars=result["stars"]),
         fmt_stat("d", result["effect_size"]),
         f"{fmt_sym('n_1')} = {result['n_x']}, {fmt_sym('n_2')} = {result['n_y']}",
     ]

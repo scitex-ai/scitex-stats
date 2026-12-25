@@ -395,7 +395,7 @@ def _plot_anova(groups, var_names, result, ax):
             result["statistic"],
             df=f"{result['df_between']}, {result['df_within']}",
         ),
-        fmt_stat("p", result["pvalue"], fmt=".4f", stars=result["stars"]),
+        fmt_stat("p", result["pvalue"], stars=result["stars"]),
         fmt_stat("eta^2", result["effect_size"]),
         f"{fmt_sym('n')} = {n_total}",
     ]

@@ -327,7 +327,7 @@ def _plot_pearson(x, y, var_x, var_y, result, ax) -> None:
         ax,
         [
             fmt_stat("r", result["statistic"]),
-            fmt_stat("p", result["pvalue"], fmt=".4f", stars=result["stars"]),
+            fmt_stat("p", result["pvalue"], stars=result["stars"]),
             f"{100 * result['ci_level']:g}% CI [{result['ci_lower']:.3f}, {result['ci_upper']:.3f}]",
             fmt_stat("R2", result["r_squared"]),
             f"{fmt_sym('n')} = {result['n']}",

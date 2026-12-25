@@ -369,7 +369,7 @@ def _plot_kendall(x, y, result, var_x, var_y, ax) -> None:
         ax,
         [
             fmt_stat("tau", result["statistic"]),
-            fmt_stat("p", result["pvalue"], fmt=".4f", stars=result["stars"]),
+            fmt_stat("p", result["pvalue"], stars=result["stars"]),
             fmt_stat("tau2", result["tau_squared"]),
             f"{fmt_sym('n')} = {result['n']}",
         ],
