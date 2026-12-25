@@ -7,6 +7,8 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.7.0] — 2026-12-25
+
 ### Added
 
 - `load_stats` also returns `statistic`, `statistic_name`, `df`, `df1`, `df2` and `groups`.
