@@ -19,7 +19,7 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
-- **Installing next to packages that need mcp 1.x** (since 1.5.3). `mcp>=2.0.0` could not be met together with scitex-audio, which needs `mcp<2`, so `pip install scitex` had no solution. Both mcp 1.x and 2.x work now.
+- **Installing next to packages that need mcp 1.x** (since 1.5.3). `mcp>=2.0.0` could not be met together with scitex-audio, which needs `mcp<2`, so `pip install scitex` had no solution. Both mcp 1.x and 2.x work now. `fastmcp>=3.0.0` is asked for: 2.14 can be installed with mcp 2, but does not start with it.
 - **`annotate` and `to_figrecipe` take a DataFrame again** (#286), as `correct_holm(DataFrame)` returns it. 1.6.0 raised a `ValueError`.
 - **`annotate` draws the results of this package.** For a t-test without a correction, and for the tables of `posthoc_tukey`, `posthoc_games_howell` and `posthoc_dunnett`, it drew nothing and did not say so. The two groups of a t-test are found by `var_x` and `var_y`.
 - **Games-Howell with two constant groups.** `posthoc_games_howell` and `posthoc_test(method="games_howell")` raised a `ValueError` when two of the groups had no spread, so the comparisons with the other groups were lost too. Only the pair of two constant groups is undefined now (None, NaN in a table), with the reason in `undefined`, as for Tukey and Dunnett.

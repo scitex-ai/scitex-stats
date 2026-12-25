@@ -54,7 +54,7 @@ dependencies = [
     "scitex-logging>=0.1",
     # MCP server stack — bundled in default install so `scitex-stats mcp …` works out-of-the-box
     "mcp>=1.0",  # 1.x and 2.x: the tool descriptions use inputSchema, which both accept
-    "fastmcp>=2.0.0",
+    "fastmcp>=3.0.0",  # 2.x sets no upper limit for mcp and does not start with mcp 2
     # Pingouin — sphericity (Mauchly) in test_anova_rm and other advanced
     # parametric paths. scitex-stats is a stats package; users expect these
     # to work out-of-the-box, not via an extra.
