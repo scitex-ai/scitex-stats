@@ -7,6 +7,11 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **A long table (one row for each value) without the names of its columns is no longer read as a wide one** when its rows are shuffled or it has further columns. Its subject numbers counted as measurements. Only the sorted form with three columns was refused. From ten rows on every order is recognised; a shuffled table of six to nine rows still is not, because a few genuine ratings can look like one; `test_icc` and `test_kendalls_w` check too, which they did not. An array gives a warning.
+- A mistyped or missing name among the three columns of a long table raises an error. The table was read as a wide one without a word by `test_friedman` and `test_anova_rm` when one of the three was left out, by `test_icc` and `test_kendalls_w` also when one was mistyped. **If you gave such a table, calculate again**: random numbers with a right p of .041 gave .00003.
+
 ### Added
 
 - `test_welch_anova`: Welch's one-way ANOVA as a test of its own, with eta squared, the APA line and a plot. The formula was there for the recommendation only.

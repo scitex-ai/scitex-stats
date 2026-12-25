@@ -34,6 +34,7 @@ from scitex_stats._logging import getLogger
 from scitex_stats._utils._apa._numbers import format_p_text
 from scitex_stats._utils._formatters import fmt_stat, fmt_sym, p2stars
 from scitex_stats._utils._normalizers import convert_results
+from scitex_stats._utils._long_table import names_given, refuse_long_table  # noqa: E402
 from scitex_stats.tests.agreement._long_table import scores_by_rater  # noqa: E402
 
 __FILE__ = __file__
@@ -71,18 +72,18 @@ def _as_matrix(
     rater_col: Optional[str] = None,
     score_col: Optional[str] = None,
 ) -> np.ndarray:
-    if isinstance(data, np.ndarray):
-        mat = data
-    elif isinstance(data, pd.DataFrame):
-        if (subj_col and rater_col and score_col
-                and {subj_col, rater_col, score_col}.issubset(data.columns)):
+    names = ("subj_col", "rater_col", "score_col")
+    if isinstance(data, dict):
+        data = pd.DataFrame(data)
+    if isinstance(data, pd.DataFrame):
+        if names_given(data, **dict(zip(names, (subj_col, rater_col, score_col)))):
             mat = scores_by_rater(data, subj_col, rater_col, score_col)
         else:
+            refuse_long_table(data, names)
             mat = data.to_numpy()
-    elif isinstance(data, dict):
-        mat = pd.DataFrame(data).to_numpy()
     else:
         mat = np.asarray(data)
+        refuse_long_table(mat, names)
     if mat.ndim != 2:
         raise ValueError(
             "ICC requires a 2-D (n_subjects, k_raters) matrix;"
