@@ -7,6 +7,10 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.9.0] — 2026-12-25
+
+1.8.0 was tagged but not published; its changes come with this version.
+
 ### Fixed
 
 - **A long table (one row for each value) without the names of its columns is no longer read as a wide one** when its rows are shuffled or it has further columns. Its subject numbers counted as measurements. Only the sorted form with three columns was refused. From ten rows on every order is recognised; a shuffled table of six to nine rows still is not, because a few genuine ratings can look like one; `test_icc` and `test_kendalls_w` check too, which they did not. An array gives a warning.
