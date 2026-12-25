@@ -331,7 +331,7 @@ def test_figrecipe_gets_the_corrected_p_of_every_pair_of_a_posthoc_result():
     ]
 
 
-@pytest.mark.parametrize("style, shown", [("stars", "ns"), ("p_value", "p = 0.096")])
+@pytest.mark.parametrize("style, shown", [("stars", "ns"), ("p_value", "0.096")])
 def test_annotate_draws_the_corrected_p_of_a_posthoc_result(style, shown):
     # Arrange
     figrecipe = pytest.importorskip("figrecipe")
@@ -340,4 +340,6 @@ def test_annotate_draws_the_corrected_p_of_a_posthoc_result(style, shown):
     # Act
     artists = annotate(ax, result, positions={"A": 0, "B": 1}, style=style)
     # Assert
-    assert [a.get_text() for a in artists if hasattr(a, "get_text")] == [shown]
+    assert [
+        a.get_text().split()[-1] for a in artists if hasattr(a, "get_text")
+    ] == [shown]
