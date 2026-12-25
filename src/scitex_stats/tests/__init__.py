@@ -46,7 +46,7 @@ from .nonparametric import (
 # Normality tests (4)
 from .normality import test_ks_1samp, test_ks_2samp, test_normality, test_shapiro
 
-# Parametric tests (6)
+# Parametric tests (7)
 from .parametric import (
     test_anova,
     test_anova_2way,
@@ -54,6 +54,7 @@ from .parametric import (
     test_ttest_1samp,
     test_ttest_ind,
     test_ttest_rel,
+    test_welch_anova,
 )
 
 __all__ = [
@@ -64,13 +65,14 @@ __all__ = [
     "nonparametric",
     "normality",
     "parametric",
-    # Parametric tests (6)
+    # Parametric tests (7)
     "test_ttest_ind",
     "test_ttest_rel",
     "test_ttest_1samp",
     "test_anova",
     "test_anova_rm",
     "test_anova_2way",
+    "test_welch_anova",
     # Nonparametric tests (5)
     "test_brunner_munzel",
     "test_wilcoxon",

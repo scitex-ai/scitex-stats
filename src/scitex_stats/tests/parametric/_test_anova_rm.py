@@ -345,6 +345,8 @@ def test_anova_rm(  # noqa: C901
     # Build result dictionary
     result = {
         "test": "Repeated Measures ANOVA",
+        "test_method": "Repeated-measures ANOVA",
+        "stat_symbol": "F",
         "statistic": float(F_stat),
         "pvalue": float(pvalue),
         "df_effect": float(df_conditions),

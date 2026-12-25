@@ -136,7 +136,7 @@ def test_anova(  # noqa: C901
     **When assumptions are violated**:
 
     - Non-normality: Use test_kruskal() (Kruskal-Wallis test)
-    - Unequal variances: Use Welch's ANOVA (not yet implemented)
+    - Unequal variances: Use test_welch_anova() (Welch's ANOVA)
     - Outliers present: Use test_kruskal() or remove outliers
 
     **F-Statistic**:

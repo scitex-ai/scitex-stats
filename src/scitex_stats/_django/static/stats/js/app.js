@@ -25,7 +25,7 @@
   // No omission policy is chosen here: any discarded data cell is uncertain.
   var rowIntegrity = { status: "manual", reason: "new-manual-input", source: "manual" };
   var importedSnapshot = null;
-  var ROW_DEPENDENT = { ttest_rel: 1, wilcoxon: 1, pearson: 1, spearman: 1, kendall: 1, friedman: 1 };
+  var ROW_DEPENDENT = { ttest_rel: 1, wilcoxon: 1, pearson: 1, spearman: 1, kendall: 1, friedman: 1, anova_rm: 1 };
 
   function boxTexts() {
     return Array.prototype.map.call(

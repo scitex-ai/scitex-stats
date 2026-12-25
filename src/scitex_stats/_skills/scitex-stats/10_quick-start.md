@@ -25,7 +25,7 @@ rec["primary"]["test_id"], rec["primary"]["reason"]
 # Descriptive statistics
 values, names = ss.describe(data)
 
-# Individual test functions (25 available)
+# Individual test functions (26 available)
 result = ss.test_ttest_ind(group1, group2)
 result = ss.test_anova([group1, group2, group3])
 result = ss.test_pearson(x, y)

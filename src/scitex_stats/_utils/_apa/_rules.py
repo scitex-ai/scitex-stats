@@ -37,6 +37,13 @@ class TestRule:
 
 
 RULES: Tuple[TestRule, ...] = (
+    # Before "welch": the pattern of the t-test holds this name too.
+    TestRule("welch_anova", "Welch's ANOVA", r"welch.*anova", "F", "two", "N",
+             reference="APA 7 §6.43 (F with two df); fractional df to two decimals, §6.36",
+             example="F(2, 12.44) = 6.40, p = .012, η² = .26, N = 24"),
+    TestRule("anova_rm", "Repeated-measures ANOVA", r"repeated.measures anova", "F", "two", "none",
+             reference="APA 7 §6.43 (F with two df), Table 6.5 (partial η²); df after the sphericity correction",
+             example="F(2, 14) = 36.95, p < .001, η²ₚ = .84"),
     TestRule("ttest_welch", "Welch's t-test", r"welch", "t", "one", "n1n2",
              reference="APA 7 §6.43 (t with df); fractional df to two decimals, §6.36",
              example="t(8.21) = −2.25, p = .054, d = −1.12, 95% CI [−2.18, −0.07], n₁ = 8, n₂ = 8"),

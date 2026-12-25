@@ -51,10 +51,10 @@ _ONE_SAMPLE = {"shapiro", "ks_1samp"}
 _ONE_SAMPLE_MEAN = {"ttest_1samp"}
 
 # Tests that accept (groups,)
-_GROUP = {"anova", "kruskal"}
+_GROUP = {"anova", "welch_anova", "kruskal"}
 
 # Tests that accept np.column_stack(groups) as first positional
-_STACKED_GROUP = {"friedman"}
+_STACKED_GROUP = {"friedman", "anova_rm"}
 
 # Contingency-table tests
 _CONTINGENCY = {"chi2", "fisher"}
@@ -71,6 +71,8 @@ _ALIASES = {
     "ttest_paired": "test_ttest_rel",
     "ttest_1samp": "test_ttest_1samp",
     "anova": "test_anova",
+    "welch_anova": "test_welch_anova",
+    "anova_rm": "test_anova_rm",
     "brunnermunzel": "test_brunner_munzel",
     "brunner_munzel": "test_brunner_munzel",
     "mannwhitneyu": "test_mannwhitneyu",
