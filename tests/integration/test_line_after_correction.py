@@ -341,5 +341,5 @@ def test_annotate_draws_the_corrected_p_of_a_posthoc_result(style, shown):
     artists = annotate(ax, result, positions={"A": 0, "B": 1}, style=style)
     # Assert
     assert [
-        a.get_text().split()[-1] for a in artists if hasattr(a, "get_text")
+        a.get_text().split()[-1].replace("n.s.", "ns") for a in artists if hasattr(a, "get_text")
     ] == [shown]

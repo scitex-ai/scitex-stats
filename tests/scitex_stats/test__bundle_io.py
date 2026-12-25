@@ -761,4 +761,74 @@ def test_load_stats_raises_clear_importerror(degraded_module):
         degraded_module.load_stats(path)
 
 
+@pytest.mark.parametrize("key", ["difference", "mean_diff"])
+def test_a_saved_pair_keeps_its_difference(tmp_path, key):
+    # Arrange
+    groups = [[1.0, 2.0, 3.0], [4.0, 5.5, 6.0], [7.0, 8.0, 9.5]]
+    rows = posthoc.posthoc_test(groups, group_names=["A", "B", "C"])["comparisons"]
+    # Act
+    path = scitex_stats.save_stats(rows, tmp_path / "pairs.zip", as_zip=True)
+    back = scitex_stats.load_stats(path)["comparisons"]
+    # Assert
+    assert [row[key] for row in back] == [row[key] for row in rows]
+
+
+def test_a_difference_that_is_not_a_number_is_not_stored():
+    # Arrange
+    row = {"group1": "A", "group2": "B", "p_value": None, "mean_diff": float("nan")}
+    # Act
+    inputs = scitex_stats.test_result_to_stats(row).analyses[0].inputs
+    # Assert
+    assert "mean_diff" not in inputs
+
+
+def test_a_saved_result_keeps_the_name_of_its_correction(tmp_path):
+    # Arrange
+    rows = scitex_stats.correct.correct_holm(
+        [{**_flat_result(), "pvalue": p} for p in (0.003, 0.03)]
+    )
+    # Act
+    path = scitex_stats.save_stats(rows, tmp_path / "holm.zip", as_zip=True)
+    back = scitex_stats.load_stats(path)["comparisons"]
+    # Assert
+    assert [row["correction_method"] for row in back] == ["holm", "holm"]
+
+
+@pytest.mark.parametrize(
+    ("method", "name"),
+    [
+        ("tukey", "Tukey HSD"),
+        ("games_howell", "Games-Howell"),
+        ("dunn", "Dunn's test"),
+        ("dunnett", "Dunnett's test"),
+    ],
+)
+def test_a_saved_pair_keeps_the_name_of_its_test(tmp_path, method, name):
+    # Arrange
+    groups = [[1.0, 2.0, 3.0], [4.0, 5.5, 6.0], [7.0, 8.0, 9.5]]
+    rows = posthoc.posthoc_test(groups, method=method)["comparisons"]
+    # Act
+    path = scitex_stats.save_stats(rows, tmp_path / "pairs.zip", as_zip=True)
+    # Assert
+    assert {row["method"] for row in scitex_stats.load_stats(path)["comparisons"]} == {name}
+
+
+@pytest.mark.parametrize(
+    "rows",
+    [
+        lambda a, b: posthoc.posthoc_tukey([a, b, b], ["A", "B", "C"], return_as="dict"),
+        lambda a, b: posthoc.posthoc_games_howell([a, b, b], ["A", "B", "C"], return_as="dict"),
+        lambda a, b: posthoc.posthoc_dunnett(b, [a], ["A"], control_name="B", return_as="dict"),
+    ],
+    ids=["tukey", "games_howell", "dunnett"],
+)
+def test_a_saved_row_of_a_single_function_says_its_direction(rows):
+    # Arrange: A is lower than B, so A - B is below zero
+    row = rows([1.0, 2.0, 3.0], [7.0, 8.0, 9.5])[0]
+    # Act
+    inputs = scitex_stats.test_result_to_stats(row).analyses[0].inputs
+    # Assert
+    assert (inputs["difference"], inputs["mean_diff"] < 0) == ("A - B", True)
+
+
 # EOF

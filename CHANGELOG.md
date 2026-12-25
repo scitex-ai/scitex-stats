@@ -11,6 +11,19 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 - **A long table (one row for each value) without the names of its columns is no longer read as a wide one** when its rows are shuffled or it has further columns. Its subject numbers counted as measurements. Only the sorted form with three columns was refused. From ten rows on every order is recognised; a shuffled table of six to nine rows still is not, because a few genuine ratings can look like one; `test_icc` and `test_kendalls_w` check too, which they did not. An array gives a warning.
 - A mistyped or missing name among the three columns of a long table raises an error. The table was read as a wide one without a word by `test_friedman` and `test_anova_rm` when one of the three was left out, by `test_icc` and `test_kendalls_w` also when one was mistyped. **If you gave such a table, calculate again**: random numbers with a right p of .041 gave .00003.
+- **Stars in a figure: FigRecipe 0.58.0 is needed now** (extra `figrecipe`; it was 0.28.0). With 0.57.2, `annotate` wrote a whole line of text instead of stars for the results of `scitex_stats.correct`, and FigRecipe called directly with results of this package drew no mark; by its own changelog it could also draw the stars of the p before the correction. `scitex_stats.annotate` hands over the corrected p since 1.6.0. Draw figures with stars from several comparisons again.
+- `annotate` draws nothing for a comparison that could not be calculated, also in a table; with FigRecipe 0.58.0 the text "NaN" was drawn.
+- `load_and_annotate` reads a saved bundle again. With older FigRecipe it stopped with "no attribute 'load_statsz'"; its only test was skipped in every run.
+
+### Added
+
+- `posthoc_test`: each pair has `difference`, e.g. `"B - A"`: what was subtracted from what. **Look at it if you report which group is higher:** `mean_diff` of `method="tukey"` is the second group minus the first (as in statsmodels), that of `"games_howell"` and `"dunn"` the first minus the second. This was not documented. The numbers and signs are unchanged.
+- `posthoc_test`: each pair names its test in `test_method`, e.g. `"Tukey HSD"`; a saved pair came back with the method "unknown".
+- `load_stats` gives back `correction_method`, and for a pair of a post-hoc test `difference` and `mean_diff` (Dunn: `mean_rank_diff`). They were lost when a result was saved or read. In bundles saved before, the differences are missing (`None`).
+
+### Documentation
+
+- The presets `nature`, `cell` and `elsevier` are described as what they are: defaults of this package named after the look they are modelled on. They were called the style of those journals, whose rules differ from title to title.
 
 ## [1.8.0] — 2026-12-25
 

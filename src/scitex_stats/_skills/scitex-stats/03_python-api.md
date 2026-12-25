@@ -135,6 +135,8 @@ result["apa"]["plain"]       # APA line of a run_test result
 sst.format_results("ttest_ind", statistic=2.45, p_value=0.021, df=28)["formatted"]
 sst.correct_pvalues(pvals, method="fdr_bh")
 sst.posthoc_test([g1, g2, g3], method="tukey")
+# Read row["difference"] (e.g. "B - A") before you say which group is higher: tukey
+# gives second minus first, games_howell and dunn first minus second.
 sst.power_analysis(test_type="ttest", n=30, effect_size=0.5, alpha=0.05)
 ```
 

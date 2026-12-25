@@ -35,7 +35,7 @@ Documented degradation contract (verified by reading + running the source)
 With figrecipe absent, ``_AVAILABLE`` is ``False`` and every public entry
 point short-circuits with::
 
-    raise ImportError("figrecipe >= 0.13.0 required: pip install figrecipe")
+    raise ImportError("figrecipe >= 0.58.0 required: ...")
 
 Conventions honoured (so this stays a clean template):
   - One assertion per test: shared/expensive setup is lifted into fixtures so a
