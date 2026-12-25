@@ -26,6 +26,7 @@ import numpy as np
 from scipy import stats
 
 from scitex_stats._utils._apa import format_ci, format_number, format_p, format_p_exact
+from scitex_stats.correct._adjust import is_below
 
 __all__ = ["select_posthoc", "run_posthoc", "OMNIBUS_TESTS", "POSTHOC_REFERENCES"]
 
@@ -506,7 +507,7 @@ def run_posthoc(
             "p_apa": format_p(p_adj),
             "p_adjusted_exact": None if p_adj is None else format_p_exact(p_adj),
             "p_unadjusted_apa": format_p(row["p_unadjusted"]) if row.get("p_unadjusted") is not None else None,
-            "significant": bool(p_adj is not None and p_adj < alpha),
+            "significant": p_adj is not None and is_below(p_adj, alpha),
             "effect_ci_lower": eff_ci[0] if eff_ci else None,
             "effect_ci_upper": eff_ci[1] if eff_ci else None,
             "effect_ci_apa": format_ci(*eff_ci, confidence, leading_zero=not bounded) if eff_ci else None,

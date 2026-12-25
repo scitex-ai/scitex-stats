@@ -16,7 +16,7 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
-from scitex_stats._as_float import as_float
+from scitex_stats._as_float import as_float  # noqa: E402
 from scitex_stats._logging import getLogger
 
 logger = getLogger(__name__)

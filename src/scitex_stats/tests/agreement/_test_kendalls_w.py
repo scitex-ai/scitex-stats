@@ -32,7 +32,7 @@ from scitex_stats._logging import getLogger
 from scitex_stats._utils._apa._numbers import format_p_text
 from scitex_stats._utils._formatters import fmt_stat, fmt_sym, p2stars
 from scitex_stats._utils._normalizers import convert_results, force_dataframe
-from scitex_stats.tests.agreement._long_table import scores_by_rater
+from scitex_stats.tests.agreement._long_table import scores_by_rater  # noqa: E402
 from scitex_stats.tests.nonparametric._test_friedman import kendall_w
 
 __FILE__ = __file__

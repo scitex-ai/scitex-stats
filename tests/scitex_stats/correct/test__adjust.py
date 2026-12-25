@@ -289,3 +289,60 @@ def test_a_probability_beyond_the_ends_by_rounding_counts_as_the_end(method):
     # Assert
     assert adjusted == [1.0, 0.0]
 
+
+# On paper each adjusted value is 0.05, so none is below it; computed, some come out as
+# 0.049999999999999996.
+CORRECTIONS = {
+    "bonferroni": correct_bonferroni,
+    "holm": correct_holm,
+    "sidak": correct_sidak,
+    "fdr_bh": correct_fdr,
+}
+
+
+def test_an_adjusted_p_on_the_line_is_not_below_it():
+    # Arrange
+    pvalues = [0.01, 0.02, 0.03, 0.04, 0.05]
+    # Act
+    result = correct_pvalues(pvalues, method="fdr_bh", alpha=0.05)
+    # Assert
+    assert result["reject_null"] == [False] * 5
+
+
+def test_correct_fdr_rejects_no_p_on_the_line():
+    # Arrange
+    pvalues = [0.01, 0.02, 0.03, 0.04, 0.05]
+    # Act
+    result = correct_fdr([{"pvalue": p} for p in pvalues], alpha=0.05, verbose=False)
+    # Assert
+    assert [(r["rejected"], r["pstars"]) for r in result] == [(False, "ns")] * 5
+
+
+@pytest.mark.parametrize("name", ["bonferroni", "holm", "sidak"])
+def test_the_rounding_of_the_correction_decides_no_test(name):
+    """The smallest of m p-values is alpha / m (or the Sidak level): adjusted, alpha."""
+    # Arrange
+    def level(a, m):  # for Sidak 1 - (1 - a) ** (1 / m), without cancellation
+        return -np.expm1(np.log1p(-a) / m) if name == "sidak" else a / m
+
+    cases = [(a, m) for a in (0.05, 0.01, 0.1) for m in range(1, 60)]
+    # Act
+    rejected = [
+        (a, m)
+        for a, m in cases
+        if CORRECTIONS[name](
+            [{"pvalue": level(a, m)}] + [{"pvalue": 0.9}] * (m - 1), alpha=a, verbose=False
+        )[0]["rejected"]
+    ]
+    # Assert
+    assert rejected == []
+
+
+@pytest.mark.parametrize("name", sorted(CORRECTIONS))
+def test_an_adjusted_p_just_below_the_line_is_rejected(name):
+    # Arrange
+    rows = [{"pvalue": 0.05 * (1 - 1e-9)}]
+    # Act
+    result = CORRECTIONS[name](rows, alpha=0.05, verbose=False)
+    # Assert
+    assert (result[0]["rejected"], result[0]["pvalue_adjusted"] < 0.05) == (True, True)

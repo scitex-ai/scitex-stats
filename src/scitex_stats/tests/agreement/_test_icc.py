@@ -34,7 +34,7 @@ from scitex_stats._logging import getLogger
 from scitex_stats._utils._apa._numbers import format_p_text
 from scitex_stats._utils._formatters import fmt_stat, fmt_sym, p2stars
 from scitex_stats._utils._normalizers import convert_results
-from scitex_stats.tests.agreement._long_table import scores_by_rater
+from scitex_stats.tests.agreement._long_table import scores_by_rater  # noqa: E402
 
 __FILE__ = __file__
 __DIR__ = os.path.dirname(__FILE__)
