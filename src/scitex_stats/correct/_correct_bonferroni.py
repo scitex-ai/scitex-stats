@@ -35,7 +35,7 @@ import numpy as np
 import pandas as pd
 
 from scitex_stats._logging import getLogger
-from scitex_stats._utils._apa._numbers import format_p_text  # noqa: E402
+from scitex_stats._utils._apa._numbers import format_alpha, format_p_text  # noqa: E402
 
 logger = getLogger(__name__)
 
@@ -81,8 +81,8 @@ def correct_bonferroni(
         - pvalue_adjusted: Bonferroni-adjusted p-value
         - alpha_adjusted: Bonferroni-adjusted alpha threshold
         - rejected: Whether null hypothesis is rejected (using adjusted values)
-        - significant: the same as ``rejected`` (``stars`` stays that of the raw p-value)
-        - pstars: Significance stars (using adjusted p-value)
+        - significant: the same as ``rejected``
+        - pstars, stars: Significance stars (using adjusted p-value)
 
     Notes
     -----
@@ -198,6 +198,7 @@ def correct_bonferroni(
 
     # Update significance stars based on adjusted p-values
     df["pstars"] = df["pvalue_adjusted"].apply(settled).apply(p2stars)
+    df["stars"] = df["pstars"]
 
     # Log results summary
     if verbose:
@@ -298,7 +299,7 @@ def _plot_bonferroni(df, alpha, ax):
         linestyle="--",
         linewidth=2,
         alpha=0.5,
-        label=f"α_adj = {alpha / n_tests:.4f}",
+        label=f"α_adj = {format_alpha(alpha / n_tests)}",
     )
 
     # Formatting

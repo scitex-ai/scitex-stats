@@ -112,7 +112,7 @@ def test_the_note_counts_pairs_that_could_not_be_tested():
     # Act
     said = bracket_note(compared)
     # Assert
-    assert said.endswith("Without variation, so not tested: 1 of the pairs.")
+    assert said.endswith("No variation to test against, so not tested: 1 of the pairs.")
 
 
 

@@ -16,7 +16,7 @@ from typing import Any, Dict, List, Optional, Sequence
 
 import numpy as np
 
-from .._utils._apa._numbers import format_p
+from .._utils._apa._numbers import MISSING, format_p, is_num
 from .._utils._apa._render import apa_render
 from .._utils._apa._rules import rule_for
 from ._mathtext import n_mathtext, p_mathtext, segments_to_mathtext
@@ -153,7 +153,7 @@ def _bracket(i: int, j: int, p: Any, stars: str, show_stars: bool, source: str) 
         "group1": int(i), "group2": int(j),
         "p_value": float(p) if isinstance(p, (int, float)) and math.isfinite(p) else None,
         "p_text": p_text, "stars": stars or "",
-        "text": (stars or "n.s.") if show_stars else p_text,
+        "text": (stars or ("n.s." if is_num(p) else MISSING)) if show_stars else p_text,
         "source": source, "tier": 0,
     }
 

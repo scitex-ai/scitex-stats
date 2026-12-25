@@ -77,6 +77,11 @@ def posthoc_test(
     }
 
 
+def _reason(row):
+    """Why a comparison has no p-value, for a row that has none."""
+    return {"undefined": row["undefined"]} if row.get("undefined") else {}
+
+
 def _tukey_hsd(group_arrays, names):
     """Tukey HSD; each difference is the second group minus the first."""
     from scipy import stats as scipy_stats
@@ -96,13 +101,14 @@ def _tukey_hsd(group_arrays, names):
             "group1": str(row["group_i"]),
             "group2": str(row["group_j"]),
             "mean_diff": -row["mean_diff"],
-            "p_value": float(
-                2 * scipy_stats.t.sf(row["q_statistic"] / np.sqrt(2), df)
-            ),
+            "p_value": None
+            if row.get("undefined")
+            else float(2 * scipy_stats.t.sf(row["q_statistic"] / np.sqrt(2), df)),
             "p_adj": row["pvalue"],
-            "ci_lower": -row["ci_upper"],
-            "ci_upper": -row["ci_lower"],
+            "ci_lower": None if row.get("undefined") else -row["ci_upper"],
+            "ci_upper": None if row.get("undefined") else -row["ci_lower"],
             "reject": bool(row["significant"]),
+            **_reason(row),
         }
         for row in rows
     ]
@@ -129,9 +135,12 @@ def _dunnett(group_arrays, names, control_group):
             "vs_control": row["control"],
             "mean_diff": row["mean_diff"],
             "t_statistic": row["t_statistic"],
-            "p_value": float(2 * scipy_stats.t.sf(abs(row["t_statistic"]), df)),
+            "p_value": None
+            if row.get("undefined")
+            else float(2 * scipy_stats.t.sf(abs(row["t_statistic"]), df)),
             "p_adj": row["pvalue"],
             "reject": bool(row["significant"]),
+            **_reason(row),
         }
         for row in rows
     ]

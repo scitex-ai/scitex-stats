@@ -35,7 +35,7 @@ import numpy as np
 import pandas as pd
 
 from scitex_stats._logging import getLogger
-from scitex_stats._utils._apa._numbers import format_p_text  # noqa: E402
+from scitex_stats._utils._apa._numbers import format_alpha, format_p_text  # noqa: E402
 
 logger = getLogger(__name__)
 
@@ -73,7 +73,8 @@ def correct_holm(
         - pvalue_adjusted: Adjusted p-value
         - alpha_adjusted: Adjusted alpha threshold (for reference)
         - rejected: Whether null hypothesis is rejected after correction
-        - significant: the same as ``rejected`` (``stars`` stays that of the raw p-value)
+        - significant: the same as ``rejected``
+        - pstars, stars: Significance stars (using adjusted p-value)
 
     Notes
     -----
@@ -145,9 +146,10 @@ def correct_holm(
     >>> df = pd.DataFrame(results)
     >>> df_corrected = correct_holm(df)
     """
+    from scitex_stats._utils._formatters import p2stars
     from scitex_stats._utils._normalizers import force_dataframe
 
-    from ._adjust import adjust_pvalues, ascending_ranks, check_alpha, is_below
+    from ._adjust import adjust_pvalues, ascending_ranks, check_alpha, is_below, settled
 
     check_alpha(alpha)
 
@@ -184,6 +186,7 @@ def correct_holm(
         corrected["alpha_adjusted"] = float(alpha / (m - rank + 1))  # For reference
         corrected["rejected"] = is_below(p_adj, alpha)
         corrected["significant"] = corrected["rejected"]
+        corrected["pstars"] = corrected["stars"] = p2stars(settled(p_adj))
         corrected_results.append(corrected)
 
     # Log results summary
@@ -272,7 +275,7 @@ def _plot_holm(corrected_results, alpha, m, ax):
         linestyle="--",
         linewidth=2,
         alpha=0.5,
-        label=f"α_min = {alpha / m:.4f}",
+        label=f"α_min = {format_alpha(alpha / m)}",
     )
 
     # Formatting

@@ -34,6 +34,7 @@ import pandas as pd
 from scipy import stats
 
 from scitex_stats._utils._formatters import p2stars
+from scitex_stats._utils._no_spread import has_no_spread
 from scitex_stats.posthoc._simultaneous import (
     all_pairs_critical,
     all_pairs_pvalue,
@@ -87,7 +88,11 @@ def _games_howell_pair(mean_i, var_i, n_i, mean_j, var_j, n_j, k, alpha):
     """
     se = np.sqrt(var_i / n_i + var_j / n_j)
     df = welch_satterthwaite_df(var_i, n_i, var_j, n_j)
-    if not (np.isfinite(se) and se > 0 and np.isfinite(df) and df > 0):
+    # Constant groups can keep a spread of 1e-17 from the rounding of their mean.
+    no_spread = has_no_spread(np.sqrt(var_i), mean_i) and has_no_spread(
+        np.sqrt(var_j), mean_j
+    )
+    if no_spread or not (np.isfinite(se) and se > 0 and np.isfinite(df) and df > 0):
         raise ValueError(
             "Games-Howell requires finite positive standard error and degrees of freedom"
         )
@@ -145,8 +150,8 @@ def posthoc_games_howell(
         - df: Welch-Satterthwaite degrees of freedom
         - pvalue: p-value
         - significant: Whether difference is significant
-        - ci_lower: Lower bound of 95% CI
-        - ci_upper: Upper bound of 95% CI
+        - ci_lower: Lower bound of the (1 - alpha) CI
+        - ci_upper: Upper bound of the (1 - alpha) CI
 
     Notes
     -----

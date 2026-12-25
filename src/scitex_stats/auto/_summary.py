@@ -77,8 +77,8 @@ def compute_summary_stats(
 
         n = int(vals.size)
         mean = float(vals.mean())
-        sd = float(vals.std(ddof=1)) if n > 1 else 0.0
-        sem = float(sd / np.sqrt(n)) if n > 1 else 0.0
+        sd = float(vals.std(ddof=1)) if n > 1 else None  # one value has no spread
+        sem = float(sd / np.sqrt(n)) if n > 1 else None
 
         q1, med, q3 = np.percentile(vals, [25, 50, 75])
         iqr = q3 - q1
@@ -135,8 +135,8 @@ def compute_summary_from_groups(
 
         n = int(vals.size)
         mean = float(vals.mean())
-        sd = float(vals.std(ddof=1)) if n > 1 else 0.0
-        sem = float(sd / np.sqrt(n)) if n > 1 else 0.0
+        sd = float(vals.std(ddof=1)) if n > 1 else None  # one value has no spread
+        sem = float(sd / np.sqrt(n)) if n > 1 else None
 
         q1, med, q3 = np.percentile(vals, [25, 50, 75])
         iqr = q3 - q1

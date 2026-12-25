@@ -34,6 +34,7 @@ import pandas as pd
 from scipy import stats
 
 from scitex_stats._utils._formatters import p2stars
+from scitex_stats._utils._no_spread import NO_ERROR_VARIANCE, groups_have_no_spread, logger
 from scitex_stats.posthoc._simultaneous import (
     checked_groups,
     dunnett_critical,
@@ -125,6 +126,8 @@ def posthoc_dunnett(
         - significant: Whether difference is significant
         - ci_lower: Lower bound of CI
         - ci_upper: Upper bound of CI
+        - undefined: only when no group has any spread: the reason why the
+          statistic, the p-value and the interval are missing
 
     Notes
     -----
@@ -239,6 +242,12 @@ def posthoc_dunnett(
     loadings = dunnett_loadings(n_control, n_treatments)
     d_crit = dunnett_critical(loadings, df_error, alpha, alternative)
 
+    # Without any spread there is no error variance, so no t and no p
+    undefined = None
+    if groups_have_no_spread([control, *treatments]):
+        undefined = NO_ERROR_VARIANCE.format(test="Dunnett's test", symbol="t")
+        logger.warning(undefined)
+
     # Perform comparisons vs control
     results = []
 
@@ -248,14 +257,36 @@ def posthoc_dunnett(
         # Mean difference
         mean_diff = mean_t - mean_control
 
+        if undefined:
+            results.append(
+                {
+                    "treatment": treatment_names[i],
+                    "control": control_name,
+                    "n_treatment": n_t,
+                    "n_control": n_control,
+                    "mean_treatment": float(mean_t),
+                    "mean_control": float(mean_control),
+                    "mean_diff": float(mean_diff),
+                    "std_error": 0.0,
+                    "t_statistic": None,
+                    "d_critical": float(d_crit),
+                    "pvalue": None,
+                    "significant": False,
+                    "pstars": "",
+                    "ci_lower": None,
+                    "ci_upper": None,
+                    "alpha": alpha,
+                    "alternative": alternative,
+                    "undefined": undefined,
+                }
+            )
+            continue
+
         # Standard error
         se = np.sqrt(ms_error * (1 / n_t + 1 / n_control))
 
         # t-statistic
-        if se == 0:  # no spread in any group
-            t_stat = np.copysign(np.inf, mean_diff) if mean_diff else 0.0
-        else:
-            t_stat = mean_diff / se
+        t_stat = mean_diff / se
 
         # Dunnett's distribution; the decision follows the p-value
         pvalue = dunnett_pvalue(t_stat, loadings, df_error, alternative)
@@ -301,7 +332,10 @@ def posthoc_dunnett(
 
     # Return format
     if return_as == "dataframe":
-        return pd.DataFrame(results)
+        table = pd.DataFrame(results)
+        # A missing number in a column of numbers is NaN, as pandas has it.
+        numbers = ["t_statistic", "pvalue", "ci_lower", "ci_upper"]
+        return table.astype(dict.fromkeys(numbers, float)) if undefined else table
     else:
         return results
 

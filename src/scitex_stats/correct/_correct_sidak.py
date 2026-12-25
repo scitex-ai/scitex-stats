@@ -35,7 +35,7 @@ import numpy as np
 import pandas as pd
 
 from scitex_stats._logging import getLogger
-from scitex_stats._utils._apa._numbers import format_p_text  # noqa: E402
+from scitex_stats._utils._apa._numbers import format_alpha, format_p_text  # noqa: E402
 
 logger = getLogger(__name__)
 
@@ -76,8 +76,8 @@ def correct_sidak(
         - pvalue_adjusted: Šidák-adjusted p-value
         - alpha_adjusted: Šidák-adjusted alpha threshold
         - rejected: Whether null hypothesis is rejected (using adjusted values)
-        - significant: the same as ``rejected`` (``stars`` stays that of the raw p-value)
-        - pstars: Significance stars (using adjusted p-value)
+        - significant: the same as ``rejected``
+        - pstars, stars: Significance stars (using adjusted p-value)
 
     Notes
     -----
@@ -148,7 +148,7 @@ def correct_sidak(
         r_copy["alpha_adjusted"] = alpha_adj
         r_copy["rejected"] = is_below(pval_adj, alpha)
         r_copy["significant"] = r_copy["rejected"]
-        r_copy["pstars"] = p2stars(settled(pval_adj))
+        r_copy["pstars"] = r_copy["stars"] = p2stars(settled(pval_adj))
 
         corrected_results.append(r_copy)
 
@@ -236,7 +236,7 @@ def _plot_sidak(corrected_results, alpha, alpha_adj, m, ax):
         linestyle="--",
         linewidth=2,
         alpha=0.5,
-        label=f"α_adj = {alpha_adj:.4f}",
+        label=f"α_adj = {format_alpha(alpha_adj)}",
     )
 
     ax.set_xlabel("Test Index")
