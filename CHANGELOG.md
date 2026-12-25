@@ -7,9 +7,14 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Removed
+
+- `export_excel_styled` (in `scitex_stats._utils._normalizers`). It wrote nothing and returned the path as if it had. `export_results(results, "results.xlsx")` writes an Excel file.
+
 ### Fixed
 
 - **Games-Howell with two constant groups.** `posthoc_games_howell` and `posthoc_test(method="games_howell")` raised a `ValueError` when two of the groups had no spread, so the comparisons with the other groups were lost too. Only the pair of two constant groups is undefined now (None, NaN in a table), with the reason in `undefined`, as for Tukey and Dunnett.
+- The examples of `test_anova`, `test_chi2` and `test_spearman` for saving a result called `convert_results(..., path=...)`, which cannot write a file. They now show `export_results`.
 
 ### Please check: texts made with versions up to 1.5.3
 

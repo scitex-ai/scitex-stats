@@ -170,8 +170,9 @@ def test_spearman(  # noqa: C901
 
     # Example 7: Export to various formats
     >>> result = test_spearman(x, y, return_as='dataframe')
-    >>> convert_results(result, return_as='latex', path='spearman.tex')
-    >>> convert_results(result, return_as='csv', path='spearman.csv')
+    >>> from scitex_stats._utils._normalizers import export_results
+    >>> export_results(result, 'spearman.tex')
+    >>> export_results(result, 'spearman.csv')
     """
     # Resolve column names from DataFrame (seaborn-style data= parameter)
     if data is not None:

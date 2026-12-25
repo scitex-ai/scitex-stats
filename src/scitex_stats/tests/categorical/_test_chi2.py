@@ -230,7 +230,8 @@ def test_chi2(  # noqa: C901
 
     # Example 5: Export to various formats
     >>> result = test_chi2(observed, return_as='dataframe')
-    >>> convert_results(result, return_as='latex', path='chi2_test.tex')
+    >>> from scitex_stats._utils._normalizers import export_results
+    >>> export_results(result, 'chi2_test.tex')
     """
     # Convert to numpy array
     if isinstance(observed, pd.DataFrame):
