@@ -107,7 +107,7 @@ def correct_sidak(
     """
     from scitex_stats._utils._formatters import p2stars
 
-    from ._adjust import adjust_pvalues, check_alpha
+    from ._adjust import adjust_pvalues, check_alpha, is_below, settled
 
     check_alpha(alpha)
 
@@ -146,9 +146,9 @@ def correct_sidak(
         r_copy["pvalue_adjusted"] = pval_adj
         r_copy["alpha"] = alpha
         r_copy["alpha_adjusted"] = alpha_adj
-        r_copy["rejected"] = pval_adj < alpha
+        r_copy["rejected"] = is_below(pval_adj, alpha)
         r_copy["significant"] = r_copy["rejected"]
-        r_copy["pstars"] = p2stars(pval_adj)
+        r_copy["pstars"] = p2stars(settled(pval_adj))
 
         corrected_results.append(r_copy)
 

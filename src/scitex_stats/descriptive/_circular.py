@@ -18,6 +18,7 @@ import numpy as np
 
 from ._backend import get_torch_backend as _get_torch_backend
 from ._backend import is_torch_tensor as _is_torch_tensor
+from ._nan import _wide
 
 __FILE__ = __file__
 __DIR__ = os.path.dirname(__FILE__)
@@ -179,8 +180,8 @@ def circular_mean(
         mean_angle = torch.where(mean_angle < 0, mean_angle + 2 * np.pi, mean_angle)
         return mean_angle if keepdims else mean_angle.squeeze(dim)
     else:
-        angles = np.asarray(angles)
-        values = np.asarray(values)
+        angles = _wide(angles)
+        values = _wide(values)
         assert angles.shape == values.shape, (
             f"angles shape {angles.shape} must match values shape {values.shape}"
         )
@@ -246,8 +247,8 @@ def circular_concentration(
         value_sum = torch.sum(values, dim=dim, keepdim=keepdims)
         return torch.sqrt(cos_component**2 + sin_component**2) / value_sum
     else:
-        angles = np.asarray(angles)
-        values = np.asarray(values)
+        angles = _wide(angles)
+        values = _wide(values)
         assert angles.shape == values.shape
 
         cos_angles = np.cos(angles)
@@ -324,8 +325,8 @@ def circular_skewness(
         skewness = (c2 * s1 - s2 * c1) / (1 - (c1**2 + s1**2)) ** (3 / 2)
         return skewness if keepdims else skewness.squeeze(dim)
     else:
-        angles = np.asarray(angles)
-        values = np.asarray(values)
+        angles = _wide(angles)
+        values = _wide(values)
         assert angles.shape == values.shape
 
         cos_angles = np.cos(angles)
@@ -408,8 +409,8 @@ def circular_kurtosis(
         kurtosis = (c2 * c1 + s2 * s1) / (1 - (c1**2 + s1**2)) ** 2
         return kurtosis if keepdims else kurtosis.squeeze(dim)
     else:
-        angles = np.asarray(angles)
-        values = np.asarray(values)
+        angles = _wide(angles)
+        values = _wide(values)
         assert angles.shape == values.shape
 
         cos_angles = np.cos(angles)

@@ -665,7 +665,7 @@ test("the methods copy button copies the paragraph", async (t) => {
 });
 
 for (const [design, sent] of [["paired", "within"], ["independent", "between"]]) {
-  test(`the figure is asked for with the design and without a method (${design})`, async (t) => {
+  test(`the figure is asked for with the design, and leaves the method to the server (${design})`, async (t) => {
     const ui = await page(t);
     await threeGroups(ui);
     ui.change("statsDesign", design); await tick();
@@ -673,7 +673,7 @@ for (const [design, sent] of [["paired", "within"], ["independent", "between"]])
     ui.routes.set("/api/plot", () => response(plotResult("PLOT")));
     ui.select("friedman"); await tick(); await tick();
     const body = JSON.parse(ui.sent("/api/plot").at(-1).options.body);
-    assert.deepEqual([body.design, body.posthoc], [sent, undefined]);
+    assert.deepEqual([body.design, body.posthoc], [sent, "auto"]);
   });
 }
 
@@ -689,3 +689,34 @@ for (const [design, sent] of [["paired", "within"], ["independent", "between"]])
     assert.deepEqual([body.design, ui.el("statsPhInfo").textContent], [sent, "SYNTHETIC_REASON"]);
   });
 }
+
+for (const [test_name, method, said] of [
+  ["anova", "tukey", "The figure shows this comparison. The report keeps the one that fits the test by rule."],
+  ["kruskal", "tukey", "This comparison does not fit the selected test: figure and report show the one that does."],
+]) {
+  test(`a comparison chosen by hand after ${test_name} is sent with the figure, and the page says what shows it`, async (t) => {
+    const ui = await page(t);
+    await threeGroups(ui);
+    ui.routes.set("/api/run", () => response(result("RESULT")));
+    ui.routes.set("/api/posthoc", () => response({ comparisons: [] }));
+    ui.select(test_name); await tick(); await tick();
+    ui.change("statsPhMethod", method); await tick(); await tick();
+    ui.select(test_name); await tick(); await tick();
+    ui.click("statsPosthoc"); await tick(); await tick();
+    const body = JSON.parse(ui.sent("/api/plot").at(-1).options.body);
+    assert.deepEqual([body.posthoc, ui.el("statsPhInfo").textContent], [method, said]);
+  });
+}
+
+test("the table shows the stars of a pair once", async (t) => {
+  const ui = await page(t);
+  await threeGroups(ui);
+  ui.routes.set("/api/run", () => response(result("ANOVA_RESULT")));
+  ui.routes.set("/api/posthoc", () => response({ comparisons: [
+    { group_i: "a", group_j: "b", p_apa: "< .001", pstars: "***", significant: true },
+    { group_i: "a", group_j: "c", p_apa: "= .020", significant: true },
+  ] }));
+  ui.select("anova"); await tick(); await tick();
+  const cells = [...ui.el("statsPhOut").querySelectorAll("td")].map((c) => c.textContent.trim());
+  assert.deepEqual(cells.filter((c) => c.startsWith("p")), ["p < .001 ***", "p = .020 *"]);
+});

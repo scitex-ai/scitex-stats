@@ -35,6 +35,7 @@ import numpy as np
 import pandas as pd
 
 from scitex_stats._logging import getLogger
+from scitex_stats._provenance import as_float  # noqa: E402
 
 logger = getLogger(__name__)
 
@@ -116,9 +117,9 @@ def cohens_d(
     -0.95...
     """
     # Convert to numpy arrays
-    x = np.asarray(x)
+    x = as_float(x, "x")
     if y is not None:
-        y = np.asarray(y)
+        y = as_float(y, "y")
 
     # Remove NaN values: whole pairs in a paired design, else per sample
     if paired and y is not None:

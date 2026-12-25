@@ -144,6 +144,51 @@ def test_plot_names_the_comparison_or_the_reason_in_the_figure(client, asked, no
     assert note in label.replace("\n", " ")
 
 
+#: Equal spread, the third group a little higher: the methods agree on which pairs, not on p.
+SHIFTED = [[4.8, 5.1, 5.0, 5.3, 4.7, 5.2], [4.9, 5.2, 5.1, 5.35, 4.75, 5.15], [5.3, 5.6, 5.5, 5.8, 5.2, 5.7]]
+
+
+@pytest.mark.parametrize("method, said", [("tukey", "Tukey HSD"), ("games_howell", "Games–Howell"), ("dunnett", "Dunnett")])
+def test_a_comparison_chosen_by_hand_after_anova_is_named_in_the_figure(client, method, said):
+    # Arrange
+    payload = {"test_name": "anova", "groups": SHIFTED, "design": "between", "posthoc": method}
+    # Act
+    label = _post(client, payload).json()["plot_spec"]["axes"]["x"]["label"]
+    # Assert
+    assert f"({said}" in label.replace("\n", " ")
+
+
+@pytest.mark.parametrize("method", ["tukey", "games_howell", "dunnett"])
+def test_the_brackets_hold_the_p_values_of_the_table(client, method):
+    # Arrange
+    from scitex_stats.posthoc._shown import compare_chosen
+
+    table = sorted(row["pvalue"] for row in compare_chosen(method, SHIFTED, ["a", "b", "c"]) if row["significant"])
+    payload = {"test_name": "anova", "groups": SHIFTED, "design": "between", "posthoc": method}
+    # Act
+    brackets = _post(client, payload).json()["plot_spec"]["annotations"]["brackets"]
+    # Assert
+    assert table and sorted(b["p_value"] for b in brackets) == pytest.approx(table)
+
+
+def test_the_brackets_of_dunnett_all_start_at_the_control(client):
+    # Arrange
+    payload = {"test_name": "anova", "groups": [SHIFTED[2], SHIFTED[0], SHIFTED[1]], "design": "between", "posthoc": "dunnett"}
+    # Act
+    brackets = _post(client, payload).json()["plot_spec"]["annotations"]["brackets"]
+    # Assert
+    assert [(b["group1"], b["group2"]) for b in brackets] == [(0, 1), (0, 2)]
+
+
+def test_a_method_nobody_knows_is_refused(client):
+    # Arrange
+    payload = {"test_name": "anova", "groups": SHIFTED, "posthoc": "scheffe"}
+    # Act
+    response = _post(client, payload)
+    # Assert
+    assert response.status_code == 400
+
+
 def test_plot_without_a_comparison_draws_no_other(client):
     # Arrange
     payload = {"test_name": "anova", "groups": [A, B, C], "design": "within"}

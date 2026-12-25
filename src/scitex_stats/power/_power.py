@@ -94,6 +94,11 @@ def second_n(n1: int, ratio: float) -> int:
     return int(np.floor(n1 * ratio * (1 + 1e-12)))
 
 
+def plain_n(n: Optional[int]) -> Optional[int]:
+    """A sample size as a Python number: n1 * n2 runs over in a NumPy int8."""
+    return n.item() if isinstance(n, (np.generic, np.ndarray)) else n
+
+
 def power_ttest(
     effect_size: float,
     n: Optional[int] = None,
@@ -175,6 +180,8 @@ def power_ttest(
     >>> power_ttest(effect_size=0.5, n1=30, n2=30, alternative='greater')
     0.628...
     """
+    n, n1, n2 = plain_n(n), plain_n(n1), plain_n(n2)
+
     # Validate inputs
     if test_type in ["one-sample", "paired"]:
         if n is None:

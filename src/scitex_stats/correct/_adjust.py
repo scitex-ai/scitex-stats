@@ -37,6 +37,20 @@ def check_alpha(alpha: float) -> float:
     return alpha
 
 
+def settled(value: float) -> float:
+    """*value* to 13 digits, for a comparison: without the rounding of the correction.
+
+    0.03 * 5 / 3 is 0.049999999999999996 and not 0.05. Such a last digit must not
+    decide whether a test is significant. The adjusted p-values stay as computed.
+    """
+    return float(f"{value:.13g}")
+
+
+def is_below(p: float, alpha: float) -> bool:
+    """Whether an adjusted p-value lies below *alpha*; one on the line does not."""
+    return settled(p) < settled(alpha)
+
+
 def harmonic(m: int) -> float:
     """c(m) = 1 + 1/2 + ... + 1/m, the Benjamini-Yekutieli factor."""
     return float(np.sum(1.0 / np.arange(1, m + 1)))

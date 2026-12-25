@@ -154,7 +154,7 @@ def correct_bonferroni(
     from scitex_stats._utils._formatters import p2stars
     from scitex_stats._utils._normalizers import force_dataframe, to_dict
 
-    from ._adjust import adjust_pvalues, check_alpha
+    from ._adjust import adjust_pvalues, check_alpha, is_below, settled
 
     check_alpha(alpha)
 
@@ -193,11 +193,11 @@ def correct_bonferroni(
     # Reject when the adjusted p is below the nominal alpha (equivalently,
     # the raw p below alpha / m). Comparing the adjusted p with the adjusted
     # alpha would apply the correction twice.
-    df["rejected"] = df["pvalue_adjusted"] < alpha
+    df["rejected"] = [is_below(p, alpha) for p in df["pvalue_adjusted"]]
     df["significant"] = df["rejected"]
 
     # Update significance stars based on adjusted p-values
-    df["pstars"] = df["pvalue_adjusted"].apply(p2stars)
+    df["pstars"] = df["pvalue_adjusted"].apply(settled).apply(p2stars)
 
     # Log results summary
     if verbose:
