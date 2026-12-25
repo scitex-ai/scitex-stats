@@ -53,18 +53,16 @@ def test_a_group_of_one_value_is_refused():
     # Arrange
     groups = [[2.0], *GROUPS[1:]]
     # Act
-    error = pytest.raises(ValueError, welch_anova, groups)
     # Assert
-    assert "at least 2 values in every group" in str(error.value)
+    with pytest.raises(ValueError, match="at least 2 values in every group"):
+        welch_anova(groups)
 
 
 def test_the_apa_line_has_both_degrees_of_freedom():
     # Arrange
-    from scitex_stats import apa_format
-
     result = scitex_stats.run_test("welch_anova", groups=GROUPS)
     # Act
-    line = apa_format(result)["plain"]
+    line = result["apa"]["plain"]
     # Assert
     assert line.startswith(f"F(2, {result['df_within']:.2f}) = ")
 
@@ -83,9 +81,9 @@ def test_run_test_refuses_conditions_of_different_length():
     # Arrange
     conditions = [[1.0, 2.0, 3.0], [2.0, 3.0], [4.0, 5.0, 6.0]]
     # Act
-    error = pytest.raises(ValueError, scitex_stats.run_test, "anova_rm", groups=conditions)
     # Assert
-    assert str(error.value)
+    with pytest.raises(ValueError, match="length"):
+        scitex_stats.run_test("anova_rm", groups=conditions)
 
 
 def test_every_test_recommended_first_can_be_run_by_name():
