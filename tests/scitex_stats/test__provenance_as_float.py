@@ -11,7 +11,7 @@ import numpy as np
 import pytest
 from scipy import stats
 
-from scitex_stats import descriptive, effect_sizes, power_analysis, tests
+from scitex_stats import descriptive, effect_sizes, posthoc, power_analysis, tests
 from scitex_stats._provenance import InputIntegrityError, as_float
 from scitex_stats.descriptive import nancumprod, nanprod
 from scitex_stats.effect_sizes import cohens_d
@@ -180,6 +180,48 @@ def test_nancumprod_of_an_integer_tensor_ends_with_the_product():
     assert float(result[-1]) == pytest.approx(1e27)
 
 
+OF_MANY_VALUES = [
+    "kurtosis", "mean", "nankurtosis", "nanmean", "nanskewness", "nanstd", "nansum",
+    "nanvar", "nanzscore", "skewness", "std", "var", "zscore",
+]
+
+
+def _many_values():
+    """20 000 values around 100: their sum and their squares end beyond 65504."""
+    return np.random.default_rng(0).normal(100, 15, 20_000).astype("float16")
+
+
+@pytest.mark.parametrize("name", OF_MANY_VALUES)
+def test_many_values_of_half_precision_do_not_run_over(name):
+    # Arrange
+    x, function = _many_values(), getattr(descriptive, name)
+    # Act
+    result = function(x)
+    # Assert
+    assert result == pytest.approx(function(x.astype(float)), rel=1e-9)
+
+
+@pytest.mark.parametrize("name", OF_MANY_VALUES)
+def test_a_tensor_of_half_precision_does_not_run_over(name):
+    # Arrange
+    torch = pytest.importorskip("torch")
+    x, function = torch.from_numpy(_many_values()), getattr(descriptive, name)
+    # Act
+    result = function(x)
+    # Assert
+    assert torch.allclose(result, function(x.to(torch.float64)), rtol=1e-9)
+
+
+@pytest.mark.parametrize("dtype", ["uint8", "int64", "bool"])
+def test_the_sum_of_whole_numbers_stays_a_whole_number(dtype):
+    # Arrange
+    x = np.array([1, 0, 1], dtype=dtype)
+    # Act
+    result = descriptive.nansum(x)
+    # Assert
+    assert result.dtype.kind in "iu"
+
+
 CIRCULAR = [
     "circular_concentration",
     "circular_kurtosis",
@@ -258,6 +300,11 @@ def _matrix(x, y):
     return np.column_stack([x, y, x[::-1]])
 
 
+def _two_rows(values, dtype=None):
+    """The circular functions take one series in each row."""
+    return np.stack([values, values[::-1]]).astype(dtype or values.dtype)
+
+
 def _table(x, y):
     return np.array([[12, 5], [3, 9]]).astype(x.dtype)
 
@@ -298,8 +345,29 @@ CALLS = {
     "eta_squared": lambda f, x, y: f([x, y]),
     "prob_superiority": lambda f, x, y: f(x, y),
 }
+CALLS |= {
+    name: lambda f, x, y: f(x)
+    for name in descriptive.__all__
+    if "circular" not in name
+}
+CALLS |= {
+    name: lambda f, x, y: f(_two_rows(x) % 7, _two_rows(np.abs(y.astype(float)) % 97, x.dtype))
+    for name in descriptive.__all__
+    if "circular" in name
+}
+CALLS |= {
+    "quantile": lambda f, x, y: f(x, 0.3),
+    "nanquantile": lambda f, x, y: f(x, 0.3),
+    "posthoc_dunnett": lambda f, x, y: f(x, [y, x[::-1]], return_as="list"),
+    "posthoc_games_howell": lambda f, x, y: f([x, y, x[1:]], return_as="list"),
+    "posthoc_test": lambda f, x, y: f([x, y, x[1:]], method="dunn"),
+    "posthoc_tukey": lambda f, x, y: f([x, y, x[1:]], return_as="list"),
+    "run_posthoc": lambda f, x, y: f([x, y, x[1:]], "anova"),
+}
 #: Those that have no sample to convert, each with the reason.
 WITHOUT_A_SAMPLE = {
+    "select_posthoc": "names a procedure from the design",
+    "verify_non_leakage": "looks at the shape of the data",
     "interpret_cliffs_delta": "names the size of one finished number",
     "interpret_cohens_d": "names the size of one finished number",
     "interpret_epsilon_squared": "names the size of one finished number",
@@ -311,6 +379,7 @@ WITHOUT_A_MEANING = {
     (name, "bool"): "a table of counts holds more than 0 and 1"
     for name in ("test_chi2", "test_fisher", "test_mcnemar")
 }
+CALLS = {n: call for n, call in CALLS.items() if n not in WITHOUT_A_SAMPLE}
 
 
 def _numbers(result, path=""):
@@ -331,7 +400,7 @@ def test_every_public_function_is_compared_or_named_with_a_reason():
     # Arrange
     public = {name for name in tests.__all__ if name.startswith("test_")}
     # Act
-    public |= set(effect_sizes.__all__)
+    public |= {*effect_sizes.__all__, *descriptive.__all__, *posthoc.__all__}
     # Assert
     assert public == set(CALLS) | set(WITHOUT_A_SAMPLE)
 
@@ -345,7 +414,8 @@ def test_the_type_of_the_input_changes_no_number(name, dtype):
     # Arrange
     x, y = (np.array(values, dtype=dtype) for values in SAMPLES[dtype])
     fx, fy = x.tolist(), y.tolist()
-    function = getattr(tests if name.startswith("test_") else effect_sizes, name)
+    homes = (tests, effect_sizes, descriptive, posthoc)
+    function = next(getattr(home, name) for home in homes if hasattr(home, name))
     expected = _numbers(CALLS[name](function, np.array(fx, float), np.array(fy, float)))
     # Act
     result = _numbers(CALLS[name](function, x, y))

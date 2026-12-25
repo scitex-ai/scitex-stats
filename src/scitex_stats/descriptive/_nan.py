@@ -70,6 +70,7 @@ def nanmin(x, axis=-1, dim=None, batch_size=None, keepdims=False):
 def nansum(x, axis=-1, dim=None, batch_size=None, keepdims=False):
     """Compute sum ignoring NaN values."""
     dim = _normalize_axis(axis, dim)
+    x = _wide(x, integers=False)
     if _is_torch_tensor(x):
         torch = _get_torch_backend()
 
@@ -80,6 +81,7 @@ def nansum(x, axis=-1, dim=None, batch_size=None, keepdims=False):
 def nanmean(x, axis=-1, dim=None, batch_size=None, keepdims=False):
     """Compute mean ignoring NaN values."""
     dim = _normalize_axis(axis, dim)
+    x = _wide(x)
     if _is_torch_tensor(x):
         torch = _get_torch_backend()
 
@@ -90,6 +92,7 @@ def nanmean(x, axis=-1, dim=None, batch_size=None, keepdims=False):
 def nanvar(x, axis=-1, dim=None, batch_size=None, keepdims=False):
     """Compute variance ignoring NaN values."""
     dim = _normalize_axis(axis, dim)
+    x = _wide(x)
     if _is_torch_tensor(x):
         torch = _get_torch_backend()
 
@@ -103,6 +106,7 @@ def nanvar(x, axis=-1, dim=None, batch_size=None, keepdims=False):
 def nanstd(x, axis=-1, dim=None, batch_size=None, keepdims=False):
     """Compute standard deviation ignoring NaN values."""
     dim = _normalize_axis(axis, dim)
+    x = _wide(x)
     if _is_torch_tensor(x):
         torch = _get_torch_backend()
 
@@ -113,6 +117,7 @@ def nanstd(x, axis=-1, dim=None, batch_size=None, keepdims=False):
 def nanzscore(x, axis=-1, dim=None, batch_size=None, keepdims=True):
     """Compute z-scores ignoring NaN values."""
     dim = _normalize_axis(axis, dim)
+    x = _wide(x)
     if _is_torch_tensor(x):
         torch = _get_torch_backend()
 
@@ -152,14 +157,20 @@ def nanskewness(x, axis=-1, dim=None, batch_size=None, keepdims=False):
     return np.nanmean(np.power(zscores, 3.0), axis=dim, keepdims=keepdims)
 
 
-def _wide(x):
-    """Integers, booleans and half precision as float64: products and sums run over."""
+def _wide(x, integers=True):
+    """Integers, booleans and half precision as float64: products and sums run over.
+
+    ``integers=False`` leaves integers and booleans as they are: NumPy and Torch add
+    them up in 64 bits, and their sum stays an integer.
+    """
     if _is_torch_tensor(x):
         torch = _get_torch_backend()
-        small = not (x.is_floating_point() or x.is_complex()) or x.dtype == torch.float16
-        return x.to(torch.float64) if small else x
+        whole = not (x.is_floating_point() or x.is_complex())
+        half = x.dtype in (torch.float16, torch.bfloat16)
+        return x.to(torch.float64) if half or (whole and integers) else x
     x = np.asarray(x)
-    return x.astype(float) if x.dtype.kind in "iub" or x.dtype == np.float16 else x
+    whole = x.dtype.kind in "iub"
+    return x.astype(float) if x.dtype == np.float16 or (whole and integers) else x
 
 
 def nanprod(x, axis=-1, dim=None, batch_size=None, keepdims=False):
@@ -190,6 +201,7 @@ def nancumprod(x, axis=-1, dim=None, batch_size=None, keepdims=False):
 def nancumsum(x, axis=-1, dim=None, batch_size=None, keepdims=False):
     """Compute cumulative sum ignoring NaN values."""
     dim = _normalize_axis(axis, dim)
+    x = _wide(x, integers=False)
     if isinstance(dim, (tuple, list)):
         raise ValueError("cumsum does not support multiple dimensions")
     if _is_torch_tensor(x):
@@ -255,6 +267,7 @@ def nanquantile(x, q, axis=-1, dim=None, batch_size=None, keepdims=False):
         Quantile to compute (0-100)
     """
     dim = _normalize_axis(axis, dim)
+    x = _wide(x)
 
     if _is_torch_tensor(x):
         torch = _get_torch_backend()

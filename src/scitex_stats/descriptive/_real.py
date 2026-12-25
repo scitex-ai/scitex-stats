@@ -16,6 +16,7 @@ import numpy as np
 
 from ._backend import get_torch_backend as _get_torch_backend
 from ._backend import is_torch_tensor as _is_torch_tensor
+from ._nan import _wide
 
 __FILE__ = __file__
 __DIR__ = os.path.dirname(__FILE__)
@@ -48,9 +49,10 @@ def mean(x, axis=-1, dim=None, keepdims=False):
     Returns
     -------
     ndarray or Tensor
-        Mean values (same type as input)
+        Mean values; float64 for integers, booleans and half precision
     """
     dim = _normalize_axis(axis, dim)
+    x = _wide(x)
     if _is_torch_tensor(x):
         return x.mean(dim=dim, keepdim=keepdims)
     return np.mean(np.asarray(x), axis=dim, keepdims=keepdims)
@@ -64,6 +66,7 @@ def std(x, axis=-1, dim=None, keepdims=False):
     analysis.
     """
     dim = _normalize_axis(axis, dim)
+    x = _wide(x)
     if _is_torch_tensor(x):
         return x.std(dim=dim, keepdim=keepdims)
     return np.std(np.asarray(x), axis=dim, keepdims=keepdims)
@@ -77,6 +80,7 @@ def var(x, axis=-1, dim=None, keepdims=False):
     analysis.
     """
     dim = _normalize_axis(axis, dim)
+    x = _wide(x)
     if _is_torch_tensor(x):
         return x.var(dim=dim, keepdim=keepdims)
     return np.var(np.asarray(x), axis=dim, keepdims=keepdims)
@@ -91,6 +95,7 @@ def zscore(x, axis=-1, dim=None, keepdims=True):
     analysis.
     """
     dim = _normalize_axis(axis, dim)
+    x = _wide(x)
     if _is_torch_tensor(x):
         _mean = x.mean(dim=dim, keepdim=True)
         _std = x.std(dim=dim, keepdim=True)
@@ -162,6 +167,7 @@ def quantile(x, q, axis=-1, dim=None, keepdims=False):
         Quantile values
     """
     dim = _normalize_axis(axis, dim)
+    x = _wide(x)
 
     if _is_torch_tensor(x):
         torch = _get_torch_backend()
