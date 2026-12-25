@@ -163,3 +163,38 @@ def test_long_format_dataframe_pivots_correctly():
              score_col="score")
     # Assert
     assert out["n"] == 3 and out["k"] == 2
+
+
+@pytest.fixture
+def long_table():
+    """Four subjects, three raters, one row for each score."""
+    scores = [[1, 2, 2], [3, 3, 4], [5, 4, 5], [7, 8, 6]]
+    return pd.DataFrame(
+        [
+            {"subj": s, "rater": r, "score": score}
+            for s, row in enumerate(scores)
+            for r, score in enumerate(row)
+        ]
+    )
+
+
+def test_two_scores_of_one_rater_for_one_subject_are_refused(long_table):
+    # Arrange
+    twice = pd.concat([long_table, long_table.iloc[[4]].assign(score=9)])
+    # Act
+    call = lambda: _w(  # noqa: E731
+        twice, subj_col="subj", rater_col="rater", score_col="score"
+    )
+    # Assert
+    with pytest.raises(ValueError, match="more than one score.*subj 1, rater 1"):
+        call()
+
+
+def test_the_order_of_the_rows_of_a_long_table_is_free(long_table):
+    # Arrange
+    shuffled = long_table.sample(frac=1, random_state=0)
+    wide = long_table["score"].to_numpy().reshape(4, 3)
+    # Act
+    result = _w(shuffled, subj_col="subj", rater_col="rater", score_col="score")
+    # Assert
+    assert result["statistic"] == pytest.approx(_w(wide)["statistic"])

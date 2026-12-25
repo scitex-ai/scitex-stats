@@ -32,6 +32,7 @@ from scitex_stats._logging import getLogger
 from scitex_stats._utils._apa._numbers import format_p_text
 from scitex_stats._utils._formatters import fmt_stat, fmt_sym, p2stars
 from scitex_stats._utils._normalizers import convert_results, force_dataframe
+from scitex_stats.tests.agreement._long_table import scores_by_rater
 from scitex_stats.tests.nonparametric._test_friedman import kendall_w
 
 __FILE__ = __file__
@@ -77,9 +78,7 @@ def _as_matrix(
     elif isinstance(data, pd.DataFrame):
         if (subj_col and rater_col and score_col
                 and {subj_col, rater_col, score_col}.issubset(data.columns)):
-            mat = (data.pivot_table(index=subj_col, columns=rater_col,
-                                    values=score_col)
-                       .to_numpy())
+            mat = scores_by_rater(data, subj_col, rater_col, score_col)
         else:
             mat = data.to_numpy()
     elif isinstance(data, dict):
