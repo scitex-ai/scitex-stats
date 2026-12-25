@@ -665,7 +665,7 @@ test("the methods copy button copies the paragraph", async (t) => {
 });
 
 for (const [design, sent] of [["paired", "within"], ["independent", "between"]]) {
-  test(`the figure is asked for with the design and without a method (${design})`, async (t) => {
+  test(`the figure is asked for with the design, and leaves the method to the server (${design})`, async (t) => {
     const ui = await page(t);
     await threeGroups(ui);
     ui.change("statsDesign", design); await tick();
@@ -673,7 +673,7 @@ for (const [design, sent] of [["paired", "within"], ["independent", "between"]])
     ui.routes.set("/api/plot", () => response(plotResult("PLOT")));
     ui.select("friedman"); await tick(); await tick();
     const body = JSON.parse(ui.sent("/api/plot").at(-1).options.body);
-    assert.deepEqual([body.design, body.posthoc], [sent, undefined]);
+    assert.deepEqual([body.design, body.posthoc], [sent, "auto"]);
   });
 }
 
