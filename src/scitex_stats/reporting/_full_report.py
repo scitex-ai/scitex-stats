@@ -162,6 +162,7 @@ def _format_six_stat(
     ci_of: Optional[str],
     confidence: float,
     n: Optional[Dict[str, Any]],
+    pvalue_adjusted: Optional[float] = None,
 ) -> str:
     """Render the six fields as one human-readable, markdown-italicized line."""
     segments = []
@@ -176,8 +177,14 @@ def _format_six_stat(
         stat_segment = f"{sym_md} = {statistic:.2f}"
     segments.append(stat_segment)
 
+    # After a correction the stars are those of the corrected p, so they stand beside it.
+    corrected = _is_finite_num(pvalue_adjusted)
     if pvalue is not None:
-        segments.append(_format_pvalue(pvalue, stars).replace("p ", f"{fmt_sym_md('p')} ", 1))
+        text = _format_pvalue(pvalue, None if corrected else stars)
+        segments.append(text.replace("p ", f"{fmt_sym_md('p')} ", 1))
+    if corrected:
+        text = _format_pvalue(pvalue_adjusted, stars)
+        segments.append(text.replace("p ", f"{fmt_sym_md('p_adj')} ", 1))
 
     if effect_size is not None:
         es_sym = _EFFECT_SYMBOLS.get(effect_size_metric or "", None)
@@ -368,6 +375,7 @@ def full_report(
         ci_of=ci_of,
         confidence=confidence,
         n=n,
+        pvalue_adjusted=result.get("pvalue_adjusted"),
     )
 
     ci_method = _ci_method(result, data, data2, ci, ci_tuple, confidence)
