@@ -7,6 +7,15 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **A comparison chosen by hand is shown in the figure too.** After a one-way ANOVA the page let a
+  person choose Tukey, Games-Howell or Dunnett. The table changed, the figure kept Games-Howell
+  (and named it). Both now come from one calculation. The report keeps the comparison that fits the
+  test by rule, and the page says so. A choice that does not fit the test (Tukey after
+  Kruskal-Wallis) stays out of the figure, and the page says that as well.
+- The table of the comparisons shows the stars of a pair once, not `* ***`.
+
 ## [1.5.0] — 2026-12-25
 
 ### Added

@@ -97,7 +97,7 @@ def _run_kwargs(body: Dict[str, Any]) -> Dict[str, Any]:
 def _compared(body: Dict[str, Any], groups: Any, result: Dict[str, Any]) -> Optional[Dict[str, Any]]:
     """The comparison of pairs the report makes after this test; ``None`` for a test without one.
 
-    The page sends its design and no method. When the comparison cannot be made,
+    When the comparison cannot be made,
     the answer holds the reason, never another test.
     """
     from scitex_stats._rest._catalog import MAX_AUTO_GROUPS, MAX_AUTO_VALUES
@@ -117,6 +117,30 @@ def _compared(body: Dict[str, Any], groups: Any, result: Dict[str, Any]) -> Opti
         return not_compared(f"The comparison of the pairs failed ({exc}).")
 
 
+def _brackets(body: Dict[str, Any], groups: Any, result: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    """The brackets of the figure and the sentence below it; ``None`` for a test without a comparison.
+
+    ``body["posthoc"]``: the procedure in the page's box. One chosen by hand is shown where it
+    fits, after a one-way ANOVA of independent groups, as in the table beside the figure.
+    Everywhere else the figure shows the comparison that fits the test, as the report does.
+    """
+    from scitex_stats.posthoc._shown import CHOSEN, bracket_note, bracket_pairs, chosen_brackets, not_compared
+
+    chosen = body.get("posthoc") or "auto"
+    if chosen != "auto" and chosen not in CHOSEN:
+        raise ValueError(f"unknown comparison {chosen!r}")
+    compared = _compared(body, groups, result)
+    test = body.get("test_name") or body.get("name")
+    if compared is None:
+        return None
+    if chosen != "auto" and test == "anova" and body.get("design") not in ("within", "paired"):
+        try:
+            return chosen_brackets(chosen, groups)
+        except (ValueError, TypeError, ArithmeticError) as exc:
+            compared = not_compared(f"The comparison of the pairs failed ({exc}).")
+    return {"posthoc": bracket_pairs(compared), "note": bracket_note(compared)}
+
+
 def _data_uri(mime: str, payload: bytes) -> str:
     return f"data:{mime};base64," + base64.b64encode(payload).decode("ascii")
 
@@ -128,7 +152,6 @@ def plot(request):
     from scitex_stats import __version__, plot_spec, run_test
     from scitex_stats import plot as render
     from scitex_stats._utils._serialize import to_json_safe
-    from scitex_stats.posthoc._shown import bracket_note, bracket_pairs
 
     try:
         body = json.loads(request.body.decode("utf-8") or "{}")
@@ -145,9 +168,7 @@ def plot(request):
             spec_kwargs["popmean"] = kwargs.get("popmean", 0.0)
         if body.get("y_label"):
             spec_kwargs["y_label"] = str(body["y_label"])[:80]
-        compared = _compared(body, kwargs.get("groups"), result)
-        if compared is not None:
-            spec_kwargs.update(posthoc=bracket_pairs(compared), note=bracket_note(compared))
+        spec_kwargs.update(_brackets(body, kwargs.get("groups"), result) or {})
         spec = plot_spec(result, stars=bool(body.get("stars")), **spec_kwargs)
         with _RENDER_LOCK:
             out = render(spec, backend=body.get("backend", "auto"))

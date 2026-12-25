@@ -172,8 +172,10 @@ def _run_posthoc(test_id: str, params: Dict[str, Any], budget: Budget) -> Dict:
     names = names or [f"Group {i + 1}" for i in range(len(groups))]
     if entry["method"] == "auto":
         return _run_auto_posthoc(params, groups, names)
+    from scitex_stats.posthoc._shown import compare_chosen
+
     try:
-        comparisons = _posthoc_comparisons(entry["method"], groups, names, control)
+        comparisons = compare_chosen(entry["method"], groups, names, control)
     except INPUT_ERRORS as exc:
         raise input_error(exc) from None
     for row in comparisons:
@@ -218,24 +220,6 @@ def _run_auto_posthoc(params: Dict[str, Any], groups, names) -> Dict:
     except INPUT_ERRORS as exc:
         raise input_error(exc) from None
     return finite_json(out)
-
-
-def _posthoc_comparisons(method: str, groups, names, control: int) -> list:
-    """The package's dedicated implementation of each method (as the calculator uses)."""
-    from scitex_stats import posthoc
-
-    if method == "tukey":
-        return posthoc.posthoc_tukey(groups, group_names=names, return_as="list")
-    if method == "games_howell":
-        return posthoc.posthoc_games_howell(groups, group_names=names, return_as="list")
-    others = [i for i in range(len(groups)) if i != control]
-    return posthoc.posthoc_dunnett(
-        groups[control],
-        [groups[i] for i in others],
-        treatment_names=[names[i] for i in others],
-        control_name=names[control],
-        return_as="list",
-    )
 
 
 def run_test(call) -> Dict:

@@ -95,9 +95,11 @@
     syncFigrecipe();
     status(_("Drawing plot…"));
     var body = Object.assign({}, payload);
-    // The server compares the pairs as the report does; the page only says how the data were taken.
+    // Without a choice by hand the server compares the pairs as the report does.
     var design = $("statsDesign");
     if (design) body.design = design.value === "paired" ? "within" : "between";
+    // The procedure chosen in the box beside the table: both show the same one.
+    if ($("statsPhMethod")) body.posthoc = $("statsPhMethod").value;
     if (app.valueName && app.valueName()) body.y_label = app.valueName();
     try {
       var res = await fetch(STX_MOUNT + "/api/plot", {
