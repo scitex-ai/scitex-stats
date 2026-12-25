@@ -9,11 +9,16 @@ import pytest
 
 torch = pytest.importorskip("torch")
 from scitex_stats.descriptive._nan import (
+    nanargmax,
+    nanargmin,
     nancount,
+    nancumprod,
+    nancumsum,
     nankurtosis,
     nanmax,
     nanmean,
     nanmin,
+    nanprod,
     nanq25,
     nanq50,
     nanq75,
@@ -228,6 +233,71 @@ class TestNanCount:
         result = nancount(x, dim=2)
         # Assert
         assert result[0, 2] == 8  # 10 - 2 NaN
+
+
+NAN, INF = float("nan"), float("inf")
+
+
+@pytest.mark.parametrize("function", [nanmax, nanmin])
+@pytest.mark.parametrize("axis", [-1, (0, 1)])
+def test_an_extreme_of_nothing_but_nan_is_nan(function, axis):
+    # Arrange
+    x = torch.full((2, 3), NAN)
+    # Act
+    result = function(x, axis=axis)
+    # Assert
+    assert torch.isnan(result).all()
+
+
+@pytest.mark.parametrize("function", [nanmax, nanmin])
+def test_a_row_without_a_number_leaves_the_other_rows_alone(function):
+    # Arrange
+    x = torch.tensor([[NAN, NAN], [NAN, 4.0]])
+    # Act
+    result = function(x)
+    # Assert
+    assert np.array_equal(result.numpy(), [NAN, 4.0], equal_nan=True)
+
+
+@pytest.mark.parametrize("function", [nanargmax, nanargmin])
+def test_a_position_among_nothing_but_nan_is_refused(function):
+    # Arrange
+    x = torch.tensor([[NAN, NAN], [NAN, 4.0]])
+    # Act
+    call = lambda: function(x)  # noqa: E731
+    # Assert
+    with pytest.raises(ValueError, match="All-NaN slice"):
+        call()
+
+
+ROWS = [[1.0, INF, NAN], [NAN, 2.0, -INF], [-INF, NAN, -INF], [INF, INF, NAN]]
+
+
+@pytest.mark.parametrize(
+    "function",
+    [nanmax, nanmin, nanprod, nancumprod, nancumsum, nanargmax, nanargmin],
+    ids=lambda f: f.__name__,
+)
+def test_infinity_in_a_tensor_stays_infinity_as_in_an_array(function):
+    # Arrange
+    expected = function(np.array(ROWS))
+    # Act
+    result = function(torch.tensor(ROWS))
+    # Assert
+    assert np.array_equal(result.numpy(), expected)
+
+
+@pytest.mark.parametrize(
+    "function, expected",
+    [(nanmax, 7), (nanmin, 3), (nanargmax, 1), (nanargmin, 0), (nancumsum, [3, 10, 15])],
+)
+def test_a_tensor_of_whole_numbers_has_nothing_to_leave_out(function, expected):
+    # Arrange
+    x = torch.tensor([3, 7, 5])
+    # Act
+    result = function(x)
+    # Assert
+    assert result.tolist() == expected
 
 
 if __name__ == "__main__":

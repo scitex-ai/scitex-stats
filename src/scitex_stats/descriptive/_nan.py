@@ -31,35 +31,37 @@ def _normalize_axis(axis, dim):
 # =============================================================================
 
 
+def _fill_nan(x, value):
+    """The tensor with *value* for NaN alone; ``nan_to_num`` replaces infinity too."""
+    return x.masked_fill(x.isnan(), value) if x.is_floating_point() else x
+
+
+def _only_nan(x, dim, keepdims):
+    """Where a slice of the tensor holds nothing but NaN."""
+    return x.isnan().byte().amin(dim=dim, keepdim=keepdims) > 0
+
+
 def nanmax(x, axis=-1, dim=None, batch_size=None, keepdims=False):
-    """Compute maximum ignoring NaN values."""
+    """Compute maximum ignoring NaN values; NaN where there is nothing else."""
     dim = _normalize_axis(axis, dim)
     if _is_torch_tensor(x):
-        torch = _get_torch_backend()
-
-        min_value = torch.finfo(x.dtype).min
-        if isinstance(dim, (tuple, list)):
-            for d in sorted(dim, reverse=True):
-                x = x.nan_to_num(min_value).max(dim=d, keepdim=keepdims)[0]
-            return x
-        return x.nan_to_num(min_value).max(dim=dim, keepdim=keepdims)[0]
+        out = _fill_nan(x, -np.inf).amax(dim=dim, keepdim=keepdims)
+        if not x.is_floating_point():
+            return out
+        return out.masked_fill(_only_nan(x, dim, keepdims), np.nan)
     else:
         x = np.asarray(x)
         return np.nanmax(x, axis=dim, keepdims=keepdims)
 
 
 def nanmin(x, axis=-1, dim=None, batch_size=None, keepdims=False):
-    """Compute minimum ignoring NaN values."""
+    """Compute minimum ignoring NaN values; NaN where there is nothing else."""
     dim = _normalize_axis(axis, dim)
     if _is_torch_tensor(x):
-        torch = _get_torch_backend()
-
-        max_value = torch.finfo(x.dtype).max
-        if isinstance(dim, (tuple, list)):
-            for d in sorted(dim, reverse=True):
-                x = x.nan_to_num(max_value).min(dim=d, keepdim=keepdims)[0]
-            return x
-        return x.nan_to_num(max_value).min(dim=dim, keepdim=keepdims)[0]
+        out = _fill_nan(x, np.inf).amin(dim=dim, keepdim=keepdims)
+        if not x.is_floating_point():
+            return out
+        return out.masked_fill(_only_nan(x, dim, keepdims), np.nan)
     else:
         x = np.asarray(x)
         return np.nanmin(x, axis=dim, keepdims=keepdims)
@@ -167,9 +169,9 @@ def nanprod(x, axis=-1, dim=None, batch_size=None, keepdims=False):
     if _is_torch_tensor(x):
         if isinstance(dim, (tuple, list)):
             for d in sorted(dim, reverse=True):
-                x = x.nan_to_num(1).prod(dim=d, keepdim=keepdims)
+                x = _fill_nan(x, 1).prod(dim=d, keepdim=keepdims)
             return x
-        return x.nan_to_num(1).prod(dim=dim, keepdim=keepdims)
+        return _fill_nan(x, 1).prod(dim=dim, keepdim=keepdims)
     else:
         return np.nanprod(x, axis=dim, keepdims=keepdims)
 
@@ -181,7 +183,7 @@ def nancumprod(x, axis=-1, dim=None, batch_size=None, keepdims=False):
         raise ValueError("cumprod does not support multiple dimensions")
     x = _wide(x)
     if _is_torch_tensor(x):
-        return x.nan_to_num(1).cumprod(dim=dim)
+        return _fill_nan(x, 1).cumprod(dim=dim)
     return np.nancumprod(x, axis=dim)
 
 
@@ -191,7 +193,7 @@ def nancumsum(x, axis=-1, dim=None, batch_size=None, keepdims=False):
     if isinstance(dim, (tuple, list)):
         raise ValueError("cumsum does not support multiple dimensions")
     if _is_torch_tensor(x):
-        return x.nan_to_num(0).cumsum(dim=dim)
+        return _fill_nan(x, 0).cumsum(dim=dim)
     return np.nancumsum(np.asarray(x), axis=dim)
 
 
@@ -205,13 +207,15 @@ def _one_dimension(dim, name):
 
 
 def nanargmin(x, axis=-1, dim=None, batch_size=None, keepdims=False):
-    """Compute argmin ignoring NaN values, along one dimension."""
+    """Compute argmin ignoring NaN values, along one dimension.
+
+    Nothing but NaN along it raises ``ValueError``, for an array and a tensor.
+    """
     dim = _one_dimension(_normalize_axis(axis, dim), "nanargmin")
     if _is_torch_tensor(x):
-        torch = _get_torch_backend()
-
-        max_value = torch.finfo(x.dtype).max
-        return x.nan_to_num(max_value).argmin(dim=dim, keepdim=keepdims)
+        if _only_nan(x, dim, keepdims).any():
+            raise ValueError("All-NaN slice encountered")  # as NumPy
+        return _fill_nan(x, np.inf).argmin(dim=dim, keepdim=keepdims)
     else:
         x = np.asarray(x)
         return (
@@ -222,13 +226,15 @@ def nanargmin(x, axis=-1, dim=None, batch_size=None, keepdims=False):
 
 
 def nanargmax(x, axis=-1, dim=None, batch_size=None, keepdims=False):
-    """Compute argmax ignoring NaN values, along one dimension."""
+    """Compute argmax ignoring NaN values, along one dimension.
+
+    Nothing but NaN along it raises ``ValueError``, for an array and a tensor.
+    """
     dim = _one_dimension(_normalize_axis(axis, dim), "nanargmax")
     if _is_torch_tensor(x):
-        torch = _get_torch_backend()
-
-        min_value = torch.finfo(x.dtype).min
-        return x.nan_to_num(min_value).argmax(dim=dim, keepdim=keepdims)
+        if _only_nan(x, dim, keepdims).any():
+            raise ValueError("All-NaN slice encountered")  # as NumPy
+        return _fill_nan(x, -np.inf).argmax(dim=dim, keepdim=keepdims)
     else:
         x = np.asarray(x)
         return (
