@@ -90,7 +90,7 @@ def _resolve_inputs(prov, supplied):
     return resolved, rows
 
 
-def _recompute(prov: Dict[str, Any], inputs: Dict[str, Any], source_result) -> Dict[str, Any]:
+def _recompute(prov: Dict[str, Any], inputs: Dict[str, Any], source_result, with_plot: bool = False) -> Dict[str, Any]:
     api = prov["api"]
     params = dict(prov["test"]["parameters"])
     name = prov["test"]["name"]
@@ -99,6 +99,7 @@ def _recompute(prov: Dict[str, Any], inputs: Dict[str, Any], source_result) -> D
 
         groups = [inputs[k] for k in sorted(inputs, key=_group_index) if k.startswith("groups[")]
         params["plot"] = False
+        params["plot_spec"] = with_plot  # not in the receipt: seen from the result
         return run_test(
             name,
             data=inputs.get("data"),
@@ -231,7 +232,7 @@ def verify(
         checks.append(_check("recompute", None, "skipped: inputs not verified"))
     else:
         try:
-            fresh = _recompute(prov, inputs, source_result)
+            fresh = _recompute(prov, inputs, source_result, with_plot="plot_spec" in res)
         except Exception as exc:  # the failure itself is the finding
             checks.append(_check("recompute", False, f"recompute raised {type(exc).__name__}: {exc}"))
         else:

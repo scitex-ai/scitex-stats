@@ -9,6 +9,7 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- `test_mcnemar(table, exact=True)`, also through `run_test`: the exact binomial p value, for few changed pairs.
 - `run_test("mcnemar", data=table)`: McNemar's test with the receipt that `verify` checks (#218). It could only be called directly, and such a result is never verified.
 - The page and `recommend_test` offer McNemar's test for paired counts in a 2 × 2 table. They said that it is needed and not covered. They name the layout of the table and warn when fewer than 25 pairs changed.
 - The methods paragraph of the page for the tests of a table: `chi2`, `fisher` and `mcnemar`. It was missing without a word.
@@ -17,6 +18,8 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 - `annotate` says what it needs when it is given the axes of plain matplotlib. It stopped with "no attribute 'add_stat_annotation'", although its description promised any axes.
 - `run_test("chi2", data=table, plot_spec=True)`, also for `fisher`, draws the table. It stopped with an error unless the table was given as `groups` or as two rows.
+- **McNemar's test gave a p value below 1 when equally many pairs had changed in both directions** (3 and 3: .68; it is 1). The continuity correction went past zero. The p value was never below .47 there, so no result became significant by it.
+- `verify` confirms a result of `run_test(..., plot_spec=True)`. It said "NOT verified" for each of them, although the numbers were right, because it recomputed without the plot.
 - In the plot of a table (`chi2`, `fisher`, `mcnemar`) the legend stands beside the bars. It covered those of the last column when they were high.
 
 ### Documentation

@@ -3,6 +3,7 @@
 """Tests for test_mcnemar."""
 
 import logging
+import math
 
 import matplotlib
 
@@ -11,6 +12,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 import pytest  # noqa: E402
 from scipy import stats  # noqa: E402
 
+from scitex_stats import run_test, verify  # noqa: E402
 from scitex_stats.tests.categorical import test_mcnemar as mcnemar  # noqa: E402
 
 # A real-sized discordance: b = 687, c = 48 (continuity-corrected chi2 ~ 553.8).
@@ -56,6 +58,45 @@ def test_plot_label_uses_the_shared_formatter():
     plt.close(fig)
     # Assert
     assert "$p$ < .001" in labels and "0.0000" not in labels
+
+
+@pytest.mark.parametrize("changed", [1, 3, 10, 50])
+def test_equal_changes_in_both_directions_give_p_of_one(changed):
+    # Arrange
+    table = [[10, changed], [changed, 20]]
+    # Act
+    result = mcnemar(table)
+    # Assert
+    assert result["pvalue"] == 1.0
+
+
+@pytest.mark.parametrize("b, c", [(2, 9), (9, 2), (6, 1), (3, 3), (0, 5), (0, 0)])
+def test_exact_p_is_the_two_sided_binomial_sum(b, c):
+    # Arrange
+    n = b + c
+    tail = sum(math.comb(n, k) for k in range(min(b, c) + 1)) / 2**n
+    # Act
+    result = mcnemar([[10, b], [c, 20]], exact=True)
+    # Assert
+    assert result["pvalue"] == pytest.approx(min(1.0, 2 * tail), rel=1e-12)
+
+
+def test_exact_result_through_run_test_is_verified():
+    # Arrange
+    result = run_test("mcnemar", data=[[10, 2], [9, 20]], exact=True)
+    # Act
+    check = verify(result)
+    # Assert
+    assert check["verified"], check["summary"]
+
+
+def test_exact_result_is_written_without_a_chi_square():
+    # Arrange
+    table = [[10, 2], [9, 20]]
+    # Act
+    line = run_test("mcnemar", data=table, exact=True)["apa"]["plain"]
+    # Assert
+    assert line == "p = .065, OR = 0.22, N = 41"
 
 
 # EOF

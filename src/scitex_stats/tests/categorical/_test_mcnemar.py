@@ -116,6 +116,7 @@ def test_mcnemar(  # noqa: C901
     return_as: Literal["dict", "dataframe"] = "dict",
     decimals: int = 3,
     verbose: bool = False,
+    exact: bool = False,
 ) -> Union[dict, pd.DataFrame]:
     r"""
     Perform McNemar's test for paired categorical data.
@@ -151,6 +152,10 @@ def test_mcnemar(  # noqa: C901
         (round only when formatting for display).
     verbose : bool, default False
         If True, print test results to logger
+    exact : bool, default False
+        Exact binomial p-value from the pairs that changed, instead of the
+        chi-square approximation. Use it when few pairs changed (b + c < 25).
+        ``statistic`` is then the smaller of b and c; ``correction`` is not used.
 
     Returns
     -------
@@ -182,7 +187,7 @@ def test_mcnemar(  # noqa: C901
         \\chi^2 = \\frac{(b - c)^2}{b + c}  \\quad \\text{(without correction)}
 
     .. math::
-        \\chi^2 = \\frac{(|b - c| - 1)^2}{b + c}  \\quad \\text{(with correction)}
+        \\chi^2 = \\frac{\\max(|b - c| - 1, 0)^2}{b + c}  \\quad \\text{(with correction)}
 
     **Null hypothesis:** The marginal proportions are equal (no change)
     **Alternative:** The marginal proportions differ (significant change)
@@ -265,14 +270,18 @@ def test_mcnemar(  # noqa: C901
     # We'll compute manually
     n_discordant = b + c
 
-    if n_discordant == 0:
+    if exact:
+        statistic = float(min(b, c))
+        pvalue = stats.binomtest(min(b, c), n_discordant).pvalue if n_discordant else 1.0
+    elif n_discordant == 0:
         # No discordant pairs - perfect agreement
         statistic = 0.0
         pvalue = 1.0
     else:
         if correction:
             # With continuity correction
-            statistic = (abs(b - c) - 1.0) ** 2 / n_discordant
+            # The correction moves the difference towards 0, never past it.
+            statistic = max(abs(b - c) - 1.0, 0.0) ** 2 / n_discordant
         else:
             # Without continuity correction
             statistic = (b - c) ** 2 / n_discordant
@@ -290,13 +299,13 @@ def test_mcnemar(  # noqa: C901
 
     # Build result dictionary
     result = {
-        "test_method": "McNemar's test",
+        "test_method": "Exact McNemar's test" if exact else "McNemar's test",
         "var_before": var_before,
         "var_after": var_after,
         "statistic": float(statistic),
-        "stat_symbol": "χ²",
+        "stat_symbol": "min(b, c)" if exact else "χ²",
         "pvalue": float(pvalue),
-        "df": 1,
+        "df": None if exact else 1,
         "b": int(b),  # Changed (0→1)
         "c": int(c),  # Changed (1→0)
         "n": int(np.sum(observed_array)),
@@ -313,7 +322,8 @@ def test_mcnemar(  # noqa: C901
         ),
         "effect_size_metric": "Odds ratio",
         "effect_size_interpretation": or_interpretation,
-        "correction": correction,
+        "correction": correction and not exact,
+        "exact": exact,
         "alpha": alpha,
         "significant": pvalue < alpha,
         "stars": p2stars(pvalue),
@@ -323,7 +333,7 @@ def test_mcnemar(  # noqa: C901
     # Log results if verbose
     if verbose:
         logger.info(
-            f"McNemar: χ² = {statistic:.3f}, {format_p_text(pvalue)} {p2stars(pvalue)}"
+            f"{result['test_method']}: {result['stat_symbol']} = {statistic:.3f}, {format_p_text(pvalue)} {p2stars(pvalue)}"
         )
         logger.info(f"OR = {odds_ratio:.3f}, {or_interpretation} (b={b}, c={c})")
 
