@@ -5,6 +5,8 @@
 
 from typing import Any, Dict, List, Optional, Union
 
+import pandas as pd
+from pandas.api.types import is_scalar
 from scitex_dev import try_import_optional
 
 # figrecipe is an optional [all]-tier dep; its _integrations submodule is not
@@ -24,8 +26,25 @@ _fr_convert = try_import_optional(
 _AVAILABLE = all(x is not None for x in (_fr_load_bundle, _fr_annotate, _fr_convert))
 
 
-#: The keys that name the two groups of a pair, by post-hoc function.
-_PAIR_KEYS = (("group1", "group2"), ("group", "vs_control"), ("group_i", "group_j"))
+#: The keys that name the two groups of a pair, by function.
+_PAIR_KEYS = (
+    ("group1", "group2"),
+    ("group", "vs_control"),
+    ("group_i", "group_j"),
+    ("treatment", "control"),
+    ("var_x", "var_y"),
+)
+
+
+def _rows(results) -> List[Dict[str, Any]]:
+    """The results one by one; a DataFrame, as the corrections return it, has one per row."""
+    if isinstance(results, pd.DataFrame):
+        # an empty cell is a value that row does not have
+        return [
+            {key: value for key, value in row.items() if not (is_scalar(value) and pd.isna(value))}
+            for row in results.to_dict("records")
+        ]
+    return list(results)
 
 
 def _with_shown_p(result: Dict[str, Any]) -> Dict[str, Any]:
@@ -34,15 +53,16 @@ def _with_shown_p(result: Dict[str, Any]) -> Dict[str, Any]:
     figrecipe prints ``p_value`` and ``stars`` and finds a pair by ``"A vs B"``.
     """
     from ._utils._apa import shown_p
+    from ._utils._apa._numbers import is_num
     from ._utils._formatters import p2stars
     from .correct._adjust import settled
 
     out = dict(result)
     if "comparisons" in result:
-        out["comparisons"] = [_with_shown_p(row) for row in result["comparisons"]]
+        out["comparisons"] = [_with_shown_p(row) for row in _rows(result["comparisons"])]
         return out
     p = shown_p(result)
-    if p.corrected:
+    if is_num(p.value):
         out["p_value"] = p.value
         out.setdefault("stars", result.get("pstars") or p2stars(settled(p.value)))
     for first, second in _PAIR_KEYS:
@@ -52,13 +72,13 @@ def _with_shown_p(result: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def to_figrecipe(
-    stats_result: Union[Dict[str, Any], List[Dict[str, Any]]],
+    stats_result: Union[Dict[str, Any], List[Dict[str, Any]], pd.DataFrame],
 ) -> Dict[str, Any]:
     """Convert scitex.stats result(s) to figrecipe format.
 
     Parameters
     ----------
-    stats_result : dict or list of dict
+    stats_result : dict, list of dict, or DataFrame
         Statistical result(s) from scitex.stats functions. Of a post-hoc
         result every pair is converted.
 
@@ -71,12 +91,12 @@ def to_figrecipe(
         raise ImportError("figrecipe >= 0.13.0 required: pip install figrecipe")
     if isinstance(stats_result, dict):
         stats_result = stats_result.get("comparisons", [stats_result])
-    return _fr_convert([_with_shown_p(r) for r in stats_result])
+    return _fr_convert([_with_shown_p(r) for r in _rows(stats_result)])
 
 
 def annotate(
     ax,
-    stats: Union[Dict[str, Any], List[Dict[str, Any]]],
+    stats: Union[Dict[str, Any], List[Dict[str, Any]], pd.DataFrame],
     positions: Optional[Dict[str, float]] = None,
     style: str = "stars",
     **kwargs,
@@ -87,7 +107,7 @@ def annotate(
     ----------
     ax : Axes or AxisWrapper
         The axes to annotate.
-    stats : dict or list of dict
+    stats : dict, list of dict, or DataFrame
         Statistical results (auto-converted if needed).
     positions : dict, optional
         Group name to x position mapping.
@@ -103,7 +123,7 @@ def annotate(
         raise ImportError("figrecipe >= 0.13.0 required: pip install figrecipe")
 
     # Convert if needed
-    if isinstance(stats, list) or "comparisons" not in stats:
+    if isinstance(stats, (list, pd.DataFrame)) or "comparisons" not in stats:
         stats = to_figrecipe(stats)
     else:
         stats = _with_shown_p(stats)

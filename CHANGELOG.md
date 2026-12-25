@@ -13,6 +13,8 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- **`annotate` and `to_figrecipe` take a DataFrame again** (#286), as `correct_holm(DataFrame)` returns it. 1.6.0 raised a `ValueError`.
+- **`annotate` draws the results of this package.** For a t-test without a correction, and for the tables of `posthoc_tukey`, `posthoc_games_howell` and `posthoc_dunnett`, it drew nothing and did not say so. The two groups of a t-test are found by `var_x` and `var_y`.
 - **Games-Howell with two constant groups.** `posthoc_games_howell` and `posthoc_test(method="games_howell")` raised a `ValueError` when two of the groups had no spread, so the comparisons with the other groups were lost too. Only the pair of two constant groups is undefined now (None, NaN in a table), with the reason in `undefined`, as for Tukey and Dunnett.
 - The examples of `test_anova`, `test_chi2` and `test_spearman` for saving a result called `convert_results(..., path=...)`, which cannot write a file. They now show `export_results`.
 
