@@ -7,7 +7,7 @@ from __future__ import annotations
 from typing import Any, Dict, List, Optional
 
 from ._numbers import (
-    MISSING, STAT_DECIMALS, format_ci, format_df, format_number, format_p,
+    MISSING, STAT_DECIMALS, format_alpha, format_ci, format_df, format_number, format_p,
     format_p_exact, is_num,
 )
 from ._rules import TestRule, effect_symbol, is_bounded, rule_for
@@ -207,7 +207,7 @@ def table_rows(rule: TestRule, result: Dict[str, Any], parts: Dict[str, Any]) ->
     if is_num(result.get("power")):
         add("power", [T("Power")], format_number(result["power"], STAT_DECIMALS, leading_zero=False))
     if "stars" in result and is_num(result.get("pvalue", result.get("p_value"))):
-        alpha = format_number(result.get("alpha", 0.05), 2, leading_zero=False)
+        alpha = format_alpha(result.get("alpha", 0.05))
         verdict = "significant" if result.get("significant") else "not significant"
         add("significance", [T("Significance"), T(" ("), seg("α", "greek"), T(f" = {alpha})")],
             f"{verdict} ({result['stars']})")

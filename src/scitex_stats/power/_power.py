@@ -77,10 +77,9 @@ def check_power_input(
         )
     for name, value, least in counts:
         if not _is_whole(value) or value < least:
+            shown = repr(value) if isinstance(value, str) else value
             raise ValueError(
-                f"{name} must be a whole number of at least {least}, "
-                f"got {value!r}" if isinstance(value, str) else
-                f"{name} must be a whole number of at least {least}, got {value}"
+                f"{name} must be a whole number of at least {least}, got {shown}"
             )
 
 
