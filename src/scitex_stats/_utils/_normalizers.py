@@ -12,7 +12,7 @@ project budget:
 
 - `_normalize_core.py` — schemas + dict/DataFrame coercion.
 - `_export_files.py`   — `export_results`, `export_summary`,
-                          `export_excel_styled`, `convert_results`.
+                          `convert_results`.
 - `_export_reports.py` — `export_report` + HTML / MD / text helpers.
 
 Existing `from scitex_stats._utils._normalizers import …` callsites
@@ -21,7 +21,6 @@ keep working through the re-exports below.
 
 from ._export_files import (
     convert_results,
-    export_excel_styled,
     export_results,
     export_summary,
 )
@@ -49,7 +48,6 @@ __all__ = [
     "convert_results",
     "export_results",
     "export_summary",
-    "export_excel_styled",
     "export_report",
     "as_dataframe",
     "STANDARD_COLUMNS",

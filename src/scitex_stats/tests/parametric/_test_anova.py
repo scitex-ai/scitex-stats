@@ -204,8 +204,8 @@ def test_anova(  # noqa: C901
     >>> result = test_anova([group1, group2, group3], ax=ax)
 
     >>> # Export results
-    >>> from scitex_stats.utils._normalizers import convert_results
-    >>> convert_results(result, return_as='excel', path='anova_results.xlsx')
+    >>> from scitex_stats._utils._normalizers import export_results
+    >>> export_results(result, 'anova_results.xlsx')
     """
     from scitex_stats._utils._effect_size import eta_squared, interpret_eta_squared
     from scitex_stats._utils._formatters import p2stars
