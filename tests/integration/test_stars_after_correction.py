@@ -45,8 +45,10 @@ def test_stars_are_those_of_the_corrected_p_of_statsmodels(method, shape, key):
     assert pd.DataFrame(rows)[key].tolist() == expected
 
 
-@pytest.mark.parametrize("correct", [correct_bonferroni, correct_sidak])
-def test_the_table_says_which_p_the_verdict_belongs_to(correct):
+@pytest.mark.parametrize(
+    "correct, name", [(correct_bonferroni, "Bonferroni"), (correct_sidak, "Šidák")]
+)
+def test_the_table_says_which_p_the_verdict_belongs_to(correct, name):
     # Arrange
     result = _corrected(correct)
     # Act
@@ -54,7 +56,7 @@ def test_the_table_says_which_p_the_verdict_belongs_to(correct):
     # Assert
     assert [rows["p"], rows["p_adjusted"][0], rows["significance"][1]] == [
         ("p value, uncorrected", ".025"),
-        "p value, corrected",
+        f"p value, corrected ({name})",
         "not significant (ns)",
     ]
 
@@ -83,4 +85,4 @@ def test_the_report_puts_the_stars_beside_the_corrected_p():
     # Act
     line = full_report(result, ci=(-5.0, -0.2))["formatted"]
     # Assert
-    assert "*p* < .001, *p*_adj = .002 **, " in line
+    assert "*p* < .001, *p*_adj = .002 ** (Bonferroni), " in line

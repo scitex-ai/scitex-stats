@@ -22,6 +22,8 @@ from typing import Any, Dict, List, Optional, TypedDict, Union
 
 import numpy as np
 
+from scitex_stats._utils._apa import correction_note
+
 from ._styles import StatStyle, get_stat_style
 from ._summary import (
     SummaryStatsDict,
@@ -163,8 +165,8 @@ def format_test_line(
     Produces publication-ready formatted text with proper italics,
     symbols, and formatting according to the specified journal style.
 
-    The adjusted p-value is printed, as ``p_adj``, when ``test`` has one that comes
-    from a correction. The confidence interval of an effect size follows it.
+    The adjusted p-value is printed, as ``p_adj = 0.030 (Holm)``, when ``test`` has one
+    that comes from a correction. The confidence interval of an effect size follows it.
 
     Parameters
     ----------
@@ -222,6 +224,8 @@ def format_test_line(
         p = test.get("p_raw")
     if p is not None:
         p_part = style.format_p(p, adjusted=adjusted)
+        if adjusted:
+            p_part += correction_note(test.get("correction_method"))
         parts.append(p_part)
 
     # Format effect sizes
@@ -375,7 +379,7 @@ def p_to_stars(
     Examples
     --------
     >>> p_to_stars(0.001)
-    '***'
+    '**'
     >>> p_to_stars(0.03)
     '*'
     >>> p_to_stars(0.10)

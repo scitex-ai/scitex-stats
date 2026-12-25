@@ -484,13 +484,22 @@ class TestGetStatStyle:
         # Assert
         assert style.target == "plain"
 
-    def test_get_invalid_style_returns_fallback(self):
-        """Test getting invalid style returns APA LaTeX as fallback."""
+    def test_apa_is_short_for_apa_latex(self):
         # Arrange
+        name = "apa"
         # Act
-        style = get_stat_style("nonexistent_style")
+        style = get_stat_style(name)
         # Assert
         assert style.id == "apa_latex"
+
+    @pytest.mark.parametrize("name", ["nonexistent_style", "nature"])
+    def test_an_unknown_style_is_an_error_that_names_the_styles(self, name):
+        # Arrange
+        expected = "Use one of apa_latex, apa_html, nature_latex"
+        # Act
+        # Assert
+        with pytest.raises(ValueError, match=expected):
+            get_stat_style(name)
 
 
 class TestListStyles:

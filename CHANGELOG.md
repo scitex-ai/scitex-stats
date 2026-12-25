@@ -7,6 +7,19 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Please check: texts made with versions up to 1.5.3
+
+- **Lines and figures of results after a correction for several tests.** `correct_bonferroni`,
+  `correct_holm`, `correct_sidak` and `correct_fdr` left the texts of a result as the test had written
+  them: the APA line (`apa`, since 0.2.26), `formatted` (since 0.2.0) and the title and bracket of the
+  figure (since 0.2.26) held the uncorrected p-value and did not say so. All of them now hold the
+  corrected one, with its method: `p_adj = .048 (Holm)`. The numbers in `pvalue` and
+  `pvalue_adjusted` were right.
+- **Exported reports of corrected results.** The counts and colours of `export_report` were those of the
+  uncorrected p-values, and `export_summary` put the stars of the corrected p beside the raw p alone.
+- **`format_results(style="nature")`, `"science"` and `"brief"` printed the APA line** (the MCP tool
+  since 0.2.4, the function since 1.1.0). See Changed.
+
 ### Please check: saved bundles may hold wrong numbers
 
 - **Bundles written with `save_stats` (up to 1.5.3) from the results of this package's own tests.** They hold p = 1.0, statistic 0 and "not significant", whatever the test gave, because `save_stats` and `test_result_to_stats` looked for other names. Save them again from the results. `load_stats` now warns when a file looks like one of these.
@@ -17,6 +30,25 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 - A number that a test did not give is stored in a bundle as missing, no longer as 1.0 or 0.
 - **Comparisons of pairs use the names of every other result.** The pairs of `posthoc_test` and `run_posthoc` now also hold `pvalue_adjusted`, `significant` and `pstars`, all three from the adjusted p-value; `p_adj`, `p_adjusted` and `reject` stay. A figure could take the uncorrected `p_value` of a pair for the one to show.
+- `format_results()` knows one style, `"apa"`. Any other name is an error that says so; the same holds
+  for the MCP tool.
+- `get_stat_style()`, and with it `format_test_line(style=...)`, `p_to_stars(style=...)` and
+  `scitex-stats format-pvalue --style`, refuse an unknown name and list the styles. They used APA without
+  a word (up to 1.5.3). `StatResult.format_text()` refuses an unknown style too.
+- The four corrections add `correction_method` to a result. `full_report` of a corrected result has
+  `pvalue_adjusted` and `correction_method`. The line of the full report and of `format_test_line` names
+  the method after `p_adj`.
+- `to_figrecipe()` and `annotate()` hand the corrected p-value and its stars to figrecipe, also for the
+  pairs of a whole post-hoc result. `to_figrecipe()` converted only the first pair of such a result, and
+  `annotate(positions=...)` drew none, because the pairs had no name.
+- `validate_apa` reads `p_adj` as a p-value.
+
+### Fixed
+
+- `normalize_result()` compared a corrected p-value with the corrected alpha, which applies the correction
+  twice. This concerns rows with both that do not say whether they are rejected.
+- `full_report` of a corrected result no longer lists `n_pairs = nan, n_samples = nan`.
+- `validate_apa(html=...)` without the plain text reads subscripts, so it finds `n₁` and `p_adj`.
 
 ## [1.5.3] — 2026-12-25
 

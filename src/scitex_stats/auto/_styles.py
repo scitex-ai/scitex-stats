@@ -57,24 +57,32 @@ def get_stat_style(style_id: str) -> StatStyle:
     Parameters
     ----------
     style_id : str
-        Style identifier (e.g., "apa_latex", "nature_html").
+        Style identifier (e.g., "apa_latex", "nature_html"); "apa" is short
+        for "apa_latex".
 
     Returns
     -------
     StatStyle
-        The requested style, or APA LaTeX as fallback.
+        The requested style.
+
+    Raises
+    ------
+    ValueError
+        For a name that is no style; the message lists the styles.
 
     Examples
     --------
     >>> style = get_stat_style("apa_latex")
     >>> style.label
     'APA (LaTeX)'
-
-    >>> style = get_stat_style("unknown")  # Falls back to APA
-    >>> style.id
-    'apa_latex'
     """
-    return STAT_STYLES.get(style_id, APA_LATEX_STYLE)
+    if style_id == "apa":
+        style_id = "apa_latex"
+    if style_id not in STAT_STYLES:
+        raise ValueError(
+            f"Unknown style: {style_id!r}. Use one of {', '.join(STAT_STYLES)}."
+        )
+    return STAT_STYLES[style_id]
 
 
 def list_styles(target: Optional[OutputTarget] = None) -> List[str]:

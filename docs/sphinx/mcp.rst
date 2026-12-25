@@ -49,7 +49,7 @@ Available Tools
    * - ``run_test``
      - Execute a statistical test on provided data
    * - ``format_results``
-     - Format results in journal style (APA, Nature, etc.)
+     - Format a result as one line in APA style
    * - ``power_analysis``
      - Calculate statistical power or required sample size
    * - ``correct_pvalues``

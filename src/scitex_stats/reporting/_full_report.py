@@ -53,6 +53,7 @@ __DIR__ = os.path.dirname(__FILE__)
 
 from scitex_stats._logging import getLogger
 from scitex_stats._utils._formatters import fmt_sym_md
+from scitex_stats._utils._apa._corrected import correction_note  # noqa: E402
 from scitex_stats._utils._apa._numbers import format_level, format_p_text  # noqa: E402
 from scitex_stats.reporting._ci import (  # noqa: E402, F401
     _ci_kind,
@@ -138,6 +139,8 @@ class IncompleteReportError(ValueError):
 def _extract_n(result: Dict[str, Any]) -> Optional[Dict[str, Any]]:
     """Collect every sample-size-like key present in a test result dict."""
     found = {k: result[k] for k in _N_KEY_CANDIDATES if k in result and result[k] is not None}
+    # A table has an empty cell (NaN) for the sample size of another kind of test.
+    found = {k: v for k, v in found.items() if not (isinstance(v, float) and v != v)}
     return found or None
 
 
@@ -163,6 +166,7 @@ def _format_six_stat(
     confidence: float,
     n: Optional[Dict[str, Any]],
     pvalue_adjusted: Optional[float] = None,
+    correction_method: Optional[str] = None,
 ) -> str:
     """Render the six fields as one human-readable, markdown-italicized line."""
     segments = []
@@ -184,7 +188,8 @@ def _format_six_stat(
         segments.append(text.replace("p ", f"{fmt_sym_md('p')} ", 1))
     if corrected:
         text = _format_pvalue(pvalue_adjusted, stars)
-        segments.append(text.replace("p ", f"{fmt_sym_md('p_adj')} ", 1))
+        text = text.replace("p ", f"{fmt_sym_md('p_adj')} ", 1)
+        segments.append(text + correction_note(correction_method))
 
     if effect_size is not None:
         es_sym = _EFFECT_SYMBOLS.get(effect_size_metric or "", None)
@@ -272,7 +277,8 @@ def full_report(
         `effect_size_metric`, `n`, `ci`, `ci_of` ("mean difference" or
         "mean" for t-tests, None when the interval is that of the effect size),
         `ci_level`, `ci_method`, `formatted`,
-        `missing_fields`, `provenance`.
+        `missing_fields`, `provenance`; after a correction also
+        `pvalue_adjusted` and `correction_method`.
 
     Raises
     ------
@@ -376,6 +382,7 @@ def full_report(
         confidence=confidence,
         n=n,
         pvalue_adjusted=result.get("pvalue_adjusted"),
+        correction_method=result.get("correction_method"),
     )
 
     ci_method = _ci_method(result, data, data2, ci, ci_tuple, confidence)
@@ -394,6 +401,9 @@ def full_report(
         "formatted": formatted,
         "missing_fields": missing,
     }
+    if _is_finite_num(result.get("pvalue_adjusted")):
+        report["pvalue_adjusted"] = result["pvalue_adjusted"]
+        report["correction_method"] = result.get("correction_method")
     source_receipt = (result.get("provenance") or {}).get("receipt_sha256")
     return _provenance.attach(
         report,

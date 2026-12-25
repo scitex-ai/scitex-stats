@@ -92,6 +92,7 @@ def export_summary(
     **kwargs,
 ) -> str:
     """Export a column-filtered summary of test results."""
+    default_columns = columns is None
     if columns is None:
         columns = [
             "test_method",
@@ -101,6 +102,8 @@ def export_summary(
             "n_y",
             "statistic",
             "pvalue",
+            "pvalue_adjusted",
+            "correction_method",
             "pstars",
             "rejected",
             "effect_size",
@@ -114,6 +117,11 @@ def export_summary(
         df = results
 
     available_cols = [c for c in columns if c in df.columns]
+    if default_columns:  # no empty columns for results without a correction
+        corrected = ("pvalue_adjusted", "correction_method")
+        available_cols = [
+            c for c in available_cols if c not in corrected or df[c].notna().any()
+        ]
     df_summary = df[available_cols]
     return export_results(df_summary, path, format=format, **kwargs)
 

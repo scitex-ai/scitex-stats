@@ -18,9 +18,6 @@ __all__ = ["format_results"]
 
 _STYLE_IDS = {
     "apa": "apa_latex",
-    "nature": "nature",
-    "science": "science",
-    "brief": "brief",
 }
 
 
@@ -36,7 +33,7 @@ def format_results(
     ci_upper: Optional[float] = None,
     ci_level: Optional[float] = None,
 ) -> dict:
-    """Format a statistic, p-value and optional effect size in journal style.
+    """Format a statistic, p-value and optional effect size as one line.
 
     Parameters
     ----------
@@ -49,14 +46,20 @@ def format_results(
         Confidence level of that CI, e.g. 0.95. Without it the line says
         ``CI [...]`` with no percentage.
     style
-        ``"apa"`` (default; unknown names fall back to it), ``"nature"``,
-        ``"science"`` or ``"brief"``.
+        ``"apa"``, the only one there is. Any other name raises ``ValueError``.
+        Up to 1.5.3 ``"nature"``, ``"science"`` and ``"brief"`` were accepted and
+        printed the APA line.
 
     Returns
     -------
     dict
         ``style`` (as requested), ``formatted`` (the line) and ``stars``.
     """
+    if style not in _STYLE_IDS:
+        raise ValueError(
+            f"Style {style!r} is not implemented. Styles: {', '.join(_STYLE_IDS)}."
+        )
+
     test_result: TestResultDict = {
         "test_name": test_name,
         "stat": statistic,
@@ -88,7 +91,7 @@ def format_results(
     formatted = format_test_line(
         test_result,
         effects=effects,
-        style=_STYLE_IDS.get(style, "apa_latex"),
+        style=_STYLE_IDS[style],
         include_n=False,
     )
     return {"style": style, "formatted": formatted, "stars": p_to_stars(p_value)}

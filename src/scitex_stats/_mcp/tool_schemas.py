@@ -163,14 +163,11 @@ def get_tool_schemas() -> list[types.Tool]:
         types.Tool(
             name="format_results",
             description=(
-                "Format a statistical result as a publication-ready string in "
-                "APA, Nature, Science, or brief style — e.g. "
-                "'t(28) = 2.45, p = .021, d = 0.89, 95% CI [0.12, 1.66]'. "
+                "Format a statistical result as one line in APA style, as LaTeX — "
+                "e.g. '\\mathit{t}(28.0) = 2.45, \\mathit{p} = 0.021, d = 0.89'. "
                 "Use whenever the user asks to 'format results for a paper', "
-                "'write this up in APA', 'give me the stats sentence', 'format "
-                "for Nature', or needs manuscript-ready statistics reporting. "
-                "Handles italicization of statistic symbols, correct significant "
-                "figures, and per-journal conventions."
+                "'write this up in APA', 'give me the stats sentence', or needs "
+                "manuscript-ready statistics reporting. Any other style is an error."
             ),
             input_schema={
                 "type": "object",
@@ -202,7 +199,7 @@ def get_tool_schemas() -> list[types.Tool]:
                     "style": {
                         "type": "string",
                         "description": "Journal formatting style",
-                        "enum": ["apa", "nature", "science", "brief"],
+                        "enum": ["apa"],
                         "default": "apa",
                     },
                     "ci_lower": {

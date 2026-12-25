@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Optional
 
+from ._corrected import shown_p
 from ._numbers import (
     MISSING, STAT_DECIMALS, format_alpha, format_ci, format_df, format_number, format_p,
     format_p_exact, is_num,
@@ -105,6 +106,7 @@ def _parts(rule: TestRule, result: Dict[str, Any]) -> Dict[str, Any]:
         "df": _df_segments(rule, result),
         "z": format_number(result.get("z"), STAT_DECIMALS) if rule.z and is_num(result.get("z")) else None,
         "p": format_p(result.get("pvalue", result.get("p_value"))),
+        "p_shown": shown_p(result),
     }
 
 
@@ -117,7 +119,9 @@ def summary_segments(rule: TestRule, result: Dict[str, Any], parts: Dict[str, An
         out.append(T(", "))
     if parts["z"]:
         out += [S("z"), T(f" = {parts['z']}, ")]
-    out += [S("p"), T(" " + parts["p"])]
+    p = parts["p_shown"]
+    adj = [seg("adj", "sub")] if p.corrected else []
+    out += [S("p"), *adj, T(f" {format_p(p.value)}{p.note}")]
     if parts["effect"] and not parts["duplicate_effect"]:
         out += [T(", "), *symbol_segments(parts["effect_symbol"]), T(f" = {parts['effect']}")]
         if parts["ci"]:
@@ -187,7 +191,7 @@ def table_rows(rule: TestRule, result: Dict[str, Any], parts: Dict[str, Any]) ->
         exact = [T(f"{mant} × 10"), seg(exponent, "sup")]
     add("p_exact", [T("Exact "), S("p"), *raw], exact)
     if raw:  # the verdict and the asterisks below are those of this p
-        add("p_adjusted", [S("p"), T(" value, corrected")], format_p(corrected).replace("= ", ""))
+        add("p_adjusted", [S("p"), T(f" value, corrected{parts['p_shown'].note}")], format_p(corrected).replace("= ", ""))
     if parts["effect"]:
         eff = parts["effect_symbol"]
         name = _EFFECT_NAMES.get(eff, symbol_segments(eff))
@@ -260,7 +264,7 @@ def apa_render(result: Dict[str, Any]) -> Optional[Dict[str, Any]]:
         "effect_size_label": symbol_segments(eff) if eff else [],
         "statistic": parts["stat"],
         "df": plain(parts["df"]).strip("()") or None,
-        "p_value": parts["p"],
+        "p_value": format_p(parts["p_shown"].value),
         "effect_size": parts["effect"],
         "ci": parts["ci"],
         "table": table_rows(rule, result, parts),

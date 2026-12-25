@@ -41,6 +41,8 @@ def _key(m: re.Match) -> str:
         return "P(X>Y)"
     sub = m.group("sub") or ""
     sub = sub[1:] if sub.startswith("_") else "".join(_SUBSCRIPT.get(c, c) for c in sub)
+    if base == "p" and sub == "adj":  # a corrected p-value follows the rules of a p-value
+        return "p"
     return base + ("²" if m.group("sup") else "") + (f"_{sub}" if sub else "")
 
 
@@ -115,6 +117,8 @@ class _Italics(HTMLParser):
             self.depth += 1
         elif tag == "sup":
             self.sup += 1
+        elif tag == "sub":  # n<sub>1</sub> is n_1, as in the plain text
+            self.chars.append(("_", False))
 
     def handle_endtag(self, tag):
         if tag in ("i", "em") and self.depth:

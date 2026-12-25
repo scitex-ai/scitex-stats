@@ -316,7 +316,9 @@ class StatResult:
         elif style == "publication":
             p_str = self._format_p_publication()
             return f"({stat_name} = {stat_val:.2f}, {p_str})"
-        return f"{stat_name} = {stat_val}"
+        raise ValueError(
+            f"Unknown style: {style!r}. Use compact, asterisk, text, detailed or publication."
+        )
 
     def _format_p_publication(self) -> str:
         """Format p-value in publication style."""

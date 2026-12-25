@@ -78,6 +78,9 @@ def correct_sidak(
         - rejected: Whether null hypothesis is rejected (using adjusted values)
         - significant: the same as ``rejected``
         - pstars, stars: Significance stars (using adjusted p-value)
+        - correction_method: Name of the correction
+        The texts of a result (``formatted``, ``apa``, ``plot_spec``) are written
+        again with the adjusted p-value.
 
     Notes
     -----
@@ -108,6 +111,7 @@ def correct_sidak(
     from scitex_stats._utils._formatters import p2stars
 
     from ._adjust import adjust_pvalues, check_alpha, is_below, settled
+    from ._lines import refreshed_lines
 
     check_alpha(alpha)
 
@@ -149,6 +153,8 @@ def correct_sidak(
         r_copy["rejected"] = is_below(pval_adj, alpha)
         r_copy["significant"] = r_copy["rejected"]
         r_copy["pstars"] = r_copy["stars"] = p2stars(settled(pval_adj))
+        r_copy["correction_method"] = "sidak"
+        r_copy.update(refreshed_lines(r, r_copy))
 
         corrected_results.append(r_copy)
 

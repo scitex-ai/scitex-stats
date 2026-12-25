@@ -24,6 +24,33 @@ _fr_convert = try_import_optional(
 _AVAILABLE = all(x is not None for x in (_fr_load_bundle, _fr_annotate, _fr_convert))
 
 
+#: The keys that name the two groups of a pair, by post-hoc function.
+_PAIR_KEYS = (("group1", "group2"), ("group", "vs_control"), ("group_i", "group_j"))
+
+
+def _with_shown_p(result: Dict[str, Any]) -> Dict[str, Any]:
+    """*result* with the p a reader is shown, its stars and the names of its pair.
+
+    figrecipe prints ``p_value`` and ``stars`` and finds a pair by ``"A vs B"``.
+    """
+    from ._utils._apa import shown_p
+    from ._utils._formatters import p2stars
+    from .correct._adjust import settled
+
+    out = dict(result)
+    if "comparisons" in result:
+        out["comparisons"] = [_with_shown_p(row) for row in result["comparisons"]]
+        return out
+    p = shown_p(result)
+    if p.corrected:
+        out["p_value"] = p.value
+        out.setdefault("stars", result.get("pstars") or p2stars(settled(p.value)))
+    for first, second in _PAIR_KEYS:
+        if first in result and second in result:
+            out.setdefault("name", f"{result[first]} vs {result[second]}")
+    return out
+
+
 def to_figrecipe(
     stats_result: Union[Dict[str, Any], List[Dict[str, Any]]],
 ) -> Dict[str, Any]:
@@ -32,7 +59,8 @@ def to_figrecipe(
     Parameters
     ----------
     stats_result : dict or list of dict
-        Statistical result(s) from scitex.stats functions.
+        Statistical result(s) from scitex.stats functions. Of a post-hoc
+        result every pair is converted.
 
     Returns
     -------
@@ -41,7 +69,9 @@ def to_figrecipe(
     """
     if not _AVAILABLE:
         raise ImportError("figrecipe >= 0.13.0 required: pip install figrecipe")
-    return _fr_convert(stats_result)
+    if isinstance(stats_result, dict):
+        stats_result = stats_result.get("comparisons", [stats_result])
+    return _fr_convert([_with_shown_p(r) for r in stats_result])
 
 
 def annotate(
@@ -74,7 +104,9 @@ def annotate(
 
     # Convert if needed
     if isinstance(stats, list) or "comparisons" not in stats:
-        stats = _fr_convert(stats)
+        stats = to_figrecipe(stats)
+    else:
+        stats = _with_shown_p(stats)
 
     # Unwrap scitex.plt.AxisWrapper to its inner figrecipe RecordingAxes,
     # which is what `annotate_from_stats` needs (it calls

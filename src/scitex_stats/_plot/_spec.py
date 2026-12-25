@@ -16,6 +16,7 @@ from typing import Any, Dict, List, Optional, Sequence
 
 import numpy as np
 
+from .._utils._apa._corrected import shown_p
 from .._utils._apa._numbers import MISSING, format_p, is_num
 from .._utils._apa._render import apa_render
 from .._utils._apa._rules import rule_for
@@ -147,8 +148,9 @@ def _summary_lines(result: Dict[str, Any]) -> Dict[str, str]:
     return out
 
 
-def _bracket(i: int, j: int, p: Any, stars: str, show_stars: bool, source: str) -> Dict[str, Any]:
-    p_text = p_mathtext(format_p(p))
+def _bracket(i: int, j: int, p: Any, stars: str, show_stars: bool, source: str,
+             corrected: bool = False) -> Dict[str, Any]:
+    p_text = p_mathtext(format_p(p), corrected)
     return {
         "group1": int(i), "group2": int(j),
         "p_value": float(p) if isinstance(p, (int, float)) and math.isfinite(p) else None,
@@ -164,6 +166,25 @@ def _stars(p: Any) -> str:
     if not isinstance(p, (int, float)) or not math.isfinite(p):
         return ""
     return p2stars(p, symbols=("***", "**", "*", "n.s."))
+
+
+def _test_bracket(result: Dict[str, Any], show_stars: bool) -> Dict[str, Any]:
+    """The bracket between two groups; its p is the corrected one after a correction."""
+    p, corrected, _ = shown_p(result)
+    return _bracket(0, 1, p, result.get("stars") or _stars(p), show_stars, "test", corrected)
+
+
+def relabel(spec: Dict[str, Any], result: Dict[str, Any]) -> Dict[str, Any]:
+    """*spec* with the texts of *result*: same data, another p, as after a correction."""
+    old = spec["annotations"]
+    lines = _summary_lines(result)
+    new = {**old, "summary": lines["summary"], "statistic": lines["statistic"],
+           "effect_size": lines["effect_size"] or old["effect_size"]}
+    new["brackets"] = [
+        {**_test_bracket(result, old["show_stars"]), "tier": b["tier"]} if b["source"] == "test" else b
+        for b in old["brackets"]
+    ]
+    return {**spec, "annotations": new}
 
 
 def _groups_block(names: List[str], groups: List[List[float]], seed: int, width: float) -> List[Dict[str, Any]]:
@@ -282,7 +303,7 @@ def build_plot_spec(
                 cp = c.get("pvalue_adjusted", c.get("pvalue"))
                 pairs.append(_bracket(i, j, cp, c.get("pstars") or _stars(cp), stars, "posthoc"))
         elif len(raw) == 2 and kind in ("groups", "paired"):
-            pairs.append(_bracket(0, 1, p, result.get("stars") or _stars(p), stars, "test"))
+            pairs.append(_test_bracket(result, stars))
         tiers = stack_brackets([(b["group1"], b["group2"]) for b in pairs])
         for b, t in zip(pairs, tiers):
             b["tier"] = t
@@ -358,6 +379,6 @@ PLOT_SPEC_JSON_SCHEMA: Dict[str, Any] = {
 
 
 __all__ = ["SCHEMA_ID", "SCHEMA_VERSION", "JITTER_SEED", "OKABE_ITO", "FAMILIES",
-           "build_plot_spec", "stack_brackets", "PLOT_SPEC_JSON_SCHEMA"]
+           "build_plot_spec", "relabel", "stack_brackets", "PLOT_SPEC_JSON_SCHEMA"]
 
 # EOF
