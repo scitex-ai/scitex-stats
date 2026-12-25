@@ -28,7 +28,8 @@ import pytest
 # Integration layer requires scitex-io's bundle subpackage.
 pytest.importorskip("scitex_io.bundle")
 
-from scitex_stats import _bundle_io  # noqa: E402
+import scitex_stats  # noqa: E402
+from scitex_stats import _bundle_io, posthoc  # noqa: E402
 
 
 # ---------------------------------------------------------------------------
@@ -291,7 +292,170 @@ def test_a_true_p_value_of_one_loads_without_a_warning(tmp_path, recwarn):
     _bundle_io.load_stats(out)
 
     # Assert
-    assert [w for w in recwarn if "made" in str(w.message) or "p = 1.0" in str(w.message)] == []
+    assert [
+        w for w in recwarn if "made" in str(w.message) or "p = 1.0" in str(w.message)
+    ] == []
+
+
+def _loaded(tmp_path, result):
+    """The one comparison that comes back after saving *result*."""
+    out = _bundle_io.save_stats([result], tmp_path / "again.stats")
+    [comparison] = _bundle_io.load_stats(out)["comparisons"]
+    return comparison
+
+
+_GROUPS = [[1.0, 2.0, 3.0, 5.0], [2.0, 4.0, 5.0, 7.0], [6.0, 7.0, 9.0, 9.5]]
+_NAMES = ["A", "B", "C"]
+
+
+@pytest.mark.parametrize(
+    "stored",
+    [
+        {"statistic": 2.5, "statistic_name": ""},
+        {"statistic": 2.5, "statistic_name": "t"},
+        {"statistic": 4.0, "statistic_name": "F"},
+        {"statistic": -0.6, "statistic_name": "r"},
+    ],
+    ids=["no name", "t", "F", "r"],
+)
+def test_a_p_value_of_one_beside_a_statistic_that_cannot_give_it_is_named(
+    tmp_path, stored
+):
+    # Arrange
+    out = _saved(tmp_path, p_value=1.0, **stored)
+    # Act
+    load = _bundle_io.load_stats
+    # Assert
+    with pytest.warns(UserWarning, match="1 of 1 results have p = 1.0"):
+        load(out)
+
+
+@pytest.mark.parametrize(
+    "result",
+    [
+        {"statistic": 12.5, "statistic_name": "U", "p_value": 1.0},
+        {"statistic": 0.2, "statistic_name": "F", "p_value": 1.0},
+        {
+            "statistic": -40.0,
+            "stat_symbol": "t",
+            "pvalue": 1.0,
+            "alternative": "greater",
+        },
+        {"p_value": 1.0},
+    ],
+    ids=["U", "small F", "one-sided t", "no statistic"],
+)
+def test_a_p_value_of_one_that_can_be_true_gives_no_warning(tmp_path, recwarn, result):
+    # Arrange
+    out = _bundle_io.save_stats([result], tmp_path / "true.stats")
+    # Act
+    _bundle_io.load_stats(out)
+    # Assert
+    assert [w for w in recwarn if "p = 1.0" in str(w.message)] == []
+
+
+def test_the_statistic_comes_back_with_its_name(tmp_path):
+    # Arrange
+    result = scitex_stats.test_ttest_ind(_GROUPS[0], _GROUPS[1])
+    # Act
+    loaded = _loaded(tmp_path, result)
+    # Assert
+    assert (loaded["statistic"], loaded["statistic_name"], loaded["df"]) == (
+        pytest.approx(result["statistic"]),
+        "t",
+        6,
+    )
+
+
+def test_an_anova_comes_back_with_both_degrees_of_freedom(tmp_path):
+    # Arrange
+    result = scitex_stats.test_anova(_GROUPS)
+    # Act
+    loaded = _loaded(tmp_path, result)
+    # Assert
+    assert (loaded["df1"], loaded["df2"], loaded["df"]) == (2, 9, None)
+
+
+def test_a_pearson_correlation_comes_back_with_its_interval(tmp_path):
+    # Arrange
+    result = scitex_stats.test_pearson(_GROUPS[0], _GROUPS[1])
+    # Act
+    loaded = _loaded(tmp_path, result)
+    # Assert
+    assert loaded["ci95"] == pytest.approx([result["ci_lower"], result["ci_upper"]])
+
+
+@pytest.mark.parametrize(
+    "pair, key, name, groups",
+    [
+        (
+            lambda: posthoc.posthoc_tukey(_GROUPS, _NAMES, return_as="dict"),
+            "q_statistic",
+            "q",
+            ["A", "B"],
+        ),
+        (
+            lambda: posthoc.posthoc_games_howell(_GROUPS, _NAMES, return_as="dict"),
+            "t_statistic",
+            "t",
+            ["A", "B"],
+        ),
+        (
+            lambda: posthoc.posthoc_dunnett(
+                _GROUPS[0], _GROUPS[1:], ["B", "C"], control_name="A", return_as="dict"
+            ),
+            "t_statistic",
+            "t",
+            ["B", "A"],
+        ),
+    ],
+    ids=["tukey", "games-howell", "dunnett"],
+)
+def test_a_post_hoc_pair_comes_back_with_its_groups_and_statistic(
+    tmp_path, pair, key, name, groups
+):
+    # Arrange
+    first = pair()[0]
+    # Act
+    loaded = _loaded(tmp_path, first)
+    # Assert
+    assert (
+        loaded["groups"],
+        loaded["name"],
+        loaded["statistic_name"],
+        loaded["statistic"],
+    ) == (
+        groups,
+        " vs ".join(groups),
+        name,
+        pytest.approx(first[key]),
+    )
+
+
+@pytest.mark.parametrize(
+    "method, groups", [("tukey", ["A", "B"]), ("dunnett", ["B", "A"])]
+)
+def test_a_pair_of_posthoc_test_comes_back_with_its_groups(tmp_path, method, groups):
+    # Arrange
+    first = posthoc.posthoc_test(_GROUPS, _NAMES, method=method)["comparisons"][0]
+    # Act
+    loaded = _loaded(tmp_path, first)
+    # Assert
+    assert loaded["groups"] == groups
+
+
+def test_a_pair_of_run_posthoc_comes_back_with_its_p_value_and_interval(tmp_path):
+    # Arrange
+    first = posthoc.run_posthoc(_GROUPS, "kruskal", group_names=_NAMES)["comparisons"][
+        0
+    ]
+    # Act
+    loaded = _loaded(tmp_path, first)
+    # Assert
+    assert (loaded["p_value"], loaded["ci95"]) == (
+        pytest.approx(first["p_unadjusted"]),
+        [first["effect_ci_lower"], first["effect_ci_upper"]],
+    )
 
 
 def test_a_missing_verdict_is_not_read_as_significant():
@@ -314,7 +478,11 @@ def test_a_result_without_a_p_value_comes_back_without_stars(tmp_path):
     [loaded] = _bundle_io.load_stats(out)["comparisons"]
 
     # Assert
-    assert (loaded["p_value"], loaded["formatted"], loaded["significant"]) == (None, "", None)
+    assert (loaded["p_value"], loaded["formatted"], loaded["significant"]) == (
+        None,
+        "",
+        None,
+    )
 
 
 # ---------------------------------------------------------------------------
