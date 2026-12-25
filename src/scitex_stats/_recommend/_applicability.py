@@ -150,7 +150,7 @@ def _special_items(spec: Spec, prep: Prepared, checks: Dict[str, Any], th: Dict[
         if changed == 0:
             items.append(fail("No pair changed: there is nothing to test"))
         elif changed < th["mcnemar_min_changed"]:
-            items.append(note("Only %s pairs changed (fewer than %s): the chi-square approximation is less accurate", changed, th["mcnemar_min_changed"]))
+            items.append(note(FEW_CHANGED, changed, th["mcnemar_min_changed"]))
     if spec.test_id == "wilcoxon" and prep.design == "paired" and prep.k == 2 and not prep.paired_length_mismatch and prep.groups:
         if len(prep.groups[0]) and np.all(prep.groups[0] == prep.groups[1]):
             items.append(fail("All paired differences are zero"))
@@ -176,6 +176,9 @@ def _assumption_summary(spec: Spec, checks: Dict[str, Any]) -> Dict[str, Any]:
         "equal_variance": status("equal_variance", spec.needs_equal_variance),
         "expected_counts": status("expected_counts", spec.test_id == "chi2"),
     }
+
+
+FEW_CHANGED = "Only %s pairs changed (fewer than %s): the chi-square approximation is less accurate. In Python, test_mcnemar(table, exact=True) gives the exact p value"
 
 
 def evaluate(spec: Spec, prep: Prepared, checks: Dict[str, Any], th: Dict[str, Any]) -> Dict[str, Any]:

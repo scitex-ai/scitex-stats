@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Optional, Tuple
 
-from ._applicability import SPECS, assess
+from ._applicability import FEW_CHANGED, SPECS, assess
 from ._data import Prepared
 from ._messages import fail, note, ok
 from ._report import assumption_section
@@ -201,6 +201,10 @@ def recommend_test(
         primary = {"test_id": primary_id, "label": SPECS[primary_id].label, "reason": reason["text"], "reason_item": reason}
         path.append(ok("Primary test: %s", SPECS[primary_id].label))
 
+    notes = list(report["notes"])
+    if primary_id == "mcnemar":  # a limit of the recommended test itself: say it openly
+        notes += [i for i in rows[primary_id]["reason_items"] if i["msg"] == FEW_CHANGED]
+
     alternatives = []
     for row in report["tests"]:
         if not row["applicable"] or row["test_id"] == primary_id:
@@ -218,7 +222,7 @@ def recommend_test(
         "checks": report["checks"],
         "thresholds": report["thresholds"],
         "data": report["data"],
-        "notes": report["notes"],
+        "notes": notes,
         "assumption_checks": assumption_section(report["checks"], primary_id in ("ttest_welch", "welch_anova")),
         "rules": DECISION_RULES,
     }

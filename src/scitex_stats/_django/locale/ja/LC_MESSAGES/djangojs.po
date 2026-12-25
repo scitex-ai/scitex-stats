@@ -181,8 +181,8 @@ msgstr "1組を1回だけ数えます。行が1回目、列が2回目の測定�
 msgid "No pair changed: there is nothing to test"
 msgstr "変化した組がないため、検定できません"
 
-msgid "Only %s pairs changed (fewer than %s): the chi-square approximation is less accurate"
-msgstr "変化した組が %s 組だけです（%s 組未満）。カイ二乗近似の精度が下がります"
+msgid "Only %s pairs changed (fewer than %s): the chi-square approximation is less accurate. In Python, test_mcnemar(table, exact=True) gives the exact p value"
+msgstr "変化した組が %s 組だけです（%s 組未満）。カイ二乗近似の精度が下がります。Python では test_mcnemar(table, exact=True) で正確な p 値を計算できます"
 
 msgid "Independent groups"
 msgstr "独立した群"

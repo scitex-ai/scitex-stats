@@ -293,4 +293,14 @@ def test_few_changed_pairs_are_named():
     # Act
     reasons = _reasons_of_mcnemar(table)
     # Assert
-    assert "Only 11 pairs changed (fewer than 25)" in reasons
+    assert "Only 11 pairs changed (fewer than 25)" in reasons and "exact=True" in reasons
+
+
+@pytest.mark.parametrize("table, expected", [([[10, 6], [5, 25]], 1), ([[10, 60], [5, 25]], 0)])
+def test_the_recommendation_notes_few_changed_pairs(table, expected):
+    # Arrange
+    rec = recommend_test(table, design="paired", scale="categorical")
+    # Act
+    found = [n for n in rec["notes"] if "pairs changed" in n["text"]]
+    # Assert
+    assert len(found) == expected
