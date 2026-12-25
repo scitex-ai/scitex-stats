@@ -26,6 +26,7 @@ from scipy import stats
 
 from scitex_stats._logging import getLogger
 from scitex_stats._provenance import as_float
+from scitex_stats._utils._long_table import names_given
 from scitex_stats._utils._formatters import p2stars
 from scitex_stats._utils._apa._numbers import format_p, format_p_text  # noqa: E402
 
@@ -287,10 +288,11 @@ def test_cochran_q(  # noqa: C901
     """
     # Convert data to wide format array
     if isinstance(data, pd.DataFrame):
-        if (
-            subject_col is not None
-            and condition_col is not None
-            and value_col is not None
+        if names_given(
+            data,
+            subject_col=subject_col,
+            condition_col=condition_col,
+            value_col=value_col,
         ):
             # Long format - pivot to wide
             data_wide = data.pivot(
