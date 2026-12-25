@@ -12,7 +12,8 @@ This module provides functions for:
 - Converting results for Inspector panel display
 - Handling multiple comparison corrections
 
-All formatting respects journal style presets (APA, Nature, Cell, Elsevier).
+The look comes from a style preset (see ``_styles``: APA, and defaults named after Nature,
+Cell and Elsevier, which are not the rules of those journals).
 """
 
 from __future__ import annotations

@@ -12,6 +12,10 @@ versions follow [Semantic Versioning](https://semver.org/).
 - **A long table (one row for each value) without the names of its columns is no longer read as a wide one** when its rows are shuffled or it has further columns. Its subject numbers counted as measurements. Only the sorted form with three columns was refused. From ten rows on every order is recognised; a shuffled table of six to nine rows still is not, because a few genuine ratings can look like one; `test_icc` and `test_kendalls_w` check too, which they did not. An array gives a warning.
 - A mistyped or missing name among the three columns of a long table raises an error. The table was read as a wide one without a word by `test_friedman` and `test_anova_rm` when one of the three was left out, by `test_icc` and `test_kendalls_w` also when one was mistyped. **If you gave such a table, calculate again**: random numbers with a right p of .041 gave .00003.
 
+### Documentation
+
+- The presets `nature`, `cell` and `elsevier` are described as what they are: defaults of this package named after the look they are modelled on. They were called the style of those journals, whose rules differ from title to title.
+
 ## [1.8.0] — 2026-12-25
 
 ### Added
