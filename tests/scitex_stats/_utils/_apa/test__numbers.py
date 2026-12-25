@@ -62,3 +62,79 @@ def test_format_p_text_prefixes_the_symbol():
     text = format_p_text(1.88e-122, "p_adj")
     # Assert
     assert text == "p_adj < .001"
+
+
+@pytest.mark.parametrize("p", [0.9995, 0.9996, 0.99999, 1 - 1e-12])
+def test_format_p_exact_says_above_999_for_a_p_that_rounds_to_one(p):
+    # Arrange
+    from scitex_stats._utils._apa import format_p_exact
+
+    # Act
+    text = format_p_exact(p)
+    # Assert
+    assert text == "> .999"
+
+
+@pytest.mark.parametrize(
+    "p, expected",
+    [
+        (None, "—"),
+        (0.0, "0"),
+        (1.79e-5, "1.79 × 10⁻⁵"),
+        (0.001, ".001"),
+        (0.0421, ".0421"),
+        (0.5, ".5"),
+        (0.9994, ".999"),
+        (1.0, "1"),
+    ],
+)
+def test_format_p_exact_keeps_every_other_text(p, expected):
+    # Arrange
+    from scitex_stats._utils._apa import format_p_exact
+
+    # Act
+    text = format_p_exact(p)
+    # Assert
+    assert text == expected
+
+
+@pytest.mark.parametrize(
+    "level, expected",
+    [
+        (0.9, "90"),
+        (0.95, "95"),
+        (0.975, "97.5"),
+        (0.99, "99"),
+        (0.995, "99.5"),
+        (0.999, "99.9"),
+        (1 - 0.001, "99.9"),
+    ],
+)
+def test_format_level_keeps_the_digits_of_the_percent(level, expected):
+    # Arrange
+    from scitex_stats._utils._apa._numbers import format_level
+
+    # Act
+    text = format_level(level)
+    # Assert
+    assert text == expected
+
+
+@pytest.mark.parametrize(
+    "level, expected",
+    [
+        (0.95, "95% CI [0.10, 1.30]"),
+        (0.975, "97.5% CI [0.10, 1.30]"),
+        (0.995, "99.5% CI [0.10, 1.30]"),
+        (0.999, "99.9% CI [0.10, 1.30]"),
+        (None, "95% CI [0.10, 1.30]"),
+    ],
+)
+def test_format_ci_names_the_level_it_was_given(level, expected):
+    # Arrange
+    from scitex_stats._utils._apa import format_ci
+
+    # Act
+    text = format_ci(0.1, 1.3, level)
+    # Assert
+    assert text == expected

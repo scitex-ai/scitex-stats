@@ -54,7 +54,10 @@ def format_p_text(p: Any, symbol: str = "p", decimals: int = P_DECIMALS,
 
 
 def format_p_exact(p: Any) -> str:
-    """Exact p for tables: three significant digits, no leading zero; ``1.79 × 10⁻⁵`` below .001."""
+    """Exact p for tables: three significant digits, no leading zero; ``1.79 × 10⁻⁵`` below .001.
+
+    A p below 1 that rounds to 1 is written ``> .999``: it is not 1, and it has no leading zero.
+    """
     if not is_num(p):
         return MISSING
     if p == 0:
@@ -65,7 +68,10 @@ def format_p_exact(p: Any) -> str:
         return f"{mant} × 10{sup}"
     if p >= 1:
         return "1"
-    return f"{p:.3g}"[1:]
+    text = f"{p:.3g}"
+    if not text.startswith("0"):
+        return "> .999"
+    return text[1:]
 
 
 def format_df(df: Any) -> Optional[str]:
@@ -75,11 +81,16 @@ def format_df(df: Any) -> Optional[str]:
     return str(int(df)) if float(df).is_integer() else format_number(df, STAT_DECIMALS)
 
 
+def format_level(level: Any) -> str:
+    """Level of an interval in percent, its digits kept: ``95``, ``97.5``, ``99.9``."""
+    return f"{100 * float(level):g}"
+
+
 def format_ci(lo: Any, hi: Any, level: Any = 0.95, leading_zero: bool = True) -> Optional[str]:
     """``95% CI [−4.12, −2.24]`` (APA 7 §6.43)."""
     if not (is_num(lo) and is_num(hi)):
         return None
-    pct = round(float(level) * 100) if is_num(level) else 95
+    pct = format_level(level) if is_num(level) else "95"
     lo_s = format_number(lo, STAT_DECIMALS, leading_zero)
     hi_s = format_number(hi, STAT_DECIMALS, leading_zero)
     return f"{pct}% CI [{lo_s}, {hi_s}]"
@@ -87,7 +98,7 @@ def format_ci(lo: Any, hi: Any, level: Any = 0.95, leading_zero: bool = True) ->
 
 __all__ = [
     "STAT_DECIMALS", "P_DECIMALS", "MISSING", "is_num", "format_number",
-    "format_p", "format_p_text", "format_p_exact", "format_df", "format_ci",
+    "format_p", "format_p_text", "format_p_exact", "format_df", "format_level", "format_ci",
 ]
 
 # EOF

@@ -759,6 +759,20 @@ class TestStatResult:
         # Assert
         assert "p = .002" in text
 
+    def test_format_text_detailed_prints_a_p_that_rounds_to_one(self):
+        # Arrange
+        result = StatResult(
+            test_type="t-test",
+            test_category="parametric",
+            statistic={"name": "t", "value": 0.0},
+            p_value=0.9996,
+            stars="ns",
+        )
+        # Act
+        text = result.format_text(style="detailed")
+        # Assert
+        assert text == "t = 0.000, p > .999"
+
     def test_format_text_detailed_includes_effect_size(self):
         # Arrange
         result = StatResult(

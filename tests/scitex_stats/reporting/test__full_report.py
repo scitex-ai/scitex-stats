@@ -115,6 +115,19 @@ def test_full_report_formatted_contains_ci_bracket():
     assert "95% CI [0.12, 0.89]" in report["formatted"]
 
 
+@pytest.mark.parametrize(
+    "confidence, level",
+    [(0.9, "90"), (0.95, "95"), (0.975, "97.5"), (0.995, "99.5"), (0.999, "99.9")],
+)
+def test_full_report_names_the_level_it_was_given(confidence, level):
+    # Arrange
+    result = _ttest_ind_result()
+    # Act
+    report = full_report(result, ci=(0.12, 0.89), confidence=confidence)
+    # Assert
+    assert f", {level}% CI [0.12, 0.89]" in report["formatted"]
+
+
 def test_full_report_formatted_italicizes_stat_symbol():
     # Arrange
     result = _ttest_ind_result()

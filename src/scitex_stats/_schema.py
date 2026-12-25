@@ -305,7 +305,8 @@ class StatResult:
             return format_p_text(self.p_value, leading_zero=True)
         elif style == "detailed":
             p_str = format_p_exact(self.p_value)
-            result = f"{stat_name} = {stat_val:.3f}, p = {p_str}"
+            relation = "" if p_str.startswith(">") else "= "
+            result = f"{stat_name} = {stat_val:.3f}, p {relation}{p_str}"
             if self.effect_size:
                 es_name = self.effect_size.get("name", "effect")
                 es_val = self.effect_size.get("value", 0.0)
