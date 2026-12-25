@@ -5,6 +5,59 @@ All notable changes to `scitex-stats` are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+## [1.5.0] — 2026-12-25
+
+### Added
+
+- **Results of older versions:** the page names the saved results of the open project that were made
+  with a version up to 1.3.0 and have to be computed again, with the tests. Each test is computed
+  again from the data stored with it, and named only when a number comes out differently, or when it
+  is one of the corrected tests and its data are not stored. The file itself is never changed.
+  One more line speaks of comparisons between groups (Tukey, Games-Howell, Dunnett), which the page
+  does not save, and of the brackets in figures (see Fixed): it stands when the project holds an
+  analysis of three or more groups, or a figure, of such a version.
+- **A figure says its version:** the PNG file of the page holds the version of scitex-stats that made it.
+- **The page reads a long table:** one row for each value, and one column that names the
+  group. In the import dialog choose the value column and the group column; the groups are
+  listed with their n, and every row without a usable value is named with its reason. The
+  page proposes this form when the table has one column of numbers and a column that repeats
+  a few names. The groups keep their names in the results, the post-hoc table, the figure and
+  the report, and the header of the value column names the axis. Such data are not used for a
+  paired test: the rows of different groups do not belong together.
+
+### Fixed
+- **The figure of the page compares the pairs as the report does.** It asked for Tukey after every
+  test of three or more groups, also after Kruskal-Wallis and for paired data after Friedman, so
+  figure and report could disagree. Both now take the comparison that fits the test and the design
+  from one place: Games-Howell after ANOVA, Dunn after Kruskal-Wallis, Nemenyi after Friedman,
+  paired t-tests after repeated-measures ANOVA. Brackets stand for the significant pairs, and the
+  figure names the comparison. When there is none, no bracket is drawn and the figure says why.
+  Please make figures again that have three or more groups and come from another test than one-way ANOVA.
+- **"Compare groups" knows the design.** After a one-way ANOVA of paired data the automatic choice
+  compared the groups as if they were independent. It now makes no comparison and says why, like the
+  figure. The API operation `posthoc_auto` takes the new optional field `design` (`between`, `within`).
+- The report no longer says that no pair was significant when the pairs were not compared.
+- The lint rules `STX-ST001` to `STX-ST006` (use `run_test` instead of plain scipy) also
+  run where the umbrella package `scitex` is not installed. Before, they were skipped
+  there without a word, so projects may now see findings that were hidden.
+- `scitex-stats skills install` put the skills into the old folder
+  `~/.scitex/dev/skills/`. It now puts them into
+  `~/.scitex/skills/stats/public/` and links them into `~/.agents/skills/`
+  (read by Codex) and `~/.claude/skills/`; its old link in `~/.codex/skills/`
+  is removed. The old folder is used only with a scitex-dev older than 0.70.
+
+- **The corrections for several tests refuse what is no probability.** A p-value below 0 or above
+  1, or an alpha outside 0 to 1, was calculated with: -0.2 came back as "significant". It is an
+  error now, in `correct_pvalues`, the four `correct_*` functions and MCP. A missing p-value (NaN)
+  is still left out.
+- MCP `describe` refuses infinite values. It gave a median, but no 50th percentile.
+- A header in Japanese, or with a unit in brackets (`引張強さ (MPa)`), is read as the names of
+  the columns. It was counted as a row of data, and the page showed "Column 3".
+- The import dialog of the page is in Japanese too; it was English on a Japanese page.
+- In the post-hoc table of the page the names moved up when a box before them was empty.
+
 ## [1.4.2] — 2026-12-25
 
 The first version on PyPI with the corrections listed under 1.4.0 and 1.4.1. The package is

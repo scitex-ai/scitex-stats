@@ -50,7 +50,8 @@
     }
 
     async function posthoc() {
-      var groups = readGroups().filter(function (g) { return g.length; });
+      var names = [];
+      var groups = readGroups().filter(function (g, i) { if (g.length) names.push(groupName(i)); return g.length; });
       var out = $("statsPhOut");
       var method = $("statsPhMethod").value;
       var test = selectedTest();
@@ -60,8 +61,11 @@
         return setInfo(_("Runs after a test of three or more groups (ANOVA, Kruskal–Wallis, Friedman)."));
       }
       if (groups.length < 2) return rows(out, [[_("Error"), _("This test needs at least two groups.")]]);
-      var body = { groups: groups, group_names: groups.map(function (_g, i) { return groupName(i); }) };
-      if (method === "auto") body.omnibus = omnibus;
+      var body = { groups: groups, group_names: names };
+      if (method === "auto") {
+        body.omnibus = omnibus;
+        body.design = $("statsDesign").value === "paired" ? "within" : "between";
+      }
       var request = beginRequest("posthoc");
       try {
         // POST /api/v1/stats/tests/posthoc_<method>/run (auto, tukey, games_howell, dunnett).
@@ -71,7 +75,7 @@
         var res = r.body;
         if (method === "auto") {
           // ran=false: the omnibus test was not significant (the reason says so).
-          setInfo(res.ran ? res.label + " · " + _("correction") + ": " + res.correction + ". " + res.reason : res.reason);
+          setInfo(res.ran ? res.label + " · " + _("correction") + ": " + res.correction + ". " + res.reason : _(res.reason));
         } else {
           setInfo("");
         }

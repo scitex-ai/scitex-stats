@@ -77,7 +77,8 @@ def _build_pdf(body: Dict[str, Any]) -> Tuple[bytes, Dict[str, Any]]:
     design = "within" if body.get("design") in ("within", "paired") else "between"
     posthoc = body.get("posthoc") if body.get("posthoc") in ("auto", "always", "never") else "auto"
     result = report(data, design, None, formats=("pdf",), posthoc=posthoc,
-                    title=str(body.get("title") or "Statistical report")[:120])
+                    title=str(body.get("title") or "Statistical report")[:120],
+                    y_label=str(body.get("y_label") or "Value")[:80])
     return result["pdf_bytes"], result["summary"]
 
 

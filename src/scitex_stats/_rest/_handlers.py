@@ -189,9 +189,9 @@ def _run_posthoc(test_id: str, params: Dict[str, Any], budget: Budget) -> Dict:
 
 
 def _run_auto_posthoc(params: Dict[str, Any], groups, names) -> Dict:
-    """``scitex_stats.posthoc.run_posthoc``: the post-hoc and correction that fit
-    the omnibus test, chosen by the package (never by the caller's data)."""
-    from scitex_stats.posthoc import run_posthoc
+    """The post-hoc and correction that fit the omnibus test and the design, chosen by
+    the package (never by the caller's data): the comparison of the figure and the report."""
+    from scitex_stats.posthoc._shown import compare_pairs
 
     if len(groups) > _catalog.MAX_AUTO_GROUPS:
         raise invalid(
@@ -208,9 +208,10 @@ def _run_auto_posthoc(params: Dict[str, Any], groups, names) -> Dict:
             },
         )
     try:
-        out = run_posthoc(
+        out = compare_pairs(
             groups,
             params["omnibus"],
+            design=params.get("design"),
             group_names=names,
             equal_variances=params.get("equal_variances"),
         )

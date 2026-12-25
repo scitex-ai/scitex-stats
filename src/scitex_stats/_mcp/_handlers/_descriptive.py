@@ -28,6 +28,9 @@ async def describe_handler(
 
             if len(arr) == 0:
                 raise ValueError("No valid data points")
+            infinite = int(np.isinf(arr).sum())
+            if infinite:  # mean, spread and percentiles would contradict each other
+                raise ValueError(f"{infinite} of {len(arr)} values are infinite")
 
             percs = percentiles or [25, 50, 75]
             percentile_values = np.percentile(arr, percs)

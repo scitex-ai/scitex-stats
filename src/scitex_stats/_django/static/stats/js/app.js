@@ -59,17 +59,26 @@
     return "";
   }
 
-  function groupName(i) { return fmt(_("Group %s"), [i + 1]); }
+  // A long table brings the names of its groups; a box filled by hand is "Group n".
+  function groupName(i) {
+    var row = $("statsGroups").children[i];
+    return (row && row.dataset.groupName) || fmt(_("Group %s"), [i + 1]);
+  }
 
-  function addGroup(values) {
+  // What the values are, from the header of an imported long table ("" = not known).
+  var valueTitle = "";
+  function valueName() { return valueTitle; }
+
+  function addGroup(values, givenName) {
     var wrap = $("statsGroups");
     var i = wrap.children.length;
     var row = document.createElement("div");
     row.className = "stats-group";
+    if (givenName) row.dataset.groupName = givenName;
     var label = document.createElement("label");
     label.className = "stats-group__label";
     var name = document.createElement("span");
-    name.textContent = groupName(i);
+    name.textContent = givenName || fmt(_("Group %s"), [i + 1]);
     var count = document.createElement("span");
     count.className = "stats-group__count";
     var area = document.createElement("textarea");
@@ -113,9 +122,10 @@
     );
   }
 
-  function setGroups(groups, integrity) {
+  function setGroups(groups, integrity, names, title) {
+    valueTitle = title || "";
     $("statsGroups").innerHTML = "";
-    groups.forEach(function (g) { addGroup(g); });
+    groups.forEach(function (g, i) { addGroup(g, names && names[i]); });
     if (groups.length < 2) addGroup();
     rowIntegrity = integrity || { status: "manual", reason: "new-manual-input", source: "manual" };
     importedSnapshot = integrity ? groupSnapshot() : null;
@@ -374,7 +384,7 @@
   var ctx = {
     $: $, _: _, fmt: fmt, T: T, S: S, setSegments: setSegments, withSymbol: withSymbol,
     showError: showError, setGroups: setGroups, selectedTest: selectedTest,
-    readGroups: readGroups, groupName: groupName, currentRowIntegrity: currentRowIntegrity,
+    readGroups: readGroups, groupName: groupName, valueName: valueName, currentRowIntegrity: currentRowIntegrity,
     beginRequest: beginRequest, requestCurrent: requestCurrent, lastResult: lastResult,
     rows: rows, api: api, apiV1: apiV1, parseNumbers: parseNumbers, csvLines: CSV.csvLines,
     inspectFileSep: CSV.inspectFileSep, splitLine: CSV.splitLine,
@@ -385,11 +395,13 @@
     lastMethodsPlain: function () { return lastMethodsPlain; },
   };
   var MODULES = window.stxStatsModules;
+  Object.assign(ctx, MODULES.longTable(ctx));
   var IMPORT = MODULES.csvImport(ctx);
   Object.assign(ctx, IMPORT);
   var PROJECT = MODULES.project(ctx);
   Object.assign(ctx, PROJECT);
   var SAVES = MODULES.saves(ctx);
+  var AGAIN = MODULES.computeAgain(ctx);
   var TOOLS = MODULES.tools(ctx);
   var COPY = MODULES.copy(ctx);
   var manualSep = IMPORT.manualSep, updateSepState = IMPORT.updateSepState;
@@ -406,7 +418,7 @@
   var showCopyState = COPY.showCopyState, copyResult = COPY.copyResult;
 
   // Shared with recommend.js (loaded next).
-  window.stxStatsApp = { _: _, fmt: fmt, api: api, apiV1: apiV1, readGroups: readGroups, groupName: groupName, setSegments: setSegments,
+  window.stxStatsApp = { _: _, fmt: fmt, api: api, apiV1: apiV1, readGroups: readGroups, groupName: groupName, valueName: valueName, setSegments: setSegments,
     rowIntegrityError: rowIntegrityError, beginRequest: beginRequest, requestCurrent: requestCurrent, requestLatest: requestLatest,
     manualTestPick: false };
 
@@ -530,6 +542,7 @@
     // silently dropped (measured: the e2e layer flaked exactly that way).
     var appRoot = document.querySelector("[data-stats-app]");
     if (appRoot) appRoot.setAttribute("data-stats-ready", "1");
+    AGAIN.showComputeAgain();
     try {
       var t = await apiV1("/tests?limit=100");
       if (t.ok && Array.isArray(t.body)) {

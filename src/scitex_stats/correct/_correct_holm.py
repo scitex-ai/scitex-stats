@@ -147,7 +147,9 @@ def correct_holm(
     """
     from scitex_stats._utils._normalizers import force_dataframe
 
-    from ._adjust import adjust_pvalues, ascending_ranks
+    from ._adjust import adjust_pvalues, ascending_ranks, check_alpha
+
+    check_alpha(alpha)
 
     if verbose:
         logger.info("Applying Holm-Bonferroni correction")

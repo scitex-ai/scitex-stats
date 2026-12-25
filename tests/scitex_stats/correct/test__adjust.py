@@ -245,3 +245,47 @@ def test_auto_sidak_smallest_case_of_the_audit():
     out = apply_multiple_correction(rows, "sidak")
     # Assert: 1 - .98**2 and 1 - .97**2; 1.3.0 gave .02 and .03
     assert [r["p_adj"] for r in out] == pytest.approx([0.0396, 0.0591])
+
+
+@pytest.mark.parametrize("method", METHODS)
+@pytest.mark.parametrize("wrong", [-0.2, 1.5, float("inf")])
+def test_a_value_that_is_no_probability_is_refused(method, wrong):
+    # Arrange
+    pvalues = [0.01, wrong]
+    # Act
+    # Assert
+    with pytest.raises(ValueError, match="p-values must lie between 0 and 1"):
+        _by_records(method, pvalues)
+
+
+@pytest.mark.parametrize("method", METHODS)
+@pytest.mark.parametrize("alpha", [-0.1, 2, NAN])
+def test_an_impossible_alpha_is_refused_for_records(method, alpha):
+    # Arrange
+    pvalues = [0.01, 0.04]
+    # Act
+    # Assert
+    with pytest.raises(ValueError, match="alpha must lie between 0 and 1"):
+        _by_records(method, pvalues, alpha=alpha)
+
+
+@pytest.mark.parametrize("method", METHODS)
+@pytest.mark.parametrize("wrong", [{"pvalues": [0.01, -0.2]}, {"pvalues": [0.01], "alpha": 2}])
+def test_correct_pvalues_refuses_both(method, wrong):
+    # Arrange
+    call = {"method": method, **wrong}
+    # Act
+    # Assert
+    with pytest.raises(ValueError, match="must lie between 0 and 1"):
+        correct_pvalues(**call)
+
+
+@pytest.mark.parametrize("method", METHODS)
+def test_a_probability_beyond_the_ends_by_rounding_counts_as_the_end(method):
+    # Arrange
+    pvalues = [1 + 1e-15, -1e-17]
+    # Act
+    adjusted = correct_pvalues(pvalues, method)["corrected_pvalues"]
+    # Assert
+    assert adjusted == [1.0, 0.0]
+

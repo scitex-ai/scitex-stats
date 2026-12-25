@@ -102,11 +102,12 @@
   }
 
   // Recognize only an unambiguous label row; numeric-looking/missing markers
-  // never grant alignment. Unsupported header syntax remains uncertain.
+  // never grant alignment. Letters of every script count, and units in brackets
+  // (引張強さ (MPa)). Unsupported header syntax remains uncertain.
   function isHeaderRow(cells) {
     return cells.every(function (cell) {
       cell = String(cell).trim();
-      return /^[A-Za-z_][A-Za-z0-9_ .,-]*$/.test(cell) && !/^(nan|inf|infinity|null|none|na)$/i.test(cell);
+      return /^[\p{L}_][\p{L}\p{M}\p{N}_ .,:()\[\]\/%°·²³-]*$/u.test(cell) && !/^(nan|inf|infinity|null|none|na)$/i.test(cell);
     });
   }
 

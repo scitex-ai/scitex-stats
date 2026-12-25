@@ -651,3 +651,135 @@ msgstr "3 群以上の検定（分散分析、Kruskal–Wallis、Friedman）の�
 
 msgid "correction"
 msgstr "補正"
+
+msgid "Column %s"
+msgstr "%s 列目"
+
+msgid "no value"
+msgstr "値がない"
+
+msgid "not a number"
+msgstr "数値ではない"
+
+msgid "no group"
+msgstr "群の名前がない"
+
+msgid "row %s"
+msgstr "%s 行目"
+
+msgid "and %s more"
+msgstr "ほか %s 行"
+
+msgid "%s rows are not used: %s"
+msgstr "使わない行が %s 行あります: %s"
+
+msgid "Choose two different columns for the values and the groups."
+msgstr "値の列と群の列には、別々の列を選んでください。"
+
+msgid "“%s” has %s different entries, so it does not name groups. Choose another column."
+msgstr "「%s」には %s 種類の値があり、群の名前ではないようです。別の列を選んでください。"
+
+msgid "No group has a value."
+msgstr "値のある群がありません。"
+
+msgid "%s · %s by %s: %s"
+msgstr "%s · %s（%s ごと）: %s"
+
+msgid "%s (%s values)"
+msgstr "%s（%s 個の値）"
+
+msgid "%s · %s columns imported · %s"
+msgstr "%s · %s 列を取り込みました · %s"
+
+msgid "Ambiguous separator: %s. Choose a separator to continue."
+msgstr "区切り文字の候補が複数あります: %s。区切り文字を選んでください。"
+
+msgid "CSV"
+msgstr "CSV"
+
+msgid "Column %s (%s values)"
+msgstr "%s 列目（%s 個の値）"
+
+msgid "Column counts differ; review the preview."
+msgstr "行によって列の数が違います。プレビューを確かめてください。"
+
+msgid "Could not verify source row alignment. Reload the application before continuing."
+msgstr "元の行の対応を確かめられませんでした。ページを読み込み直してください。"
+
+msgid "Could not verify the current report inputs. Reload the Statistics page."
+msgstr "レポートの入力を確かめられませんでした。統計のページを読み込み直してください。"
+
+msgid "Import CSV…"
+msgstr "CSV を取り込む…"
+
+msgid "In project mode data comes from the project. Use Quick analysis to choose a file."
+msgstr "プロジェクトを開いているときは、プロジェクトのデータを使います。手元のファイルを選ぶには、クイック解析を使ってください。"
+
+msgid "In project mode data comes from the project. Use Quick analysis to drop a file."
+msgstr "プロジェクトを開いているときは、プロジェクトのデータを使います。ファイルをドロップするには、クイック解析を使ってください。"
+
+msgid "Methods"
+msgstr "方法"
+
+msgid "Only one record; verify this choice."
+msgstr "1 行しかありません。この選択でよいか確かめてください。"
+
+msgid "Other separators also fit; Tab is the structured default."
+msgstr "ほかの区切り文字にも合いますが、タブを使います。"
+
+msgid "Preview"
+msgstr "プレビュー"
+
+msgid "Previewing %s — choose columns to import."
+msgstr "%s のプレビューです。取り込む列を選んでください。"
+
+msgid "Project data…"
+msgstr "プロジェクトのデータ…"
+
+msgid "Replace the data in the boxes with the sample data?"
+msgstr "入力欄のデータをサンプルデータに置き換えますか？"
+
+msgid "Saved %s to the project"
+msgstr "%s をプロジェクトに保存しました"
+
+msgid "Select at least one column to import."
+msgstr "取り込む列を 1 つ以上選んでください。"
+
+msgid "Separator: %s · %s rows × %s columns"
+msgstr "区切り文字: %s · %s 行 × %s 列"
+
+msgid "Single column — no separator detected."
+msgstr "1 列だけです。区切り文字は見つかりませんでした。"
+
+msgid "Source row alignment is unavailable. Reload the Statistics page and import a complete CSV or TSV file."
+msgstr "元の行の対応が分かりません。統計のページを読み込み直し、欠けのない CSV または TSV ファイルを取り込んでください。"
+
+msgid "The report is taking too long. Try again."
+msgstr "レポートの作成に時間がかかりすぎています。もう一度試してください。"
+
+msgid "The separator is ambiguous. Choose one explicitly before importing."
+msgstr "区切り文字を 1 つに決められません。取り込む前に選んでください。"
+
+msgid "This analysis needs matching source rows. Imported data contain missing or invalid cells, or have changed. Reload a complete CSV or TSV file with one observation per row."
+msgstr "この解析では、元の行どうしが対応している必要があります。取り込んだデータに欠けや無効な値があるか、内容が変わっています。1 行に 1 つの観測がある、欠けのない CSV または TSV ファイルを取り込み直してください。"
+
+msgid "Using: %s (.tsv default)"
+msgstr "使用中: %s（.tsv の既定）"
+
+msgid "Using: %s (estimated)"
+msgstr "使用中: %s（推定）"
+
+msgid "Using: %s (your choice)"
+msgstr "使用中: %s（選んだもの）"
+
+msgid "Why"
+msgstr "理由"
+
+msgid "%s was made with scitex-stats %s. Please compute again: %s."
+msgstr "%s は scitex-stats %s で計算されています。次の検定を計算し直してください：%s。"
+
+msgid "This project holds an analysis of three or more groups, or a figure, that was or may have been made with scitex-stats 1.4.2 or earlier. Some comparisons between groups were wrong there. Please make these again: figures of three or more groups made with 1.3.0 or earlier; figures of three or more groups made with 1.4.2 or earlier after another test than one-way ANOVA; comparisons with Tukey, Games-Howell or Dunnett made with 1.3.0 or earlier. The comparisons of the automatic choice and of the PDF report did not have this error."
+msgstr "このプロジェクトには、scitex-stats 1.4.2 以前で作った、または作った可能性のある、3群以上の解析か図があります。これらの版では、群どうしの比較の一部に誤りがありました。次のものは作り直してください。1.3.0 以前で作った3群以上の図。1.4.2 以前で、一元配置分散分析以外の検定のあとに作った3群以上の図。1.3.0 以前で、Tukey、Games–Howell、Dunnett を選んだ群どうしの比較。自動で選ばれた方法での比較と、PDF の報告書の群どうしの比較には、この誤りはありません。"
+
+msgid "The data are paired and this test takes the groups as independent, so the pairs are not compared."
+msgstr "データは対応のあるデータですが、この検定は独立した群を前提としているため、群どうしの比較は行いません。"

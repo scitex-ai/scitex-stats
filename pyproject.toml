@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "scitex-stats"
-version = "1.4.2"
+version = "1.5.0"
 description = "Publication-ready statistical testing framework with 25 tests, effect sizes, power analysis, and MCP server"
 readme = "README.md"
 license = "AGPL-3.0-only"
@@ -209,6 +209,9 @@ ignore = ["E501"]
 
 [tool.scitex-linter]
 library_dirs = ["src", "tests", "examples"]
+# These rules send users from scipy to run_test. This package implements run_test
+# on top of scipy, so they cannot hold here.
+disable = ["STX-ST001", "STX-ST002", "STX-ST003", "STX-ST004", "STX-ST005", "STX-ST006"]
 
 [tool.scitex_dev.audit]
 # PS-168 — Per-package secret + env-var prefix in GitHub Actions workflows.

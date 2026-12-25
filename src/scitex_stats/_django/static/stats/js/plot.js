@@ -95,7 +95,10 @@
     syncFigrecipe();
     status(_("Drawing plot…"));
     var body = Object.assign({}, payload);
-    if (body.groups && body.groups.length >= 3) body.posthoc = "tukey";
+    // The server compares the pairs as the report does; the page only says how the data were taken.
+    var design = $("statsDesign");
+    if (design) body.design = design.value === "paired" ? "within" : "between";
+    if (app.valueName && app.valueName()) body.y_label = app.valueName();
     try {
       var res = await fetch(STX_MOUNT + "/api/plot", {
         method: "POST",

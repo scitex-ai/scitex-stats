@@ -10,7 +10,7 @@ from typing import Sequence
 import numpy as np
 
 from ._adjust import METHODS as _METHODS  # noqa: F401 - earlier name
-from ._adjust import adjust_pvalues, resolve_method
+from ._adjust import adjust_pvalues, check_alpha, resolve_method
 
 __all__ = ["correct_pvalues"]
 
@@ -26,12 +26,13 @@ def correct_pvalues(
     ----------
     pvalues
         Raw p-values, one per test. A missing one (NaN) stays NaN, is not
-        rejected and does not count as a test.
+        rejected and does not count as a test. One outside 0 to 1 raises
+        ``ValueError``.
     method
         ``"bonferroni"``, ``"holm"``, ``"sidak"``, ``"fdr_bh"`` (or ``"bh"``)
         or ``"fdr_by"`` (or ``"by"``). Any other name raises ``ValueError``.
     alpha
-        Family-wise (or false-discovery) level for ``reject_null``.
+        Family-wise (or false-discovery) level for ``reject_null``, 0 to 1.
 
     Returns
     -------
@@ -41,6 +42,7 @@ def correct_pvalues(
         ``n_significant``, ``n_tests`` (the p-values corrected for).
     """
     method = resolve_method(method)
+    check_alpha(alpha)
     pvalues = list(pvalues)
     corrected = adjust_pvalues(pvalues, method)
     # Strict, as everywhere in the package: significant means p < alpha.
