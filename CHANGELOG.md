@@ -16,6 +16,8 @@ versions follow [Semantic Versioning](https://semver.org/).
 - **Games-Howell with two constant groups.** `posthoc_games_howell` and `posthoc_test(method="games_howell")` raised a `ValueError` when two of the groups had no spread, so the comparisons with the other groups were lost too. Only the pair of two constant groups is undefined now (None, NaN in a table), with the reason in `undefined`, as for Tukey and Dunnett.
 - The examples of `test_anova`, `test_chi2` and `test_spearman` for saving a result called `convert_results(..., path=...)`, which cannot write a file. They now show `export_results`.
 
+## [1.6.0] — 2026-12-25
+
 ### Please check: texts made with versions up to 1.5.3
 
 - **Lines and figures of results after a correction for several tests.** `correct_bonferroni`,

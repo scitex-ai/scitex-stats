@@ -11,7 +11,6 @@ import pandas as pd
 import pytest
 
 import scitex_stats
-
 from scitex_stats._utils._normalizers import (
     combine_results,
     convert_results,
