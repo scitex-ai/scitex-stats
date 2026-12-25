@@ -20,8 +20,15 @@ versions follow [Semantic Versioning](https://semver.org/).
 - **`format_results(style="nature")`, `"science"` and `"brief"` printed the APA line** (the MCP tool
   since 0.2.4, the function since 1.1.0). See Changed.
 
+### Please check: saved bundles may hold wrong numbers
+
+- **Bundles written with `save_stats` (up to 1.5.3) from the results of this package's own tests.** They hold p = 1.0, statistic 0 and "not significant", whatever the test gave, because `save_stats` and `test_result_to_stats` looked for other names. Save them again from the results. `load_stats` now warns when a file looks like one of these.
+- A result corrected for several tests was called significant in a bundle by its uncorrected p-value. The bundle now holds both p-values and the verdict of the corrected one.
+
 ### Changed
 
+- A number that a test did not give is stored in a bundle as missing, no longer as 1.0 or 0.
+- **Comparisons of pairs use the names of every other result.** The pairs of `posthoc_test` and `run_posthoc` now also hold `pvalue_adjusted`, `significant` and `pstars`, all three from the adjusted p-value; `p_adj`, `p_adjusted` and `reject` stay. A figure could take the uncorrected `p_value` of a pair for the one to show.
 - `format_results()` knows one style, `"apa"`. Any other name is an error that says so; the same holds
   for the MCP tool.
 - `get_stat_style()`, and with it `format_test_line(style=...)`, `p_to_stars(style=...)` and
@@ -41,12 +48,100 @@ versions follow [Semantic Versioning](https://semver.org/).
   twice. This concerns rows with both that do not say whether they are rejected.
 - `full_report` of a corrected result no longer lists `n_pairs = nan, n_samples = nan`.
 - `validate_apa(html=...)` without the plain text reads subscripts, so it finds `n₁` and `p_adj`.
-- **A comparison chosen by hand is shown in the figure too.** After a one-way ANOVA the page let a
-  person choose Tukey, Games-Howell or Dunnett. The table changed, the figure kept Games-Howell
-  (and named it). Both now come from one calculation. The report keeps the comparison that fits the
-  test by rule, and the page says so. A choice that does not fit the test (Tukey after
-  Kruskal-Wallis) stays out of the figure, and the page says that as well.
+
+## [1.5.3] — 2026-12-25
+
+Contains everything listed under 1.5.2, which was never published.
+
+### Please check: these results may be wrong in versions up to 1.5.1
+
+- **Tests of data without any spread.** Affected are data in which every group is constant, or in which every pair differs by the same amount.
+  - `x + 0.1` against `x` gave a paired t of 9.2e14 with p = 8.4e-60; whole numbers gave p = 0. Student's, Welch's and one-sample t-tests, ANOVA, Tukey and Dunnett did the same. The repeated-measures ANOVA gave p = 1.
+  - There is no error variance in such data, so no statistic and no p-value exist. Both are now `None` (NaN in a table), with the reason in `undefined` and a warning.
+- **Wilcoxon signed-rank test on decimal numbers.** 0.2 - 0.1 and 0.3 - 0.2 are the same difference on paper, but got two ranks. Seven pairs in tenths gave p = .094; the same data in whole numbers gave .109, which is right. To check: multiply such data to whole numbers and compute again.
+- **Stars after a correction for several tests.** `stars` stayed those of the uncorrected p-value: p = .03 corrected to .06 was "not significant" and still had a star. All four corrections now set the stars from the corrected p-value.
+- **z-scores, skewness and kurtosis of constant data.** [0.1, 0.1, 0.1] gave a skewness of -1. They are now NaN, with a warning.
+
+### Changed
+
+- A spread at or below 1e-14 of the size of the values counts as rounding noise.
+- `format_results()` prints the confidence interval it is given; it dropped it without a word. The new `ci_level` adds the percentage. One bound alone, or an interval without an effect size, is an error.
+- A corrected p-value is printed as `p_adj`. The APA table and the full report name both p-values.
+- The summaries of the `auto` module and the `describe` tool give `None`, not 0, for the standard deviation, variance and standard error of a single value.
+- `mcp` 2.0.0 or later is required for the MCP tools.
+
+### Fixed
+
+- Very small p-values of `run_posthoc` (Tukey, Games-Howell, Nemenyi) are computed; they stopped at 0 or at about 2e-15.
+- Strict significance levels keep their digits in the recommendation, in the plots of the corrections and in the one-sample t-test.
+
+## [1.5.2] — 2026-12-25 (not published)
+
+### Please check: these numbers may be wrong in earlier versions
+
+- **Descriptive numbers of `float16` and `float32` arrays (versions 0.2.0 to 1.5.1).** Affected are scripts that hand such arrays directly to `scitex_stats.descriptive`.
+  - `float16`: with many or large values `std`, `var`, `nanmean` and `nansum` gave `inf`, `skewness` 0 and `kurtosis` -3, without an error.
+  - `float32`: along an axis that is not the last one, errors grow with the number of rows. 2 million rows in two columns gave a mean of 98.69 for 100.00 and a standard deviation of 1.65 for 1.00. A one-dimensional `float32` array was right.
+  - To check: `x.dtype` shows the type. Compute again with `x.astype(float)`, or with 1.5.3.
+- **The confidence interval of a Spearman correlation in `full_report` when values are missing (0.2.26 to 1.5.1).** It counted the incomplete pairs too, so it was too narrow: with 12 complete pairs of 40, [0.38, 0.78] instead of [0.06, 0.88]. The coefficient, p and n were right.
+- **The sample size needed for a correlation (`power_analysis`, 1.1.0 to 1.5.1).** It left out the other tail, so for small effects at low power it was too large: 187 for 173 at r = .05 and power .1. At power .8 nothing changes for usual effects.
+- **`nancount` and `nanprod` of a tensor with negative `dim` tuples such as `(-2, -1)` (0.2.0 to 1.5.1).** They reduced other axes than asked for. Arrays were right.
+
+### Changed
+
+- Descriptive functions return `float64` for a `float16` or `float32` array. Sums of integers stay integers. `float32` tensors stay `float32`.
+- Power analysis refuses impossible input (n below 2 or not whole, a level outside 0 to 1, a target power not above the level, an effect that is not a finite number, a ratio that is not positive). It answered with NaN or a number.
+- `nancount` and `nanprod` of a tensor refuse an axis named twice, as NumPy does.
+
+### Fixed
+
+- The ANOVA power of an effect of zero is the significance level; it was negative.
+- An exact p from .9995 to below 1 is printed as "> .999"; it was an empty text.
+- The level of an interval keeps its digits ("99.9% CI", not "100% CI"), and so does the significance level (".001", not ".00").
+- The methods paragraph of a report names the level its checks used, not always .05.
+- `get_interpretation()` says "Non-significant difference" when p is not below .05; it always said "Significant difference". It also says when nothing could be calculated.
+- Quantiles of booleans give a number; they raised a `TypeError`.
+
+## [1.5.1] — 2026-12-25
+
+### Please check: results computed from arrays of small integers may be wrong
+
+**Who is affected:** scripts that hand NumPy arrays or columns of a small integer type (`uint8`, `int8`; larger types only with large values) directly to the functions below. Pixel values and compact count columns often have this type.
+
+**Which functions, up to version 1.5.0:**
+
+| Function | Wrong | Since |
+|---|---|---|
+| `test_ttest_rel` | statistic, p value, effect size | 0.2.0 (10 March 2026) |
+| `cohens_d(..., paired=True)` | effect size | 0.2.0 |
+| `test_wilcoxon` | effect size (p value is right) | 0.2.0 |
+| `test_kendall` | numbers of concordant and discordant pairs (tau and p value are right) | 0.2.0 |
+| `test_ttest_1samp` | effect size (p value is right) | 0.2.26 |
+| `circular_*`, `describe_circular` | with `int8`/`uint8` **angles**: from about the fourth digit; long series can give `inf` | 0.2.0 (measured in 1.5.0) |
+| `nanprod`, `nancumprod` | products beyond the integer type, also `int64` | 0.2.0 (measured in 1.5.0) |
+
+Versions 0.2.0 to 0.2.25 have a second fault in `test_ttest_1samp`, for **every** type of input: the effect size (and the power) ignored `popmean` and compared with zero. The statistic and the p value were right. It was repaired in 0.2.26 (2026-09-17).
+
+**Why:** the calculation was done in the type of the input, so 10 - 12 became 254 in `uint8`. NumPy also gives the cosine of an 8-bit integer only in half precision.
+
+**Not affected:** `run_test(...)`, the web API, the page and the AI tool; numbers read from a CSV file with pandas' default types, except in the two product functions.
+
+**How to check your result:** `x.dtype` shows the type. If it is a small integer type, run the test again with `x.astype(float)`, or with 1.5.1, and compare.
+
+### Fixed
+
+- **A group named "None", "NA" or "null" in a file is kept.** Its rows were dropped without a word. An empty cell still means that the group is missing. R writes a missing group as `NA`: leave such cells empty, or the rows count as a group of that name; a warning says so.
+- **Agreement (`test_icc`, `test_kendalls_w`) refuses two scores of one rater for one subject.** They were averaged, which raises the agreement.
+- **A correction for several tests is not decided by rounding.** 0.03 x 5 / 3 is 0.049999999999999996 on a computer and was called significant at 0.05.
+- `nanmax`, `nanmin` and their positions, for tensors: a slice of nothing but NaN gives NaN (or an error for the position), and infinity stays infinity.
+- **A comparison chosen by hand is shown in the figure of the page too.** After a one-way ANOVA the table showed Tukey, Games-Howell or Dunnett as chosen, the figure always Games-Howell. The report keeps the comparison that fits the test by rule, and the page says so.
 - The table of the comparisons shows the stars of a pair once, not `* ***`.
+
+### Changed
+
+- Whole numbers are converted to `float64` before anything is calculated. One test runs every test function and effect size with nine number types and compares every number of the result.
+- `nanprod` and `nancumprod` of whole numbers give a decimal number.
+- The tests of the statistics page run in CI.
 
 ## [1.5.0] — 2026-12-25
 
