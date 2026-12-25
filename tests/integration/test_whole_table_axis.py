@@ -95,3 +95,38 @@ def test_describe_over_the_whole_table_gives_one_value_each():
     values, _ = d.describe(TABLE, axis=None, funcs=names)
     # Assert
     assert np.ravel(values).tolist() == pytest.approx([WHOLE[n] for n in names])
+
+
+CIRCULAR = [
+    "circular_mean",
+    "circular_concentration",
+    "circular_skewness",
+    "circular_kurtosis",
+    "circular_skewness_fisher",
+    "circular_kurtosis_fisher",
+]
+ANGLES = np.random.default_rng(1).uniform(0, 3, (3, 8))
+WEIGHTS = np.random.default_rng(2).uniform(1, 5, (3, 8))
+
+
+@pytest.mark.parametrize("kind", ["array", "tensor"])
+@pytest.mark.parametrize("axis", [None, (0, 1), [0, 1]], ids=str)
+@pytest.mark.parametrize("name", CIRCULAR)
+def test_a_circular_value_of_the_whole_table_is_that_of_one_long_row(name, axis, kind):
+    # Arrange
+    make = np.asarray if kind == "array" else pytest.importorskip("torch").from_numpy
+    function = getattr(d, name)
+    row = function(ANGLES.reshape(1, -1), WEIGHTS.reshape(1, -1), axis=-1)
+    # Act
+    whole = function(make(ANGLES), make(WEIGHTS), axis=axis)
+    # Assert
+    assert np.asarray(whole).tolist() == pytest.approx(row[0])
+
+
+def test_the_circular_mean_of_the_whole_table_follows_its_formula():
+    # Arrange
+    expected = np.angle(np.sum(WEIGHTS * np.exp(1j * ANGLES)))
+    # Act
+    value = d.circular_mean(ANGLES, WEIGHTS, axis=None)
+    # Assert
+    assert float(value) == pytest.approx(expected)

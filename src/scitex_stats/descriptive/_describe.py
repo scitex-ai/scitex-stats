@@ -22,6 +22,7 @@ __FILE__ = __file__
 __DIR__ = os.path.dirname(__FILE__)
 
 from ._nan import (
+    _normalize_axis,
     nancount,
     nankurtosis,
     nanmax,
@@ -35,11 +36,6 @@ from ._nan import (
     nanvar,
 )
 from ._real import kurtosis, mean, q25, q50, q75, skewness, std
-
-
-def _normalize_axis(axis, dim):
-    """Normalize axis/dim parameter."""
-    return dim if dim is not None else axis
 
 
 def verify_non_leakage(
