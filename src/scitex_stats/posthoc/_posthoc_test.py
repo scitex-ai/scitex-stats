@@ -43,6 +43,10 @@ def posthoc_test(
         ``pstars``, both from the adjusted p-value. ``p_adj`` and ``reject``
         are older names of the first two. ``p_value`` is the p-value of the
         pair alone; do not judge by it.
+        ``difference`` says what was subtracted from what, e.g. ``"B - A"``. It is not
+        the same for every method: ``"tukey"`` gives the second group minus the first
+        (as statsmodels does), ``"games_howell"`` and ``"dunn"`` the first minus the
+        second, ``"dunnett"`` the group minus the control.
 
     See Also
     --------
@@ -110,6 +114,7 @@ def _tukey_hsd(group_arrays, names):
         {
             "group1": str(row["group_i"]),
             "group2": str(row["group_j"]),
+            "difference": f"{row['group_j']} - {row['group_i']}",
             "mean_diff": -row["mean_diff"],
             "p_value": None
             if row.get("undefined")
@@ -143,6 +148,7 @@ def _dunnett(group_arrays, names, control_group):
         {
             "group": row["treatment"],
             "vs_control": row["control"],
+            "difference": f"{row['treatment']} - {row['control']}",
             "mean_diff": row["mean_diff"],
             "t_statistic": row["t_statistic"],
             "p_value": None
@@ -182,6 +188,7 @@ def _games_howell(group_arrays, names):
                 {
                     "group1": names[i],
                     "group2": names[j],
+                    "difference": f"{names[i]} - {names[j]}",
                     **{key: pair[key] for key in shown},
                     **_reason(pair),
                 }
@@ -203,6 +210,7 @@ def _dunn(group_arrays, names):
             {
                 "group1": names[row["i"]],
                 "group2": names[row["j"]],
+                "difference": f"{names[row['i']]} - {names[row['j']]}",
                 "mean_rank_diff": row["mean_rank_diff"],
                 "z_statistic": row["statistic"],
                 "p_value": row["p_unadjusted"],

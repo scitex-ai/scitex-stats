@@ -15,6 +15,11 @@ versions follow [Semantic Versioning](https://semver.org/).
 - `annotate` draws nothing for a comparison that could not be calculated, also in a table; with FigRecipe 0.58.0 the text "NaN" was drawn.
 - `load_and_annotate` reads a saved bundle again. With older FigRecipe it stopped with "no attribute 'load_statsz'"; its only test was skipped in every run.
 
+### Added
+
+- `posthoc_test`: each pair has `difference`, e.g. `"B - A"`: what was subtracted from what. **Look at it if you report which group is higher:** `mean_diff` of `method="tukey"` is the second group minus the first (as in statsmodels), that of `"games_howell"` and `"dunn"` the first minus the second. This was not documented. The numbers and signs are unchanged.
+- `load_stats` gives back `correction_method`, and for a pair of a post-hoc test `difference` and `mean_diff` (Dunn: `mean_rank_diff`). They were lost when a result was saved or read. In bundles saved before, the differences are missing (`None`).
+
 ### Documentation
 
 - The presets `nature`, `cell` and `elsevier` are described as what they are: defaults of this package named after the look they are modelled on. They were called the style of those journals, whose rules differ from title to title.

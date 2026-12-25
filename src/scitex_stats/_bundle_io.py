@@ -93,6 +93,8 @@ def _made_up(analysis: Dict[str, Any]) -> bool:
 
 _STATISTICS = (("t_statistic", "t"), ("q_statistic", "q"), ("z_statistic", "z"))
 _DF_PAIRS = (("df1", "df2"), ("df_between", "df_within"), ("df_effect", "df_error"))
+# What a pair of a post-hoc test was subtracted from, and the result of it.
+_DIFFERENCES = ("difference", "mean_diff", "mean_rank_diff")
 _GROUP_PAIRS = (
     ("group_i", "group_j"),
     ("treatment", "control"),
@@ -249,6 +251,11 @@ def test_result_to_stats(result: Dict[str, Any]):
     if groups:
         inputs.setdefault("groups", [str(group) for group in groups])
         analysis_name = analysis_name or " vs ".join(inputs["groups"])
+    for key in _DIFFERENCES:
+        value = values.get(key)
+        value = value if isinstance(value, str) else _number(value)
+        if value is not None:
+            inputs.setdefault(key, value)
     analysis_name = analysis_name or ("analysis" if nested else "comparison")
 
     inputs["comparison_name"] = analysis_name
@@ -335,8 +342,8 @@ def load_stats(path: Union[str, Path]) -> Dict[str, Any]:
     dict
         ``{"comparisons": [...], "metadata": {...}}`` where each comparison
         is a flat dict (name, method, statistic, statistic_name, df, df1, df2,
-        groups, p_value, pvalue_adjusted, significant, effect_size, ci95,
-        formatted). ``formatted`` holds the stars of the corrected p-value when
+        groups, p_value, pvalue_adjusted, correction_method, difference,
+        mean_diff, mean_rank_diff, significant, effect_size, ci95, formatted). ``formatted`` holds the stars of the corrected p-value when
         there is one. ``df1`` and ``df2`` belong to an F test, ``groups`` to a
         pair of a post-hoc test. What was not stored is ``None``.
 
@@ -384,6 +391,8 @@ def load_stats(path: Union[str, Path]) -> Dict[str, Any]:
                     "groups": ad.get("inputs", {}).get("groups"),
                     "p_value": p_val,
                     "pvalue_adjusted": adjusted,
+                    "correction_method": results.get("correction_method"),
+                    **{key: ad.get("inputs", {}).get(key) for key in _DIFFERENCES},
                     "significant": results.get("significant"),
                     "effect_size": es_data.get("value"),
                     "ci95": ci,
