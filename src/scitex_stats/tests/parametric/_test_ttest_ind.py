@@ -167,6 +167,7 @@ def test_ttest_ind(
     from scitex_stats._utils._effect_size import cohens_d
     from scitex_stats._utils._effect_size_ci import cohens_d_ci
     from scitex_stats._utils._formatters import p2stars
+    from scitex_stats._utils._no_spread import groups_have_no_spread, without_spread
     from scitex_stats._utils._normalizers import force_dataframe
     from scitex_stats._utils._power import power_ttest
 
@@ -237,9 +238,16 @@ def test_ttest_ind(
         "power": power,
         "H0": H0,
     }
+    undefined = groups_have_no_spread([x, y])
+    if undefined:
+        without_spread(
+            result,
+            "both groups are constant: the t-test is undefined (zero standard "
+            "error), so no t and no p exist",
+        )
 
     # Log results if verbose
-    if verbose:
+    if verbose and not undefined:
         logger.info(
             f"{test_method}: t = {t_stat:.3f}, {format_p_text(pvalue)} {p2stars(pvalue)}"
         )

@@ -207,7 +207,7 @@ def _posthoc(ph: Optional[Dict[str, Any]], k: int) -> List[Dict[str, Any]]:
     omni = ph.get("omnibus") or {}
     blocks = []
     if omni:
-        state = "significant" if omni["significant"] else "not significant"
+        state = "undefined" if "omnibus_undefined" in ph.get("flags", []) else "significant" if omni["significant"] else "not significant"
         blocks.append(_para([T(f"Omnibus test ({omni['name']}) was {state}: "), S("p"), T(f" {omni['p_apa']}.")]))
     if ph.get("method"):
         blocks.append(_para([T("Procedure: "), seg(ph["label"], "strong"), T(f". Multiplicity correction: {ph['correction']}. "),

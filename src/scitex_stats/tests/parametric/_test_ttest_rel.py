@@ -152,6 +152,8 @@ def test_ttest_rel(
     from scitex_stats._utils._effect_size import cohens_d, interpret_cohens_d
     from scitex_stats._utils._effect_size_ci import cohens_d_ci
     from scitex_stats._utils._formatters import p2stars
+    from scitex_stats._utils._no_spread import paired_reason, without_spread
+    from scitex_stats._utils._no_spread import paired_reason, without_spread
     from scitex_stats._utils._normalizers import force_dataframe
     from scitex_stats._utils._power import power_ttest
 
@@ -218,6 +220,9 @@ def test_ttest_rel(
         "power": power,
         "H0": H0,
     }
+    undefined = paired_reason(x, y)
+    if undefined:
+        without_spread(result, undefined)
 
     # Auto-enable plotting if ax is provided
     if ax is not None:

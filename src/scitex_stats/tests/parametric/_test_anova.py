@@ -209,6 +209,11 @@ def test_anova(  # noqa: C901
     """
     from scitex_stats._utils._effect_size import eta_squared, interpret_eta_squared
     from scitex_stats._utils._formatters import p2stars
+    from scitex_stats._utils._no_spread import (
+        NO_ERROR_VARIANCE,
+        groups_have_no_spread,
+        without_spread,
+    )
     from scitex_stats._utils._normalizers import convert_results, force_dataframe
     from scitex_stats.tests.normality._test_shapiro import test_normality
 
@@ -319,8 +324,14 @@ def test_anova(  # noqa: C901
     if assumption_warnings:
         result["assumption_warnings"] = assumption_warnings
 
+    undefined = groups_have_no_spread(groups)
+    if undefined:
+        without_spread(result, NO_ERROR_VARIANCE.format(test="the ANOVA", symbol="F"))
+
     # Add post-hoc recommendation if significant
-    if result["significant"]:
+    if undefined:
+        result["recommendation"] = "No spread within the groups: nothing was tested."
+    elif result["significant"]:
         if assumptions_met:
             result["recommendation"] = (
                 "Significant difference detected. Perform post-hoc pairwise comparisons "
@@ -335,7 +346,7 @@ def test_anova(  # noqa: C901
         result["recommendation"] = "No significant difference between groups."
 
     # Log results if verbose
-    if verbose:
+    if verbose and not undefined:
         logger.info(
             f"One-way ANOVA: F({df_between}, {df_within}) = {f_stat:.3f}, {format_p_text(pvalue)} {p2stars(pvalue)}"
         )
@@ -385,7 +396,7 @@ def _plot_anova(groups, var_names, result, ax):
             df=f"{result['df_between']}, {result['df_within']}",
         ),
         fmt_stat("p", result["pvalue"], fmt=".4f", stars=result["stars"]),
-        f"{fmt_sym('eta^2')} = {result['effect_size']:.3f}",
+        fmt_stat("eta^2", result["effect_size"]),
         f"{fmt_sym('n')} = {n_total}",
     ]
     stats_text_box(ax, lines)

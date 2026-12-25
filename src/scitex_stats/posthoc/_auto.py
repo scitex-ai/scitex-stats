@@ -26,6 +26,9 @@ import numpy as np
 from scipy import stats
 
 from scitex_stats._utils._apa import format_ci, format_number, format_p, format_p_exact
+from scitex_stats._utils._no_spread import (
+    NO_ERROR_VARIANCE, groups_have_no_spread, paired_differences, paired_reason,
+)
 from scitex_stats.correct._adjust import is_below
 
 __all__ = ["select_posthoc", "run_posthoc", "OMNIBUS_TESTS", "POSTHOC_REFERENCES"]
@@ -132,7 +135,7 @@ def _hedges_g(x: np.ndarray, y: np.ndarray, level: float = 0.95) -> Dict[str, An
     n1, n2 = len(x), len(y)
     df = n1 + n2 - 2
     sp = np.sqrt(((n1 - 1) * np.var(x, ddof=1) + (n2 - 1) * np.var(y, ddof=1)) / df) if df > 0 else np.nan
-    if not np.isfinite(sp) or sp == 0:
+    if not np.isfinite(sp) or groups_have_no_spread([x, y]):
         return {"effect_size": None, "effect_size_metric": "Hedges' g", "effect_ci": None}
     d = (np.mean(x) - np.mean(y)) / sp
     j = 1 - 3 / (4 * df - 1)
@@ -166,7 +169,7 @@ def _cliffs_delta(x: np.ndarray, y: np.ndarray) -> float:
 
 
 def _matched_rank_biserial(x: np.ndarray, y: np.ndarray) -> float:
-    d = x - y
+    d = paired_differences(x, y)
     d = d[d != 0]
     if d.size == 0:
         return 0.0
@@ -201,13 +204,18 @@ def _tukey(groups, alpha, level):
     df = sum(ns) - k
     mse = sum(((g - g.mean()) ** 2).sum() for g in groups) / df
     q_crit = stats.studentized_range.ppf(level, k, df)
+    constant = groups_have_no_spread(groups)
     out = []
     for i, j in _pairs(k):
         diff = groups[i].mean() - groups[j].mean()
         se = np.sqrt(mse / 2 * (1 / ns[i] + 1 / ns[j]))
-        # Without any spread the smallest difference is beyond every limit, as in posthoc_tukey.
-        q = abs(diff) / se if se > 0 else (np.inf if diff != 0 else 0.0)
-        p = float(stats.studentized_range.sf(q, k, df)) if se > 0 else float(diff == 0)
+        if constant:  # no error variance, so no q and no p, as in posthoc_tukey
+            out.append({"i": i, "j": j, "statistic": None, "stat_symbol": "q", "df": float(df),
+                        "p_unadjusted": None, "p_adjusted": None, "mean_diff": float(diff), "diff_ci": None,
+                        "undefined": NO_ERROR_VARIANCE.format(test="the Tukey test", symbol="q")})
+            continue
+        q = abs(diff) / se
+        p = float(stats.studentized_range.sf(q, k, df))
         out.append({"i": i, "j": j, "statistic": float(q), "stat_symbol": "q", "df": float(df),
                     "p_unadjusted": None, "p_adjusted": min(1.0, p), "mean_diff": float(diff),
                     "diff_ci": (float(diff - q_crit * se), float(diff + q_crit * se))})
@@ -223,7 +231,7 @@ def _games_howell(groups, alpha, level):
         se = np.sqrt(vx + vy)
         df = (vx + vy) ** 2 / (vx ** 2 / (len(x) - 1) + vy ** 2 / (len(y) - 1)) if se > 0 else np.nan
         diff = x.mean() - y.mean()
-        if se > 0:
+        if se > 0 and not groups_have_no_spread([x, y]):
             q = abs(diff) / se * np.sqrt(2)
             p = float(stats.studentized_range.sf(q, k, df))
             margin = stats.studentized_range.ppf(level, k, df) / np.sqrt(2) * se
@@ -285,10 +293,11 @@ def _wilcoxon_holm(blocks, alpha, level):
     out, raw = [], []
     for i, j in _pairs(k):
         x, y = blocks[:, i], blocks[:, j]
-        if np.all(x == y):
+        d = paired_differences(x, y)
+        if np.all(d == 0):
             w, p = 0.0, 1.0
         else:
-            res = stats.wilcoxon(x, y)
+            res = stats.wilcoxon(d)
             w, p = float(res.statistic), float(res.pvalue)
         raw.append(p)
         out.append({"i": i, "j": j, "statistic": w, "stat_symbol": "W", "df": None, "p_unadjusted": p})
@@ -304,7 +313,8 @@ def _paired_t_holm(blocks, alpha, level):
         d = blocks[:, i] - blocks[:, j]
         n = d.size
         sd = np.std(d, ddof=1)
-        if sd == 0:
+        undefined = paired_reason(blocks[:, i], blocks[:, j])
+        if undefined:
             # A constant difference has no variability to test, so no t and no p
             # exist. The old code reported t=0, p=1, i.e. it called a constant
             # difference of 1 "no effect" - the opposite of what the data say.
@@ -314,11 +324,7 @@ def _paired_t_holm(blocks, alpha, level):
             raw.append(None)
             out.append({"i": i, "j": j, "statistic": None, "stat_symbol": "t", "df": float(n - 1),
                         "p_unadjusted": None, "mean_diff": mean_diff, "diff_ci": None,
-                        "undefined": ("every paired difference is zero: the paired test is undefined "
-                                      "(there is no variability to test)"
-                                      if mean_diff == 0 else
-                                      "the paired difference is constant and non-zero: the paired test is "
-                                      "undefined (zero standard error), so no t and no p exist")})
+                        "undefined": undefined})
             continue
         if True:
             se = sd / np.sqrt(n)
@@ -342,7 +348,7 @@ def _paired_t_holm(blocks, alpha, level):
 def _cohens_dz(x: np.ndarray, y: np.ndarray, level: float) -> Dict[str, Any]:
     d = x - y
     n, sd = d.size, np.std(d, ddof=1)
-    if sd == 0:
+    if paired_reason(x, y):
         return {"effect_size": None, "effect_size_metric": "Cohen's d_z", "effect_ci": None}
     dz = d.mean() / sd
     se = np.sqrt(1 / n + dz ** 2 / (2 * n))
@@ -353,6 +359,14 @@ def _cohens_dz(x: np.ndarray, y: np.ndarray, level: float) -> Dict[str, Any]:
 def _omnibus(test: str, groups: List[np.ndarray]) -> Dict[str, Any]:
     names = {"anova": "One-way ANOVA", "welch_anova": "Welch's ANOVA", "kruskal": "Kruskal–Wallis test",
              "friedman": "Friedman test", "anova_rm": "Repeated-measures ANOVA"}
+    undefined = None
+    if test == "anova" and groups_have_no_spread(groups):
+        undefined = NO_ERROR_VARIANCE.format(test="the ANOVA", symbol="F")
+    elif test == "welch_anova" and any(groups_have_no_spread([g]) for g in groups):
+        undefined = ("a group is constant: Welch's ANOVA is undefined (it divides by the variance "
+                     "of every group), so no F and no p exist")
+    if undefined:
+        return {"test": test, "name": names[test], "statistic": None, "pvalue": None, "undefined": undefined}
     if test == "anova":
         res = stats.f_oneway(*groups)
         stat, p = res.statistic, res.pvalue
@@ -373,6 +387,9 @@ def _omnibus(test: str, groups: List[np.ndarray]) -> Dict[str, Any]:
         from scitex_stats.tests import test_anova_rm
 
         res = test_anova_rm(pd.DataFrame(np.column_stack(groups)))
+        if res.get("undefined"):
+            return {"test": test, "name": names[test], "statistic": None, "pvalue": None,
+                    "undefined": res["undefined"]}
         stat, p = res["statistic"], res["pvalue"]
     return {"test": test, "name": names[test], "statistic": float(stat), "pvalue": float(p)}
 
@@ -460,11 +477,15 @@ def run_posthoc(
     omni = _omnibus(test, arrays)
     if omnibus_pvalue is not None:
         omni["pvalue"] = float(omnibus_pvalue)
-    omni["significant"] = bool(omni["pvalue"] < alpha)
+    omni["significant"] = omni["pvalue"] is not None and bool(omni["pvalue"] < alpha)
     omni["p_apa"] = format_p(omni["pvalue"])
     base["omnibus"] = omni
 
-    if not omni["significant"]:
+    if omni["pvalue"] is None:
+        # Neither significant nor not: the pairs are listed, each with its own reason.
+        base["flags"].append("omnibus_undefined")
+        base["note"] = f"The omnibus test could not be computed: {omni['undefined']}."
+    elif not omni["significant"]:
         if when == "significant":
             base["reason"] = (f"{choice['reason']} Not run: the omnibus test was not significant "
                               f"(p {omni['p_apa']}, α = {format_number(alpha, 2, False)}).")

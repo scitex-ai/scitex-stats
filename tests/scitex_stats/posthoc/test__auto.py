@@ -242,16 +242,16 @@ def test_a_constant_nonzero_paired_difference_is_undefined_not_no_effect():
             "zero standard error" in first.get("undefined", "")) == (None, None, None, False, True)
 
 
-# --- groups without any spread: p = 1 called different constants "no difference" ---
-@pytest.mark.parametrize("value, p", [(2.0, 0.0), (1.0, 1.0)])
-def test_tukey_on_constant_groups_says_what_posthoc_tukey_says(value, p):
+# --- groups without any spread: neither p = 1 nor p = 0 exists ---
+@pytest.mark.parametrize("value", [2.0, 1.0])
+def test_tukey_on_constant_groups_has_no_p(value):
     # Arrange
     from scitex_stats.posthoc._auto import _tukey
 
     # Act
     [row] = _tukey([np.full(5, 1.0), np.full(5, value)], 0.05, 0.95)
     # Assert
-    assert row["p_adjusted"] == p
+    assert row["p_adjusted"] is None
 
 
 def test_games_howell_on_two_constant_groups_is_undefined_not_no_difference():
@@ -265,11 +265,11 @@ def test_games_howell_on_two_constant_groups_is_undefined_not_no_difference():
     assert (first["p_adjusted"], "zero standard error" in first["undefined"]) == (None, True)
 
 
-@pytest.mark.parametrize("equal, p", [(True, 0.0), (False, None)])
-def test_run_posthoc_on_constant_groups_does_not_report_p_1(equal, p):
+@pytest.mark.parametrize("equal", [True, False])
+def test_run_posthoc_on_constant_groups_reports_no_p(equal):
     # Arrange
     groups = [np.full(5, float(v)) for v in (1, 2, 3)]
     # Act
     report = run_posthoc(groups, "anova", equal_variances=equal)
     # Assert
-    assert {row["p_adjusted"] for row in report["comparisons"]} == {p}, report
+    assert {row["p_adjusted"] for row in report["comparisons"]} == {None}, report
