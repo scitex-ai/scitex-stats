@@ -663,3 +663,16 @@ test("the methods copy button copies the paragraph", async (t) => {
   assert.deepEqual(written, ["METHODS_COPY_TEXT"]);
   assert.equal(ui.el("statsMethodsCopyStatus").textContent, "Copied");
 });
+
+for (const [design, sent] of [["paired", "within"], ["independent", "between"]]) {
+  test(`the figure is asked for with the design and without a method (${design})`, async (t) => {
+    const ui = await page(t);
+    await threeGroups(ui);
+    ui.change("statsDesign", design); await tick();
+    ui.routes.set("/api/run", () => response(result("FRIEDMAN_RESULT")));
+    ui.routes.set("/api/plot", () => response(plotResult("PLOT")));
+    ui.select("friedman"); await tick(); await tick();
+    const body = JSON.parse(ui.sent("/api/plot").at(-1).options.body);
+    assert.deepEqual([body.design, body.posthoc], [sent, undefined]);
+  });
+}

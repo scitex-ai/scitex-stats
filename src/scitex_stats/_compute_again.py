@@ -22,6 +22,8 @@ from ._verify import _recompute, _resolve_inputs
 
 #: The first version with the corrected functions.
 CORRECTED_IN = (1, 4, 0)
+#: The first version whose figures compare the pairs as the report does.
+FIGURES_CORRECTED_IN = (1, 4, 3)
 #: Tests corrected in 1.4.0 that a stored result can hold.
 CORRECTED = frozenset(
     {
@@ -102,8 +104,17 @@ def _again(
 
 def may_be_old(version: Any) -> bool:
     """Whether a version is one before the correction, or is not known."""
+    return _before(version, CORRECTED_IN)
+
+
+def figure_may_be_old(version: Any) -> bool:
+    """The same for a figure, which was corrected later."""
+    return _before(version, FIGURES_CORRECTED_IN)
+
+
+def _before(version: Any, corrected_in: tuple) -> bool:
     made_with = _version(version)
-    return made_with is None or made_with < CORRECTED_IN
+    return made_with is None or made_with < corrected_in
 
 
 def _rows(result: Any) -> List[Dict[str, Any]]:
@@ -124,17 +135,20 @@ def _made_with(rows: List[Dict[str, Any]]) -> Optional[str]:
 
 
 def compared_groups(result: Any) -> bool:
-    """Whether an old version analysed three or more groups in this result.
+    """Whether pairs of three or more groups were, or may have been, compared wrongly.
 
-    The comparisons of their pairs (Tukey, Games-Howell, Dunnett) are not stored,
-    so :func:`compute_again` cannot see that they were wrong.
+    Neither the comparisons (Tukey, Games-Howell, Dunnett up to 1.3.0) nor the
+    figures (up to 1.4.2, Tukey after every test) are stored with a result, so
+    :func:`compute_again` cannot see them.
     """
     rows = _rows(result)
     version = _made_with(rows)
-    if version is None or not may_be_old(version):
+    if version is None or not figure_may_be_old(version):
         return False
     return any(
-        "groups[2]" in ((_receipt(row) or {}).get("inputs") or {}) for row in rows
+        "groups[2]" in ((_receipt(row) or {}).get("inputs") or {})
+        and (may_be_old(version) or _receipt(row).get("test", {}).get("name") != "anova")
+        for row in rows
     )
 
 

@@ -39,7 +39,6 @@ FIGRECIPE_APP = "figrecipe"
 _FIGRECIPE_API_URLS = ("figrecipe_app:figrecipe_editor",)
 _FIGRECIPE_PAGE_URLS = ("figrecipe_app:figure_editor", "figrecipe_app:figrecipe_editor")
 IMPORT_ENDPOINT = "api/import/stats-plot-spec"
-_POSTHOC = {"tukey", "games_howell"}
 
 
 def discover_app_names() -> List[str]:
@@ -95,15 +94,27 @@ def _run_kwargs(body: Dict[str, Any]) -> Dict[str, Any]:
     return kwargs
 
 
-def _posthoc(body: Dict[str, Any], kwargs: Dict[str, Any]) -> Optional[list]:
-    method = body.get("posthoc")
-    groups = kwargs.get("groups")
-    if method not in _POSTHOC or not groups or len(groups) < 3:
-        return None
-    from scitex_stats import posthoc as posthoc_mod
+def _compared(body: Dict[str, Any], groups: Any, result: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    """The comparison of pairs the report makes after this test; ``None`` for a test without one.
 
-    fn = {"tukey": posthoc_mod.posthoc_tukey, "games_howell": posthoc_mod.posthoc_games_howell}[method]
-    return fn(groups, group_names=kwargs.get("group_names"), return_as="list")
+    The page sends its design and no method. When the comparison cannot be made,
+    the answer holds the reason, never another test.
+    """
+    from scitex_stats._rest._catalog import MAX_AUTO_GROUPS, MAX_AUTO_VALUES
+    from scitex_stats.posthoc._auto import OMNIBUS_TESTS
+    from scitex_stats.posthoc._shown import compare_pairs, not_compared
+
+    test = body.get("test_name") or body.get("name")
+    if test not in OMNIBUS_TESTS or not groups or len(groups) < 3:
+        return None
+    if len(groups) > MAX_AUTO_GROUPS or sum(map(len, groups)) > MAX_AUTO_VALUES:
+        return not_compared(
+            f"pairs are compared for at most {MAX_AUTO_GROUPS} groups and {MAX_AUTO_VALUES} values."
+        )
+    try:
+        return compare_pairs(groups, test, design=body.get("design"), omnibus_pvalue=result.get("pvalue"))
+    except (ValueError, TypeError, ArithmeticError) as exc:
+        return not_compared(f"the comparison of the pairs failed ({exc}).")
 
 
 def _data_uri(mime: str, payload: bytes) -> str:
@@ -117,6 +128,7 @@ def plot(request):
     from scitex_stats import __version__, plot_spec, run_test
     from scitex_stats import plot as render
     from scitex_stats._utils._serialize import to_json_safe
+    from scitex_stats.posthoc._shown import bracket_note, bracket_pairs
 
     try:
         body = json.loads(request.body.decode("utf-8") or "{}")
@@ -133,7 +145,10 @@ def plot(request):
             spec_kwargs["popmean"] = kwargs.get("popmean", 0.0)
         if body.get("y_label"):
             spec_kwargs["y_label"] = str(body["y_label"])[:80]
-        spec = plot_spec(result, posthoc=_posthoc(body, kwargs), stars=bool(body.get("stars")), **spec_kwargs)
+        compared = _compared(body, kwargs.get("groups"), result)
+        if compared is not None:
+            spec_kwargs.update(posthoc=bracket_pairs(compared), note=bracket_note(compared))
+        spec = plot_spec(result, stars=bool(body.get("stars")), **spec_kwargs)
         with _RENDER_LOCK:
             out = render(spec, backend=body.get("backend", "auto"))
             try:

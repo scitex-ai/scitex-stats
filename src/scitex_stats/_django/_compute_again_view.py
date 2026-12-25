@@ -23,7 +23,7 @@ except ImportError as exc:
         "Install the optional stack: pip install 'scitex-stats[server]'"
     ) from exc
 
-from .._compute_again import compared_groups, compute_again, may_be_old
+from .._compute_again import compared_groups, compute_again, figure_may_be_old
 from ._figure_version import version_of
 
 
@@ -44,7 +44,7 @@ def results_to_compute_again(request):
         if again is not None:
             found.append({"name": name, **again})
     pairs = pairs or any(
-        may_be_old(version_of(start))
+        figure_may_be_old(version_of(start))
         for _name, start in _projects.saved_figures(active, request)
     )
     return JsonResponse({"results": found, "pairs": pairs})
