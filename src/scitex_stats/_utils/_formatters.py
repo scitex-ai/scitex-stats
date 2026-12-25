@@ -220,7 +220,10 @@ def fmt_stat(
     '$\\\\mathit{p}$ = 0.0001'
     """
     sym = fmt_sym(symbol)
-    val = f"{value:{fmt}}" if isinstance(value, (int, float)) else str(value)
+    if value is None:
+        val = "NA"
+    else:
+        val = f"{value:{fmt}}" if isinstance(value, (int, float)) else str(value)
     # Replace hyphen-minus with proper Unicode minus sign for display
     val = val.replace("-", "\u2212")
     if df is not None:

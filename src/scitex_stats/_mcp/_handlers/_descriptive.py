@@ -38,12 +38,12 @@ async def describe_handler(
             result = {
                 "n": int(len(arr)),
                 "mean": float(np.mean(arr)),
-                "std": float(np.std(arr, ddof=1)) if len(arr) > 1 else 0.0,
-                "var": float(np.var(arr, ddof=1)) if len(arr) > 1 else 0.0,
+                "std": float(np.std(arr, ddof=1)) if len(arr) > 1 else None,
+                "var": float(np.var(arr, ddof=1)) if len(arr) > 1 else None,
                 "sem": (
                     float(np.std(arr, ddof=1) / np.sqrt(len(arr)))
                     if len(arr) > 1
-                    else 0.0
+                    else None
                 ),
                 "min": float(np.min(arr)),
                 "max": float(np.max(arr)),

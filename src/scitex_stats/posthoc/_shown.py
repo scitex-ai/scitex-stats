@@ -105,11 +105,12 @@ def bracket_note(compared: Optional[Dict[str, Any]]) -> str:
     else:
         note = f"No brackets: no pair is significant ({by})."
     undefined = sum(row["p_adjusted"] is None for row in compared["comparisons"])
-    return note + (
-        f" Without variation, so not tested: {undefined} of the pairs."
-        if undefined
-        else ""
-    )
+    return note + _untested(undefined)
+
+
+def _untested(undefined: int) -> str:
+    """The sentence for pairs without an estimate of the variation; empty when there is none."""
+    return f" No variation to test against, so not tested: {undefined} of the pairs." if undefined else ""
 
 
 def compare_chosen(
@@ -138,15 +139,17 @@ def chosen_brackets(method: str, groups: Sequence[Sequence[float]]) -> Dict[str,
     """``posthoc`` and ``note`` of a figure for a procedure chosen by hand, from the rows of :func:`compare_chosen`."""
     names = [str(i) for i in range(len(groups))]  # by position: two groups may have the same name
     pairs = []
-    for row in compare_chosen(method, groups, names):
+    rows = compare_chosen(method, groups, names)
+    for row in rows:
         ends = (row["treatment"], row["control"]) if "treatment" in row else (row["group_i"], row["group_j"])
         i, j = sorted(map(int, ends))
         if row.get("significant"):
             pairs.append({"i": i, "j": j, "group_i": i, "group_j": j, "pvalue_adjusted": row["pvalue"]})
+    untested = _untested(sum(row["pvalue"] is None for row in rows))
     against = ", each group against the first" if method == "dunnett" else ""
     by = f"{CHOSEN[method]}{against}, α = {format_alpha(0.05)}"
     note = f"Brackets: significant pairs ({by})." if pairs else f"No brackets: no pair is significant ({by})."
-    return {"posthoc": pairs, "note": note}
+    return {"posthoc": pairs, "note": note + untested}
 
 
 # EOF

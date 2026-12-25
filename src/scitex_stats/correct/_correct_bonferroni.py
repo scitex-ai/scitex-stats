@@ -81,8 +81,8 @@ def correct_bonferroni(
         - pvalue_adjusted: Bonferroni-adjusted p-value
         - alpha_adjusted: Bonferroni-adjusted alpha threshold
         - rejected: Whether null hypothesis is rejected (using adjusted values)
-        - significant: the same as ``rejected`` (``stars`` stays that of the raw p-value)
-        - pstars: Significance stars (using adjusted p-value)
+        - significant: the same as ``rejected``
+        - pstars, stars: Significance stars (using adjusted p-value)
 
     Notes
     -----
@@ -198,6 +198,7 @@ def correct_bonferroni(
 
     # Update significance stars based on adjusted p-values
     df["pstars"] = df["pvalue_adjusted"].apply(settled).apply(p2stars)
+    df["stars"] = df["pstars"]
 
     # Log results summary
     if verbose:

@@ -5,6 +5,7 @@
 
 import numpy as np
 import pytest
+from scipy import stats
 
 torch = pytest.importorskip("torch")
 
@@ -381,3 +382,62 @@ if __name__ == "__main__":
 # --------------------------------------------------------------------------------
 # End of Source Code from: /home/ywatanabe/proj/scitex-code/src/scitex/stats/descriptive/_real.py
 # --------------------------------------------------------------------------------
+
+
+# --- constant values: np.std([0.1] * 3) is 1.4e-17, and that noise passed for spread ---
+CONSTANTS = [[0.1] * 3, [0.7] * 3, [0.1] * 10, [1.0] * 3, [0.0] * 3, [1e9 + 0.1] * 7]
+
+
+@pytest.mark.filterwarnings("ignore")
+@pytest.mark.parametrize("make", [np.array, torch.tensor], ids=["numpy", "torch float32"])
+@pytest.mark.parametrize("function", [zscore, skewness, kurtosis])
+@pytest.mark.parametrize("values", CONSTANTS, ids=str)
+def test_constant_values_have_no_shape(function, values, make):
+    # Arrange
+    x = make(values)
+    # Act
+    result = np.asarray(function(x))
+    # Assert
+    assert np.isnan(result).all()
+
+
+@pytest.mark.filterwarnings("ignore")
+@pytest.mark.parametrize("values", CONSTANTS, ids=str)
+def test_skewness_of_constant_values_is_that_of_scipy(values):
+    # Arrange
+    expected = stats.skew(values)
+    # Act
+    result = skewness(np.array(values))
+    # Assert
+    assert result == pytest.approx(expected, nan_ok=True)
+
+
+@pytest.mark.filterwarnings("ignore")
+@pytest.mark.parametrize("make", [np.array, torch.tensor], ids=["numpy", "torch"])
+def test_only_the_constant_row_of_a_table_is_undefined(make):
+    # Arrange
+    table = make([[0.1, 0.1, 0.1], [1.0, 2.0, 4.0]])
+    # Act
+    result = np.asarray(skewness(table, axis=1))
+    # Assert
+    assert np.isnan(result).tolist() == [True, False]
+
+
+def test_a_small_but_real_spread_keeps_its_skewness():
+    # Arrange
+    x = 1000 + np.array([1.0, 2.0, 4.0, 8.0]) * 1e-6
+    # Act
+    result = skewness(x)
+    # Assert
+    assert result == pytest.approx(stats.skew(x), rel=1e-12)
+
+
+@pytest.mark.parametrize("dim", [None, (0, 1)])
+@pytest.mark.parametrize("make", [np.array, torch.tensor], ids=["numpy", "torch"])
+def test_zscores_over_several_axes_keep_the_shape(make, dim):
+    # Arrange
+    table = make([[1.0, 2.0], [3.0, 5.0]])
+    # Act
+    result = zscore(table, axis=dim, dim=dim)
+    # Assert
+    assert tuple(result.shape) == (2, 2)

@@ -22,6 +22,7 @@ async def format_results_handler(
     style: str = "apa",
     ci_lower: float | None = None,
     ci_upper: float | None = None,
+    ci_level: float | None = None,
 ) -> dict:
     """MCP shape over :func:`scitex_stats.format_results`; never raises."""
     try:
@@ -40,6 +41,7 @@ async def format_results_handler(
                 style=style,
                 ci_lower=ci_lower,
                 ci_upper=ci_upper,
+                ci_level=ci_level,
             ),
         )
         return {

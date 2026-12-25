@@ -80,8 +80,8 @@ def correct_fdr(
         - pvalue_adjusted: FDR-adjusted p-value (q-value)
         - alpha_adjusted: Effective alpha threshold for each test
         - rejected: Whether null hypothesis is rejected
-        - significant: the same as ``rejected`` (``stars`` stays that of the raw p-value)
-        - pstars: Significance stars (using adjusted p-value)
+        - significant: the same as ``rejected``
+        - pstars, stars: Significance stars (using adjusted p-value)
 
     Notes
     -----
@@ -220,6 +220,7 @@ def correct_fdr(
 
     # Update significance stars based on adjusted p-values
     df["pstars"] = df["pvalue_adjusted"].apply(settled).apply(p2stars)
+    df["stars"] = df["pstars"]
     df_result = df
 
     # Log results summary

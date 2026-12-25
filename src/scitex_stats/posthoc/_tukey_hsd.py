@@ -34,6 +34,7 @@ import pandas as pd
 from scipy import stats
 
 from scitex_stats._utils._formatters import p2stars
+from scitex_stats._utils._no_spread import NO_ERROR_VARIANCE, groups_have_no_spread, logger
 from scitex_stats.posthoc._simultaneous import (
     all_pairs_critical,
     all_pairs_pvalue,
@@ -107,6 +108,8 @@ def posthoc_tukey(
         - significant: Whether difference is significant
         - ci_lower: Lower bound of the (1 - alpha) CI
         - ci_upper: Upper bound of the (1 - alpha) CI
+        - undefined: only when no group has any spread: the reason why the
+          statistic, the p-value and the interval are missing
 
     Notes
     -----
@@ -208,6 +211,12 @@ def posthoc_tukey(
     # Get critical value
     q_crit = studentized_range_critical(k, df_error, alpha)
 
+    # Without any spread there is no error variance, so no q and no p
+    undefined = None
+    if groups_have_no_spread(groups):
+        undefined = NO_ERROR_VARIANCE.format(test="the Tukey test", symbol="q")
+        logger.warning(undefined)
+
     # Perform all pairwise comparisons
     results = []
 
@@ -220,6 +229,30 @@ def posthoc_tukey(
 
             # Mean difference
             mean_diff = mean_i - mean_j
+
+            if undefined:
+                results.append(
+                    {
+                        "group_i": group_names[i],
+                        "group_j": group_names[j],
+                        "n_i": n_i,
+                        "n_j": n_j,
+                        "mean_i": float(mean_i),
+                        "mean_j": float(mean_j),
+                        "mean_diff": float(mean_diff),
+                        "std_error": 0.0,
+                        "q_statistic": None,
+                        "q_critical": float(q_crit),
+                        "pvalue": None,
+                        "significant": False,
+                        "pstars": "",
+                        "ci_lower": None,
+                        "ci_upper": None,
+                        "alpha": alpha,
+                        "undefined": undefined,
+                    }
+                )
+                continue
 
             # Standard error for unequal sample sizes (Tukey-Kramer)
             se = np.sqrt(ms_error * (1 / n_i + 1 / n_j) / 2)
@@ -259,7 +292,10 @@ def posthoc_tukey(
 
     # Return format
     if return_as == "dataframe":
-        return pd.DataFrame(results)
+        table = pd.DataFrame(results)
+        # A missing number in a column of numbers is NaN, as pandas has it.
+        numbers = ["q_statistic", "pvalue", "ci_lower", "ci_upper"]
+        return table.astype(dict.fromkeys(numbers, float)) if undefined else table
     else:
         return results
 

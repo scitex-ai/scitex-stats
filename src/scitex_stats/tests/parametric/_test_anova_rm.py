@@ -31,6 +31,7 @@ import pandas as pd  # noqa: E402
 from scipy import stats  # noqa: E402
 
 from scitex_stats._utils._formatters import p2stars  # noqa: E402
+from scitex_stats._utils._no_spread import paired_reason, without_spread  # noqa: E402
 from scitex_stats._utils._long_table import refuse_long_table  # noqa: E402
 
 from ._anova_helpers import (  # noqa: E402
@@ -371,8 +372,20 @@ def test_anova_rm(  # noqa: C901
     result["epsilon_hf"] = epsilon_hf
     result["correction_applied"] = correction_applied
 
+    undefined = all(
+        paired_reason(data_array[:, 0], data_array[:, i])
+        for i in range(1, n_conditions)
+    )
+    if undefined:
+        without_spread(
+            result,
+            "the differences between the conditions are the same in every subject: the "
+            "repeated-measures ANOVA is undefined (there is no error variance), so no F "
+            "and no p exist",
+        )
+
     # Log results if verbose
-    if verbose:
+    if verbose and not undefined:
         from scitex_stats._logging import getLogger
 
         logger = getLogger(__name__)
@@ -421,6 +434,11 @@ def _epsilons(data):
         return epsilon_gg, huynh_feldt_epsilon(data), None
     except ValueError as reason:
         return epsilon_gg, None, str(reason)
+
+
+def _shown(value):
+    """A number to three decimals; "NA" for one that does not exist."""
+    return "NA" if value is None else f"{value:.3f}"
 
 
 def _plot_anova_rm(data, condition_names, result):
@@ -475,9 +493,9 @@ def _plot_anova_rm(data, condition_names, result):
     # Stats text box - top-left corner
     stars_text = result["stars"].replace("ns", "$n$s")
     text_str = (
-        f"$F$({result['df_effect']:.1f}, {result['df_error']:.1f}) = {result['statistic']:.3f} {stars_text}\n"
+        f"$F$({result['df_effect']:.1f}, {result['df_error']:.1f}) = {_shown(result['statistic'])} {stars_text}\n"
         f"$p$ {format_p(result['pvalue'])}\n"
-        f"$\\eta_p^2$ = {result['effect_size']:.3f}\n"
+        f"$\\eta_p^2$ = {_shown(result['effect_size'])}\n"
         f"$n$ = {result['n_subjects']}"
     )
     ax.text(
@@ -518,9 +536,9 @@ def _plot_anova_rm(data, condition_names, result):
 
     result_text = "Repeated Measures ANOVA\n"
     result_text += "=" * 35 + "\n\n"
-    result_text += f"F({result['df_effect']:.1f}, {result['df_error']:.1f}) = {result['statistic']:.3f}\n"
+    result_text += f"F({result['df_effect']:.1f}, {result['df_error']:.1f}) = {_shown(result['statistic'])}\n"
     result_text += f"{format_p_text(result['pvalue'])} {result['stars']}\n\n"
-    result_text += f"Partial η² = {result['effect_size']:.3f}\n"
+    result_text += f"Partial η² = {_shown(result['effect_size'])}\n"
     result_text += f"Interpretation: {result['effect_size_interpretation']}\n\n"
 
     if result.get("sphericity_W") is not None:

@@ -210,6 +210,7 @@ async def format_results(
     style: str = "apa",
     ci_lower: Optional[float] = None,
     ci_upper: Optional[float] = None,
+    ci_level: Optional[float] = None,
 ) -> str:
     """Format statistical results in journal style (APA, Nature, etc.)."""
     from scitex_stats._mcp.handlers import format_results_handler
@@ -224,6 +225,7 @@ async def format_results(
         style=style,
         ci_lower=ci_lower,
         ci_upper=ci_upper,
+        ci_level=ci_level,
     )
     return _json(result)
 
