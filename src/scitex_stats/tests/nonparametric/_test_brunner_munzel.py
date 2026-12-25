@@ -291,7 +291,7 @@ def _plot_brunner_munzel(x, y, var_x, var_y, result, ax):
         ax,
         [
             fmt_stat("W", result["statistic"]),
-            fmt_stat("p", result["pvalue"], fmt=".4f", stars=result["stars"]),
+            fmt_stat("p", result["pvalue"], stars=result["stars"]),
             f"P({fmt_sym('X')}>{fmt_sym('Y')}) = {result['effect_size']:.3f}",
             fmt_stat("delta", result["effect_size_secondary"]),
         ],

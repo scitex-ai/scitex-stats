@@ -6,7 +6,7 @@ tags: [scitex-stats-test-catalog, scitex-stats]
 ---
 
 
-# Test Catalog (25 Tests)
+# Test Catalog (26 Tests)
 
 ## Parametric (6)
 
@@ -16,6 +16,7 @@ tags: [scitex-stats-test-catalog, scitex-stats]
 | `test_ttest_rel` | Paired/related samples t-test |
 | `test_ttest_1samp` | One-sample t-test vs. population mean |
 | `test_anova` | One-way ANOVA (3+ groups) |
+| `test_welch_anova` | Welch's one-way ANOVA (variances may differ) |
 | `test_anova_rm` | Repeated-measures ANOVA |
 | `test_anova_2way` | Two-way ANOVA |
 
@@ -65,14 +66,14 @@ tags: [scitex-stats-test-catalog, scitex-stats]
 
 ## Dispatcher Coverage
 
-`run_test()` routes 22 names and aliases to 17 tests; the MCP `run_test` tool
-lists 23 names. The Python dispatcher does not route `test_anova_rm`,
+`run_test()` routes 24 names and aliases to 19 tests; the MCP `run_test` tool
+lists 24 names. The Python dispatcher does not route
 `test_anova_2way`, `test_theilsen`, `test_mcnemar`, `test_cochran_q`,
 `test_kendalls_w`, `test_icc`, or `test_normality` by name (call these
 directly, e.g. `sst.test_mcnemar(...)`), and the MCP tool does not route
 `test_kendalls_w` or `test_icc`.
 
-Three of the 23 MCP names do not work through MCP `run_test`: `theilsen` and
+Three of the 24 MCP names do not work through MCP `run_test`: `theilsen` and
 `anova_2way` always return `success: false`, and `normality` always returns
 `p_value: 1.0`, whatever the data. Use the direct operations below, or
 `shapiro` for normality.

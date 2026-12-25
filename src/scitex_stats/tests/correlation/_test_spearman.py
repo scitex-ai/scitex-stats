@@ -283,7 +283,7 @@ def _plot_spearman(x, y, result, var_x, var_y, ax) -> None:
         ax,
         [
             fmt_stat("rho", result["statistic"]),
-            fmt_stat("p", result["pvalue"], fmt=".4f", stars=result["stars"]),
+            fmt_stat("p", result["pvalue"], stars=result["stars"]),
             fmt_stat("rho2", result["rho_squared"]),
             f"{fmt_sym('n')} = {result['n']}",
         ],

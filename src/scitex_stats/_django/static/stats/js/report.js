@@ -28,8 +28,8 @@
   }
 
   function numbers(text) {
-    return String(text || "").split(/[\s,;]+/).filter(Boolean).map(Number)
-      .filter(function (n) { return Number.isFinite(n); });
+    // The report holds the numbers the page has counted.
+    return window.stxStatsCsv.parseNumbers(text);
   }
 
   function payload() {

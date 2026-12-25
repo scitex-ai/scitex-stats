@@ -45,6 +45,7 @@ NO_ONE_SIDED_FORM = {
     "test_anova",
     "test_anova_rm",
     "test_anova_2way",
+    "test_welch_anova",
     "test_kruskal",
     "test_friedman",
     "test_chi2",
@@ -74,7 +75,7 @@ def _run(route, name, side):
     if route == "run_test":
         if name in ("chi2", "fisher"):
             data = {"groups": TABLE}
-        elif name in ("anova", "kruskal", "friedman"):
+        elif name in ("anova", "welch_anova", "anova_rm", "kruskal", "friedman"):
             data = {"groups": [X, Y, Z]}
         elif name in ("shapiro", "ks_1samp", "ttest_1samp"):
             data = {"data": X}

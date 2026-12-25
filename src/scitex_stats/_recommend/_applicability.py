@@ -260,26 +260,15 @@ def check_applicability(
 
 def welch_anova(groups: List[np.ndarray]) -> Dict[str, Any]:
     """Welch's heteroscedastic one-way ANOVA (Welch, 1951)."""
-    from scipy import stats
+    from scitex_stats.tests.parametric._test_welch_anova import welch_f
 
-    k = len(groups)
-    n = np.array([len(g) for g in groups], dtype=float)
-    m = np.array([np.mean(g) for g in groups])
-    v = np.array([np.var(g, ddof=1) for g in groups])
-    w = n / v
-    sw = w.sum()
-    grand = (w * m).sum() / sw
-    a = (w * (m - grand) ** 2).sum() / (k - 1)
-    lam = (((1 - w / sw) ** 2) / (n - 1)).sum()
-    b = 1 + 2 * (k - 2) * lam / (k**2 - 1)
-    f = a / b
-    df2 = (k**2 - 1) / (3 * lam)
+    f, df1, df2, p = welch_f(groups)
     return {
         "test_method": "Welch's ANOVA",
-        "statistic": float(f),
+        "statistic": f,
         "stat_symbol": "F",
-        "df": [float(k - 1), float(df2)],
-        "pvalue": float(stats.f.sf(f, k - 1, df2)),
+        "df": [df1, df2],
+        "pvalue": p,
     }
 
 

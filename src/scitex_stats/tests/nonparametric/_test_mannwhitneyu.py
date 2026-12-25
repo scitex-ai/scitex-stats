@@ -306,7 +306,7 @@ def _plot_mannwhitneyu(x, y, var_x, var_y, result, ax):
         ax,
         [
             fmt_stat("U", result["statistic"]),
-            fmt_stat("p", result["pvalue"], fmt=".4f", stars=result["stars"]),
+            fmt_stat("p", result["pvalue"], stars=result["stars"]),
             f"{fmt_sym('n_1')} = {result['n_x']}, {fmt_sym('n_2')} = {result['n_y']}",
         ],
     )

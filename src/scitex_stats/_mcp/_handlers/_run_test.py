@@ -28,6 +28,7 @@ _TEST_DISPATCH = {
     "ttest_1samp": ("parametric", "test_ttest_1samp"),
     "anova": ("parametric", "test_anova"),
     "anova_rm": ("parametric", "test_anova_rm"),
+    "welch_anova": ("parametric", "test_welch_anova"),
     "anova_2way": ("parametric", "test_anova_2way"),
     # Nonparametric tests
     "brunner_munzel": ("nonparametric", "test_brunner_munzel"),
@@ -66,7 +67,7 @@ _TWO_GROUP = {
     "ks_2samp",
 }
 _ONE_SAMPLE = {"ttest_1samp", "shapiro", "normality", "ks_1samp"}
-_MULTI_GROUP = {"anova", "kruskal"}
+_MULTI_GROUP = {"anova", "welch_anova", "kruskal"}
 _CONTINGENCY = {"chi2", "fisher_exact", "mcnemar"}
 _DATAFRAME_REQUIRED = {"anova_rm", "friedman", "cochran_q"}
 #: Data arrays per test: (least, most); None = no upper limit.

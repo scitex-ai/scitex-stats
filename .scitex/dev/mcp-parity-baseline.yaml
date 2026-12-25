@@ -86,6 +86,7 @@ missing_mcp_tools:
 - test_anova
 - test_anova_2way
 - test_anova_rm
+- test_welch_anova
 - test_brunner_munzel
 - test_chi2
 - test_cochran_q

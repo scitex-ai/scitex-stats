@@ -400,7 +400,7 @@ def _plot_friedman(data, ranks, result, condition_names, ax):
         ax,
         [
             fmt_stat("chi2", result["statistic"]),
-            fmt_stat("p", result["pvalue"], fmt=".4f", stars=result["stars"]),
+            fmt_stat("p", result["pvalue"], stars=result["stars"]),
             fmt_stat("W", result["kendall_w"]),
         ],
     )

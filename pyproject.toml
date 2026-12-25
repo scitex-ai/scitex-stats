@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "scitex-stats"
-version = "1.7.1"
-description = "Publication-ready statistical testing framework with 25 tests, effect sizes, power analysis, and MCP server"
+version = "1.8.0"
+description = "Publication-ready statistical testing framework with 26 tests, effect sizes, power analysis, and MCP server"
 readme = "README.md"
 license = "AGPL-3.0-only"
 requires-python = ">=3.10"

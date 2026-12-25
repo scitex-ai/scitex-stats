@@ -98,6 +98,9 @@
     // Without a choice by hand the server compares the pairs as the report does.
     var design = $("statsDesign");
     if (design) body.design = design.value === "paired" ? "within" : "between";
+    // A figure of pairs needs the pairs, as the test and the report do.
+    var alignmentError = app.rowIntegrityError ? app.rowIntegrityError(null, body.design) : "";
+    if (alignmentError) return status(alignmentError);
     // The procedure chosen in the box beside the table: both show the same one.
     if ($("statsPhMethod")) body.posthoc = $("statsPhMethod").value;
     if (app.valueName && app.valueName()) body.y_label = app.valueName();
