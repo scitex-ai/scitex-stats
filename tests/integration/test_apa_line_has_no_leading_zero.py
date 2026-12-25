@@ -6,6 +6,7 @@ the package's own ``validate_apa`` reports as a mistake.
 
 import pytest
 
+import scitex_stats
 from scitex_stats.auto import format_test_line
 
 
@@ -63,3 +64,32 @@ def test_the_other_styles_keep_the_zero(style):
     text = line(style, test)
     # Assert
     assert text.endswith("= 0.028")
+
+
+@pytest.mark.parametrize("df, shown", [(28, "(28)"), (28.0, "(28)"), (8.214, "(8.21)")])
+def test_whole_degrees_of_freedom_are_printed_whole(df, shown):
+    # Arrange
+    test = {"test_name": "ttest_ind", "stat": 2.31, "df": df}
+    # Act
+    text = line("plain", test)
+    # Assert
+    assert text == f"t{shown} = 2.31"
+
+
+# These give no single test statistic with a symbol of its own.
+WITHOUT_SYMBOL = {"normality", "result_to_stats", "icc", "theilsen"}
+OWN_TESTS = sorted(
+    name[len("test_"):]
+    for name in dir(scitex_stats)
+    if name.startswith("test_") and callable(getattr(scitex_stats, name))
+)
+
+
+@pytest.mark.parametrize("name", [n for n in OWN_TESTS if n not in WITHOUT_SYMBOL])
+def test_the_names_of_our_own_tests_have_a_symbol(name):
+    # Arrange
+    test = {"test_name": name, "stat": 0.45}
+    # Act
+    text = line("plain", test)
+    # Assert
+    assert not text.startswith("stat")

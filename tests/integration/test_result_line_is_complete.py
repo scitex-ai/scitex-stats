@@ -14,7 +14,7 @@ from scitex_stats.auto import apply_multiple_correction, format_test_line
 
 TEST = dict(test_name="ttest_ind", statistic=2.31, p_value=0.028, df=28)
 EFFECT = dict(effect_size=0.72, effect_size_name="d")
-LINE = r"\mathit{t}(28.0) = 2.31, \mathit{p} = .028, d = 0.72"
+LINE = r"\mathit{t}(28) = 2.31, \mathit{p} = .028, d = 0.72"
 
 
 @pytest.mark.parametrize(

@@ -14,10 +14,13 @@ OutputTarget = Literal["latex", "html", "plain"]
 __all__ = ["StatStyle", "OutputTarget"]
 
 # Statistics and effect sizes that cannot lie outside -1 to 1 (APA 7, 6.36).
-# "W" is not here: the same symbol stands for the unbounded Wilcoxon statistic.
+# "W" is not here: the same symbol stands for the unbounded Wilcoxon statistic,
+# so the W of Shapiro-Wilk and of Kendall keeps its zero.
 _WITHIN_ONE = frozenset(
     {
         "r",
+        "τ",
+        "D",
         "effect_size_r",
         "cliffs_delta",
         "eta_squared",
@@ -109,11 +112,13 @@ class StatStyle:
         str
             Formatted statistic string.
         """
+        from scitex_stats._utils._apa._numbers import format_df
+
         fmt_symbol = self.stat_symbol_format.get(symbol, symbol)
         dp = self.decimal_places_stat
 
         if df is not None:
-            return f"{fmt_symbol}({df:.1f}) = {self._number(value, dp, symbol)}"
+            return f"{fmt_symbol}({format_df(df)}) = {self._number(value, dp, symbol)}"
         return f"{fmt_symbol} = {self._number(value, dp, symbol)}"
 
     def format_p(self, p_value: float, adjusted: bool = False) -> str:
