@@ -21,7 +21,9 @@ bundle round-trip, not for the conversion itself.
 
 from __future__ import annotations
 
+import math
 import uuid
+import warnings
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Union
 
@@ -47,6 +49,47 @@ def _require_bundle() -> None:
         raise ImportError(_MISSING_MSG)
 
 
+def _number(value: Any) -> Optional[float]:
+    """*value* when it is a finite number, else ``None``: nothing is made up for it."""
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return None
+    return number if math.isfinite(number) else None
+
+
+def _verdict(values: Dict[str, Any], p_shown: Optional[float], alpha: float):
+    """The test's own verdict, else the one of the p-value that counts; ``None`` without either."""
+    for key in ("rejected", "significant"):
+        verdict = values.get(key)
+        if verdict is not None and verdict == verdict:  # NaN: a table without a verdict here
+            return bool(verdict)
+    return None if p_shown is None else p_shown < alpha
+
+
+def _made_up(results: Dict[str, Any]) -> bool:
+    """Whether these look like the numbers older versions wrote for a result they could not read."""
+    return (
+        results.get("p_value") == 1.0
+        and results.get("statistic") == 0.0
+        and not results.get("statistic_name")
+    )
+
+
+def _flat_effect_size(result: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    """The effect size of a flat result, with its interval; ``None`` when it has none."""
+    if result.get("effect_size") is None:
+        return None
+    ci = list(result.get("ci95") or ())
+    return {
+        "name": result.get("effect_size_metric", "d"),
+        "value": result["effect_size"],
+        "ci_lower": ci[0] if ci else result.get("effect_size_ci_lower"),
+        "ci_upper": ci[1] if len(ci) > 1 else result.get("effect_size_ci_upper"),
+        "ci_level": 0.95 if ci else result.get("ci_level", 0.95),
+    }
+
+
 def test_result_to_stats(result: Dict[str, Any]):
     """Convert a test-result dict to the canonical ``Stats`` schema.
 
@@ -60,7 +103,11 @@ def test_result_to_stats(result: Dict[str, Any]):
             {"name": "Control vs Treatment", "method": "t-test",
              "p_value": 0.003, "effect_size": 1.21, "ci95": [0.5, 1.8]}
 
-        New nested format (from test functions)::
+        The result of a test of this package is flat too, with its own names
+        (``test_method``, ``pvalue``, ``stat_symbol``, ``effect_size_metric``;
+        after a correction also ``pvalue_adjusted`` and ``rejected``).
+
+        Nested format::
 
             {"method": {"name": "t-test", "variant": "independent"},
              "results": {"statistic": 2.5, "statistic_name": "t",
@@ -70,6 +117,8 @@ def test_result_to_stats(result: Dict[str, Any]):
     -------
     Stats
         Stats object suitable for bundle storage.
+        A value the result does not have stays ``None``. ``significant`` follows
+        the corrected p-value when there is one.
 
     Raises
     ------
@@ -86,55 +135,49 @@ def test_result_to_stats(result: Dict[str, Any]):
         Stats,
     )
 
-    method_data = result.get("method", {})
-    if isinstance(method_data, str):
-        method = StatMethod(name=method_data, variant=None, parameters={})
-        effect_size = None
-        es_val = result.get("effect_size")
-        if es_val is not None:
-            ci = result.get("ci95", [])
-            effect_size = EffectSize(
-                name="d",
-                value=float(es_val),
-                ci_lower=ci[0] if len(ci) > 0 else None,
-                ci_upper=ci[1] if len(ci) > 1 else None,
-            )
-        stat_result = StatResult(
-            statistic=result.get("statistic", 0.0),
-            statistic_name=result.get("statistic_name", ""),
-            p_value=result.get("p_value", 1.0),
-            df=result.get("df"),
-            effect_size=effect_size,
-            significant=result.get("p_value", 1.0) < 0.05,
-            alpha=0.05,
-        )
-        analysis_name = result.get("name", "comparison")
-    else:
+    method_data = result.get("method", result.get("test_method"))
+    nested = isinstance(method_data, dict) or "results" in result
+    if nested:
+        method_data = method_data or {}
+        if isinstance(method_data, str):
+            method_data = {"name": method_data}
         method = StatMethod(
             name=method_data.get("name", "unknown"),
             variant=method_data.get("variant"),
             parameters=method_data.get("parameters", {}),
         )
-        results_data = result.get("results", {})
-        effect_size = None
-        if "effect_size" in results_data:
-            es = results_data["effect_size"]
-            effect_size = EffectSize(
-                name=es.get("name", ""),
-                value=es.get("value", 0.0),
-                ci_lower=es.get("ci_lower"),
-                ci_upper=es.get("ci_upper"),
-            )
-        stat_result = StatResult(
-            statistic=results_data.get("statistic", 0.0),
-            statistic_name=results_data.get("statistic_name", ""),
-            p_value=results_data.get("p_value", 1.0),
-            df=results_data.get("df"),
-            effect_size=effect_size,
-            significant=results_data.get("significant"),
-            alpha=results_data.get("alpha", 0.05),
+        values = result.get("results", {})
+        es = values.get("effect_size")
+        if es is not None and not isinstance(es, dict):
+            es = _flat_effect_size(values)
+    else:
+        method = StatMethod(name=method_data or "unknown", variant=None, parameters={})
+        values = result
+        es = _flat_effect_size(result)
+
+    p_value = _number(values.get("p_value", values.get("pvalue")))
+    adjusted = _number(values.get("pvalue_adjusted"))
+    alpha = values.get("alpha", 0.05)
+    stat_result = StatResult(
+        statistic=_number(values.get("statistic")),
+        statistic_name=values.get("statistic_name", values.get("stat_symbol", "")),
+        p_value=p_value,
+        df=values.get("df"),
+        effect_size=EffectSize(
+            name=es.get("name", ""),
+            value=_number(es.get("value")),
+            ci_lower=es.get("ci_lower"),
+            ci_upper=es.get("ci_upper"),
+            ci_level=es.get("ci_level", 0.95),
         )
-        analysis_name = result.get("name", "analysis")
+        if es
+        else None,
+        significant=_verdict(values, p_value if adjusted is None else adjusted, alpha),
+        alpha=alpha,
+        pvalue_adjusted=adjusted,
+        correction_method=values.get("correction_method"),
+    )
+    analysis_name = result.get("name", "analysis" if nested else "comparison")
 
     inputs = dict(result.get("inputs", {}))
     inputs["comparison_name"] = analysis_name
@@ -204,6 +247,10 @@ def save_stats(
     return p
 
 
+def _analyses(bundle) -> list:
+    return list(bundle.stats.analyses) if bundle.stats and bundle.stats.analyses else []
+
+
 def load_stats(path: Union[str, Path]) -> Dict[str, Any]:
     """Load a stats bundle into a flat, plot-friendly dict.
 
@@ -216,7 +263,15 @@ def load_stats(path: Union[str, Path]) -> Dict[str, Any]:
     -------
     dict
         ``{"comparisons": [...], "metadata": {...}}`` where each comparison
-        is a flat dict (name, method, p_value, effect_size, ci95, formatted).
+        is a flat dict (name, method, p_value, pvalue_adjusted, significant,
+        effect_size, ci95, formatted). ``formatted`` holds the stars of the
+        corrected p-value when there is one. What was not stored is ``None``.
+
+    Warns
+    -----
+    UserWarning
+        When a stored result looks like one that versions up to 1.5.3 wrote
+        with made-up numbers (p = 1.0, statistic 0, no name of the statistic).
 
     Raises
     ------
@@ -230,27 +285,41 @@ def load_stats(path: Union[str, Path]) -> Dict[str, Any]:
     bundle = _Bundle(path)
 
     comparisons: List[Dict[str, Any]] = []
-    if bundle.stats and bundle.stats.analyses:
-        for analysis in bundle.stats.analyses:
+    if analyses := _analyses(bundle):
+        for analysis in analyses:
             ad = analysis.to_dict()
-            p_val = ad.get("results", {}).get("p_value", 1.0)
-            es_data = ad.get("results", {}).get("effect_size", {})
-            es_val = es_data.get("value", 0.0) if es_data else 0.0
-            ci = [es_data.get("ci_lower"), es_data.get("ci_upper")] if es_data else []
+            results = ad.get("results", {})
+            p_val = results.get("p_value")
+            adjusted = results.get("pvalue_adjusted")
+            es_data = results.get("effect_size") or {}
+            ci = [es_data.get("ci_lower"), es_data.get("ci_upper")]
             ci = [v for v in ci if v is not None]
 
-            formatted = p2stars(p_val)
+            shown = p_val if adjusted is None else adjusted
+            formatted = "" if shown is None else p2stars(shown)
 
             comparisons.append(
                 {
                     "name": ad.get("inputs", {}).get("comparison_name", "comparison"),
                     "method": ad.get("method", {}).get("name", "unknown"),
                     "p_value": p_val,
-                    "effect_size": es_val,
+                    "pvalue_adjusted": adjusted,
+                    "significant": results.get("significant"),
+                    "effect_size": es_data.get("value"),
                     "ci95": ci,
                     "formatted": formatted,
                 }
             )
+
+    doubtful = sum(_made_up(a.to_dict().get("results", {})) for a in _analyses(bundle))
+    if doubtful:
+        warnings.warn(
+            f"{path}: {doubtful} of {len(comparisons)} results have p = 1.0, statistic 0 and "
+            "no name of the statistic. scitex-stats up to 1.5.3 wrote this for results it could "
+            "not read. Do not use these numbers; save the results again.",
+            UserWarning,
+            stacklevel=2,
+        )
 
     return {
         "comparisons": comparisons,
