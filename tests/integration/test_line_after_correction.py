@@ -10,10 +10,11 @@ import json
 import pandas as pd
 import pytest
 from scipy import stats
+from statsmodels.stats.multicomp import pairwise_tukeyhsd
 from statsmodels.stats.multitest import multipletests
 
-from scitex_stats import run_test
-from scitex_stats._figrecipe_integration import to_figrecipe
+from scitex_stats import posthoc_test, run_test
+from scitex_stats._figrecipe_integration import annotate, to_figrecipe
 from scitex_stats._plot._spec import build_plot_spec
 from scitex_stats._utils._apa import apa_render, validate_apa
 from scitex_stats._utils._apa._numbers import format_p
@@ -301,3 +302,42 @@ def test_a_figure_kept_in_the_result_holds_the_corrected_p():
         build_plot_spec(r, data=CONTROL, data2=t)["annotations"]
         for r, t in zip(correct_holm(results, verbose=False), TREATED)
     ]
+
+
+#: One pair lies below .05 raw and above it after Tukey's correction.
+FOUR = [
+    [1, 2, 3, 4, 5],
+    [3.5, 4.5, 5.5, 6.5, 7.6],
+    [2, 3, 4.1, 5, 6],
+    [2.3, 3.3, 4.3, 5.2, 6.3],
+]
+FOUR_NAMES = ["A", "B", "C", "D"]
+
+
+def _tukey_of_statsmodels():
+    values = [v for group in FOUR for v in group]
+    return pairwise_tukeyhsd(values, [n for n in FOUR_NAMES for _ in range(5)]).pvalues
+
+
+def test_figrecipe_gets_the_corrected_p_of_every_pair_of_a_posthoc_result():
+    # Arrange
+    pytest.importorskip("figrecipe")
+    result = posthoc_test(FOUR, group_names=FOUR_NAMES, method="tukey")
+    # Act
+    pairs = to_figrecipe(result)["comparisons"]
+    # Assert
+    assert [(c["p_value"], c["stars"]) for c in pairs] == [
+        (pytest.approx(p, abs=1e-6), "ns") for p in _tukey_of_statsmodels()
+    ]
+
+
+@pytest.mark.parametrize("style, shown", [("stars", "ns"), ("p_value", "p = 0.096")])
+def test_annotate_draws_the_corrected_p_of_a_posthoc_result(style, shown):
+    # Arrange
+    figrecipe = pytest.importorskip("figrecipe")
+    result = posthoc_test(FOUR, group_names=FOUR_NAMES, method="tukey")
+    _, ax = figrecipe.subplots()
+    # Act
+    artists = annotate(ax, result, positions={"A": 0, "B": 1}, style=style)
+    # Assert
+    assert [a.get_text() for a in artists if hasattr(a, "get_text")] == [shown]

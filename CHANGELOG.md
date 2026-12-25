@@ -30,7 +30,9 @@ versions follow [Semantic Versioning](https://semver.org/).
 - The four corrections add `correction_method` to a result. `full_report` of a corrected result has
   `pvalue_adjusted` and `correction_method`. The line of the full report and of `format_test_line` names
   the method after `p_adj`.
-- `to_figrecipe()` and `annotate()` hand the corrected p-value to figrecipe.
+- `to_figrecipe()` and `annotate()` hand the corrected p-value and its stars to figrecipe, also for the
+  pairs of a whole post-hoc result. `to_figrecipe()` converted only the first pair of such a result, and
+  `annotate(positions=...)` drew none, because the pairs had no name.
 - `validate_apa` reads `p_adj` as a p-value.
 
 ### Fixed
