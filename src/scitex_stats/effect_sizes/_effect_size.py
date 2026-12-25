@@ -10,7 +10,7 @@ from typing import Sequence
 import numpy as np
 
 from ._cliffs_delta import cliffs_delta, interpret_cliffs_delta
-from ._cohens_d import cohens_d, interpret_cohens_d
+from ._cohens_d import NO_SPREAD, cohens_d, interpret_cohens_d
 
 __all__ = ["effect_size"]
 
@@ -39,7 +39,8 @@ def effect_size(
     dict
         JSON-native: ``group1_n``, ``group2_n``, ``measure`` (display name),
         ``value`` and ``interpretation``; the three standardized-difference
-        measures add an approximate 95% ``ci_lower`` / ``ci_upper``.
+        measures add an approximate 95% ``ci_lower`` / ``ci_upper``. Without any
+        spread to divide by these three are ``None``, and ``undefined`` says why.
     """
     g1 = np.array(group1, dtype=float)
     g2 = np.array(group2, dtype=float)
@@ -66,7 +67,7 @@ def effect_size(
             "interpretation": interpret_cohens_d(g),  # same thresholds
         }
     elif measure == "glass_delta":
-        delta = (np.mean(g1) - np.mean(g2)) / np.std(g2, ddof=1)
+        delta = cohens_d(g1, g2, correction="glass")
         result = {
             "measure": "Glass's delta",
             "value": float(delta),
@@ -82,7 +83,9 @@ def effect_size(
     else:
         raise ValueError(f"Unknown measure: {measure}")
 
-    if measure in _STANDARDIZED:
+    if measure in _STANDARDIZED and np.isnan(result["value"]) and np.isfinite([*g1, *g2]).all():
+        result.update(value=None, ci_lower=None, ci_upper=None, undefined=NO_SPREAD)
+    elif measure in _STANDARDIZED:
         se = np.sqrt((n1 + n2) / (n1 * n2) + result["value"] ** 2 / (2 * (n1 + n2)))
         result["ci_lower"] = float(result["value"] - 1.96 * se)
         result["ci_upper"] = float(result["value"] + 1.96 * se)
