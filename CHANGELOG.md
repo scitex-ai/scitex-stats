@@ -15,6 +15,10 @@ versions follow [Semantic Versioning](https://semver.org/).
   test by rule, and the page says so. A choice that does not fit the test (Tukey after
   Kruskal-Wallis) stays out of the figure, and the page says that as well.
 - The table of the comparisons shows the stars of a pair once, not `* ***`.
+- **Comparisons of pairs use the names of every other result.** The pairs of `posthoc_test` and
+  `run_posthoc` now also hold `pvalue_adjusted`, `significant` and `pstars`, all three from the
+  adjusted p-value; `p_adj`, `p_adjusted` and `reject` stay. A figure could take the uncorrected
+  `p_value` of a pair for the one to show.
 
 ## [1.5.0] — 2026-12-25
 
