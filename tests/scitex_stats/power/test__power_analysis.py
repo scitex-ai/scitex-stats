@@ -175,3 +175,43 @@ def test_one_fewer_than_the_needed_correlation_n_misses_the_power(effect, power)
     below = power_analysis("correlation", effect_size=effect, n=needed - 1)["power"]
     # Assert
     assert below < power
+
+
+@pytest.mark.parametrize("effect", [float("nan"), float("inf"), float("-inf")])
+@pytest.mark.parametrize("test_type", ["ttest", "anova", "correlation", "chi2"])
+def test_the_power_for_an_effect_that_is_no_number_is_refused(test_type, effect):
+    # Arrange
+    kwargs = dict(effect_size=effect, n=20)
+    # Act
+    # Assert
+    with pytest.raises(ValueError, match="effect_size"):
+        power_analysis(test_type, **kwargs)
+
+
+@pytest.mark.parametrize("ratio", [0, -1, float("nan"), float("inf")])
+def test_a_ratio_of_the_groups_that_is_not_positive_is_named(ratio):
+    # Arrange
+    kwargs = dict(effect_size=0.5, n=10, ratio=ratio)
+    # Act
+    # Assert
+    with pytest.raises(ValueError, match="ratio must be positive"):
+        power_analysis("ttest", **kwargs)
+
+
+@pytest.mark.parametrize("test_type", ["anova", "chi2"])
+def test_the_power_for_an_effect_of_zero_is_alpha(test_type):
+    # Arrange
+    kwargs = dict(effect_size=0.0, n=20, alpha=0.05)
+    # Act
+    result = power_analysis(test_type, **kwargs)
+    # Assert
+    assert result["power"] == pytest.approx(0.05)
+
+
+def test_a_size_given_as_text_is_shown_as_text():
+    # Arrange
+    kwargs = dict(effect_size=0.5, n="20")
+    # Act
+    # Assert
+    with pytest.raises(ValueError, match="got '20'"):
+        power_analysis("ttest", **kwargs)

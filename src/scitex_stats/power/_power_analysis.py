@@ -11,6 +11,7 @@ import numpy as np
 
 from ._power import (
     _check_effect,
+    check_finite,
     check_power_input,
     plain_n,
     power_ttest,
@@ -85,6 +86,8 @@ def _power_ttest_mode(
     """Two-sample t-test power (given n) or sample size (given power)."""
     if n is not None and effect_size is not None:
         check_power_input(alpha, counts=[("n", n, 2)])
+        if not (np.isfinite(ratio) and ratio > 0):
+            raise ValueError(f"ratio must be positive, got {ratio}")
         calculated_power = power_ttest(
             effect_size=effect_size,
             n1=n,
@@ -137,9 +140,12 @@ def _power_anova(
         df2 = n_groups * n_per_group - n_groups
         nc = effect_size**2 * n_per_group * n_groups
         f_crit = scipy_stats.f.isf(alpha, df1, df2)
+        if nc == 0:  # SciPy's non-central F gives alpha - 1 here (1.18.1)
+            return float(scipy_stats.f.sf(f_crit, df1, df2))
         return float(scipy_stats.ncf.sf(f_crit, df1, df2, nc))
 
     if n is not None:
+        check_finite(effect_size, "effect_size (f)")
         check_power_input(alpha, counts=[("n", n, 2), ("n_groups", n_groups, 2)])
         return {
             "mode": "power_calculation",
@@ -237,6 +243,7 @@ def _power_chi2(
         return float(scipy_stats.ncx2.sf(chi2_crit, df, effect_size**2 * total))
 
     if n is not None:
+        check_finite(effect_size, "effect_size (w)")
         check_power_input(alpha, counts=[("n", n, 1), ("n_groups", n_groups, 2)])
         return {
             "mode": "power_calculation",

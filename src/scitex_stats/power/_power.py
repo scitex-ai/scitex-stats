@@ -70,7 +70,7 @@ def check_power_input(
     if power is not None:
         _check_probability(power, "power")
     _check_probability(alpha, "alpha")
-    if power is not None and power <= alpha:
+    if power is not None and not power > alpha:
         raise ValueError(
             f"power must lie above alpha ({alpha}) and below 1, got {power}: "
             "no sample size has less power than alpha"
@@ -78,6 +78,8 @@ def check_power_input(
     for name, value, least in counts:
         if not _is_whole(value) or value < least:
             raise ValueError(
+                f"{name} must be a whole number of at least {least}, "
+                f"got {value!r}" if isinstance(value, str) else
                 f"{name} must be a whole number of at least {least}, got {value}"
             )
 
@@ -94,10 +96,15 @@ def _is_whole(value: object) -> bool:
         return False
 
 
-def _check_effect(value: Optional[float], name: str = "effect_size") -> None:
-    """An effect a sample size can be found for: finite and not zero."""
+def check_finite(value: Optional[float], name: str = "effect_size") -> None:
+    """An effect a power can be calculated for; zero is one (its power is alpha)."""
     if value is None or not np.isfinite(value):
         raise ValueError(f"{name} must be a finite number, got {value}")
+
+
+def _check_effect(value: Optional[float], name: str = "effect_size") -> None:
+    """An effect a sample size can be found for: finite and not zero."""
+    check_finite(value, name)
     if value == 0:
         raise ValueError(
             f"{name} is zero: no sample size gives power for an effect of zero"
@@ -222,6 +229,7 @@ def power_ttest(
     n, n1, n2 = plain_n(n), plain_n(n1), plain_n(n2)
 
     # Validate inputs
+    check_finite(effect_size)
     if test_type in ["one-sample", "paired"]:
         if n is None:
             raise ValueError(f"n must be specified for {test_type} test")
