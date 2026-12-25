@@ -7,6 +7,8 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.6.0] — 2026-12-25
+
 ### Please check: texts made with versions up to 1.5.3
 
 - **Lines and figures of results after a correction for several tests.** `correct_bonferroni`,
