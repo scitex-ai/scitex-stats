@@ -7,6 +7,12 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `load_stats` also returns `statistic`, `statistic_name`, `df`, `df1`, `df2` and `groups`.
+- `save_stats` keeps what it dropped: the two degrees of freedom of an F test (`df1`, `df2`), the confidence interval of a correlation, the side of a one-sided test, and for a pair of a post-hoc test the names of its groups, its t, q or z, its uncorrected p-value and the interval of its effect size.
+- `load_stats` warns about more of the results for which versions up to 1.5.3 made up p = 1.0: also when the statistic was stored.
+
 ### Removed
 
 - `export_excel_styled` (in `scitex_stats._utils._normalizers`). It wrote nothing and returned the path as if it had. `export_results(results, "results.xlsx")` writes an Excel file.
