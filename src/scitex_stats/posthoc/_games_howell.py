@@ -34,13 +34,20 @@ import pandas as pd
 from scipy import stats
 
 from scitex_stats._utils._formatters import p2stars
-from scitex_stats._utils._no_spread import has_no_spread
+from scitex_stats._utils._no_spread import has_no_spread, logger
 from scitex_stats.posthoc._simultaneous import (
     all_pairs_critical,
     all_pairs_pvalue,
     checked_groups,
 )
 from scitex_stats._utils._apa._numbers import format_p_text  # noqa: E402
+
+
+#: Why a pair has no p-value; the other pairs of the table are calculated.
+BOTH_CONSTANT = (
+    "both groups are constant: the Games-Howell test is undefined "
+    "(zero standard error), so no t and no p exist"
+)
 
 
 def welch_satterthwaite_df(var_i: float, n_i: int, var_j: float, n_j: int) -> float:
@@ -84,7 +91,8 @@ def welch_satterthwaite_df(var_i: float, n_i: int, var_j: float, n_j: int) -> fl
 def _games_howell_pair(mean_i, var_i, n_i, mean_j, var_j, n_j, k, alpha):
     """One pair of ``k`` groups: studentized range with Welch-Satterthwaite df.
 
-    The one calculation behind the Python function and the MCP tool.
+    The one calculation behind the Python function and the MCP tool. A pair of two
+    constant groups has no t and no p: they are None, with the reason in ``undefined``.
     """
     se = np.sqrt(var_i / n_i + var_j / n_j)
     df = welch_satterthwaite_df(var_i, n_i, var_j, n_j)
@@ -92,11 +100,21 @@ def _games_howell_pair(mean_i, var_i, n_i, mean_j, var_j, n_j, k, alpha):
     no_spread = has_no_spread(np.sqrt(var_i), mean_i) and has_no_spread(
         np.sqrt(var_j), mean_j
     )
-    if no_spread or not (np.isfinite(se) and se > 0 and np.isfinite(df) and df > 0):
+    mean_diff = mean_i - mean_j
+    if no_spread or se == 0:
+        logger.warning(BOTH_CONSTANT)
+        missing = ("t_statistic", "df", "p_value", "p_adj", "ci_lower", "ci_upper")
+        return {
+            **dict.fromkeys(missing),
+            "mean_diff": float(mean_diff),
+            "std_error": 0.0,
+            "reject": False,
+            "undefined": BOTH_CONSTANT,
+        }
+    if not (np.isfinite(se) and np.isfinite(df) and df > 0):
         raise ValueError(
             "Games-Howell requires finite positive standard error and degrees of freedom"
         )
-    mean_diff = mean_i - mean_j
     t_stat = mean_diff / se
     p_adj = all_pairs_pvalue(t_stat, k, df)
     margin = all_pairs_critical(k, df, alpha) * se / np.sqrt(2)
@@ -152,6 +170,8 @@ def posthoc_games_howell(
         - significant: Whether difference is significant
         - ci_lower: Lower bound of the (1 - alpha) CI
         - ci_upper: Upper bound of the (1 - alpha) CI
+        - undefined: only for a pair of two constant groups: the reason why its
+          t, df, p-value and interval are missing (None; NaN in a DataFrame)
 
     Notes
     -----
@@ -261,10 +281,7 @@ def posthoc_games_howell(
             var_j = variances[j]
 
             pair = _games_howell_pair(mean_i, var_i, n_i, mean_j, var_j, n_j, k, alpha)
-            mean_diff, se = pair["mean_diff"], pair["std_error"]
-            t_stat, df = pair["t_statistic"], pair["df"]
-            pvalue, significant = pair["p_adj"], pair["reject"]
-            ci_lower, ci_upper = pair["ci_lower"], pair["ci_upper"]
+            undefined = pair.get("undefined")
 
             results.append(
                 {
@@ -276,22 +293,26 @@ def posthoc_games_howell(
                     "mean_j": float(mean_j),
                     "var_i": float(var_i),
                     "var_j": float(var_j),
-                    "mean_diff": float(mean_diff),
-                    "std_error": float(se),
-                    "t_statistic": float(t_stat),
-                    "df": float(df),
-                    "pvalue": float(pvalue),
-                    "significant": bool(significant),
-                    "pstars": p2stars(pvalue),
-                    "ci_lower": float(ci_lower),
-                    "ci_upper": float(ci_upper),
+                    "mean_diff": pair["mean_diff"],
+                    "std_error": pair["std_error"],
+                    "t_statistic": pair["t_statistic"],
+                    "df": pair["df"],
+                    "pvalue": pair["p_adj"],
+                    "significant": pair["reject"],
+                    "pstars": "" if undefined else p2stars(pair["p_adj"]),
+                    "ci_lower": pair["ci_lower"],
+                    "ci_upper": pair["ci_upper"],
                     "alpha": alpha,
+                    **({"undefined": undefined} if undefined else {}),
                 }
             )
 
     # Return format
     if return_as == "dataframe":
-        return pd.DataFrame(results)
+        table = pd.DataFrame(results)
+        # A missing number in a column of numbers is NaN, as pandas has it.
+        numbers = ["t_statistic", "df", "pvalue", "ci_lower", "ci_upper"]
+        return table.astype(dict.fromkeys(numbers, float))
     else:
         return results
 
