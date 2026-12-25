@@ -371,7 +371,7 @@ def full_report(
         n=n,
     )
 
-    ci_method = _ci_method(result, data, ci, ci_tuple, confidence)
+    ci_method = _ci_method(result, data, data2, ci, ci_tuple, confidence)
     report = {
         "method": method,
         "statistic": statistic,
