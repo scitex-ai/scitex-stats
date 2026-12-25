@@ -158,7 +158,12 @@ def nanskewness(x, axis=-1, dim=None, batch_size=None, keepdims=False):
 
 
 def _wide(x, integers=True):
-    """Integers, booleans and half precision as float64: products and sums run over.
+    """Integers, booleans and narrow floats as float64: products and sums run over.
+
+    A NumPy array of single precision is converted as well as one of half precision:
+    down the rows of a table NumPy adds one value after the other in the type of the
+    input, and 2 000 000 values around 100 had a mean of 98.68. A float32 tensor of
+    Torch stays as it is: its mean and std were measured right at 10 000 000 rows.
 
     ``integers=False`` leaves integers and booleans as they are: NumPy and Torch add
     them up in 64 bits, and their sum stays an integer.
@@ -170,7 +175,22 @@ def _wide(x, integers=True):
         return x.to(torch.float64) if half or (whole and integers) else x
     x = np.asarray(x)
     whole = x.dtype.kind in "iub"
-    return x.astype(float) if x.dtype == np.float16 or (whole and integers) else x
+    narrow = x.dtype.kind == "f" and x.dtype.itemsize < 8
+    return x.astype(float) if narrow or (whole and integers) else x
+
+
+def _last_first(dim, ndim):
+    """The axes of *dim* counted from the front, the last first.
+
+    Reduced one by one in this order, no axis has moved when its turn comes. Sorting
+    the numbers as given does that for positive ones alone: ``(-2, -1)`` came out as
+    ``-1, -2``, and the second pass met an axis that had moved. An axis the tensor
+    does not have keeps its number, so that Torch refuses it.
+    """
+    axes = [d + ndim if -ndim <= d < 0 else d for d in dim]
+    if len(set(axes)) != len(axes):
+        raise ValueError(f"an axis is named twice in {tuple(dim)}")
+    return sorted(axes, reverse=True)
 
 
 def nanprod(x, axis=-1, dim=None, batch_size=None, keepdims=False):
@@ -179,7 +199,7 @@ def nanprod(x, axis=-1, dim=None, batch_size=None, keepdims=False):
     x = _wide(x)
     if _is_torch_tensor(x):
         if isinstance(dim, (tuple, list)):
-            for d in sorted(dim, reverse=True):
+            for d in _last_first(dim, x.ndim):
                 x = _fill_nan(x, 1).prod(dim=d, keepdim=keepdims)
             return x
         return _fill_nan(x, 1).prod(dim=dim, keepdim=keepdims)
@@ -310,7 +330,7 @@ def nancount(x, axis=-1, dim=None, batch_size=None, keepdims=False):
 
         mask = ~torch.isnan(x)
         if isinstance(dim, (tuple, list)):
-            for d in sorted(dim, reverse=True):
+            for d in _last_first(dim, mask.ndim):
                 mask = mask.sum(dim=d, keepdim=keepdims)
             return mask
         return mask.sum(dim=dim, keepdim=keepdims)

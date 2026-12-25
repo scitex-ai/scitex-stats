@@ -25,7 +25,7 @@ from typing import Any, Dict, List, Optional, Sequence
 import numpy as np
 from scipy import stats
 
-from scitex_stats._utils._apa import format_ci, format_number, format_p, format_p_exact
+from scitex_stats._utils._apa import format_alpha, format_ci, format_p, format_p_exact
 from scitex_stats._utils._no_spread import (
     NO_ERROR_VARIANCE, groups_have_no_spread, paired_differences, paired_reason,
 )
@@ -488,7 +488,7 @@ def run_posthoc(
     elif not omni["significant"]:
         if when == "significant":
             base["reason"] = (f"{choice['reason']} Not run: the omnibus test was not significant "
-                              f"(p {omni['p_apa']}, α = {format_number(alpha, 2, False)}).")
+                              f"(p {omni['p_apa']}, α = {format_alpha(alpha)}).")
             return base
         base["flags"].append("omnibus_not_significant")
         base["note"] = ("The omnibus test was not significant; these comparisons were requested anyway "

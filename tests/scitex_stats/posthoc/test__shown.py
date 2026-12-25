@@ -115,4 +115,16 @@ def test_the_note_counts_pairs_that_could_not_be_tested():
     assert said.endswith("Without variation, so not tested: 1 of the pairs.")
 
 
+
+@pytest.mark.parametrize(
+    "alpha, shown", [(0.05, "α = .05)."), (0.001, "α = .001)."), (0.025, "α = .025).")]
+)
+def test_the_note_names_the_level_with_the_digits_it_has(alpha, shown):
+    # Arrange
+    compared = compare_pairs(APART, "anova", alpha=alpha)
+    # Act
+    said = bracket_note(compared)
+    # Assert
+    assert said.endswith(shown)
+
 # EOF

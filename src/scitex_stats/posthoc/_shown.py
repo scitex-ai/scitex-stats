@@ -17,7 +17,7 @@ from __future__ import annotations
 from itertools import combinations
 from typing import Any, Dict, List, Optional, Sequence
 
-from scitex_stats._utils._apa import format_number
+from scitex_stats._utils._apa import format_alpha
 
 from ._auto import _BLOCKED, _canonical, run_posthoc
 
@@ -99,7 +99,7 @@ def bracket_note(compared: Optional[Dict[str, Any]]) -> str:
             return f"No brackets: {omnibus['name']} is not significant, so pairs were not compared."
         return f"No brackets: {compared['reason']}"
     holm = ", Holm-adjusted" if compared["correction"] == "Holm" else ""
-    by = f"{compared['label']}{holm}, α = {format_number(compared['alpha'], 2, False)}"
+    by = f"{compared['label']}{holm}, α = {format_alpha(compared['alpha'])}"
     if bracket_pairs(compared):
         note = f"Brackets: significant pairs ({by})."
     else:
@@ -147,7 +147,7 @@ def chosen_brackets(method: str, groups: Sequence[Sequence[float]]) -> Dict[str,
             pairs.append({"i": i, "j": j, "group_i": i, "group_j": j, "pvalue_adjusted": row["pvalue"]})
     untested = _untested(sum(row["pvalue"] is None for row in rows))
     against = ", each group against the first" if method == "dunnett" else ""
-    by = f"{CHOSEN[method]}{against}, α = {format_number(0.05, 2, False)}"
+    by = f"{CHOSEN[method]}{against}, α = {format_alpha(0.05)}"
     note = f"Brackets: significant pairs ({by})." if pairs else f"No brackets: no pair is significant ({by})."
     return {"posthoc": pairs, "note": note + untested}
 

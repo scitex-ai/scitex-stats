@@ -273,3 +273,15 @@ def test_run_posthoc_on_constant_groups_reports_no_p(equal):
     report = run_posthoc(groups, "anova", equal_variances=equal)
     # Assert
     assert {row["p_adjusted"] for row in report["comparisons"]} == {None}, report
+
+
+@pytest.mark.parametrize(
+    "alpha, shown", [(0.05, "α = .05)."), (0.001, "α = .001)."), (0.005, "α = .005).")]
+)
+def test_the_reason_of_no_comparison_names_the_level_with_the_digits_it_has(alpha, shown):
+    # Arrange
+    alike = [[1.0, 2.0, 3.0, 4.0], [1.5, 2.5, 2.0, 4.0], [1.0, 2.5, 3.5, 3.0]]
+    # Act
+    reason = run_posthoc(alike, "anova", alpha=alpha)["reason"]
+    # Assert
+    assert reason.endswith(shown)
