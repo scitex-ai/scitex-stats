@@ -19,7 +19,7 @@ IO:
 
 """Imports"""
 import argparse
-from typing import Callable, Literal, Optional, Union
+from typing import Callable, Iterable, Literal, Optional, Tuple, Union
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -53,6 +53,45 @@ def _t_upper_tail(t: float, df: float, ncp: float) -> float:
 def _check_probability(value: float, name: str) -> None:
     if not 0 < value < 1:
         raise ValueError(f"{name} must lie strictly between 0 and 1, got {value}")
+
+
+def check_power_input(
+    alpha: float,
+    power: Optional[float] = None,
+    counts: Iterable[Tuple[str, object, int]] = (),
+) -> None:
+    """Refuse input that no power and no sample size exists for.
+
+    `alpha` lies strictly between 0 and 1. A target `power` (given when a
+    sample size is asked for) lies above alpha and below 1: every sample size
+    has more power than alpha, so a lower target would be met by any n. Each of
+    `counts`, as (name, value, least), is a whole number of at least `least`.
+    """
+    if power is not None:
+        _check_probability(power, "power")
+    _check_probability(alpha, "alpha")
+    if power is not None and power <= alpha:
+        raise ValueError(
+            f"power must lie above alpha ({alpha}) and below 1, got {power}: "
+            "no sample size has less power than alpha"
+        )
+    for name, value, least in counts:
+        if not _is_whole(value) or value < least:
+            raise ValueError(
+                f"{name} must be a whole number of at least {least}, got {value}"
+            )
+
+
+def _is_whole(value: object) -> bool:
+    """A count: 10 and 10.0, not 10.7, not NaN, not True, not a text."""
+    try:
+        return (
+            not isinstance(value, bool)
+            and bool(np.isfinite(value))
+            and value == int(value)
+        )
+    except (TypeError, ValueError, OverflowError):
+        return False
 
 
 def _check_effect(value: Optional[float], name: str = "effect_size") -> None:
@@ -117,13 +156,13 @@ def power_ttest(
         Cohen's d effect size, with its sign: a one-sided test has power only
         for an effect in the direction it tests ("greater": d > 0, "less": d < 0)
     n : int, optional
-        Sample size (for one-sample or paired tests)
+        Sample size (for one-sample or paired tests), a whole number of at least 2
     n1 : int, optional
-        Sample size for first group (two-sample tests)
+        Sample size for first group (two-sample tests), a whole number of at least 2
     n2 : int, optional
-        Sample size for second group (two-sample tests)
+        Sample size for second group (two-sample tests), a whole number of at least 2
     alpha : float, default 0.05
-        Significance level
+        Significance level, strictly between 0 and 1
     alternative : {'two-sided', 'greater', 'less'}, default 'two-sided'
         Alternative hypothesis type
     test_type : {'one-sample', 'two-sample', 'paired'}, default 'two-sample'
@@ -186,10 +225,12 @@ def power_ttest(
     if test_type in ["one-sample", "paired"]:
         if n is None:
             raise ValueError(f"n must be specified for {test_type} test")
+        check_power_input(alpha, counts=[("n", n, 2)])
         sample_size = n
     elif test_type == "two-sample":
         if n1 is None or n2 is None:
             raise ValueError("n1 and n2 must be specified for two-sample test")
+        check_power_input(alpha, counts=[("n1", n1, 2), ("n2", n2, 2)])
         # Use harmonic mean for unequal sample sizes
         sample_size = 2 * n1 * n2 / (n1 + n2)
     else:
@@ -247,7 +288,7 @@ def sample_size_ttest(
         Expected Cohen's d effect size, not zero. For a one-sided test its sign
         must agree with ``alternative``: positive for "greater", negative for "less"
     power : float, default 0.80
-        Desired statistical power (0.80 = 80%)
+        Desired statistical power (0.80 = 80%), above `alpha` and below 1
     alpha : float, default 0.05
         Significance level
     alternative : {'two-sided', 'greater', 'less'}, default 'two-sided'
@@ -288,8 +329,7 @@ def sample_size_ttest(
     (51, 102)
     """
     _check_effect(effect_size)
-    _check_probability(power, "power")
-    _check_probability(alpha, "alpha")
+    check_power_input(alpha, power=power)
     if not (np.isfinite(ratio) and ratio > 0):
         raise ValueError(f"ratio must be positive, got {ratio}")
     if (alternative == "greater" and effect_size < 0) or (

@@ -11,7 +11,7 @@ import numpy as np
 
 from ._power import (
     _check_effect,
-    _check_probability,
+    check_power_input,
     plain_n,
     power_ttest,
     sample_size_ttest,
@@ -43,13 +43,17 @@ def power_analysis(
         Required for every test type. Zero (or a value that is not finite) raises
         ``ValueError`` when a sample size is asked for.
     alpha, power
-        Significance level and target power.
+        Significance level, strictly between 0 and 1, and target power, above
+        `alpha` and below 1. Anything else raises ``ValueError``.
     n
         Sample size (per group for t-test / ANOVA). Given → power is
         computed; omitted → the required sample size is computed: the
-        smallest one that reaches `power`, without an upper limit.
+        smallest one that reaches `power`, without an upper limit. A whole
+        number: at least 2 per group (t-test, ANOVA), at least 4
+        (correlation), at least 1 (chi2); anything else raises ``ValueError``.
     n_groups, ratio
-        Number of groups (ANOVA / chi2) and n2/n1 ratio (t-test).
+        Number of groups (ANOVA / chi2; a whole number of at least 2) and
+        n2/n1 ratio (t-test).
 
     Returns
     -------
@@ -80,6 +84,7 @@ def _power_ttest_mode(
 ) -> dict:
     """Two-sample t-test power (given n) or sample size (given power)."""
     if n is not None and effect_size is not None:
+        check_power_input(alpha, counts=[("n", n, 2)])
         calculated_power = power_ttest(
             effect_size=effect_size,
             n1=n,
@@ -135,6 +140,7 @@ def _power_anova(
         return float(scipy_stats.ncf.sf(f_crit, df1, df2, nc))
 
     if n is not None:
+        check_power_input(alpha, counts=[("n", n, 2), ("n_groups", n_groups, 2)])
         return {
             "mode": "power_calculation",
             "power": power_at(n),
@@ -145,8 +151,7 @@ def _power_anova(
         }
     else:
         _check_effect(effect_size, "effect_size (f)")
-        _check_probability(power, "power")
-        _check_probability(alpha, "alpha")
+        check_power_input(alpha, power=power, counts=[("n_groups", n_groups, 2)])
         required = smallest_n(lambda size: power_at(size) >= power, 2)
 
         return {
@@ -176,34 +181,33 @@ def _power_correlation(
             f"effect_size (r) must lie strictly between -1 and 1, got {effect_size}"
         )
 
-    if n is not None:
-        if n <= 3:
-            raise ValueError(f"correlation power needs n > 3, got {n}")
-        # Calculate power
+    def power_at(size: int) -> float:
+        """Power of the two-sided test at this n: both tails (Fisher z)."""
         z = 0.5 * np.log((1 + effect_size) / (1 - effect_size))
-        se = 1 / np.sqrt(n - 3)
+        se = 1 / np.sqrt(size - 3)
         z_crit = scipy_stats.norm.ppf(1 - alpha / 2)
-        power_val = (
+        return (
             1
             - scipy_stats.norm.cdf(z_crit - z / se)
             + scipy_stats.norm.cdf(-z_crit - z / se)
         )
+
+    if n is not None:
+        check_power_input(alpha, counts=[("n", n, 4)])
         return {
             "mode": "power_calculation",
-            "power": power_val,
+            "power": power_at(n),
             "n": n,
             "effect_size_r": effect_size,
             "alpha": alpha,
         }
     else:
         _check_effect(effect_size, "effect_size (r)")
-        _check_probability(power, "power")
-        _check_probability(alpha, "alpha")
-        # Calculate required n
-        z = 0.5 * np.log((1 + effect_size) / (1 - effect_size))
-        z_crit = scipy_stats.norm.ppf(1 - alpha / 2)
-        z_power = scipy_stats.norm.ppf(power)
-        required_n = int(np.ceil(((z_crit + z_power) / z) ** 2 + 3))
+        check_power_input(alpha, power=power)
+        # The smallest n whose power, counted over both tails as above, reaches
+        # the target. The closed form with one tail asks for too many where the
+        # other tail counts (r = .05, power .1: 187 where 173 are enough).
+        required_n = smallest_n(lambda size: power_at(size) >= power, 4)
         return {
             "mode": "sample_size_calculation",
             "required_n": required_n,
@@ -233,6 +237,7 @@ def _power_chi2(
         return float(scipy_stats.ncx2.sf(chi2_crit, df, effect_size**2 * total))
 
     if n is not None:
+        check_power_input(alpha, counts=[("n", n, 1), ("n_groups", n_groups, 2)])
         return {
             "mode": "power_calculation",
             "power": power_at(n),
@@ -243,8 +248,7 @@ def _power_chi2(
         }
     else:
         _check_effect(effect_size, "effect_size (w)")
-        _check_probability(power, "power")
-        _check_probability(alpha, "alpha")
+        check_power_input(alpha, power=power, counts=[("n_groups", n_groups, 2)])
         required = smallest_n(lambda size: power_at(size) >= power, 1)
 
         return {

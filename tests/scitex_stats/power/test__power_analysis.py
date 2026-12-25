@@ -41,3 +41,137 @@ def test_unknown_test_type_raises():
     # Assert
     with pytest.raises(ValueError, match="Unknown test_type"):
         call()
+
+
+# ----- impossible input is refused at the door ----------------------------- #
+
+ALL_TEST_TYPES = ["ttest", "anova", "correlation", "chi2"]
+
+
+@pytest.mark.parametrize("test_type", ["ttest", "anova"])
+@pytest.mark.parametrize("n", [-5, 0, 1, 10.7, float("nan"), float("inf")])
+def test_group_size_that_is_no_whole_number_of_at_least_two_is_refused(test_type, n):
+    # Arrange
+    effect = 0.5
+    # Act
+    call = lambda: power_analysis(test_type, effect_size=effect, n=n)  # noqa: E731
+    # Assert
+    with pytest.raises(ValueError, match="n must be a whole number of at least 2, got"):
+        call()
+
+
+@pytest.mark.parametrize("n", [-5, 0, 10.7, float("nan")])
+def test_chi2_total_that_is_no_whole_number_of_at_least_one_is_refused(n):
+    # Arrange
+    effect = 0.3
+    # Act
+    call = lambda: power_analysis("chi2", effect_size=effect, n=n)  # noqa: E731
+    # Assert
+    with pytest.raises(ValueError, match="n must be a whole number of at least 1, got"):
+        call()
+
+
+@pytest.mark.parametrize("n", [-5, 3, 10.7, float("nan")])
+def test_correlation_size_that_is_no_whole_number_of_at_least_four_is_refused(n):
+    # Arrange
+    effect = 0.3
+    # Act
+    call = lambda: power_analysis("correlation", effect_size=effect, n=n)  # noqa: E731
+    # Assert
+    with pytest.raises(ValueError, match="n must be a whole number of at least 4, got"):
+        call()
+
+
+@pytest.mark.parametrize("test_type", ALL_TEST_TYPES)
+@pytest.mark.parametrize("alpha", [5, 1, 0, -0.1, float("nan")])
+def test_alpha_outside_zero_to_one_is_refused_when_power_is_asked(test_type, alpha):
+    # Arrange
+    kwargs = dict(effect_size=0.3, n=100, alpha=alpha)
+    # Act
+    call = lambda: power_analysis(test_type, **kwargs)  # noqa: E731
+    # Assert
+    with pytest.raises(ValueError, match="alpha must lie strictly between 0 and 1, got"):
+        call()
+
+
+@pytest.mark.parametrize("test_type", ALL_TEST_TYPES)
+@pytest.mark.parametrize("alpha", [5, 1, 0, -0.1, float("nan")])
+def test_alpha_outside_zero_to_one_is_refused_when_a_size_is_asked(test_type, alpha):
+    # Arrange
+    kwargs = dict(effect_size=0.3, power=0.8, alpha=alpha)
+    # Act
+    call = lambda: power_analysis(test_type, **kwargs)  # noqa: E731
+    # Assert
+    with pytest.raises(ValueError, match="alpha must lie strictly between 0 and 1, got"):
+        call()
+
+
+@pytest.mark.parametrize("test_type", ALL_TEST_TYPES)
+@pytest.mark.parametrize("power", [0.01, 0.05])
+def test_target_power_not_above_alpha_is_refused(test_type, power):
+    # Arrange
+    kwargs = dict(effect_size=0.05, power=power, alpha=0.05)
+    # Act
+    call = lambda: power_analysis(test_type, **kwargs)  # noqa: E731
+    # Assert
+    with pytest.raises(ValueError, match=r"power must lie above alpha \(0.05\) and below 1, got"):
+        call()
+
+
+@pytest.mark.parametrize("test_type", ["anova", "chi2"])
+@pytest.mark.parametrize("n_groups", [1, 0, -3, 2.5])
+@pytest.mark.parametrize("n", [20, None])
+def test_fewer_than_two_groups_is_refused(test_type, n_groups, n):
+    # Arrange
+    kwargs = dict(effect_size=0.3, n=n, n_groups=n_groups)
+    # Act
+    call = lambda: power_analysis(test_type, **kwargs)  # noqa: E731
+    # Assert
+    with pytest.raises(ValueError, match="n_groups must be a whole number of at least 2, got"):
+        call()
+
+
+@pytest.mark.parametrize(
+    "test_type, kwargs, key, expected",
+    [
+        ("ttest", dict(effect_size=0.5, n=64), "power", 0.8014595579222541),
+        ("ttest", dict(effect_size=0.5, n=2), "power", 0.061507856556025094),
+        ("ttest", dict(effect_size=0.5, power=0.8), "required_n1", 64),
+        ("anova", dict(effect_size=0.25, n=2, n_groups=3), "power", 0.062240501274642604),
+        ("correlation", dict(effect_size=0.3, power=0.8), "required_n", 85),
+        ("chi2", dict(effect_size=0.3, n=1), "power", 0.06037259213268346),
+    ],
+)
+def test_possible_input_is_answered_as_before(test_type, kwargs, key, expected):
+    # Arrange
+    call = lambda: power_analysis(test_type, **kwargs)  # noqa: E731
+    # Act
+    result = call()
+    # Assert
+    assert result[key] == expected
+
+
+# ----- correlation: the needed n counts both tails -------------------------- #
+
+
+@pytest.mark.parametrize(
+    "effect, power, expected",
+    [(0.05, 0.1, 173), (0.05, 0.06, 38), (0.1, 0.1, 46), (0.3, 0.8, 85), (0.1, 0.8, 783)],
+)
+def test_correlation_needs_the_smallest_n_that_reaches_the_power(effect, power, expected):
+    # Arrange
+    kwargs = dict(effect_size=effect, power=power)
+    # Act
+    result = power_analysis("correlation", **kwargs)
+    # Assert
+    assert result["required_n"] == expected
+
+
+@pytest.mark.parametrize("effect, power", [(0.05, 0.1), (0.05, 0.06), (0.1, 0.1), (-0.05, 0.1)])
+def test_one_fewer_than_the_needed_correlation_n_misses_the_power(effect, power):
+    # Arrange
+    needed = power_analysis("correlation", effect_size=effect, power=power)["required_n"]
+    # Act
+    below = power_analysis("correlation", effect_size=effect, n=needed - 1)["power"]
+    # Assert
+    assert below < power
