@@ -54,7 +54,10 @@ def format_p_text(p: Any, symbol: str = "p", decimals: int = P_DECIMALS,
 
 
 def format_p_exact(p: Any) -> str:
-    """Exact p for tables: three significant digits, no leading zero; ``1.79 × 10⁻⁵`` below .001."""
+    """Exact p for tables: three significant digits, no leading zero; ``1.79 × 10⁻⁵`` below .001.
+
+    A p below 1 that rounds to 1 is written ``> .999``: it is not 1, and it has no leading zero.
+    """
     if not is_num(p):
         return MISSING
     if p == 0:
@@ -65,7 +68,10 @@ def format_p_exact(p: Any) -> str:
         return f"{mant} × 10{sup}"
     if p >= 1:
         return "1"
-    return f"{p:.3g}"[1:]
+    text = f"{p:.3g}"
+    if not text.startswith("0"):
+        return "> .999"
+    return text[1:]
 
 
 def format_df(df: Any) -> Optional[str]:

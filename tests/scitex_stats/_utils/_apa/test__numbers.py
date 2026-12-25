@@ -62,3 +62,37 @@ def test_format_p_text_prefixes_the_symbol():
     text = format_p_text(1.88e-122, "p_adj")
     # Assert
     assert text == "p_adj < .001"
+
+
+@pytest.mark.parametrize("p", [0.9995, 0.9996, 0.99999, 1 - 1e-12])
+def test_format_p_exact_says_above_999_for_a_p_that_rounds_to_one(p):
+    # Arrange
+    from scitex_stats._utils._apa import format_p_exact
+
+    # Act
+    text = format_p_exact(p)
+    # Assert
+    assert text == "> .999"
+
+
+@pytest.mark.parametrize(
+    "p, expected",
+    [
+        (None, "—"),
+        (0.0, "0"),
+        (1.79e-5, "1.79 × 10⁻⁵"),
+        (0.001, ".001"),
+        (0.0421, ".0421"),
+        (0.5, ".5"),
+        (0.9994, ".999"),
+        (1.0, "1"),
+    ],
+)
+def test_format_p_exact_keeps_every_other_text(p, expected):
+    # Arrange
+    from scitex_stats._utils._apa import format_p_exact
+
+    # Act
+    text = format_p_exact(p)
+    # Assert
+    assert text == expected
