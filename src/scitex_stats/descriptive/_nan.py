@@ -22,8 +22,13 @@ __DIR__ = os.path.dirname(__FILE__)
 
 
 def _normalize_axis(axis, dim):
-    """Normalize axis/dim parameter."""
-    return dim if dim is not None else axis
+    """The axis asked for: ``dim`` before ``axis``, a list as a tuple; None is the whole array.
+
+    Hand the result on as ``axis=``. As ``dim=`` a None would be taken for "not given",
+    and the default, the last axis, would be used in its place.
+    """
+    chosen = dim if dim is not None else axis
+    return tuple(chosen) if isinstance(chosen, list) else chosen
 
 
 # =============================================================================
@@ -110,12 +115,14 @@ def nanstd(x, axis=-1, dim=None, batch_size=None, keepdims=False):
     if _is_torch_tensor(x):
         torch = _get_torch_backend()
 
-        return torch.sqrt(nanvar(x, dim=dim, keepdims=keepdims))
+        return torch.sqrt(nanvar(x, axis=dim, keepdims=keepdims))
     return np.nanstd(np.asarray(x), axis=dim, keepdims=keepdims)
 
 
 def nanzscore(x, axis=-1, dim=None, batch_size=None, keepdims=True):
-    """Compute z-scores ignoring NaN values.
+    """Compute z-scores ignoring NaN values, in the shape of ``x``.
+
+    ``keepdims`` has no effect: no dimension is reduced.
 
     Constant values have no spread: the result is NaN, with a warning.
     """
@@ -127,24 +134,20 @@ def nanzscore(x, axis=-1, dim=None, batch_size=None, keepdims=True):
         torch = _get_torch_backend()
 
         _mean = torch.nanmean(x, dim=dim, keepdim=True)
-        _std = _nan_without_spread(nanstd(x, dim=dim, keepdims=True), _fill_nan(x, 0), dim)
-        zscores = (x - _mean) / _std
-        return zscores if keepdims else zscores.squeeze(dim)
+        _std = _nan_without_spread(nanstd(x, axis=dim, keepdims=True), _fill_nan(x, 0), dim)
+        return (x - _mean) / _std
     else:
         x = np.asarray(x)
         _mean = np.nanmean(x, axis=dim, keepdims=True)
         _std = np.nanstd(x, axis=dim, keepdims=True)
         _std = _nan_without_spread(_std, np.where(np.isnan(x), 0.0, x), dim)
-        zscores = (x - _mean) / _std
-        if not keepdims and dim is not None:
-            zscores = np.squeeze(zscores, axis=dim)
-        return zscores
+        return (x - _mean) / _std
 
 
 def nankurtosis(x, axis=-1, dim=None, batch_size=None, keepdims=False):
     """Compute excess kurtosis ignoring NaN values."""
     dim = _normalize_axis(axis, dim)
-    zscores = nanzscore(x, dim=dim, keepdims=True)
+    zscores = nanzscore(x, axis=dim, keepdims=True)
     if _is_torch_tensor(x):
         torch = _get_torch_backend()
 
@@ -155,7 +158,7 @@ def nankurtosis(x, axis=-1, dim=None, batch_size=None, keepdims=False):
 def nanskewness(x, axis=-1, dim=None, batch_size=None, keepdims=False):
     """Compute skewness ignoring NaN values."""
     dim = _normalize_axis(axis, dim)
-    zscores = nanzscore(x, dim=dim, keepdims=True)
+    zscores = nanzscore(x, axis=dim, keepdims=True)
     if _is_torch_tensor(x):
         torch = _get_torch_backend()
 
@@ -208,6 +211,9 @@ def nanprod(x, axis=-1, dim=None, batch_size=None, keepdims=False):
             for d in _last_first(dim, x.ndim):
                 x = _fill_nan(x, 1).prod(dim=d, keepdim=keepdims)
             return x
+        if dim is None:
+            whole = _fill_nan(x, 1).prod()
+            return whole.reshape((1,) * x.ndim) if keepdims else whole
         return _fill_nan(x, 1).prod(dim=dim, keepdim=keepdims)
     else:
         return np.nanprod(x, axis=dim, keepdims=keepdims)
@@ -220,7 +226,8 @@ def nancumprod(x, axis=-1, dim=None, batch_size=None, keepdims=False):
         raise ValueError("cumprod does not support multiple dimensions")
     x = _wide(x)
     if _is_torch_tensor(x):
-        return _fill_nan(x, 1).cumprod(dim=dim)
+        x = _fill_nan(x, 1)
+        return x.flatten().cumprod(dim=0) if dim is None else x.cumprod(dim=dim)
     return np.nancumprod(x, axis=dim)
 
 
@@ -231,7 +238,8 @@ def nancumsum(x, axis=-1, dim=None, batch_size=None, keepdims=False):
     if isinstance(dim, (tuple, list)):
         raise ValueError("cumsum does not support multiple dimensions")
     if _is_torch_tensor(x):
-        return _fill_nan(x, 0).cumsum(dim=dim)
+        x = _fill_nan(x, 0)
+        return x.flatten().cumsum(dim=0) if dim is None else x.cumsum(dim=dim)
     return np.nancumsum(np.asarray(x), axis=dim)
 
 

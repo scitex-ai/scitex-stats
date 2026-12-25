@@ -9,6 +9,10 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- **`skewness` and `kurtosis` over a whole table (`axis=None`) were wrong**, and so were `nanskewness`, `nankurtosis` and `describe(axis=None)` where it uses them. They took the z-scores of each row and averaged those: -0.055 instead of 0.982 in the example of the test. If you used `axis=None` with these, calculate again. Along one axis, the default, they were right.
+- `nanstd(tensor, axis=None)` gave one value per row; it gives one for the whole tensor.
+- A list of axes (`axis=[0, 1]`) works for an array as it did for a tensor, and `nanprod`, `nancumsum`, `nancumprod` and the circular functions take `axis=None` for a tensor.
+- `zscore` and `nanzscore` with `keepdims=False` return the z-scores in the shape of the data; for an array they raised an error.
 - **The APA line follows APA for numbers below 1.** `format_results` (style `apa`) and the styles `apa_latex` and `apa_html` print `p = .028` and `r = .45`, without the zero before the point, for p and for the values that cannot exceed 1 (r, eta squared, Cliff's delta, probability of superiority) and their intervals. They printed `p = 0.028`, which `validate_apa` reports as a mistake. The other journal styles keep the zero.
 - `format_results` knows the names of this package's own tests (`pearson`, `anova`, `kendall` ...). It printed `stat = 0.45` for them; only SciPy's names (`pearsonr`) had a symbol.
 - `format_results` prints whole degrees of freedom whole, `t(28)`, and others with two decimals, `t(8.21)`. It printed `t(28.0)`. This holds for all styles.

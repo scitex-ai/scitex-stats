@@ -19,17 +19,12 @@ from scitex_stats._utils._no_spread import RELATIVE_TOLERANCE
 
 from ._backend import get_torch_backend as _get_torch_backend
 from ._backend import is_torch_tensor as _is_torch_tensor
-from ._nan import _wide
+from ._nan import _normalize_axis, _wide
 
 logger = getLogger(__name__)
 
 __FILE__ = __file__
 __DIR__ = os.path.dirname(__FILE__)
-
-
-def _normalize_axis(axis, dim):
-    """Normalize axis/dim parameter."""
-    return dim if dim is not None else axis
 
 
 # =============================================================================
@@ -121,7 +116,9 @@ def _nan_without_spread(spread, x, dim):
 
 
 def zscore(x, axis=-1, dim=None, keepdims=True):
-    """Compute z-scores along specified axis.
+    """Compute z-scores along specified axis, in the shape of ``x``.
+
+    ``keepdims`` has no effect: no dimension is reduced.
 
     A NumPy array is divided by n, a Torch tensor by n - 1 (the default of each
     library), so the two differ for the same data: the z-scores of a tensor
@@ -135,16 +132,12 @@ def zscore(x, axis=-1, dim=None, keepdims=True):
     if _is_torch_tensor(x):
         _mean = x.mean(dim=dim, keepdim=True)
         _std = _nan_without_spread(x.std(dim=dim, keepdim=True), x, dim)
-        zscores = (x - _mean) / _std
-        return zscores if keepdims else zscores.squeeze(dim)
+        return (x - _mean) / _std
     else:
         x = np.asarray(x)
         _mean = np.mean(x, axis=dim, keepdims=True)
         _std = _nan_without_spread(np.std(x, axis=dim, keepdims=True), x, dim)
-        zscores = (x - _mean) / _std
-        if not keepdims and dim is not None:
-            zscores = np.squeeze(zscores, axis=dim)
-        return zscores
+        return (x - _mean) / _std
 
 
 def skewness(x, axis=-1, dim=None, keepdims=False):
@@ -156,7 +149,7 @@ def skewness(x, axis=-1, dim=None, keepdims=False):
     analysis.
     """
     dim = _normalize_axis(axis, dim)
-    zscores = zscore(x, dim=dim, keepdims=True)
+    zscores = zscore(x, axis=dim, keepdims=True)
     if _is_torch_tensor(x):
         torch = _get_torch_backend()
 
@@ -172,7 +165,7 @@ def kurtosis(x, axis=-1, dim=None, keepdims=False):
     Do not mix them in one analysis.
     """
     dim = _normalize_axis(axis, dim)
-    zscores = zscore(x, dim=dim, keepdims=True)
+    zscores = zscore(x, axis=dim, keepdims=True)
     if _is_torch_tensor(x):
         torch = _get_torch_backend()
 
@@ -219,8 +212,6 @@ def quantile(x, q, axis=-1, dim=None, keepdims=False):
         return torch.quantile(x, q / 100, dim=dim, keepdim=keepdims)
     else:
         x = np.asarray(x)
-        if isinstance(dim, list):
-            dim = tuple(dim)
         return np.quantile(x, q / 100, axis=dim, keepdims=keepdims)
 
 
