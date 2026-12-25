@@ -38,13 +38,18 @@ def posthoc_test(
     -------
     dict
         JSON-native: ``method``, ``n_groups``, ``n_comparisons`` and
-        ``comparisons`` (one dict per pair with adjusted ``p_adj`` and
-        ``reject`` at 0.05).
+        ``comparisons``: one dict per pair with the adjusted p-value
+        ``pvalue_adjusted``, the verdict ``significant`` at 0.05 and the stars
+        ``pstars``, both from the adjusted p-value. ``p_adj`` and ``reject``
+        are older names of the first two. ``p_value`` is the p-value of the
+        pair alone; do not judge by it.
 
     See Also
     --------
     run_posthoc : assumption-driven post-hoc on a result's raw groups.
     """
+    from ..correct._adjust import adjusted_stars
+
     group_arrays = [np.array(g, dtype=float) for g in groups]
     if group_names is None:
         group_names = [f"Group_{i + 1}" for i in range(len(groups))]
@@ -68,6 +73,11 @@ def posthoc_test(
         comparisons = _dunn(group_arrays, names)
     else:
         raise ValueError(f"Unknown method: {method}")
+
+    for row in comparisons:
+        row["pvalue_adjusted"] = row["p_adj"]
+        row["significant"] = row["reject"]
+        row["pstars"] = adjusted_stars(row["p_adj"])
 
     return {
         "method": method,
@@ -180,6 +190,7 @@ def _games_howell(group_arrays, names):
 
 def _dunn(group_arrays, names):
     """Dunn's test for Kruskal-Wallis post-hoc, corrected for ties (Dunn, 1964)."""
+    from ..correct._adjust import is_below
     from ._auto import _dunn as dunn_pairs
     from ._simultaneous import checked_groups
 
@@ -195,7 +206,7 @@ def _dunn(group_arrays, names):
                 "z_statistic": row["statistic"],
                 "p_value": row["p_unadjusted"],
                 "p_adj": p_adj,
-                "reject": bool(p_adj < 0.05),
+                "reject": is_below(p_adj, 0.05),
             }
         )
     return comparisons

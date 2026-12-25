@@ -83,6 +83,9 @@ def correct_bonferroni(
         - rejected: Whether null hypothesis is rejected (using adjusted values)
         - significant: the same as ``rejected``
         - pstars, stars: Significance stars (using adjusted p-value)
+        - correction_method: Name of the correction
+        The texts of a result (``formatted``, ``apa``, ``plot_spec``) are written
+        again with the adjusted p-value.
 
     Notes
     -----
@@ -155,6 +158,7 @@ def correct_bonferroni(
     from scitex_stats._utils._normalizers import force_dataframe, to_dict
 
     from ._adjust import adjust_pvalues, check_alpha, is_below, settled
+    from ._lines import refresh_table
 
     check_alpha(alpha)
 
@@ -177,6 +181,7 @@ def correct_bonferroni(
         df = force_dataframe(results_list, fill_na=False, enforce_types=False)
     else:
         df = results.copy()
+    before = results.to_dict("records") if results_list is None else results_list
 
     # Number of tests
     m = int(df["pvalue"].notna().sum())
@@ -199,6 +204,8 @@ def correct_bonferroni(
     # Update significance stars based on adjusted p-values
     df["pstars"] = df["pvalue_adjusted"].apply(settled).apply(p2stars)
     df["stars"] = df["pstars"]
+    df["correction_method"] = "bonferroni"
+    refresh_table(before, df)
 
     # Log results summary
     if verbose:

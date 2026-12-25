@@ -212,7 +212,7 @@ async def format_results(
     ci_upper: Optional[float] = None,
     ci_level: Optional[float] = None,
 ) -> str:
-    """Format statistical results in journal style (APA, Nature, etc.)."""
+    """Format statistical results as one line in APA style; any other style is an error."""
     from scitex_stats._mcp.handlers import format_results_handler
 
     result = await format_results_handler(

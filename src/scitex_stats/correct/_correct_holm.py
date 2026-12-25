@@ -75,6 +75,9 @@ def correct_holm(
         - rejected: Whether null hypothesis is rejected after correction
         - significant: the same as ``rejected``
         - pstars, stars: Significance stars (using adjusted p-value)
+        - correction_method: Name of the correction
+        The texts of a result (``formatted``, ``apa``, ``plot_spec``) are written
+        again with the adjusted p-value.
 
     Notes
     -----
@@ -150,6 +153,7 @@ def correct_holm(
     from scitex_stats._utils._normalizers import force_dataframe
 
     from ._adjust import adjust_pvalues, ascending_ranks, check_alpha, is_below, settled
+    from ._lines import refreshed_lines
 
     check_alpha(alpha)
 
@@ -187,6 +191,8 @@ def correct_holm(
         corrected["rejected"] = is_below(p_adj, alpha)
         corrected["significant"] = corrected["rejected"]
         corrected["pstars"] = corrected["stars"] = p2stars(settled(p_adj))
+        corrected["correction_method"] = "holm"
+        corrected.update(refreshed_lines(result, corrected))
         corrected_results.append(corrected)
 
     # Log results summary

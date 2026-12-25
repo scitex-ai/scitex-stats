@@ -66,9 +66,9 @@ def test_the_mcp_tool_prints_the_interval():
 @pytest.mark.parametrize(
     "style, shown",
     [
-        ("plain", "p_adj = 0.030"),
-        ("apa_latex", r"\mathit{p}_{\mathrm{adj}} = 0.030"),
-        ("apa_html", "<i>p</i><sub>adj</sub> = 0.030"),
+        ("plain", "p_adj = 0.030 (Bonferroni)"),
+        ("apa_latex", r"\mathit{p}_{\mathrm{adj}} = 0.030 (Bonferroni)"),
+        ("apa_html", "<i>p</i><sub>adj</sub> = 0.030 (Bonferroni)"),
     ],
 )
 def test_a_corrected_p_is_named_as_such(style, shown):

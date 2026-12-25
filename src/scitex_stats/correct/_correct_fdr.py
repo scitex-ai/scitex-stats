@@ -82,6 +82,9 @@ def correct_fdr(
         - rejected: Whether null hypothesis is rejected
         - significant: the same as ``rejected``
         - pstars, stars: Significance stars (using adjusted p-value)
+        - correction_method: Name of the correction
+        The texts of a result (``formatted``, ``apa``, ``plot_spec``) are written
+        again with the adjusted p-value.
 
     Notes
     -----
@@ -170,8 +173,10 @@ def correct_fdr(
         check_alpha,
         harmonic,
         is_below,
+        resolve_method,
         settled,
     )
+    from ._lines import refresh_table
 
     check_alpha(alpha)
 
@@ -198,6 +203,7 @@ def correct_fdr(
         df = force_dataframe(results_list, fill_na=False, enforce_types=False)
     else:
         df = results.copy()
+    before = results.to_dict("records") if results_list is None else results_list
 
     # Number of tests: a missing p-value is not one
     ranks = ascending_ranks(df["pvalue"])
@@ -221,6 +227,8 @@ def correct_fdr(
     # Update significance stars based on adjusted p-values
     df["pstars"] = df["pvalue_adjusted"].apply(settled).apply(p2stars)
     df["stars"] = df["pstars"]
+    df["correction_method"] = resolve_method(method)
+    refresh_table(before, df)
     df_result = df
 
     # Log results summary

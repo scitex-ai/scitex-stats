@@ -29,7 +29,7 @@ from scitex_stats._utils._apa import format_alpha, format_ci, format_p, format_p
 from scitex_stats._utils._no_spread import (
     NO_ERROR_VARIANCE, groups_have_no_spread, paired_differences, paired_reason,
 )
-from scitex_stats.correct._adjust import is_below
+from scitex_stats.correct._adjust import adjusted_stars, is_below
 
 from ._simultaneous import all_pairs_pvalue
 
@@ -534,6 +534,8 @@ def run_posthoc(
             "group_i": names[i], "group_j": names[j], "n_i": int(len(x)), "n_j": int(len(y)),
             **row, **eff,
             "p_adjusted": p_adj,
+            "pvalue_adjusted": p_adj,
+            "pstars": adjusted_stars(p_adj),
             "p_apa": format_p(p_adj),
             "p_adjusted_exact": None if p_adj is None else format_p_exact(p_adj),
             "p_unadjusted_apa": format_p(row["p_unadjusted"]) if row.get("p_unadjusted") is not None else None,

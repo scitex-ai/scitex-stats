@@ -10,6 +10,7 @@ import asyncio
 import math
 
 import numpy as np
+import pytest
 
 from scitex_stats._mcp import handlers as h
 
@@ -1242,42 +1243,16 @@ def test_format_results_apa_includes_stars():
     assert out["stars"]  # at least "*"
 
 
-def test_format_results_nature_succeeds():
+@pytest.mark.parametrize("style", ["nature", "not_a_real_style"])
+def test_format_results_refuses_a_style_that_does_not_exist(style):
     # Arrange
-    kwargs = dict(test_name="ttest_ind", statistic=2.0, p_value=0.04, style="nature")
+    kwargs = dict(test_name="ttest_ind", statistic=2.0, p_value=0.04, style=style)
 
     # Act
     out = _arun(h.format_results_handler(**kwargs))
 
     # Assert
-    assert out["success"] is True
-
-
-def test_format_results_nature_echoes_style():
-    # Arrange
-    kwargs = dict(test_name="ttest_ind", statistic=2.0, p_value=0.04, style="nature")
-
-    # Act
-    out = _arun(h.format_results_handler(**kwargs))
-
-    # Assert
-    assert out["style"] == "nature"
-
-
-def test_format_results_unknown_style_falls_back_and_succeeds():
-    # Arrange
-    kwargs = dict(
-        test_name="ttest_ind",
-        statistic=2.0,
-        p_value=0.04,
-        style="not_a_real_style",  # handler maps unknown -> apa_latex internally
-    )
-
-    # Act
-    out = _arun(h.format_results_handler(**kwargs))
-
-    # Assert
-    assert out["success"] is True
+    assert out["success"] is False
 
 
 # ----- run_test_handler -------------------------------------------------- #

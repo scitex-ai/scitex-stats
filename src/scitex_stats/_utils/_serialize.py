@@ -10,13 +10,37 @@ adds key aliases and formatted summary strings.
 from __future__ import annotations
 
 import os
-from typing import Any, Dict
+from typing import Any, Dict, Optional
 
 import numpy as np
+from scitex_stats._utils._apa._corrected import shown_p  # noqa: E402
 from scitex_stats._utils._apa._numbers import format_p_text  # noqa: E402
 
 __FILE__ = __file__
 __DIR__ = os.path.dirname(__FILE__)
+
+
+def summary_line(result: Dict[str, Any]) -> Optional[str]:
+    """``t = 2.450, p = .023, Cohen's d = 0.850, *``, or ``None`` without statistic or p.
+
+    After a correction the p is the corrected one: ``p_adj = .069 (Bonferroni)``.
+    """
+    if "statistic" not in result or not {"pvalue", "p_value"} & set(result):
+        return None
+    symbol = result.get("stat_symbol", "stat")
+    stat_val = result["statistic"]
+    p = shown_p(result)
+    name = "p_adj" if p.corrected else "p"
+    parts = [
+        f"{symbol} = {stat_val:.3f}" if stat_val is not None else f"{symbol} = N/A",
+        format_p_text(p.value, name) + p.note if p.value is not None else "p = N/A",
+    ]
+    if result.get("effect_size") is not None:
+        metric = result.get("effect_size_metric", "d")
+        parts.append(f"{metric} = {result['effect_size']:.3f}")
+    if result.get("stars"):
+        parts.append(result["stars"])
+    return ", ".join(parts)
 
 
 def to_json_safe(result: Dict[str, Any]) -> Dict[str, Any]:
@@ -77,20 +101,9 @@ def to_json_safe(result: Dict[str, Any]) -> Dict[str, Any]:
         out["test"] = out["test_method"]
 
     # Build formatted summary string
-    if "formatted" not in out and "statistic" in out and "p_value" in out:
-        symbol = out.get("stat_symbol", "stat")
-        stat_val = out["statistic"]
-        p_val = out["p_value"]
-        parts = [
-            f"{symbol} = {stat_val:.3f}" if stat_val is not None else f"{symbol} = N/A",
-            format_p_text(p_val) if p_val is not None else "p = N/A",
-        ]
-        if "effect_size" in out and out["effect_size"] is not None:
-            metric = out.get("effect_size_metric", "d")
-            parts.append(f"{metric} = {out['effect_size']:.3f}")
-        if out.get("stars"):
-            parts.append(out["stars"])
-        out["formatted"] = ", ".join(parts)
+    line = summary_line(out)
+    if "formatted" not in out and line is not None:
+        out["formatted"] = line
 
     # Additive: the same summary as APA segments + plain/HTML/LaTeX.
     if "apa" not in out and "statistic" in out and "p_value" in out:
@@ -103,6 +116,6 @@ def to_json_safe(result: Dict[str, Any]) -> Dict[str, Any]:
     return out
 
 
-__all__ = ["to_json_safe"]
+__all__ = ["summary_line", "to_json_safe"]
 
 # EOF

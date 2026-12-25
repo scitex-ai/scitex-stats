@@ -285,3 +285,12 @@ def test_the_reason_of_no_comparison_names_the_level_with_the_digits_it_has(alph
     reason = run_posthoc(alike, "anova", alpha=alpha)["reason"]
     # Assert
     assert reason.endswith(shown)
+
+
+def test_pairs_hold_the_common_names_of_the_adjusted_p_value():
+    # Arrange
+    out = run_posthoc([A, B, C], "anova", equal_variances=True)
+    # Act
+    pairs = [(r["pvalue_adjusted"], "*" in r["pstars"]) for r in out["comparisons"]]
+    # Assert
+    assert pairs == [(r["p_adjusted"], r["significant"]) for r in out["comparisons"]]

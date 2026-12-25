@@ -93,6 +93,9 @@ Plain text uses Unicode sub/superscripts where Unicode has them (₁ ₂ ₛ ²)
 `_x` otherwise (`r_rb`, `d_z`, `τ_b`, `χ²_F`, `W_BM`); HTML and LaTeX use real
 subscripts.
 
+After a correction for several tests (`correct_holm` and the others) the line
+holds the corrected *p* and its method: `p_adj = .048 (Holm)`. The table has both.
+
 ## Choices where APA 7 is silent or ambiguous
 
 - **Spearman**: *r*ₛ (Table 6.5), not ρ.
