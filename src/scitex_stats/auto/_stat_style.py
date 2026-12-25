@@ -90,13 +90,15 @@ class StatStyle:
             return f"{fmt_symbol}({df:.1f}) = {value:.{dp}f}"
         return f"{fmt_symbol} = {value:.{dp}f}"
 
-    def format_p(self, p_value: float) -> str:
+    def format_p(self, p_value: float, adjusted: bool = False) -> str:
         """Format a p-value.
 
         Parameters
         ----------
         p_value : float
             P-value to format.
+        adjusted : bool
+            Name it as adjusted for multiple comparisons: ``p_adj``.
 
         Returns
         -------
@@ -106,6 +108,12 @@ class StatStyle:
         from scitex_stats._utils._apa._numbers import format_p_text
 
         p_symbol = self.stat_symbol_format.get("p", "p")
+        if adjusted:
+            p_symbol += {
+                "latex": "_{\\mathrm{adj}}",
+                "html": "<sub>adj</sub>",
+                "plain": "_adj",
+            }[self.target]
         return format_p_text(
             p_value, p_symbol, self.decimal_places_p, leading_zero=True
         )
@@ -128,6 +136,35 @@ class StatStyle:
         label = self.effect_label_format.get(name, name)
         dp = self.decimal_places_effect
         return f"{label} = {value:.{dp}f}"
+
+    def format_ci(
+        self, lower: float, upper: float, level: Optional[float] = None
+    ) -> str:
+        """Format a confidence interval.
+
+        Parameters
+        ----------
+        lower, upper : float
+            The two bounds.
+        level : float, optional
+            Confidence level between 0 and 1. Without it no percentage is
+            printed: the level is not known.
+
+        Returns
+        -------
+        str
+            ``95% CI [0.12, 1.31]``, or ``CI [0.12, 1.31]`` without a level.
+        """
+        from scitex_stats._utils._apa._numbers import format_level
+
+        dp = self.decimal_places_effect
+        text = f"CI [{lower:.{dp}f}, {upper:.{dp}f}]"
+        if level is None:
+            return text
+        if not 0 < level < 1:
+            raise ValueError(f"ci_level must lie between 0 and 1, got {level!r}")
+        percent = "\\%" if self.target == "latex" else "%"
+        return f"{format_level(level)}{percent} {text}"
 
     def format_n(self, group: str, n: int) -> str:
         """Format a sample size.

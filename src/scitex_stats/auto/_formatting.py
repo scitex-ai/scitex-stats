@@ -128,6 +128,8 @@ class EffectResultDict(TypedDict, total=False):
         Lower bound of confidence interval.
     ci_upper : float or None
         Upper bound of confidence interval.
+    ci_level : float or None
+        Confidence level of the interval, e.g. 0.95.
     note : str or None
         Interpretation note (e.g., "small", "medium", "large").
     """
@@ -137,6 +139,7 @@ class EffectResultDict(TypedDict, total=False):
     value: float
     ci_lower: Optional[float]
     ci_upper: Optional[float]
+    ci_level: Optional[float]
     note: Optional[str]
 
 
@@ -159,6 +162,9 @@ def format_test_line(
 
     Produces publication-ready formatted text with proper italics,
     symbols, and formatting according to the specified journal style.
+
+    The adjusted p-value is printed, as ``p_adj``, when ``test`` has one that comes
+    from a correction. The confidence interval of an effect size follows it.
 
     Parameters
     ----------
@@ -211,10 +217,11 @@ def format_test_line(
     # Format p-value
     # An adjusted p of exactly 0.0 is a value, not a missing one.
     p = test.get("p_adj")
+    adjusted = p is not None and test.get("correction_method") != "none"
     if p is None:
         p = test.get("p_raw")
     if p is not None:
-        p_part = style.format_p(p)
+        p_part = style.format_p(p, adjusted=adjusted)
         parts.append(p_part)
 
     # Format effect sizes
@@ -225,6 +232,13 @@ def format_test_line(
             if eff_value is not None:
                 eff_part = style.format_effect(eff_name, eff_value)
                 parts.append(eff_part)
+                bounds = eff.get("ci_lower"), eff.get("ci_upper")
+                if None not in bounds:
+                    parts.append(style.format_ci(*bounds, eff.get("ci_level")))
+                elif bounds != (None, None):
+                    raise ValueError(
+                        "A confidence interval needs both ci_lower and ci_upper"
+                    )
 
     # Format sample sizes
     if include_n and summary:
