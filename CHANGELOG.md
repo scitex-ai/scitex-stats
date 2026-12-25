@@ -15,6 +15,7 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 - `annotate` says what it needs when it is given the axes of plain matplotlib. It stopped with "no attribute 'add_stat_annotation'", although its description promised any axes.
 - `run_test("chi2", data=table, plot_spec=True)`, also for `fisher`, draws the table. It stopped with an error unless the table was given as `groups` or as two rows.
+- In the plot of a table (`chi2`, `fisher`, `mcnemar`) the legend stands beside the bars. It covered those of the last column when they were high.
 
 ### Documentation
 

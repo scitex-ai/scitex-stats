@@ -134,7 +134,8 @@ def _draw_contingency(ax, spec: Dict[str, Any]) -> None:
                edgecolor="none", label=row)
     ax.set_xticks(range(len(table["columns"])))
     ax.set_xticklabels(table["columns"])
-    ax.legend(frameon=False, loc="upper right")
+    # Beside the axes: inside them it covers the bars of the last column.
+    ax.legend(frameon=False, loc="upper left", bbox_to_anchor=(1.0, 1.0), borderaxespad=0)
 
 
 def render_matplotlib(spec: Dict[str, Any]):
