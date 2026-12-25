@@ -14,7 +14,7 @@ from scitex_stats.auto import apply_multiple_correction, format_test_line
 
 TEST = dict(test_name="ttest_ind", statistic=2.31, p_value=0.028, df=28)
 EFFECT = dict(effect_size=0.72, effect_size_name="d")
-LINE = r"\mathit{t}(28.0) = 2.31, \mathit{p} = 0.028, d = 0.72"
+LINE = r"\mathit{t}(28.0) = 2.31, \mathit{p} = .028, d = 0.72"
 
 
 @pytest.mark.parametrize(
@@ -67,8 +67,8 @@ def test_the_mcp_tool_prints_the_interval():
     "style, shown",
     [
         ("plain", "p_adj = 0.030 (Bonferroni)"),
-        ("apa_latex", r"\mathit{p}_{\mathrm{adj}} = 0.030 (Bonferroni)"),
-        ("apa_html", "<i>p</i><sub>adj</sub> = 0.030 (Bonferroni)"),
+        ("apa_latex", r"\mathit{p}_{\mathrm{adj}} = .030 (Bonferroni)"),
+        ("apa_html", "<i>p</i><sub>adj</sub> = .030 (Bonferroni)"),
     ],
 )
 def test_a_corrected_p_is_named_as_such(style, shown):

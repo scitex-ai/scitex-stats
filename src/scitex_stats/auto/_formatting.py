@@ -238,7 +238,7 @@ def format_test_line(
                 parts.append(eff_part)
                 bounds = eff.get("ci_lower"), eff.get("ci_upper")
                 if None not in bounds:
-                    parts.append(style.format_ci(*bounds, eff.get("ci_level")))
+                    parts.append(style.format_ci(*bounds, eff.get("ci_level"), eff_name))
                 elif bounds != (None, None):
                     raise ValueError(
                         "A confidence interval needs both ci_lower and ci_upper"
