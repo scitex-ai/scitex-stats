@@ -181,20 +181,22 @@ def _power_correlation(
             f"effect_size (r) must lie strictly between -1 and 1, got {effect_size}"
         )
 
-    if n is not None:
-        check_power_input(alpha, counts=[("n", n, 4)])
-        # Calculate power
+    def power_at(size: int) -> float:
+        """Power of the two-sided test at this n: both tails (Fisher z)."""
         z = 0.5 * np.log((1 + effect_size) / (1 - effect_size))
-        se = 1 / np.sqrt(n - 3)
+        se = 1 / np.sqrt(size - 3)
         z_crit = scipy_stats.norm.ppf(1 - alpha / 2)
-        power_val = (
+        return (
             1
             - scipy_stats.norm.cdf(z_crit - z / se)
             + scipy_stats.norm.cdf(-z_crit - z / se)
         )
+
+    if n is not None:
+        check_power_input(alpha, counts=[("n", n, 4)])
         return {
             "mode": "power_calculation",
-            "power": power_val,
+            "power": power_at(n),
             "n": n,
             "effect_size_r": effect_size,
             "alpha": alpha,
@@ -202,11 +204,10 @@ def _power_correlation(
     else:
         _check_effect(effect_size, "effect_size (r)")
         check_power_input(alpha, power=power)
-        # Calculate required n
-        z = 0.5 * np.log((1 + effect_size) / (1 - effect_size))
-        z_crit = scipy_stats.norm.ppf(1 - alpha / 2)
-        z_power = scipy_stats.norm.ppf(power)
-        required_n = int(np.ceil(((z_crit + z_power) / z) ** 2 + 3))
+        # The smallest n whose power, counted over both tails as above, reaches
+        # the target. The closed form with one tail asks for too many where the
+        # other tail counts (r = .05, power .1: 187 where 173 are enough).
+        required_n = smallest_n(lambda size: power_at(size) >= power, 4)
         return {
             "mode": "sample_size_calculation",
             "required_n": required_n,

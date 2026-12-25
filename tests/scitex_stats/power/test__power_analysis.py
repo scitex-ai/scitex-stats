@@ -149,3 +149,29 @@ def test_possible_input_is_answered_as_before(test_type, kwargs, key, expected):
     result = call()
     # Assert
     assert result[key] == expected
+
+
+# ----- correlation: the needed n counts both tails -------------------------- #
+
+
+@pytest.mark.parametrize(
+    "effect, power, expected",
+    [(0.05, 0.1, 173), (0.05, 0.06, 38), (0.1, 0.1, 46), (0.3, 0.8, 85), (0.1, 0.8, 783)],
+)
+def test_correlation_needs_the_smallest_n_that_reaches_the_power(effect, power, expected):
+    # Arrange
+    kwargs = dict(effect_size=effect, power=power)
+    # Act
+    result = power_analysis("correlation", **kwargs)
+    # Assert
+    assert result["required_n"] == expected
+
+
+@pytest.mark.parametrize("effect, power", [(0.05, 0.1), (0.05, 0.06), (0.1, 0.1), (-0.05, 0.1)])
+def test_one_fewer_than_the_needed_correlation_n_misses_the_power(effect, power):
+    # Arrange
+    needed = power_analysis("correlation", effect_size=effect, power=power)["required_n"]
+    # Act
+    below = power_analysis("correlation", effect_size=effect, n=needed - 1)["power"]
+    # Assert
+    assert below < power
