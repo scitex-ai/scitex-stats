@@ -10,6 +10,7 @@ import pytest
 from scipy import stats
 
 import scitex_stats as ss
+from scitex_stats._mcp._handlers._run_test import run_test_sync
 from scitex_stats.posthoc import posthoc_dunnett, posthoc_test, posthoc_tukey, run_posthoc
 from scitex_stats.tests import test_anova_rm as anova_rm
 from scitex_stats.tests import test_ttest_1samp as ttest_1samp
@@ -28,6 +29,7 @@ CASES = {
     "student, noise": ("ttest_ind", dict(data=NOISE[0], data2=NOISE[1])),
     "student, whole": ("ttest_ind", dict(data=WHOLE[0], data2=WHOLE[1])),
     "welch, noise": ("ttest_welch", dict(data=NOISE[0], data2=NOISE[1])),
+    "welch, whole": ("ttest_welch", dict(data=WHOLE[0], data2=WHOLE[1])),
     "one sample, noise": ("ttest_1samp", dict(data=NOISE[0], popmean=0.3)),
     "one sample, whole": ("ttest_1samp", dict(data=WHOLE[0], popmean=3)),
     "anova, noise": ("anova", dict(groups=NOISE)),
@@ -41,11 +43,11 @@ pytestmark = pytest.mark.filterwarnings("ignore")
 @pytest.mark.parametrize("test, data", CASES.values(), ids=CASES)
 def test_a_test_without_spread_has_no_statistic_and_no_p(test, data, json_safe):
     # Arrange
-    keys = ("statistic", "pvalue", "effect_size", "stars", "significant")
+    keys = ("statistic", "pvalue", "effect_size", "power", "stars", "significant")
     # Act
     result = ss.run_test(test, json_safe=json_safe, **data)
     # Assert
-    assert [result[k] for k in keys] == [None, None, None, "", False]
+    assert [result.get(k) for k in keys] == [None, None, None, None, "", False]
 
 
 @pytest.mark.parametrize("test, data", CASES.values(), ids=CASES)
@@ -174,6 +176,27 @@ def test_a_table_row_of_an_undefined_test_has_no_p():
     row = ttest_rel(x, y, return_as="dataframe").iloc[0]
     # Assert
     assert np.isnan(row["pvalue"])
+
+
+@pytest.mark.parametrize("shift", [0.0, 1.0], ids=["equal", "constant difference"])
+@pytest.mark.parametrize("test", ["ttest_paired", "ttest_ind", "ttest_1samp"])
+def test_the_mcp_tool_answers_as_python_does(test, shift):
+    # Arrange
+    x = [1.0, 1.0, 1.0]
+    data = [x] if test == "ttest_1samp" else [[v + shift for v in x], x]
+    # Act
+    result = run_test_sync(test, data)
+    # Assert
+    assert (result["statistic"], result["p_value"], result["power"]) == (None, None, None)
+
+
+def test_a_group_of_one_value_beside_a_larger_one_is_still_tested():
+    # Arrange: Student's test needs no variance of each group, only a pooled one
+    x, y = [1.0], [1.0, 2.0, 3.0, 4.0, 5.0, 6.0]
+    # Act
+    result = ss.run_test("ttest_ind", data=x, data2=y)
+    # Assert
+    assert result["pvalue"] == pytest.approx(stats.ttest_ind(x, y).pvalue, rel=1e-12)
 
 
 def test_a_small_but_real_spread_is_still_tested_as_scipy_does():
