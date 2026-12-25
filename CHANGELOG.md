@@ -7,7 +7,33 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-## [1.5.2] — 2026-12-25
+## [1.5.3] — 2026-12-25
+
+Contains everything listed under 1.5.2, which was never published.
+
+### Please check: these results may be wrong in versions up to 1.5.1
+
+- **Tests of data without any spread.** Affected are data in which every group is constant, or in which every pair differs by the same amount.
+  - `x + 0.1` against `x` gave a paired t of 9.2e14 with p = 8.4e-60; whole numbers gave p = 0. Student's, Welch's and one-sample t-tests, ANOVA, Tukey and Dunnett did the same. The repeated-measures ANOVA gave p = 1.
+  - There is no error variance in such data, so no statistic and no p-value exist. Both are now `None` (NaN in a table), with the reason in `undefined` and a warning.
+- **Wilcoxon signed-rank test on decimal numbers.** 0.2 - 0.1 and 0.3 - 0.2 are the same difference on paper, but got two ranks. Seven pairs in tenths gave p = .094; the same data in whole numbers gave .109, which is right. To check: multiply such data to whole numbers and compute again.
+- **Stars after a correction for several tests.** `stars` stayed those of the uncorrected p-value: p = .03 corrected to .06 was "not significant" and still had a star. All four corrections now set the stars from the corrected p-value.
+- **z-scores, skewness and kurtosis of constant data.** [0.1, 0.1, 0.1] gave a skewness of -1. They are now NaN, with a warning.
+
+### Changed
+
+- A spread at or below 1e-14 of the size of the values counts as rounding noise.
+- `format_results()` prints the confidence interval it is given; it dropped it without a word. The new `ci_level` adds the percentage. One bound alone, or an interval without an effect size, is an error.
+- A corrected p-value is printed as `p_adj`. The APA table and the full report name both p-values.
+- The summaries of the `auto` module and the `describe` tool give `None`, not 0, for the standard deviation, variance and standard error of a single value.
+- `mcp` 2.0.0 or later is required for the MCP tools.
+
+### Fixed
+
+- Very small p-values of `run_posthoc` (Tukey, Games-Howell, Nemenyi) are computed; they stopped at 0 or at about 2e-15.
+- Strict significance levels keep their digits in the recommendation, in the plots of the corrections and in the one-sample t-test.
+
+## [1.5.2] — 2026-12-25 (not published)
 
 ### Please check: these numbers may be wrong in earlier versions
 
