@@ -259,3 +259,43 @@ def test_a_report_is_not_verified_with_another_source():
     result = ss.verify(report, source_result=other)
     # Assert
     assert result["verified"] is False
+
+
+# ----- a result that carries its plot ------------------------------------- #
+
+WITH_PLOT = {
+    "ttest_ind": dict(data=X, data2=Y),
+    "ttest_1samp": dict(data=X, popmean=5),
+    "pearson": dict(data=X, data2=Y),
+    "chi2": dict(data=[[12, 5], [4, 9]]),
+}
+
+
+@pytest.mark.parametrize("name", WITH_PLOT)
+def test_a_result_with_its_plot_is_verified(name):
+    # Arrange
+    result = ss.run_test(name, plot_spec=True, **WITH_PLOT[name])
+    # Act
+    report = ss.verify(result)
+    # Assert
+    assert report["verified"], report["summary"]
+
+
+def test_a_result_with_its_plot_is_verified_from_a_file(tmp_path):
+    # Arrange
+    path = tmp_path / "result.json"
+    path.write_text(json.dumps(ss.run_test("ttest_ind", data=X, data2=Y, plot_spec=True)))
+    # Act
+    report = ss.verify(str(path))
+    # Assert
+    assert report["verified"], report["summary"]
+
+
+def test_a_changed_plot_is_not_verified():
+    # Arrange
+    result = copy.deepcopy(ss.run_test("ttest_ind", data=X, data2=Y, plot_spec=True))
+    result["plot_spec"]["annotations"]["statistic"] = "p < .001"
+    # Act
+    report = ss.verify(result)
+    # Assert
+    assert not report["verified"]

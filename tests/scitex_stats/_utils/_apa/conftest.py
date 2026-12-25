@@ -37,6 +37,7 @@ CASES = {
     "chi2": dict(groups=TABLE),
     "fisher": dict(groups=TABLE),
     "mcnemar": dict(groups=[[10, 60], [5, 25]]),
+    "mcnemar_exact": dict(groups=[[10, 2], [9, 20]], exact=True),
 }
 
 EXPECTED = {
@@ -61,12 +62,13 @@ EXPECTED = {
     "chi2": "χ²(1, N = 30) = 3.23, p = .072, V = .33",
     "fisher": "p = .063, OR = 5.40, 95% CI [1.12, 26.04], N = 30",
     "mcnemar": "χ²(1, N = 100) = 44.86, p < .001, OR = 12.00",
+    "mcnemar_exact": "p = .065, OR = 0.22, N = 41",
 }
 
 
 @pytest.fixture(scope="module")
 def results():
-    return {name: run_test(name, **kwargs) for name, kwargs in CASES.items()}
+    return {name: run_test(name.removesuffix("_exact"), **kwargs) for name, kwargs in CASES.items()}
 
 
 @pytest.fixture(scope="module")

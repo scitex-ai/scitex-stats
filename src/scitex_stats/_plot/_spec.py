@@ -45,7 +45,7 @@ FAMILIES = {
     "ks_1samp": ("one_sample", "median_iqr"),
     "pearson": ("correlation", None), "spearman": ("correlation", None), "kendall": ("correlation", None),
     "chi2": ("contingency", None), "fisher": ("contingency", None),
-    "mcnemar": ("contingency", None),
+    "mcnemar": ("contingency", None), "mcnemar_exact": ("contingency", None),
 }
 
 
