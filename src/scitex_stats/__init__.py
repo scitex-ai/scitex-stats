@@ -25,7 +25,8 @@ Functionalities
   `power_analysis`, `format_results` — method-dispatched one-call
   operations returning JSON-native dicts; each MCP tool of the same name
   wraps exactly one of them.
-- APA / Nature / LaTeX formatting via `result["formatted"]`.
+- One-line summary via `result["formatted"]`; APA 7 as text, HTML and LaTeX
+  via `result["apa"]`.
 - `full_report(result, ...)` — six-stat reporting doctrine bundler:
   packages n, 95% CI, method, p-value, effect size, and test statistic
   into one dict + human-readable string, deriving the CI analytically

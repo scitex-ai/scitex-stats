@@ -254,7 +254,10 @@ def run_format_pvalue(*, p: float, style: "str | None" = None) -> int:
     """Convert a p-value to APA significance stars (e.g. ``"***"``) and print to stdout. Returns 0."""
     import scitex_stats as ss
 
-    stars = ss.p_to_stars(p, style=style)
+    try:
+        stars = ss.p_to_stars(p, style=style)
+    except ValueError as exc:
+        raise click.UsageError(str(exc)) from None
     click.echo(stars)
     return 0
 

@@ -7,8 +7,38 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Please check: texts made with versions up to 1.5.3
+
+- **Lines and figures of results after a correction for several tests.** `correct_bonferroni`,
+  `correct_holm`, `correct_sidak` and `correct_fdr` left the texts of a result as the test had written
+  them: the APA line (`apa`, since 0.2.26), `formatted` (since 0.2.0) and the title and bracket of the
+  figure (since 0.2.26) held the uncorrected p-value and did not say so. All of them now hold the
+  corrected one, with its method: `p_adj = .048 (Holm)`. The numbers in `pvalue` and
+  `pvalue_adjusted` were right.
+- **Exported reports of corrected results.** The counts and colours of `export_report` were those of the
+  uncorrected p-values, and `export_summary` put the stars of the corrected p beside the raw p alone.
+- **`format_results(style="nature")`, `"science"` and `"brief"` printed the APA line** (the MCP tool
+  since 0.2.4, the function since 1.1.0). See Changed.
+
+### Changed
+
+- `format_results()` knows one style, `"apa"`. Any other name is an error that says so; the same holds
+  for the MCP tool.
+- `get_stat_style()`, and with it `format_test_line(style=...)`, `p_to_stars(style=...)` and
+  `scitex-stats format-pvalue --style`, refuse an unknown name and list the styles. They used APA without
+  a word (up to 1.5.3). `StatResult.format_text()` refuses an unknown style too.
+- The four corrections add `correction_method` to a result. `full_report` of a corrected result has
+  `pvalue_adjusted` and `correction_method`. The line of the full report and of `format_test_line` names
+  the method after `p_adj`.
+- `to_figrecipe()` and `annotate()` hand the corrected p-value to figrecipe.
+- `validate_apa` reads `p_adj` as a p-value.
+
 ### Fixed
 
+- `normalize_result()` compared a corrected p-value with the corrected alpha, which applies the correction
+  twice. This concerns rows with both that do not say whether they are rejected.
+- `full_report` of a corrected result no longer lists `n_pairs = nan, n_samples = nan`.
+- `validate_apa(html=...)` without the plain text reads subscripts, so it finds `n₁` and `p_adj`.
 - **A comparison chosen by hand is shown in the figure too.** After a one-way ANOVA the page let a
   person choose Tukey, Games-Howell or Dunnett. The table changed, the figure kept Games-Howell
   (and named it). Both now come from one calculation. The report keeps the comparison that fits the

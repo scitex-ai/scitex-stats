@@ -24,6 +24,16 @@ _fr_convert = try_import_optional(
 _AVAILABLE = all(x is not None for x in (_fr_load_bundle, _fr_annotate, _fr_convert))
 
 
+def _with_shown_p(stats_result):
+    """The results with the p a reader is shown: figrecipe prints ``p_value``."""
+    from ._utils._apa import shown_p
+
+    if isinstance(stats_result, dict):
+        p = shown_p(stats_result)
+        return {**stats_result, "p_value": p.value} if p.corrected else stats_result
+    return [_with_shown_p(r) for r in stats_result]
+
+
 def to_figrecipe(
     stats_result: Union[Dict[str, Any], List[Dict[str, Any]]],
 ) -> Dict[str, Any]:
@@ -41,7 +51,7 @@ def to_figrecipe(
     """
     if not _AVAILABLE:
         raise ImportError("figrecipe >= 0.13.0 required: pip install figrecipe")
-    return _fr_convert(stats_result)
+    return _fr_convert(_with_shown_p(stats_result))
 
 
 def annotate(
@@ -74,7 +84,7 @@ def annotate(
 
     # Convert if needed
     if isinstance(stats, list) or "comparisons" not in stats:
-        stats = _fr_convert(stats)
+        stats = to_figrecipe(stats)
 
     # Unwrap scitex.plt.AxisWrapper to its inner figrecipe RecordingAxes,
     # which is what `annotate_from_stats` needs (it calls

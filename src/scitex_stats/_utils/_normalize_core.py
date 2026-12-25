@@ -31,6 +31,7 @@ STANDARD_COLUMNS = [
     "var_y",
     "pvalue",
     "pvalue_adjusted",
+    "correction_method",
     "pstars",
     "alpha",
     "alpha_adjusted",
@@ -97,8 +98,15 @@ def normalize_result(
     """Normalize a test result dict to the standard schema."""
     normalized = result.copy()
 
-    pvalue_for_decision = normalized.get("pvalue_adjusted", normalized.get("pvalue"))
-    alpha_for_decision = normalized.get("alpha_adjusted", normalized.get("alpha", 0.05))
+    # A corrected p against alpha, or the raw p against a corrected alpha: a corrected
+    # p against a corrected alpha would apply the correction twice.
+    pvalue_for_decision = normalized.get("pvalue_adjusted")
+    alpha_for_decision = normalized.get("alpha", 0.05)
+    if pvalue_for_decision is None or pd.isna(pvalue_for_decision):
+        pvalue_for_decision = normalized.get("pvalue")
+        alpha_adjusted = normalized.get("alpha_adjusted")
+        if alpha_adjusted is not None and not pd.isna(alpha_adjusted):
+            alpha_for_decision = alpha_adjusted
 
     if "pstars" not in normalized and pvalue_for_decision is not None:
         from ._formatters import p2stars

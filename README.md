@@ -149,7 +149,7 @@ flowchart TB
     Run --> Res[Unified result dict]
     Res --> Corr[correct: FDR/Bonferroni/Holm]
     Res --> Post[posthoc: Tukey/Dunn/Nemenyi]
-    Res --> Fmt[format: APA/Nature/LaTeX]
+    Res --> Fmt[format: APA text/HTML/LaTeX]
     Fmt --> Pub[Publication-ready string]
 
     subgraph Surfaces ["Four surfaces — same engine"]

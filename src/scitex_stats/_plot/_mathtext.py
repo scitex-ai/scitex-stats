@@ -42,9 +42,10 @@ def segments_to_mathtext(segments: List[Dict[str, str]]) -> str:
     return "".join(out)
 
 
-def p_mathtext(p_apa: str) -> str:
-    """``"< .001"`` -> ``$\\mathit{p}$ < .001``."""
-    return r"$\mathit{p}$ " + _escape(p_apa)
+def p_mathtext(p_apa: str, corrected: bool = False) -> str:
+    """``"< .001"`` -> ``$\\mathit{p}$ < .001``; a corrected p is named ``p_adj``."""
+    symbol = r"$\mathit{p}_{\mathrm{adj}}$ " if corrected else r"$\mathit{p}$ "
+    return symbol + _escape(p_apa)
 
 
 def n_mathtext(n: int) -> str:
