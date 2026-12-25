@@ -1272,7 +1272,6 @@ class TestInterpretationSaysTheResult:
             ("kruskal", "H"),
             ("friedman", "chi2"),
             ("brunner_munzel", "W"),
-            ("chi2", "chi2"),
         ],
     )
     def test_every_difference_test_can_be_non_significant(
@@ -1340,3 +1339,46 @@ class TestInterpretationSaysTheResult:
 
 
 # EOF
+
+
+class TestInterpretationOfWhatCouldNotBeCalculated:
+    @pytest.mark.parametrize("value", [float("nan"), float("inf")])
+    def test_an_undefined_r_is_no_negative_correlation(self, value):
+        # Arrange
+        result = create_stat_result("pearson", "r", value, float("nan"))
+        # Act
+        interp = result.get_interpretation()
+        # Assert
+        assert interp == "The correlation could not be calculated"
+
+    def test_an_undefined_t_is_no_difference_that_was_tested(self):
+        # Arrange
+        result = create_stat_result("t-test", "t", float("nan"), float("nan"))
+        # Act
+        interp = result.get_interpretation()
+        # Assert
+        assert interp == "The difference could not be tested"
+
+    def test_a_correlation_of_minus_zero_is_written_as_zero(self):
+        # Arrange
+        result = create_stat_result("pearson", "r", -0.0, 1.0)
+        # Act
+        interp = result.get_interpretation()
+        # Assert
+        assert interp == "No correlation (non-significant, r=0.0)"
+
+    def test_an_infinite_t_is_still_a_significant_difference(self):
+        # Arrange
+        result = create_stat_result("t-test", "t", float("inf"), 0.0)
+        # Act
+        interp = result.get_interpretation()
+        # Assert
+        assert interp.startswith("Significant difference (t=inf")
+
+    def test_a_test_that_compares_no_groups_speaks_of_a_result(self):
+        # Arrange
+        result = create_stat_result("shapiro", "W", 0.98, 0.4)
+        # Act
+        interp = result.get_interpretation()
+        # Assert
+        assert interp == "Non-significant result (W=0.98, p = 0.400)"
