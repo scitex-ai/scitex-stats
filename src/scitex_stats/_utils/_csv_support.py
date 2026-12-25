@@ -11,6 +11,10 @@ from typing import Any, Dict, List, Sequence, Tuple, Union
 import numpy as np
 import pandas as pd
 
+from scitex_stats._logging import getLogger
+
+logger = getLogger(__name__)
+
 # File candidates are scored by consistent multi-column record widths, not
 # punctuation in one header. Structured tabs retain their existing priority;
 # equally plausible punctuation requires an explicit override. Whitespace is
@@ -84,7 +88,8 @@ def _load_file(
     labels : sequence of str
         Columns that hold names (groups, factor levels). There "None", "NA" and
         "null" are names like any other, and only an empty cell is missing. In
-        every other column they mean a missing value.
+        every other column they mean a missing value. A warning names each such
+        word, because a program may have written it for a missing group.
     """
     if sep is None:
         if str(path).lower().endswith(".tsv"):
@@ -100,8 +105,14 @@ def _load_file(
         for column in lost:
             names = text[column].where(text[column] != "")
             # Only empty cells were missing: the column stays as it is, numbers too.
-            if names.isna().sum() < frame[column].isna().sum():
+            words = names[frame[column].isna()].dropna()
+            if len(words):
                 frame[column] = names
+                for word, n_rows in words.value_counts().items():
+                    logger.warning(
+                        f"Column {column!r}: {word!r} in {n_rows} row(s) is read as the "
+                        "name of a group; leave the cell empty if the group is missing."
+                    )
     return frame
 
 

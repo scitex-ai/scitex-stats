@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Tests for seaborn-style data= parameter support in scitex.stats."""
 
+import logging
 import os
 import tempfile
 
@@ -801,3 +802,27 @@ def test_kruskal_of_a_file_counts_the_group_named_none(tmp_path):
     result = kruskal(data=str(path), value_col="value", group_col="treatment")
     # Assert
     assert result["n_groups"] == 3
+
+
+def test_a_word_for_missing_read_as_a_group_is_named_in_a_warning(tmp_path, caplog):
+    """R writes NA for a missing group, so the reader has to hear about it."""
+    # Arrange
+    path = tmp_path / "long.csv"
+    path.write_text("value,treatment\n1,NA\n2,NA\n3,\n5,Drug\n6,Drug\n")
+    # Act
+    resolve_groups(path, "value", "treatment")
+    # Assert
+    assert [r.getMessage() for r in caplog.records if r.levelno == logging.WARNING] == [
+        "Column 'treatment': 'NA' in 2 row(s) is read as the name of a group; "
+        "leave the cell empty if the group is missing."
+    ]
+
+
+def test_an_empty_group_cell_alone_gives_no_warning(tmp_path, caplog):
+    # Arrange
+    path = tmp_path / "long.csv"
+    path.write_text("value,treatment\n1,None of these\n3,\n5,Drug\n6,Drug\n")
+    # Act
+    resolve_groups(path, "value", "treatment")
+    # Assert
+    assert caplog.records == []
