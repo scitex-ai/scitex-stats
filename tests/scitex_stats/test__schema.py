@@ -7,6 +7,7 @@
 import json
 
 import numpy as np
+import pytest
 
 from scitex_stats._schema import (
     Position,
@@ -1209,6 +1210,133 @@ class TestCreateStatResult:
         result = create_stat_result(**kwargs)
         # Assert
         assert result.test_category == "other"
+
+
+class TestInterpretationSaysTheResult:
+    """The sentence of a result says what its p-value says.
+
+    A StatResult carries no significance level of its own: the level of the
+    sentence is the 0.05 its stars use, strict (p < 0.05).
+    """
+
+    def test_difference_at_p_092_is_the_non_significant_sentence(self):
+        # Arrange
+        result = create_stat_result("t-test", "t", 0.10, 0.92)
+        # Act
+        interp = result.get_interpretation()
+        # Assert
+        assert interp == "Non-significant difference (t=0.10, p = 0.920)"
+
+    def test_difference_at_p_002_is_the_significant_sentence(self):
+        # Arrange
+        result = create_stat_result("t-test", "t", 3.45, 0.002)
+        # Act
+        interp = result.get_interpretation()
+        # Assert
+        assert interp == "Significant difference (t=3.45, p = 0.002)"
+
+    @pytest.mark.parametrize("p_value", [0.051, 0.06, 0.2, 0.5, 0.92, 1.0])
+    def test_difference_above_the_level_is_non_significant(self, p_value):
+        # Arrange
+        result = create_stat_result("t-test", "t", 0.10, p_value)
+        # Act
+        interp = result.get_interpretation()
+        # Assert
+        assert interp.startswith("Non-significant difference (")
+
+    @pytest.mark.parametrize("p_value", [0.0, 1e-12, 0.0001, 0.002, 0.049, 0.0499999])
+    def test_difference_below_the_level_is_significant(self, p_value):
+        # Arrange
+        result = create_stat_result("t-test", "t", 3.45, p_value)
+        # Act
+        interp = result.get_interpretation()
+        # Assert
+        assert interp.startswith("Significant difference (")
+
+    def test_difference_exactly_at_the_level_is_non_significant(self):
+        # Arrange
+        result = create_stat_result("t-test", "t", 2.01, 0.05)
+        # Act
+        interp = result.get_interpretation()
+        # Assert
+        assert interp.startswith("Non-significant difference (")
+
+    @pytest.mark.parametrize(
+        "test_type, statistic_name",
+        [
+            ("ttest", "t"),
+            ("anova", "F"),
+            ("anova_rm", "F"),
+            ("mannwhitney", "U"),
+            ("wilcoxon", "W"),
+            ("kruskal", "H"),
+            ("friedman", "chi2"),
+            ("brunner_munzel", "W"),
+            ("chi2", "chi2"),
+        ],
+    )
+    def test_every_difference_test_can_be_non_significant(
+        self, test_type, statistic_name
+    ):
+        # Arrange
+        result = create_stat_result(test_type, statistic_name, 0.10, 0.92)
+        # Act
+        interp = result.get_interpretation()
+        # Assert
+        assert interp.startswith("Non-significant difference (")
+
+    @pytest.mark.parametrize(
+        "p_value", [0.0001, 0.002, 0.02, 0.049, 0.05, 0.051, 0.2, 0.92]
+    )
+    def test_difference_sentence_agrees_with_the_stars(self, p_value):
+        # Arrange
+        result = create_stat_result("t-test", "t", 1.0, p_value)
+        # Act
+        interp = result.get_interpretation()
+        # Assert
+        assert interp.startswith("Non-significant") == (result.stars == "ns")
+
+    @pytest.mark.parametrize("r_value", [0.0, -0.0, 0])
+    def test_zero_correlation_is_not_called_negative(self, r_value):
+        # Arrange
+        result = create_stat_result("pearson", "r", r_value, 1.0)
+        # Act
+        interp = result.get_interpretation()
+        # Assert
+        assert "negative" not in interp
+
+    def test_zero_correlation_is_called_no_correlation(self):
+        # Arrange
+        result = create_stat_result("pearson", "r", 0.0, 1.0)
+        # Act
+        interp = result.get_interpretation()
+        # Assert
+        assert interp == "No correlation (non-significant, r=0.0)"
+
+    @pytest.mark.parametrize(
+        "r_value, expected",
+        [
+            (0.85, "Strong positive correlation (significant, r=0.85)"),
+            (-0.35, "Weak negative correlation (significant, r=-0.35)"),
+            (0.01, "Very weak positive correlation (significant, r=0.01)"),
+            (-0.01, "Very weak negative correlation (significant, r=-0.01)"),
+        ],
+    )
+    def test_nonzero_correlation_keeps_its_sentence(self, r_value, expected):
+        # Arrange
+        result = create_stat_result("pearson", "r", r_value, 0.001)
+        # Act
+        interp = result.get_interpretation()
+        # Assert
+        assert interp == expected
+
+    def test_correlation_exactly_at_the_level_is_non_significant(self):
+        # Arrange
+        result = create_stat_result("pearson", "r", 0.4, 0.05)
+        # Act
+        interp = result.get_interpretation()
+        # Assert
+        assert interp == "Weak positive correlation (non-significant, r=0.4)"
 
 
 # EOF
