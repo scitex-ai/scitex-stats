@@ -194,7 +194,7 @@ def describe(
     else:
         _funcs = [func_candidates[ff] for ff in func_names]
 
-    calculated = [ff(x, dim=dim, keepdims=keepdims) for ff in _funcs]
+    calculated = [ff(x, axis=dim, keepdims=keepdims) for ff in _funcs]
 
     if _is_torch_tensor(x):
         torch = _get_torch_backend()

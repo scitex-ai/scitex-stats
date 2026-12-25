@@ -116,7 +116,7 @@ def describe_circular(
     func_candidates["circular_kurtosis_fisher"] = circular_kurtosis_fisher
     _funcs = [func_candidates[ff] for ff in func_names]
 
-    calculated = [ff(angles, values, dim=dim, keepdims=keepdims) for ff in _funcs]
+    calculated = [ff(angles, values, axis=dim, keepdims=keepdims) for ff in _funcs]
 
     if _is_torch_tensor(angles):
         torch = _get_torch_backend()
