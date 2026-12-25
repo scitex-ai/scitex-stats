@@ -90,6 +90,7 @@ and equals `RULES[...].example`.
 | `shapiro` | A | W = .97, p = .921, n = 8 | *M*, *SD* | §6.36 (*W* ≤ 1), §6.43 |
 | `chi2` | table | χ²(1, N = 30) = 3.23, p = .072, V = .33 | — | §6.43: χ²(4, *N* = 90) = 0.89, *p* = .926; table note: Yates' correction on 2×2 |
 | `fisher` | table | p = .063, OR = 5.40, 95% CI [1.12, 26.04], N = 30 | — | §6.43 (exact *p*), Table 6.5 (*OR*) |
+| `mcnemar` | [[10, 60], [5, 25]] | χ²(1, N = 100) = 44.86, p < .001, OR = 12.00 | — | §6.43 χ² layout with *N* = pairs, Table 6.5 (*OR*); table note: continuity correction |
 
 Plain text uses Unicode sub/superscripts where Unicode has them (₁ ₂ ₛ ²) and
 `_x` otherwise (`r_rb`, `d_z`, `τ_b`, `χ²_F`, `W_BM`); HTML and LaTeX use real
