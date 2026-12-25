@@ -40,7 +40,7 @@ Contains everything listed under 1.5.2, which was never published.
 - **Descriptive numbers of `float16` and `float32` arrays (versions 0.2.0 to 1.5.1).** Affected are scripts that hand such arrays directly to `scitex_stats.descriptive`.
   - `float16`: with many or large values `std`, `var`, `nanmean` and `nansum` gave `inf`, `skewness` 0 and `kurtosis` -3, without an error.
   - `float32`: along an axis that is not the last one, errors grow with the number of rows. 2 million rows in two columns gave a mean of 98.69 for 100.00 and a standard deviation of 1.65 for 1.00. A one-dimensional `float32` array was right.
-  - To check: `x.dtype` shows the type. Compute again with `x.astype(float)`, or with 1.5.2.
+  - To check: `x.dtype` shows the type. Compute again with `x.astype(float)`, or with 1.5.3.
 - **The confidence interval of a Spearman correlation in `full_report` when values are missing (0.2.26 to 1.5.1).** It counted the incomplete pairs too, so it was too narrow: with 12 complete pairs of 40, [0.38, 0.78] instead of [0.06, 0.88]. The coefficient, p and n were right.
 - **The sample size needed for a correlation (`power_analysis`, 1.1.0 to 1.5.1).** It left out the other tail, so for small effects at low power it was too large: 187 for 173 at r = .05 and power .1. At power .8 nothing changes for usual effects.
 - **`nancount` and `nanprod` of a tensor with negative `dim` tuples such as `(-2, -1)` (0.2.0 to 1.5.1).** They reduced other axes than asked for. Arrays were right.
