@@ -16,6 +16,7 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- The count beside a box says when a comma takes numbers apart: a column copied from a spreadsheet with `1,234` and `1,250` gives four values, and now reads `n = 4 · 1,234 counted as 2 values`. Nothing pointed it out before.
 - Save plot says "Drawing plot…" while the plot is being drawn. It asked to draw one first.
 - The browser test of the project mode opens the import dialog and confirms the columns, as a person does. It had failed since the dialog came in, unseen, because it runs only with `RUN_E2E=1`. The checks run it now, with three more: numbers typed without a project, an own CSV file, the report as PDF.
 - `annotate` says what it needs when it is given the axes of plain matplotlib. It stopped with "no attribute 'add_stat_annotation'", although its description promised any axes.

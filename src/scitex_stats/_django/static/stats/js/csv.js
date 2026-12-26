@@ -126,6 +126,21 @@
     return { words: words, gap: gap };
   }
 
+  // The first number of a box that its commas take apart: every word is a plain
+  // number or one with thousands commas (1,234), or all have a decimal comma
+  // (1,5). It is only said, not repaired: 100,200,300 may be three values too.
+  function takenApart(text) {
+    var words = String(text || "").trim().split(/\s+/);
+    if (words.length < 2 || estimateSep(text) !== ",") return null;
+    var grouped = /^[-+]?\d{1,3}(,\d{3})+(\.\d+)?$/;
+    var plain = /^[-+]?\d+(\.\d+)?$/;
+    var decimal = /^[-+]?\d+,\d+$/;
+    if (!words.every(function (word) { return grouped.test(word) || plain.test(word); }) &&
+        !words.every(function (word) { return decimal.test(word); })) return null;
+    var word = words.filter(function (one) { return one.indexOf(",") >= 0; })[0];
+    return { word: word, values: word.split(",").length };
+  }
+
   // Recognize only an unambiguous label row; numeric-looking/missing markers
   // never grant alignment. Letters of every script count, and units in brackets
   // (引張強さ (MPa)). Unsupported header syntax remains uncertain.
@@ -155,5 +170,5 @@
     };
   }
 
-  window.stxStatsCsv = { estimateSep: estimateSep, csvLines: csvLines, inspectFileSep: inspectFileSep, splitLine: splitLine, splitPattern: splitPattern, parseNumbers: parseNumbers, leftOut: leftOut, isHeaderRow: isHeaderRow, csvRowIntegrity: csvRowIntegrity };
+  window.stxStatsCsv = { estimateSep: estimateSep, csvLines: csvLines, inspectFileSep: inspectFileSep, splitLine: splitLine, splitPattern: splitPattern, parseNumbers: parseNumbers, leftOut: leftOut, takenApart: takenApart, isHeaderRow: isHeaderRow, csvRowIntegrity: csvRowIntegrity };
 })();
