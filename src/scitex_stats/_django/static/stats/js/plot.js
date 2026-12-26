@@ -23,6 +23,7 @@
   var downloadOwner = null;
   var figrecipe = { available: false };
   var seq = 0;
+  var drawing = 0; // the sequence number of the plot that is being drawn
 
   function status(text) { $("statsPlotStatus").textContent = text || ""; }
 
@@ -87,6 +88,7 @@
     owner = request || app.beginRequest("plot");
     if (!current()) return;
     var mine = ++seq;
+    drawing = mine;
     var plotOwner = owner;
     clearDownloads();
     var box = $("statsPlot");
@@ -100,7 +102,7 @@
     if (design) body.design = design.value === "paired" ? "within" : "between";
     // A figure of pairs needs the pairs, as the test and the report do.
     var alignmentError = app.rowIntegrityError ? app.rowIntegrityError(null, body.design) : "";
-    if (alignmentError) return status(alignmentError);
+    if (alignmentError) { drawing = 0; return status(alignmentError); }
     // The procedure chosen in the box beside the table: both show the same one.
     if ($("statsPhMethod")) body.posthoc = $("statsPhMethod").value;
     if (app.valueName && app.valueName()) body.y_label = app.valueName();
@@ -132,6 +134,8 @@
       if (mine !== seq || !current()) return;
       $("statsPlotImg").hidden = true;
       status(_("Could not draw the plot."));
+    } finally {
+      if (drawing === mine) drawing = 0;
     }
   }
 
@@ -181,6 +185,7 @@
 
   window.stxStatsPlot = { draw: draw, invalidate: invalidate,
     spec: function () { return current() ? lastSpec : null; },
+    drawing: function () { return current() && drawing === seq; },
     owner: function () { return current() ? owner : null; } };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();

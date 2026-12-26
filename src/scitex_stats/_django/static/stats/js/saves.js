@@ -80,7 +80,7 @@
         if (await saveRenderedPlot(owner, request)) return;
         if (!requestCurrent(request) || !requestCurrent(owner) || plot.owner() !== owner) return;
         var spec = plot.spec ? plot.spec() : null;
-        if (!spec) { setSaveStatus(_("Draw a plot first.")); return; }
+        if (!spec) { setSaveStatus(plot.drawing && plot.drawing() ? _("Drawing plot…") : _("Draw a plot first.")); return; }
         await saveArtifact("plots", "plot-spec.json", spec, null, owner);
       } catch (e) {
         if (requestCurrent(request) && requestCurrent(owner)) setSaveStatus(_("Save failed."));

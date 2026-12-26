@@ -26,6 +26,7 @@ import pathlib
 import socket
 import subprocess
 import sys
+import tempfile
 import time
 import urllib.error
 import urllib.request
@@ -72,9 +73,13 @@ def _start_server(root: pathlib.Path) -> tuple[subprocess.Popen, str]:
     port = _free_port()
     env = dict(os.environ)
     env["SCITEX_STATS_PROJECTS_ROOT"] = str(root)
+    # `--force` stops the server on record: without an own record that is the
+    # one of another test, or the one a person has open.
+    env["SCITEX_DIR"] = str(root.parent / "scitex-state")
     proc = subprocess.Popen(  # noqa: S603
         [_console_script(), "gui", "serve", "--port", str(port), "--force"],
-        stdout=subprocess.PIPE,
+        # a file, not a pipe: nobody reads it, and a full pipe stops the server
+        stdout=tempfile.TemporaryFile(),
         stderr=subprocess.STDOUT,
         env=env,
     )
@@ -82,25 +87,21 @@ def _start_server(root: pathlib.Path) -> tuple[subprocess.Popen, str]:
 
 
 def _save_and_wait(page, button, expected):
-    """Click a save control and wait for ITS OWN artifact to be reported.
+    """Click a save control once and wait for ITS OWN artifact to be reported.
 
-    One retry, because a dropped click is a browser-test hazard rather than a
-    product defect; a deterministic failure still fails on the second attempt,
-    and then the message carries the status line so the cause is legible.
+    There was a retry here for "a dropped click". It hid that the plot was
+    saved before it was drawn; one click has to be enough.
     """
-    for attempt in (1, 2):
-        page.locator(button).click()
-        try:
-            page.wait_for_function(
-                "(want) => document.getElementById('statsSaveStatus').textContent.includes(want)",
-                arg=expected,
-                timeout=10_000,
-            )
-            return
-        except Exception:
-            if attempt == 2:
-                status = page.locator("#statsSaveStatus").inner_text()
-                raise AssertionError(f"{button} never reported {expected!r}; status line was {status!r}")
+    page.locator(button).click()
+    try:
+        page.wait_for_function(
+            "(want) => document.getElementById('statsSaveStatus').textContent.includes(want)",
+            arg=expected,
+            timeout=30_000,
+        )
+    except Exception:
+        status = page.locator("#statsSaveStatus").inner_text()
+        raise AssertionError(f"{button} never reported {expected!r}; status line was {status!r}")
 
 
 def _drive_browser(base: str) -> dict:
@@ -139,6 +140,9 @@ def _drive_browser(base: str) -> dict:
         # No Calculate button: importing data auto-runs the recommended test.
         page.wait_for_selector("#statsResult:not([hidden])", timeout=60_000)
 
+        # the plot is drawn after the numbers are there
+        page.wait_for_selector("#statsPlotImg:not([hidden])", timeout=60_000)
+
         for button, expected in (
             ("#statsSaveResults", "stats/results/"),
             ("#statsSaveProvenance", "stats/provenance/"),
@@ -173,12 +177,12 @@ def _drive_browser(base: str) -> dict:
     return observed
 
 
-@pytest.fixture(scope="module")
-def project_journey(tmp_path_factory):
+@pytest.fixture
+def project_journey(tmp_path):
     """Run the whole journey against a real server and report what happened."""
     if not _e2e_enabled():
         pytest.skip("set RUN_E2E=1 to run the browser e2e layer")
-    root = tmp_path_factory.mktemp("journey") / "projects"
+    root = tmp_path / "projects"
     project = root / "cohort"
     project.mkdir(parents=True)
     (project / "measurements.csv").write_text(CSV, encoding="utf-8")

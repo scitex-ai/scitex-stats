@@ -16,7 +16,8 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
-- The browser test of the project mode opens the import dialog and confirms the columns, as a person does. It had failed since the dialog came in, unseen, because it runs only with `RUN_E2E=1`.
+- Save plot says "Drawing plot…" while the plot is being drawn. It asked to draw one first.
+- The browser test of the project mode opens the import dialog and confirms the columns, as a person does. It had failed since the dialog came in, unseen, because it runs only with `RUN_E2E=1`. The checks run it now, with three more: numbers typed without a project, an own CSV file, the report as PDF.
 - `annotate` says what it needs when it is given the axes of plain matplotlib. It stopped with "no attribute 'add_stat_annotation'", although its description promised any axes.
 - `run_test("chi2", data=table, plot_spec=True)`, also for `fisher`, draws the table. It stopped with an error unless the table was given as `groups` or as two rows.
 - **McNemar's test gave a p value below 1 when equally many pairs had changed in both directions** (3 and 3: .68; it is 1). The continuity correction went past zero. The p value was never below .47 there, so no result became significant by it.
