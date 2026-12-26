@@ -10,10 +10,11 @@ have configuration / results / plot / provenance land back INSIDE that project.
 Gated like every slow layer here: it needs `RUN_E2E=1` (so the default suite
 stays fast and hermetic) and playwright's Chromium. It starts the real
 standalone server in a subprocess over a temporary projects root, drives the
-page once, and then checks the FILESYSTEM — the point of the feature is where
+page, and then checks the FILESYSTEM — the point of the feature is where
 the bytes land, not what the DOM says.
 
-The journey runs ONCE, in a function-scoped fixture, and the assertions are
+Every test walks the journey for itself, on its own server and folder; run them
+side by side (`-n auto`) to save time. The assertions are
 split one-per-test (STX-TQ007): a fixture that both writes the project and
 starts the server may not be session/module scoped (STX-TQ004), and a single
 fat assertion would hide which part of the journey broke.
