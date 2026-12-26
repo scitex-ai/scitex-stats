@@ -16,6 +16,7 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- The browser test of the project mode opens the import dialog and confirms the columns, as a person does. It had failed since the dialog came in, unseen, because it runs only with `RUN_E2E=1`.
 - `annotate` says what it needs when it is given the axes of plain matplotlib. It stopped with "no attribute 'add_stat_annotation'", although its description promised any axes.
 - `run_test("chi2", data=table, plot_spec=True)`, also for `fisher`, draws the table. It stopped with an error unless the table was given as `groups` or as two rows.
 - **McNemar's test gave a p value below 1 when equally many pairs had changed in both directions** (3 and 3: .68; it is 1). The continuity correction went past zero. The p value was never below .47 there, so no result became significant by it.
@@ -24,6 +25,7 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ### Documentation
 
+- One guide page each for the quick start and the commands; there were two of both. `run_test` reaches 20 of the 26 tests by 25 names: three pages and the package text gave older numbers.
 - The catalog of tests said that the MCP names `theilsen` and `anova_2way` always fail and that `normality` always gives p = 1.0. All three work.
 
 ## [1.9.0] — 2026-12-25

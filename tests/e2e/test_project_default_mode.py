@@ -122,12 +122,15 @@ def _drive_browser(base: str) -> dict:
         # land in the gap between DOM-ready and the listeners being attached
         page.wait_for_selector('[data-stats-app][data-stats-ready="1"]', timeout=30_000)
 
-        # the active project's authorized file must be listed before we touch it
+        # the files of the project are listed in the import dialog
+        page.locator("#statsOpenImport").click()
         page.wait_for_selector(".stats-project__import", timeout=30_000)
         observed["listed"] = page.locator(".stats-project__import").all_inner_texts()
         observed["pickers"] = page.locator("[data-stx-project-picker]").count()
 
         page.locator(".stats-project__import").first.click()
+        # the person sees the columns first and confirms them
+        page.locator("#statsColPickImport").click()
         page.wait_for_function(
             "() => Array.from(document.querySelectorAll('.stats-group__input'))"
             ".some(area => area.value.trim().length > 0)",
@@ -150,6 +153,7 @@ def _drive_browser(base: str) -> dict:
         # journey ends by measuring them.
         page.goto(f"{base}/?quick=1", wait_until="load")
         page.wait_for_selector('[data-stats-app][data-stats-ready="1"]', timeout=30_000)
+        page.locator("#statsOpenImport").click()
         observed["quick_panel_visible"] = page.locator("#statsProjectFiles").is_visible()
         observed["quick_manual_visible"] = page.locator("#statsManualData").is_visible()
         observed["quick_save_status"] = page.evaluate(
@@ -169,12 +173,12 @@ def _drive_browser(base: str) -> dict:
     return observed
 
 
-@pytest.fixture
-def project_journey(tmp_path):
+@pytest.fixture(scope="module")
+def project_journey(tmp_path_factory):
     """Run the whole journey against a real server and report what happened."""
     if not _e2e_enabled():
         pytest.skip("set RUN_E2E=1 to run the browser e2e layer")
-    root = tmp_path / "projects"
+    root = tmp_path_factory.mktemp("journey") / "projects"
     project = root / "cohort"
     project.mkdir(parents=True)
     (project / "measurements.csv").write_text(CSV, encoding="utf-8")

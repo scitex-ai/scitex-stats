@@ -16,7 +16,7 @@ import scitex_stats as sst
 
 | Callable | Purpose |
 |---|---|
-| `sst.run_test(name, data, data2)` / `sst.run_test(name, groups=[g1, g2, g3])` | Unified entry — runs a test by name/alias; 8 tests are [direct-call only](22_test-catalog.md#dispatcher-coverage) |
+| `sst.run_test(name, data, data2)` / `sst.run_test(name, groups=[g1, g2, g3])` | Unified entry — runs a test by name/alias; 6 tests are [direct-call only](22_test-catalog.md#dispatcher-coverage) |
 | `sst.recommend_tests(sst.StatContext(n_groups, sample_sizes, outcome_type, design), top_k=3)` | Pick suitable tests for a design (never looks at data) |
 | `sst.recommend_test(groups, design)` | Recommend ONE primary test from the data, with the reason |
 | `sst.check_applicability(groups, design)` | Decide for every test whether it applies to the data |
@@ -26,7 +26,7 @@ import scitex_stats as sst
 
 `run_test` and every `test_*` function except `test_normality` accept
 `return_as="dict"` (default) or `"dataframe"`. For other values see
-[10_quick-start.md](10_quick-start.md#return_as-formats).
+[02_quick-start.md](02_quick-start.md#return_as-formats).
 
 ## Tabular file input (`data=`)
 
@@ -140,5 +140,5 @@ sst.posthoc_test([g1, g2, g3], method="tukey")
 sst.power_analysis(test_type="ttest", n=30, effect_size=0.5, alpha=0.05)
 ```
 
-See [10_quick-start.md](10_quick-start.md) for end-to-end usage and
+See [02_quick-start.md](02_quick-start.md) for end-to-end usage and
 [11_workflows.md](11_workflows.md) for common patterns.

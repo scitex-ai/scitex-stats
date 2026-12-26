@@ -398,8 +398,8 @@ scitex-stats tests execute ttest_ind data.csv --x a --y b
 
 With the `[all]` install, a SciTeX host serves the calculations at
 `/api/v1/stats` (`scitex.apis` entry point `stats`). Every POST is a
-read-only calculation with a typed JSON body. The 8 direct-call tests — the
-ones `run_test` cannot route (samples only) — have their own operations:
+read-only calculation with a typed JSON body. Eight tests with another
+input shape than samples have their own operations:
 
 | Operation | Functions |
 |---|---|

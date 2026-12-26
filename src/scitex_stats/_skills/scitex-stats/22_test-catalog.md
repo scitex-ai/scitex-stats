@@ -77,7 +77,7 @@ Two of the MCP names answer in their own form: `theilsen` gives the slope with i
 interval and no p-value, `anova_2way` one entry per effect (it needs three arrays:
 the values, the level of factor A and that of factor B of each value).
 
-The 8 direct-call tests answer through `/api/v1/stats` (one operation per
+These 6, and `test_anova_rm` and `test_mcnemar` too, answer through `/api/v1/stats` (one operation per
 input shape, never an overload of `tests.run`): `factorial-anovas.run`
 (`test_anova_2way`), `repeated-measures.run` (`test_anova_rm`,
 `test_cochran_q`), `paired-tables.run` (`test_mcnemar`),
