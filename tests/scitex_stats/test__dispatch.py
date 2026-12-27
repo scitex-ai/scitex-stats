@@ -375,3 +375,23 @@ def test_run_test_names_the_function_of_a_test_that_is_called_directly(name):
     # Assert
     with pytest.raises(ValueError, match=f"call scitex_stats.{function}"):
         run_test(name, groups=[[1, 0], [0, 1]])
+
+
+def test_run_test_says_that_there_is_no_mixed_design_anova():
+    # Arrange
+    name = "anova_twoway_mixed"
+    # Act
+    # Assert
+    with pytest.raises(ValueError, match="has no mixed-design ANOVA"):
+        run_test(name, groups=[[1, 0], [0, 1]])
+
+
+def test_two_factors_on_the_same_subjects_are_not_sent_to_the_mixed_design():
+    # Arrange
+    context = scitex_stats.StatContext(
+        n_groups=2, sample_sizes=[20, 20], outcome_type="continuous", design="within", n_factors=2
+    )
+    # Act
+    names = scitex_stats.recommend_tests(context, top_k=50)
+    # Assert
+    assert names == []

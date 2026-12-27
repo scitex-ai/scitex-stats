@@ -115,6 +115,8 @@ def _unknown_test(test_name: str) -> str:
     function = f"test_{_short_name(test_name)}"
     if function in scitex_stats.__all__:
         return f"run_test does not run {test_name}; call scitex_stats.{function}() directly."
+    if test_name == "anova_twoway_mixed":
+        return "scitex-stats has no mixed-design ANOVA; run it with another program."
     return f"Unknown test: {test_name}. Available: {', '.join(sorted(_ALIASES))}"
 
 
