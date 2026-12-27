@@ -40,6 +40,28 @@ The file separator is estimated (tab / comma / semicolon / pipe / whitespace;
 Separator choice and a column picker; `resolve_columns(..., sep=";")` and the
 MCP `run_test` `sep` parameter specify it programmatically.
 
+## Saving results
+
+```python
+a, b = [5.1, 4.9, 6.2, 5.6], [6.8, 7.1, 6.4, 7.9]
+result = sst.run_test("ttest_ind", data=a, data2=b)
+sst.save_stats(result, "a_vs_b.stats.zip", as_zip=True)    # one result, or a list of them
+one = sst.load_stats("a_vs_b.stats.zip")["comparisons"][0]
+one["statistic"], one["p_value"], one["effect_size_name"], one["sample_sizes"]
+# (-3.720, 0.0099, "Cohen's d", {'n_x': 4, 'n_y': 4})
+```
+
+Needs `scitex-stats[bundle]`. What a test did not give comes back as `None`:
+
+| Key | Holds |
+|---|---|
+| `statistic`, `statistic_name`, `df` | the test; an F test has `df1` and `df2` instead of `df` |
+| `p_value`, `pvalue_adjusted`, `correction_method` | the p-value as the test gave it, and the corrected one |
+| `significant`, `formatted` | verdict and stars, of the corrected p-value when there is one |
+| `effect_size`, `effect_size_name`, `ci95` | the effect size and its interval |
+| `groups`, `mean_diff`, `mean_diff_ci`, `mean_diff_ci_level` | a pair of a post-hoc test, the difference and its interval |
+| `sample_sizes` | under the names of the test: `n_x` and `n_y`, `n_pairs`, `n_samples` ... |
+
 ## Statistical tests (26 callables)
 
 (26 statistical tests; `test_result_to_stats`, the bundle-I/O helper,
