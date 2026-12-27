@@ -483,6 +483,18 @@ def test_the_interval_of_a_difference_comes_back_with_its_level(tmp_path, pair):
     )
 
 
+def test_the_interval_of_a_difference_of_run_posthoc_comes_back(tmp_path):
+    # Arrange
+    first = posthoc.run_posthoc(_GROUPS, "anova", group_names=_NAMES)["comparisons"][0]
+    # Act
+    loaded = _loaded(tmp_path, first)
+    # Assert
+    assert (loaded["mean_diff_ci"], loaded["mean_diff_ci_level"]) == (
+        [first["mean_diff_ci_lower"], first["mean_diff_ci_upper"]],
+        first["ci_level"],
+    )
+
+
 def test_an_open_end_of_a_one_sided_interval_comes_back(tmp_path):
     # Arrange
     first = posthoc.posthoc_dunnett(
