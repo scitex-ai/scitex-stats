@@ -273,8 +273,30 @@ def test_result_to_stats(result: Dict[str, Any]):
     return Stats(analyses=[analysis])
 
 
+def _as_stats(comparisons: Any):
+    """*comparisons* as a ``Stats`` object; what cannot be stored is refused."""
+    from scitex_stats._dataclasses import Stats
+
+    if isinstance(comparisons, Stats):
+        return comparisons
+    if isinstance(comparisons, dict) and "comparisons" not in comparisons:
+        comparisons = [comparisons]
+    if not isinstance(comparisons, (list, tuple)) or not all(
+        isinstance(comparison, dict) for comparison in comparisons
+    ):
+        raise TypeError(
+            "save_stats takes one result (a dict), a list of results, or a Stats object, "
+            f"not {type(comparisons).__name__}. A table of results: "
+            "table.to_dict('records'). What load_stats returned: its 'comparisons'."
+        )
+    stats = Stats(analyses=[])
+    for comparison in comparisons:
+        stats.analyses.extend(test_result_to_stats(comparison).analyses)
+    return stats
+
+
 def save_stats(
-    comparisons: Union[List[Dict[str, Any]], Any],
+    comparisons: Union[Dict[str, Any], List[Dict[str, Any]], Any],
     path: Union[str, Path],
     metadata: Optional[Dict[str, Any]] = None,
     as_zip: bool = False,
@@ -283,8 +305,8 @@ def save_stats(
 
     Parameters
     ----------
-    comparisons : list of dict, or Stats
-        List of comparison-result dicts (each converted via
+    comparisons : dict, list of dict, or Stats
+        One result, or a list of results (each converted via
         :func:`test_result_to_stats`), or an already-built ``Stats`` object.
     path : str or Path
         Output bundle path (directory, or ``.zip`` when ``as_zip``).
@@ -302,10 +324,12 @@ def save_stats(
     ------
     ImportError
         If scitex-io is not installed.
+    TypeError
+        If *comparisons* is something else. Nothing is written then.
     """
     _require_bundle()
 
-    from scitex_stats._dataclasses import Stats
+    stats = None if comparisons is None else _as_stats(comparisons)
 
     p = Path(path)
     if as_zip and p.suffix != ".zip":
@@ -313,15 +337,8 @@ def save_stats(
 
     bundle = _Bundle(p, create=True, kind="stats")
 
-    if comparisons:
-        if isinstance(comparisons, list) and isinstance(comparisons[0], dict):
-            stats = Stats(analyses=[])
-            for comp in comparisons:
-                analysis_stats = test_result_to_stats(comp)
-                stats.analyses.extend(analysis_stats.analyses)
-            bundle.stats = stats
-        else:
-            bundle.stats = comparisons
+    if stats is not None and stats.analyses:
+        bundle.stats = stats
 
     # Stats bundles carry no renderable figure; validation reads payload from
     # disk before save writes it, so skip both render and validate here.

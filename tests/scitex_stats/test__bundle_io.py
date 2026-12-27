@@ -496,6 +496,41 @@ def round_tripped(tmp_path):
     return out, loaded
 
 
+def test_one_result_is_saved_without_a_list_around_it(tmp_path):
+    # Arrange
+    path = tmp_path / "one.zip"
+    # Act
+    _bundle_io.save_stats(_own_result(), path)
+    # Assert
+    assert len(_bundle_io.load_stats(path)["comparisons"]) == 1
+
+
+@pytest.mark.parametrize(
+    "not_results",
+    ["t = 2.5, p = 0.01", ["t = 2.5"], {"comparisons": [], "metadata": {}}],
+    ids=["text", "list of text", "what load_stats returned"],
+)
+def test_what_is_no_result_is_refused(tmp_path, not_results):
+    # Arrange
+    path = tmp_path / "refused.zip"
+    # Act
+    # Assert
+    with pytest.raises(TypeError, match="a list of results"):
+        _bundle_io.save_stats(not_results, path)
+
+
+def test_a_refused_save_writes_nothing(tmp_path):
+    # Arrange
+    path = tmp_path / "refused.zip"
+    # Act
+    try:
+        _bundle_io.save_stats("t = 2.5", path)
+    except TypeError:
+        pass
+    # Assert
+    assert not path.exists()
+
+
 def test_save_stats_creates_bundle_on_disk(round_tripped):
     # Arrange
     out, _ = round_tripped
