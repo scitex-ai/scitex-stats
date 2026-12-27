@@ -7,6 +7,10 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.10.0] — not released yet
+
+1.8.0 and 1.9.0 were tagged but never published; their changes come with this version.
+
 ### Added
 
 - `test_mcnemar(table, exact=True)`, also through `run_test`: the exact binomial p value, for few changed pairs.
@@ -37,7 +41,7 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [1.9.0] — 2026-12-25
 
-1.8.0 was tagged but not published; its changes come with this version.
+Never published; its changes, and those of 1.8.0, come with 1.10.0.
 
 ### Fixed
 
