@@ -95,6 +95,7 @@ _STATISTICS = (("t_statistic", "t"), ("q_statistic", "q"), ("z_statistic", "z"))
 _DF_PAIRS = (("df1", "df2"), ("df_between", "df_within"), ("df_effect", "df_error"))
 # What a pair of a post-hoc test was subtracted from, and the result of it.
 _DIFFERENCES = ("difference", "mean_diff", "mean_rank_diff")
+_DIFFERENCE_INTERVAL = ("mean_diff_ci", "mean_diff_ci_level")
 _GROUP_PAIRS = (
     ("group_i", "group_j"),
     ("treatment", "control"),
@@ -120,6 +121,25 @@ def _pair(values: Dict[str, Any], names) -> Optional[list]:
         if values.get(first) is not None and values.get(second) is not None:
             return [values[first], values[second]]
     return None
+
+
+def _difference_interval(values: Dict[str, Any]) -> Dict[str, Any]:
+    """The interval of a mean difference and its level; empty when there is none."""
+    if values.get("mean_diff") is None:
+        return {}
+    interval = _pair(
+        values, (("mean_diff_ci_lower", "mean_diff_ci_upper"), ("ci_lower", "ci_upper"))
+    )
+    if interval is None or not all(
+        # a one-sided test has one open end, "-inf" or "inf"
+        end in ("-inf", "inf") or _number(end) is not None
+        for end in interval
+    ):
+        return {}
+    level = values.get("ci_level")
+    if level is None:
+        level = round(1 - values.get("alpha", 0.05), 10)
+    return {"mean_diff_ci": interval, "mean_diff_ci_level": level}
 
 
 def _flat_effect_size(result: Dict[str, Any]) -> Optional[Dict[str, Any]]:
@@ -256,6 +276,8 @@ def test_result_to_stats(result: Dict[str, Any]):
         value = value if isinstance(value, str) else _number(value)
         if value is not None:
             inputs.setdefault(key, value)
+    for key, value in _difference_interval(values).items():
+        inputs.setdefault(key, value)
     # Under these names it is always the first minus the second (posthoc_tukey, posthoc_dunnett ...).
     ordered = _pair(result, _GROUP_PAIRS[:2])
     if ordered and "mean_diff" in inputs:
@@ -364,7 +386,9 @@ def load_stats(path: Union[str, Path]) -> Dict[str, Any]:
         ``{"comparisons": [...], "metadata": {...}}`` where each comparison
         is a flat dict (name, method, statistic, statistic_name, df, df1, df2,
         groups, p_value, pvalue_adjusted, correction_method, difference,
-        mean_diff, mean_rank_diff, significant, effect_size, ci95, formatted).
+        mean_diff, mean_diff_ci, mean_diff_ci_level, mean_rank_diff, significant,
+        effect_size, ci95, formatted). ``ci95`` is the interval of the effect size,
+        ``mean_diff_ci`` the one of the mean difference, at the level beside it.
         ``formatted`` holds the stars of the corrected p-value when there is one.
         ``difference`` says what was subtracted from what, e.g. ``"B - A"``. ``df1`` and ``df2`` belong to an F test, ``groups`` to a
         pair of a post-hoc test. What was not stored is ``None``.
@@ -414,7 +438,10 @@ def load_stats(path: Union[str, Path]) -> Dict[str, Any]:
                     "p_value": p_val,
                     "pvalue_adjusted": adjusted,
                     "correction_method": results.get("correction_method"),
-                    **{key: ad.get("inputs", {}).get(key) for key in _DIFFERENCES},
+                    **{
+                        key: ad.get("inputs", {}).get(key)
+                        for key in (*_DIFFERENCES, *_DIFFERENCE_INTERVAL)
+                    },
                     "significant": results.get("significant"),
                     "effect_size": es_data.get("value"),
                     "ci95": ci,

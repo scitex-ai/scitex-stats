@@ -458,6 +458,51 @@ def test_a_pair_of_run_posthoc_comes_back_with_its_p_value_and_interval(tmp_path
     )
 
 
+@pytest.mark.parametrize(
+    "pair",
+    [
+        lambda: posthoc.posthoc_tukey(_GROUPS, _NAMES, alpha=0.01, return_as="dict"),
+        lambda: posthoc.posthoc_games_howell(
+            _GROUPS, _NAMES, alpha=0.01, return_as="dict"
+        ),
+        lambda: posthoc.posthoc_dunnett(
+            _GROUPS[0], _GROUPS[1:], ["B", "C"], alpha=0.01, return_as="dict"
+        ),
+    ],
+    ids=["tukey", "games-howell", "dunnett"],
+)
+def test_the_interval_of_a_difference_comes_back_with_its_level(tmp_path, pair):
+    # Arrange
+    first = pair()[0]
+    # Act
+    loaded = _loaded(tmp_path, first)
+    # Assert
+    assert (loaded["mean_diff_ci"], loaded["mean_diff_ci_level"]) == (
+        [first["ci_lower"], first["ci_upper"]],
+        0.99,
+    )
+
+
+def test_an_open_end_of_a_one_sided_interval_comes_back(tmp_path):
+    # Arrange
+    first = posthoc.posthoc_dunnett(
+        _GROUPS[0], _GROUPS[1:], ["B", "C"], alternative="greater", return_as="dict"
+    )[0]
+    # Act
+    loaded = _loaded(tmp_path, first)
+    # Assert
+    assert loaded["mean_diff_ci"] == [first["ci_lower"], "inf"]
+
+
+def test_the_interval_of_a_correlation_is_not_given_to_a_difference(tmp_path):
+    # Arrange
+    result = {**_own_result(), "ci_lower": 0.1, "ci_upper": 0.9}
+    # Act
+    loaded = _loaded(tmp_path, result)
+    # Assert
+    assert loaded["mean_diff_ci"] is None
+
+
 def test_a_missing_verdict_is_not_read_as_significant():
     # Arrange
     result = {**_flat_result(), "p_value": None, "rejected": float("nan")}
