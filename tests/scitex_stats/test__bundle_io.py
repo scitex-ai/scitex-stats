@@ -515,6 +515,44 @@ def test_the_interval_of_a_correlation_is_not_given_to_a_difference(tmp_path):
     assert loaded["mean_diff_ci"] is None
 
 
+def test_the_sample_sizes_come_back_under_their_names(tmp_path):
+    # Arrange
+    result = scitex_stats.run_test("ttest_ind", data=[1, 2, 3, 5], data2=[4, 6, 7])
+    # Act
+    loaded = _loaded(tmp_path, result)
+    # Assert
+    assert loaded["sample_sizes"] == {"n_x": 4, "n_y": 3}
+
+
+def test_the_sample_sizes_of_several_groups_come_back(tmp_path):
+    # Arrange
+    result = scitex_stats.run_test(
+        "anova", groups=[[1, 2, 3, 5], [4, 6, 7], [5, 9, 8, 7, 6]]
+    )
+    # Act
+    loaded = _loaded(tmp_path, result)
+    # Assert
+    assert loaded["sample_sizes"] == {"n_samples": [4, 3, 5], "n_total": 12}
+
+
+def test_a_result_without_sample_sizes_has_none(tmp_path):
+    # Arrange
+    result = {"name": "A vs B", "method": "t-test", "p_value": 0.02}
+    # Act
+    loaded = _loaded(tmp_path, result)
+    # Assert
+    assert loaded["sample_sizes"] is None
+
+
+def test_the_effect_size_comes_back_with_its_name(tmp_path):
+    # Arrange
+    result = _own_result()
+    # Act
+    loaded = _loaded(tmp_path, result)
+    # Assert
+    assert loaded["effect_size_name"] == result["effect_size_metric"]
+
+
 def test_a_missing_verdict_is_not_read_as_significant():
     # Arrange
     result = {**_flat_result(), "p_value": None, "rejected": float("nan")}

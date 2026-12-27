@@ -16,6 +16,7 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- `save_stats` keeps the sample sizes, and `load_stats` gives them as `sample_sizes` and names the effect size (`effect_size_name`). The sizes were lost, and the effect size was a bare number.
 - `save_stats` keeps the confidence interval of a mean difference (Tukey, Dunnett, Games-Howell, `run_posthoc`) and its level; `load_stats` gives them as `mean_diff_ci` and `mean_diff_ci_level`. They were lost.
 - `save_stats` saves one result given without a list around it. It wrote an empty bundle without a word, and the result was lost. Anything that is no result is refused before a file is written.
 - The count beside a box says when a comma takes numbers apart: a column copied from a spreadsheet with `1,234` and `1,250` gives four values, and now reads `n = 4 · 1,234 counted as 2 values`. Nothing pointed it out before.

@@ -96,6 +96,19 @@ _DF_PAIRS = (("df1", "df2"), ("df_between", "df_within"), ("df_effect", "df_erro
 # What a pair of a post-hoc test was subtracted from, and the result of it.
 _DIFFERENCES = ("difference", "mean_diff", "mean_rank_diff")
 _DIFFERENCE_INTERVAL = ("mean_diff_ci", "mean_diff_ci_level")
+# The names under which the tests give their sample sizes.
+_SAMPLE_SIZES = (
+    "n",
+    "n_x",
+    "n_y",
+    "n_pairs",
+    "n_samples",
+    "n_total",
+    "n_i",
+    "n_j",
+    "n_treatment",
+    "n_control",
+)
 _GROUP_PAIRS = (
     ("group_i", "group_j"),
     ("treatment", "control"),
@@ -121,6 +134,18 @@ def _pair(values: Dict[str, Any], names) -> Optional[list]:
         if values.get(first) is not None and values.get(second) is not None:
             return [values[first], values[second]]
     return None
+
+
+def _sample_sizes(values: Dict[str, Any]) -> Dict[str, Any]:
+    """The sample sizes of a result under the names the test gave them."""
+    sizes = {}
+    for key in _SAMPLE_SIZES:
+        size = values.get(key)
+        if isinstance(size, (list, tuple)):
+            sizes[key] = [int(one) for one in size]
+        elif _number(size) is not None:
+            sizes[key] = int(size)
+    return sizes
 
 
 def _difference_interval(values: Dict[str, Any]) -> Dict[str, Any]:
@@ -276,6 +301,8 @@ def test_result_to_stats(result: Dict[str, Any]):
         value = value if isinstance(value, str) else _number(value)
         if value is not None:
             inputs.setdefault(key, value)
+    if sizes := _sample_sizes(values):
+        inputs.setdefault("sample_sizes", sizes)
     for key, value in _difference_interval(values).items():
         inputs.setdefault(key, value)
     # Under these names it is always the first minus the second (posthoc_tukey, posthoc_dunnett ...).
@@ -385,9 +412,10 @@ def load_stats(path: Union[str, Path]) -> Dict[str, Any]:
     dict
         ``{"comparisons": [...], "metadata": {...}}`` where each comparison
         is a flat dict (name, method, statistic, statistic_name, df, df1, df2,
-        groups, p_value, pvalue_adjusted, correction_method, difference,
+        groups, sample_sizes, p_value, pvalue_adjusted, correction_method, difference,
         mean_diff, mean_diff_ci, mean_diff_ci_level, mean_rank_diff, significant,
-        effect_size, ci95, formatted). ``ci95`` is the interval of the effect size,
+        effect_size, effect_size_name, ci95, formatted). ``sample_sizes`` holds
+        them under the names of the test (``{"n_x": 16, "n_y": 14}``). ``ci95`` is the interval of the effect size,
         ``mean_diff_ci`` the one of the mean difference, at the level beside it.
         ``formatted`` holds the stars of the corrected p-value when there is one.
         ``difference`` says what was subtracted from what, e.g. ``"B - A"``. ``df1`` and ``df2`` belong to an F test, ``groups`` to a
@@ -435,6 +463,7 @@ def load_stats(path: Union[str, Path]) -> Dict[str, Any]:
                     "df1": results.get("df1"),
                     "df2": results.get("df2"),
                     "groups": ad.get("inputs", {}).get("groups"),
+                    "sample_sizes": ad.get("inputs", {}).get("sample_sizes"),
                     "p_value": p_val,
                     "pvalue_adjusted": adjusted,
                     "correction_method": results.get("correction_method"),
@@ -444,6 +473,7 @@ def load_stats(path: Union[str, Path]) -> Dict[str, Any]:
                     },
                     "significant": results.get("significant"),
                     "effect_size": es_data.get("value"),
+                    "effect_size_name": es_data.get("name") or None,
                     "ci95": ci,
                     "formatted": formatted,
                 }
