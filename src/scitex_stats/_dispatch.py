@@ -91,6 +91,32 @@ _ALIASES = {
     "kendall": "test_kendall",
 }
 
+# Names given by ``recommend_tests`` where they differ from the names above
+_RECOMMENDED = {
+    "anova_oneway": "anova",
+    "anova_rm_oneway": "anova_rm",
+    "anova_twoway": "anova_2way",
+    "chi2_independence": "chi2",
+    "fisher_exact": "fisher",
+    "pearsonr": "pearson",
+    "spearmanr": "spearman",
+}
+
+
+def _short_name(test_name: str) -> str:
+    """The name used here for a test, also when it was named as ``recommend_tests`` does."""
+    return _RECOMMENDED.get(test_name, test_name)
+
+
+def _unknown_test(test_name: str) -> str:
+    """The words of the refusal; a test that has its own function is told by name."""
+    import scitex_stats
+
+    function = f"test_{_short_name(test_name)}"
+    if function in scitex_stats.__all__:
+        return f"run_test does not run {test_name}; call scitex_stats.{function}() directly."
+    return f"Unknown test: {test_name}. Available: {', '.join(sorted(_ALIASES))}"
+
 
 ALTERNATIVES = ("two-sided", "greater", "less")
 
@@ -191,6 +217,7 @@ def run_test(
     test_name : str
         Name of the test (e.g. ``"ttest_ind"``, ``"anova"``).
         See :func:`available_tests` for the full list including aliases.
+        The names given by ``recommend_tests`` are accepted too.
     data : array-like, optional
         Primary data array, or the complete two-dimensional contingency table
         for the chi-square, Fisher and McNemar tests.
@@ -245,11 +272,9 @@ def run_test(
     import scitex_stats.tests as _tests
     from scitex_stats import _provenance
 
-    if test_name not in _ALIASES:
-        raise ValueError(
-            f"Unknown test: {test_name}. "
-            f"Available: {', '.join(sorted(_ALIASES.keys()))}"
-        )
+    if _short_name(test_name) not in _ALIASES:
+        raise ValueError(_unknown_test(test_name))
+    test_name = _short_name(test_name)
 
     _check_slots(test_name, data, data2, groups)
     func_name = _ALIASES[test_name]

@@ -53,6 +53,14 @@ _TEST_DISPATCH = {
     "ks_2samp": ("normality", "test_ks_2samp"),
 }
 
+
+def tool_name(test_name: str) -> str:
+    """The name this tool runs a test by, given that name or the one ``recommend_tests`` uses."""
+    from scitex_stats._dispatch import _short_name
+
+    return test_name if test_name in _TEST_DISPATCH else _short_name(test_name)
+
+
 # Tests that need special input handling
 _TWO_GROUP = {
     "ttest_ind",
@@ -179,6 +187,7 @@ def run_test_sync(
     from scitex_stats import _provenance, tests
     from scitex_stats._dispatch import check_alternative, check_count
 
+    test_name = tool_name(test_name)
     if test_name not in _TEST_DISPATCH:
         raise ValueError(
             f"Unknown test: {test_name}. "

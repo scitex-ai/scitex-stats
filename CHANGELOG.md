@@ -16,6 +16,7 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- Every test that `recommend_tests` names can be run by that name: `run_test` refused `pearsonr`, `spearmanr`, `anova_oneway`, `anova_rm_oneway`, `chi2_independence` and `fisher_exact`. The MCP tool for recommendations now gives the names the MCP tool `run_test` takes, with their reason. For a test that is called directly, the refusal of `run_test` names the function.
 - `save_stats` keeps the sample sizes, and `load_stats` gives them as `sample_sizes` and names the effect size (`effect_size_name`). The sizes were lost, and the effect size was a bare number.
 - `save_stats` keeps the confidence interval of a mean difference (Tukey, Dunnett, Games-Howell, `run_posthoc`) and its level; `load_stats` gives them as `mean_diff_ci` and `mean_diff_ci_level`. They were lost.
 - `save_stats` saves one result given without a list around it. It wrote an empty bundle without a word, and the result was lost. Anything that is no result is refused before a file is written.
