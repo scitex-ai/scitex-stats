@@ -73,11 +73,14 @@ def _read_path(path: Path):
 
     from scitex_stats._utils._csv_support import detect_separator
 
+    suffix = path.suffix.lower()
     with path.open(encoding="utf-8-sig") as stream:
         sep = (
             "\t"
-            if path.suffix.lower() in (".tsv", ".tab")
-            else detect_separator(stream.read(65536))
+            if suffix in (".tsv", ".tab")
+            else detect_separator(
+                stream.read(65536), prefer="," if suffix == ".csv" else None
+            )
         )
         stream.seek(0)
         return pd.read_csv(

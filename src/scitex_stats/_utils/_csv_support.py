@@ -22,13 +22,16 @@ logger = getLogger(__name__)
 _SEP_PRIORITY = ("\t", ",", ";", "|")
 
 
-def detect_separator(text: str, *, filename: str = "") -> str:
+def detect_separator(
+    text: str, *, filename: str = "", prefer: str | None = None
+) -> str:
     """Estimate the delimiter of a tabular text sample.
 
     Returns one of ``"\\t"``, ``","``, ``";"``, ``"|"``, or ``" "``
     (whitespace: split on runs of whitespace). Falls back to ``","``.
     A ``.tsv`` filename keeps its tab contract without looking.
-    Equally plausible punctuation separators raise ``ValueError``; provide
+    If ``prefer`` is among the equally plausible separators, use it.
+    Otherwise, equally plausible punctuation separators raise ``ValueError``; provide
     an explicit ``sep`` to the file loader in that case.
     """
     if str(filename).lower().endswith(".tsv"):
@@ -50,6 +53,8 @@ def detect_separator(text: str, *, filename: str = "") -> str:
     if candidates:
         score = max(count for count, _ in candidates)
         winners = [separator for count, separator in candidates if count == score]
+        if prefer is not None and prefer in winners:
+            return prefer
         # Preserve the documented structured-tab preference over punctuation.
         if "\t" in winners:
             return "\t"

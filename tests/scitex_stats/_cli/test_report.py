@@ -161,6 +161,41 @@ def test_report_reads_semicolon_delimited_csv(csv_path):
     ]
 
 
+@pytest.mark.parametrize("punctuation", [";", "|", "\t"])
+def test_report_preserves_comma_csv_with_unquoted_punctuation(tmp_path, punctuation):
+    # Arrange
+    path = tmp_path / "paired.csv"
+    path.write_text(
+        f"subject{punctuation}id,condition,score\n"
+        f"s{punctuation}1,A,1\ns{punctuation}2,A,3\ns{punctuation}3,A,5\n"
+        f"s{punctuation}1,B,4\ns{punctuation}2,B,7\ns{punctuation}3,B,6\n"
+    )
+    args = [
+        "generate-report",
+        str(path),
+        "--design",
+        "within",
+        "--dry-run",
+        "--json",
+        "--subject-col",
+        f"subject{punctuation}id",
+        "--group-col",
+        "condition",
+        "--value-col",
+        "score",
+    ]
+    # Act
+    result = CliRunner().invoke(main, args)
+    summary = (
+        json.loads(result.stdout)["summary"] if result.exit_code == 0 else result.stderr
+    )
+    # Assert
+    assert isinstance(summary, dict) and (summary["groups"], summary["n"]) == (
+        ["A", "B"],
+        [3, 3],
+    ), summary
+
+
 def test_mcp_generate_report_returns_paths(tmp_path):
     # Arrange
     data = {"A": [5.1, 4.9, 5.6, 5.8], "B": [6.3, 6.8, 6.1, 7.0]}
