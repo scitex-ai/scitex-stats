@@ -182,14 +182,18 @@ def test_wilcoxon(  # noqa: C901
     # Convert to numpy arrays and remove NaN
     x = as_float(x, "x")
     y = as_float(y, "y")
+    if x.shape != y.shape:
+        raise ValueError(
+            f"Paired samples must have the same shape: {x.shape} vs {y.shape}"
+        )
 
     # Check for paired NaN removal
     valid_mask = ~(np.isnan(x) | np.isnan(y))
     x = x[valid_mask]
     y = y[valid_mask]
 
-    if len(x) != len(y):
-        raise ValueError(f"Paired samples must have same length: {len(x)} vs {len(y)}")
+    if not x.size:
+        raise ValueError("Wilcoxon needs at least one pair without missing values.")
 
     # Compute differences; those equal on paper are ties, not two ranks
     diff = paired_differences(x, y)

@@ -285,6 +285,10 @@ def run_test(
     if isinstance(result, tuple):
         result = result[0]
 
+    if test_name in _STACKED_GROUP and "n_dropped" in result:
+        # Every condition loses the same rows. Count each excluded subject once.
+        result["n_dropped"] += integrity["inputs"][slots[0]]["n_excluded"]
+
     if isinstance(result, dict) and "descriptives" not in result:
         from scitex_stats._utils._group_descriptives import group_descriptives
 

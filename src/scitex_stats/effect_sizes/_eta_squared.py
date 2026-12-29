@@ -109,8 +109,13 @@ def eta_squared(groups: List[Union[np.ndarray, pd.Series]], ddof: int = 1) -> fl
     0.0
     """
     # Convert all groups to numpy arrays and remove NaN
+    from scitex_stats._utils._no_spread import common_offset
+
     groups = [as_float(g, "groups") for g in groups]
     groups = [g[~np.isnan(g)] for g in groups]
+    origin = common_offset(*groups)
+    if origin:
+        groups = [group - origin for group in groups]
 
     # Compute grand mean
     all_data = np.concatenate(groups)

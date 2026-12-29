@@ -16,6 +16,7 @@ from scitex_stats._logging import getLogger
 from scitex_stats._provenance import as_float
 from scitex_stats._utils._apa._numbers import format_p_text
 from scitex_stats._utils._formatters import fmt_stat, fmt_sym
+from scitex_stats._utils._no_spread import common_offset
 
 logger = getLogger(__name__)
 
@@ -27,6 +28,9 @@ CONSTANT_GROUP = (
 
 def welch_f(groups: List[np.ndarray]) -> tuple:
     """F, its two degrees of freedom and p of Welch (1951)."""
+    origin = common_offset(*groups)
+    if origin:
+        groups = [group - origin for group in groups]
     k = len(groups)
     n = np.array([len(g) for g in groups], dtype=float)
     m = np.array([np.mean(g) for g in groups])

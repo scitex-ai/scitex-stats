@@ -132,7 +132,11 @@ def test_ttest_1samp(
     from scitex_stats._utils._effect_size import cohens_d, interpret_cohens_d
     from scitex_stats._utils._effect_size_ci import cohens_d_ci
     from scitex_stats._utils._formatters import p2stars
-    from scitex_stats._utils._no_spread import groups_have_no_spread, without_spread
+    from scitex_stats._utils._no_spread import (
+        common_offset,
+        groups_have_no_spread,
+        without_spread,
+    )
     from scitex_stats._utils._normalizers import force_dataframe
     from scitex_stats._utils._power import power_ttest
 
@@ -148,9 +152,13 @@ def test_ttest_1samp(
     x = x[~np.isnan(x)]
 
     n_x = len(x)
+    if n_x < 2:
+        raise ValueError("One-sample t-test requires at least two observations.")
 
     # Perform one-sample t-test
-    t_result = stats.ttest_1samp(x, popmean, alternative=alternative)
+    origin = common_offset(x)
+    test_x = x - origin if origin else x
+    t_result = stats.ttest_1samp(test_x, popmean - origin, alternative=alternative)
     t_stat = float(t_result.statistic)
     pvalue = float(t_result.pvalue)
 

@@ -212,6 +212,10 @@ def test_mannwhitneyu(  # noqa: C901
 
     n_x = len(x)
     n_y = len(y)
+    if n_x == 0 or n_y == 0:
+        raise ValueError(
+            "Mann–Whitney U needs at least one non-missing value per sample."
+        )
 
     # Perform Mann-Whitney U test
     u_result = stats.mannwhitneyu(x, y, alternative=alternative)
