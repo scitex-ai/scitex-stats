@@ -45,14 +45,26 @@ def report(data, out, design, group_col, value_col, subject_col, alpha, posthoc,
     PDF output requires the [report] extra and a working WeasyPrint setup.
     """
     from scitex_stats.reporting._pdf import (
+        FORMATS,
         RendererUnavailable,
         build_report,
         planned_paths,
     )
     from scitex_stats.reporting._pdf import report as _report
 
+    wanted = [part.strip() for part in formats.split(",") if part.strip()]
+    if not wanted:
+        raise click.BadParameter(
+            "Select at least one report format.", param_hint="--format"
+        )
+    unknown = set(wanted) - set(FORMATS)
+    if unknown:
+        raise click.BadParameter(
+            f"Unknown report format(s): {', '.join(sorted(unknown))}. Choose from {', '.join(FORMATS)}.",
+            param_hint="--format",
+        )
+
     if not dry_run and not overwrite:
-        wanted = [f.strip() for f in formats.split(",") if f.strip()]
         # The named output AND every sidecar the writer would produce: checking only
         # --out silently replaced an existing same-stem .html, .md and figure.
         candidates = [Path(out)] + [path for path in planned_paths(out, wanted) if path != Path(out)]
@@ -71,13 +83,12 @@ def report(data, out, design, group_col, value_col, subject_col, alpha, posthoc,
         if dry_run:
             payload = {"summary": build_report(data, spec, **kwargs)["summary"], "paths": {}}
         else:
-            wanted = [f.strip() for f in formats.split(",") if f.strip()]
             result = _report(data, spec, out, formats=wanted, **kwargs)
             payload = {"summary": result["summary"], "paths": result["paths"]}
     except RendererUnavailable as exc:
         click.echo(f"Error: {exc}", err=True)
         sys.exit(2)
-    except (ValueError, TypeError) as exc:
+    except (OSError, ValueError, TypeError) as exc:
         click.echo(f"Error: {exc}", err=True)
         sys.exit(1)
     if as_json:

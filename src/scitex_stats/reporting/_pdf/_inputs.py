@@ -71,21 +71,48 @@ def _cell(value: Any):
 def _read_path(path: Path):
     import pandas as pd
 
-    sep = "\t" if path.suffix.lower() in (".tsv", ".tab") else ","
-    return pd.read_csv(path, sep=sep, dtype=str, keep_default_na=False)
+    from scitex_stats._utils._csv_support import detect_separator
+
+    with path.open(encoding="utf-8-sig") as stream:
+        sep = (
+            "\t"
+            if path.suffix.lower() in (".tsv", ".tab")
+            else detect_separator(stream.read(65536))
+        )
+        stream.seek(0)
+        return pd.read_csv(
+            stream, sep=r"\s+" if sep == " " else sep, dtype=str, keep_default_na=False
+        )
 
 
 def _columns(data: Any, spec: Dict[str, Any]) -> Dict[str, List[Any]]:
     """Ordered name -> raw cells, before any cleaning."""
     import pandas as pd
 
+    group_col, value_col, subject_col = (
+        spec.get("group_col"),
+        spec.get("value_col"),
+        spec.get("subject_col"),
+    )
+    if (group_col or value_col or subject_col) and not (group_col and value_col):
+        raise ValueError("Long-format input requires both group_col and value_col.")
+    if subject_col and spec["type"] != "within":
+        raise ValueError("subject_col is only supported for within-subject reports.")
+
     if isinstance(data, (str, Path)):
         data = _read_path(Path(data))
     if isinstance(data, pd.DataFrame):
-        group_col, value_col = spec.get("group_col"), spec.get("value_col")
         if group_col and value_col:
+            missing = [
+                name
+                for name in (group_col, value_col, subject_col)
+                if name is not None and name not in data.columns
+            ]
+            if missing:
+                raise ValueError(
+                    f"Report input columns not found: {', '.join(missing)}."
+                )
             out: Dict[str, List[Any]] = {}
-            subject_col = spec.get("subject_col")
             if subject_col:
                 # Align BY SUBJECT ID, because the ids are the only thing that says
                 # which B value belongs to which A value. Sorting by subject and then
@@ -93,8 +120,18 @@ def _columns(data: Any, spec: Dict[str, Any]) -> Dict[str, List[Any]]:
                 # missing cell paired subject 2's A with subject 3's B - different
                 # people compared against each other.
                 per_condition: Dict[str, Dict[Any, Any]] = {}
-                for subject, key, value in zip(data[subject_col], data[group_col].astype(str), data[value_col]):
-                    per_condition.setdefault(key, {})[subject] = value
+                rows = zip(
+                    data[subject_col], data[group_col].astype(str), data[value_col]
+                )
+                for row, (subject, key, value) in enumerate(rows, start=1):
+                    if pd.isna(subject) or not str(subject).strip():
+                        raise ValueError(f"Missing subject ID on data row {row}.")
+                    measurements = per_condition.setdefault(key, {})
+                    if subject in measurements:
+                        raise ValueError(
+                            f"Duplicate subject-condition measurement on data row {row}."
+                        )
+                    measurements[subject] = value
                 shared = sorted(set.intersection(*(set(v) for v in per_condition.values()))) if per_condition else []
                 spec["subject_exclusions"] = [
                     {"group": key, "subject": subject, "reason": "subject has no cell in every condition (listwise)"}
