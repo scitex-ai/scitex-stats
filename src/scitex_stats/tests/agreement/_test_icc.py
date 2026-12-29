@@ -99,19 +99,22 @@ def _compute_iccs(mat: np.ndarray) -> dict:
     canonical exposition still used by pingouin and SPSS).
     """
     n, k = mat.shape
+    # ICC is translation invariant. Remove a common origin before taking means.
+    mat = mat - mat[0, 0]
     grand = mat.mean()
     subj_means = mat.mean(axis=1)
     rater_means = mat.mean(axis=0)
 
-    ss_total = ((mat - grand) ** 2).sum()
     ss_between_subj = k * ((subj_means - grand) ** 2).sum()
     ss_between_rate = n * ((rater_means - grand) ** 2).sum()
-    ss_residual = ss_total - ss_between_subj - ss_between_rate
+    within = mat - subj_means[:, None]
+    # Compute the residual directly so large effects cannot mask a small error term.
+    ss_residual = ((within - within.mean(axis=0)) ** 2).sum()
 
     ms_between_subj = ss_between_subj / (n - 1)
     ms_between_rate = ss_between_rate / (k - 1) if k > 1 else float("nan")
     ms_residual = ss_residual / ((n - 1) * (k - 1)) if (n - 1) * (k - 1) > 0 else float("nan")
-    ms_within = (ss_between_rate + ss_residual) / (n * (k - 1)) if n * (k - 1) > 0 else float("nan")
+    ms_within = (within**2).sum() / (n * (k - 1))
 
     # ICC(1, 1)  one-way random, single
     icc_1_1 = (ms_between_subj - ms_within) / (
