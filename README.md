@@ -9,7 +9,7 @@
 <p align="center"><b>Publication-ready statistical testing with 26 test functions, effect sizes, power analysis, and APA formatting</b></p>
 
 <p align="center">
-  <a href="https://scitex-stats.readthedocs.io/">Full Documentation</a> · <code>uv pip install "scitex-stats[all]"</code>
+  <a href="https://scitex-stats.readthedocs.io/">Full Documentation</a> · <code>uv pip install scitex-stats</code>
 </p>
 
 <!-- scitex-badges:start -->
@@ -100,16 +100,17 @@ preview and selected columns before applying them. See
 ## Installation
 
 ```bash
-uv pip install "scitex-stats[all]"
+uv pip install scitex-stats
 ```
 
 Run the install in an activated virtual environment. Use
-`pip install "scitex-stats[all]"` if you use pip. If your checkout is ahead
-of the PyPI release, run `uv pip install ".[all]"` from its root.
+`pip install scitex-stats` if you use pip, or `uv pip install .` from the
+root of a source checkout. The base install includes the Python API, CLI,
+MCP server and Matplotlib plots.
 
-The base install (`uv pip install scitex-stats`) already includes the MCP
-server and the plotting helpers; `[all]` adds the Statistics GUI app, the REST
-API, PDF reports, FigRecipe figures and SciTeX bundle I/O.
+Install `"scitex-stats[server]"` for the Statistics GUI or REST host integration.
+The `[report]`, `[figrecipe]` and `[bundle]` extras enable PDF reports, editable
+FigRecipe figures and SciTeX bundle I/O, respectively.
 
 ## How it works
 
@@ -357,7 +358,8 @@ scitex-stats mcp list-tools                  # List MCP tools
 scitex-stats mcp doctor                      # Check server health
 scitex-stats tests list                      # Test names run_test accepts
 printf 'a,b\n1,4\n2,8\n3,5\n4,10\n5,11\n' > example-groups.csv
-scitex-stats tests execute ttest_ind example-groups.csv --x a --y b
+scitex-stats tests execute ttest_ind example-groups.csv --x a --y b > example-result.json
+scitex-stats verify example-result.json example-groups.csv --x a --y b
 ```
 
 > **[Full CLI reference](https://scitex-stats.readthedocs.io/en/latest/cli.html)**
@@ -369,7 +371,7 @@ scitex-stats tests execute ttest_ind example-groups.csv --x a --y b
 
 <br>
 
-With the `[all]` install, a SciTeX host serves the calculations at
+With the `[server]` extra, a SciTeX host serves the calculations at
 `/api/v1/stats` (`scitex.apis` entry point `stats`). Every POST is a
 read-only calculation with a typed JSON body. Six operations cover
 these eight test functions and their input formats:

@@ -17,12 +17,15 @@ Options:
 EOF
 }
 
-case "${1:-}" in
--h | --help)
+if [ "$#" -eq 1 ] && { [ "$1" = "-h" ] || [ "$1" = "--help" ]; }; then
     usage
     exit 0
-    ;;
-esac
+fi
+
+if [ "$#" -ne 0 ]; then
+    usage >&2
+    exit 2
+fi
 
 kernel_dir="$(mktemp -d)"
 trap 'rm -rf -- "$kernel_dir"' EXIT

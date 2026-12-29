@@ -10,6 +10,21 @@ from pathlib import Path
 EXAMPLES = Path(__file__).resolve().parents[2] / "examples"
 
 
+def test_runner_rejects_unexpected_arguments(tmp_path):
+    # Arrange
+    runner = tmp_path / "00_run_all.sh"
+    shutil.copyfile(EXAMPLES / runner.name, runner)
+    # Act
+    result = subprocess.run(
+        ["bash", str(runner), "--unexpected"],
+        capture_output=True,
+        text=True,
+        timeout=15,
+    )
+    # Assert
+    assert result.returncode == 2
+
+
 def test_runner_executes_every_example_notebook(tmp_path):
     # Arrange
     runner = tmp_path / "00_run_all.sh"
