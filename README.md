@@ -37,9 +37,9 @@
 
 | # | Problem | Solution |
 |---|---------|----------|
-| 1 | **Bare `scipy.stats` returns** `(statistic, p)` — effect size, CI, normality check, power each need manual follow-up calls. | **One call, one dict** — `ss.run_test("ttest_ind", g1, g2)` returns statistic, p, Cohen's d, power, and an APA string in a unified result dict. |
-| 2 | **Test selection requires expertise** — parametric vs non-parametric, paired vs independent, one-way vs repeated-measures. | **Auto-recommend** — `ss.recommend_tests(StatContext(...))` ranks the appropriate tests from the design alone. |
-| 3 | **APA formatting is manual** — every paper spells out `t(58) = 2.34, p = .021, d = 0.60` by hand. | **`result["apa"]`** — the APA rendering (`plain`, `html`, `latex`, italic-aware `segments`) lives on the same result dict every test returns; `result["formatted"]` is a compact one-line summary. |
+| 1 | A **test statistic and p-value** often need follow-up calculations for effect size, confidence intervals and power. | One call returns a **result dictionary** with those values where the test supports them. |
+| 2 | **Test selection** depends on the outcome, pairing and study design. | **Recommendations** rank candidate tests from the design. |
+| 3 | Formatting a result by hand requires applying **APA style** to each value. | Dispatched tests include **APA output** as text, HTML, LaTeX and structured segments. |
 
 
 ## Quick Start
@@ -52,7 +52,7 @@ rng = np.random.default_rng(42)
 group1 = rng.normal(0.0, 1.0, 30)
 group2 = rng.normal(0.5, 1.0, 30)
 
-# Unified test API — the same dict shape for every name in ss.available_tests()
+# Run an independent t-test and inspect its result.
 result = ss.run_test("ttest_ind", data=group1, data2=group2)
 
 assert result["stat_symbol"] == "t"
@@ -65,7 +65,7 @@ print(result["formatted"])
 ```
 
 <details>
-<summary><b>Unified result dictionary (every test returns this shape)</b></summary>
+<summary><b>Selected fields from the independent t-test result</b></summary>
 
 <br>
 
@@ -87,25 +87,25 @@ print(result["formatted"])
   "power": 0.820,
   "H0": "μ(x) = μ(y)",
   "formatted": "t = -2.923, p = .005, Cohen's d = -0.755, **",
-  "apa": {"plain": "t(58) = −2.92, p = .005, d = −0.75, 95% CI [−1.28, −0.23], n₁ = 30, n₂ = 30", "...": "html, latex, segments, table"},
-  "provenance": {"...": "input hashes, versions; check with ss.verify(result)"}
+  "apa": {"plain": "t(58) = −2.92, p = .005, d = −0.75, 95% CI [−1.28, −0.23], n₁ = 30, n₂ = 30"}
 }
 ```
 
 </details>
 
-CSV/TSV imports open a dialog to review the separator, preview and selected
-columns before applying them; manual group boxes stay inline. See
+In the Statistics GUI, CSV/TSV imports open a dialog to review the separator,
+preview and selected columns before applying them. See
 [input separators and quoted cells](docs/csv-input.md).
 
 ## Installation
 
 ```bash
 uv pip install "scitex-stats[all]"
-
-# Plain pip also works
-pip install "scitex-stats[all]"
 ```
+
+Run the install in an activated virtual environment. Use
+`pip install "scitex-stats[all]"` if you use pip. If your checkout is ahead
+of the PyPI release, run `uv pip install ".[all]"` from its root.
 
 The base install (`uv pip install scitex-stats`) already includes the MCP
 server and the plotting helpers; `[all]` adds the Statistics GUI app, the REST
@@ -120,6 +120,8 @@ sizes, outcome type, paired vs between. `recommend_tests` ranks the
 appropriate tests from that context alone, before any data is touched.
 
 ```python
+import scitex_stats as ss
+
 ctx = ss.StatContext(
     n_groups=2, sample_sizes=[30, 30],
     outcome_type="continuous", design="between", paired=False,
@@ -130,44 +132,46 @@ print(ss.recommend_tests(ctx, top_k=3))
 
 ### 2. Run the test, get the unified result
 
-`run_test` dispatches 20 of the 26 test functions by name: `available_tests()`
+`run_test` dispatches 20 of the 26 test functions by name. `available_tests()`
 lists 25 names, aliases included (`ttest` and `ttest_ind`, `mann_whitney` and
-`mannwhitneyu`, …). The other 6 take factor designs or rating matrices
-instead of samples — `test_anova_2way`, `test_cochran_q`,
-`test_icc`, `test_kendalls_w`, `test_theilsen` and the
-`test_normality` helper — and are called directly as `ss.test_*`. The same
-result dict shape (`statistic`, `pvalue`, `effect_size`, `power`, `apa`,
-`formatted`, …) makes the downstream code test-agnostic.
+`mannwhitneyu`, …). Call `test_anova_2way`, `test_cochran_q`, `test_icc`,
+`test_kendalls_w`, `test_theilsen` and the `test_normality` helper directly
+as `ss.test_*`. Dispatched results share fields such as `statistic`, `pvalue`,
+`apa` and `formatted`. Effect size, confidence intervals and power depend on
+the test and input. Use `ss.verify(result)` to check the result's provenance.
 
 ```mermaid
 flowchart TB
     Data[Raw arrays / DataFrame] --> Ctx[StatContext]
     Ctx --> Rec[recommend_tests]
     Rec --> Run[run_test]
-    Run --> ES[effect_sizes]
-    Run --> Pw[power]
-    Run --> Res[Unified result dict]
+    Run --> Tests[Statistical test functions]
+    Tests --> ES[effect_sizes]
+    Tests --> Pw[power]
+    Run --> Res[Dispatcher result dict]
     Res --> Corr[correct: FDR/Bonferroni/Holm]
-    Res --> Post[posthoc: Tukey/Dunn/Nemenyi]
+    Data --> Post[posthoc: Tukey/Dunn/Nemenyi]
     Res --> Fmt[format: APA text/HTML/LaTeX]
     Fmt --> Pub[Publication-ready string]
 
-    subgraph Surfaces ["Four surfaces — same engine"]
+    subgraph Surfaces ["Interfaces"]
         Py[Python API]
         Cli[CLI]
         Mcp[MCP server]
-        Sk[Skills]
+        Http[REST API]
+        Sk[Skills guides]
     end
     Py -.-> Run
     Cli -.-> Run
-    Mcp -.-> Run
-    Sk -.-> Run
+    Mcp -.-> Tests
+    Http -.-> Run
+    Sk -.-> Py
 
     style Pub fill:#27ae60,stroke:#2c3e50,color:#fff
     style Res fill:#4a90d9,stroke:#2c3e50,color:#fff
 ```
 
-<p align="center"><sub><b>Figure 1.</b> Data flow and the four surfaces (Python, CLI, MCP, Skills) that share the same <code>run_test</code> engine. Every interface emits the unified result dict, which downstream formatters and corrections consume.</sub></p>
+<p align="center"><sub><b>Figure 1.</b> Python, CLI and REST use the dispatcher for sample-based tests. The standalone MCP server calls the same test functions through its own handler. Skills describe how to use the interfaces.</sub></p>
 
 **p-values and stars.** Shown p-values follow APA 7: three decimals and no
 leading zero (`p = .012`, `p < .001`, `p > .999`); the stored `pvalue` stays
@@ -182,44 +186,52 @@ use a strict "less than", the same rule as "p < .05 is significant":
 | .01 ≤ p < .05 | `*` |
 | p ≥ .05 | `ns` |
 
+<sub><b>Table 1.</b> Significance stars at the package's default cutoffs.</sub>
+
 So `ss.p_to_stars(0.05)` is `"ns"`, `ss.p_to_stars(0.01)` is `"*"` and
-`ss.p_to_stars(0.001)` is `"**"`. Every star in the package (result dicts,
-post-hoc and correction tables, plot brackets, the MCP tool) comes from one
-function, `scitex_stats._utils.p2stars`, and every `significant` / `rejected`
-flag uses `p < alpha`.
+`ss.p_to_stars(0.001)` is `"**"`. A test's `significant` flag uses `p < alpha`.
+Correction results report `rejected` according to the correction procedure.
 
 ### 3. Effect sizes, power, corrections
 
-Every numeric result is built from the same primitives. Use them
-standalone when the dispatcher's defaults aren't quite right.
+Use the standalone helpers for effect size, prospective sample size and
+adjusting a family of p-values.
 
 ```python
+import numpy as np
 from scitex_stats import effect_sizes, power, correct
 
-effect_sizes.cohens_d(group1, group2)            # → -0.755
-power.sample_size_ttest(effect_size=0.5,
-                        alpha=0.05, power=0.8)   # → (64, 64): n per group
-correct.correct_fdr(results, alpha=0.05,
-                    method="bh")                 # BH adjusted p-values
+rng = np.random.default_rng(42)
+group1 = rng.normal(0, 1, 30)
+group2 = rng.normal(0.5, 1, 30)
+print(round(effect_sizes.cohens_d(group1, group2), 3))
+# → -0.755
+print(power.sample_size_ttest(effect_size=0.5, alpha=0.05, power=0.8))
+# → (64, 64)
+
+results = [{"pvalue": p} for p in (0.01, 0.04, 0.20)]
+adjusted = correct.correct_fdr(results, alpha=0.05, method="bh", verbose=False)
+print([round(row["pvalue_adjusted"], 3) for row in adjusted])
+# → [0.03, 0.06, 0.2]
 ```
 
-### 4. Linter for migration and hooks
+### 4. Linter for SciPy calls
 
 `scitex-stats` ships 6 stats-specific lint rules (`STX-ST001..006`, all
 warnings). Each flags a raw `scipy.stats` call (`ttest_ind`, `mannwhitneyu`,
 `pearsonr`, `f_oneway`, `wilcoxon`, `kruskal`) and points to the matching
-`run_test(...)` name. Each rule declares `requires="scitex"`, so it runs only
-where the `scitex` umbrella is importable. The rules are a plugin
+`run_test(...)` name. These six rules are available with the standalone
+package. The rules are a plugin
 ([`_linter_plugin.py`](src/scitex_stats/_linter_plugin.py)) that
 [`scitex-dev`](https://github.com/scitex-ai/scitex-dev)'s linter loads through
 the `scitex_dev.linter.plugins` entry point; scitex-dev is already a hard
 dependency.
 
 ```bash
-scitex-dev linter validate-files src/             # lint a tree
+scitex-dev linter validate-files src/             # report findings in your source tree
 ```
 
-### 5. Etc.
+### 5. Descriptive statistics, post-hoc tests and normality
 
 <details>
 <summary><b>Descriptive statistics, post-hoc, normality checks</b></summary>
@@ -227,11 +239,14 @@ scitex-dev linter validate-files src/             # lint a tree
 <br>
 
 ```python
-from scitex_stats import describe
+import numpy as np
+import scitex_stats as ss
 
-describe(data)                              # (values, names): mean, std, kurtosis, skewness, quartiles
-ss.posthoc_test([g1, g2, g3], method="tukey")  # pairwise Tukey HSD, adjusted p
-ss.run_test("shapiro", data=group1)         # normality check, same result dict shape
+rng = np.random.default_rng(42)
+groups = [rng.normal(mean, 1, 30) for mean in (0, 0.5, 1)]
+values, names = ss.describe(groups[0])
+pairwise = ss.posthoc_test(groups, method="tukey")  # pairwise adjusted p-values
+normality = ss.run_test("shapiro", data=groups[0])
 ```
 
 </details>
@@ -269,6 +284,7 @@ flowchart LR
     Norm --> Norm1[Shapiro-Wilk]
     Norm --> Norm2[Kolmogorov-Smirnov 1-samp]
     Norm --> Norm3[Kolmogorov-Smirnov 2-samp]
+    Norm --> Norm4[Normality helper]
 
     Agr --> Agr1[Kendall's W]
     Agr --> Agr2[ICC]
@@ -276,53 +292,9 @@ flowchart LR
     style All fill:#4a90d9,stroke:#2c3e50,color:#fff
 ```
 
-<p align="center"><sub><b>Figure 2.</b> The tests grouped by family. Every leaf is callable as <code>scitex_stats.test_*</code> and returns the unified result dict (Figure 1); <code>run_test(name, ...)</code> dispatches the sample-based ones by name — see <code>available_tests()</code> for the exact name list.</sub></p>
+<p align="center"><sub><b>Figure 2.</b> Test families in <code>scitex_stats</code>. Call <code>available_tests()</code> for the names accepted by <code>run_test</code>.</sub></p>
 
-```mermaid
-flowchart TB
-    Start([Choose a test]) --> Outcome{Outcome type?}
-
-    Outcome -->|Continuous| K{# groups?}
-    Outcome -->|Ordinal / ranked| K
-    Outcome -->|Categorical / counts| Cat{Design?}
-    Outcome -->|Correlation| Corr{Variable types?}
-
-    K -->|1| OneSamp{Normal?}
-    OneSamp -->|Yes| OS1[t-test 1-sample]
-    OneSamp -->|No| OS2[Wilcoxon signed-rank]
-
-    K -->|2| Two{Paired?}
-    Two -->|No| TwoInd{Normal + equal var?}
-    Two -->|Yes| TwoP{Normal diffs?}
-    TwoInd -->|Yes| TI1[t-test ind / Welch]
-    TwoInd -->|No| TI2["Brunner-Munzel <b>★ default</b>"]
-    TwoP -->|Yes| TP1[t-test paired]
-    TwoP -->|No| TP2[Wilcoxon signed-rank]
-
-    K -->|3+| Many{Design?}
-    Many -->|Between| MB{Normal + equal var?}
-    Many -->|Within| MW{Normal?}
-    Many -->|2-factor| M2[ANOVA 2-way]
-    MB -->|Yes| MB1[ANOVA 1-way]
-    MB -->|No| MB2[Kruskal-Wallis]
-    MW -->|Yes| MW1[ANOVA repeated-measures]
-    MW -->|No| MW2[Friedman]
-
-    Cat -->|"2×2 unpaired"| Cat1[Fisher exact]
-    Cat -->|"larger contingency"| Cat2[Chi-squared]
-    Cat -->|"2×2 paired"| Cat3[McNemar]
-    Cat -->|"3+ repeated binary"| Cat4["Cochran's Q"]
-
-    Corr -->|Continuous + linear| Co1[Pearson]
-    Corr -->|Monotonic / ranks| Co2[Spearman]
-    Corr -->|Small n, ties| Co3[Kendall τ]
-    Corr -->|With outliers| Co4[Theil-Sen]
-
-    style TI2 fill:#27ae60,stroke:#2c3e50,color:#fff
-    style Start fill:#4a90d9,stroke:#2c3e50,color:#fff
-```
-
-<p align="center"><sub><b>Figure 3.</b> Decision flowchart for choosing a statistical test. Start from outcome type, branch by number of groups and study design. Brunner-Munzel (★) is the recommended default for two-group continuous comparisons — robust to unequal variances and non-normality.</sub></p>
+See [Choosing a statistical test](examples/README.md) for a decision flowchart.
 
 ## Examples
 
@@ -336,9 +308,13 @@ workflow.
 | [`02_test_recommendation.ipynb`](./examples/02_test_recommendation.ipynb) | `StatContext` → `recommend_tests` → top recommendation through `run_test` |
 | [`03_multiple_comparison.ipynb`](./examples/03_multiple_comparison.ipynb) | Family of comparisons → `correct.correct_fdr` (Benjamini-Hochberg) |
 
-<sub><b>Table 1.</b> Runnable example notebooks and the workflow each demonstrates.</sub>
+<sub><b>Table 2.</b> Runnable example notebooks and the workflow each demonstrates.</sub>
+
+From a source checkout with the package installed in your active Python
+environment, install the notebook runner and execute the examples:
 
 ```bash
+python -m pip install nbconvert ipykernel
 # Re-execute every notebook in place (refreshes outputs)
 bash examples/00_run_all.sh
 ```
@@ -352,19 +328,12 @@ bash examples/00_run_all.sh
 
 ```python
 import scitex_stats as ss
-from scitex_stats import effect_sizes, power, correct
 
-ss.run_test("ttest_ind", data=g1, data2=g2)             # one dispatcher: ss.available_tests()
-ctx = ss.StatContext(
-    n_groups=2, sample_sizes=[30, 30],
-    outcome_type="continuous", design="between", paired=False,
-)
-ss.recommend_tests(ctx)                                # design-driven test selection
-effect_sizes.cohens_d(g1, g2)                           # standalone effect size
-power.sample_size_ttest(effect_size=0.5,
-                        alpha=0.05, power=0.8)          # power / sample size
-correct.correct_fdr(results, alpha=0.05, method="bh")   # multiple-comparison correction
-ss.posthoc_test([g1, g2, g3], method="tukey")           # post-hoc pairwise tests
+sample_a = [1, 2, 3, 4, 5]
+sample_b = [4, 8, 5, 10, 11]
+result = ss.run_test("ttest_ind", data=sample_a, data2=sample_b)
+print(result["formatted"])
+# → t = -2.994, p = .017, Cohen's d = -1.894, *
 ```
 
 > **[Full API reference](https://scitex-stats.readthedocs.io/en/latest/api/index.html)**
@@ -382,9 +351,9 @@ scitex-stats list-python-apis                # List Python API tree
 scitex-stats list-python-apis -v             # With docstrings
 scitex-stats mcp list-tools                  # List MCP tools
 scitex-stats mcp doctor                      # Check server health
-scitex-stats mcp start                       # Start MCP server
 scitex-stats tests list                      # Test names run_test accepts
-scitex-stats tests execute ttest_ind data.csv --x a --y b
+printf 'a,b\n1,4\n2,8\n3,5\n4,10\n5,11\n' > example-groups.csv
+scitex-stats tests execute ttest_ind example-groups.csv --x a --y b
 ```
 
 > **[Full CLI reference](https://scitex-stats.readthedocs.io/en/latest/cli.html)**
@@ -398,8 +367,8 @@ scitex-stats tests execute ttest_ind data.csv --x a --y b
 
 With the `[all]` install, a SciTeX host serves the calculations at
 `/api/v1/stats` (`scitex.apis` entry point `stats`). Every POST is a
-read-only calculation with a typed JSON body. The 8 direct-call tests — the
-ones `run_test` cannot route (samples only) — have their own operations:
+read-only calculation with a typed JSON body. Six operations cover
+these eight test functions and their input formats:
 
 | Operation | Functions |
 |---|---|
@@ -410,10 +379,14 @@ ones `run_test` cannot route (samples only) — have their own operations:
 | `POST /api/v1/stats/robust-regressions/run` | `test_theilsen` (`x`, `y`) |
 | `POST /api/v1/stats/normality-checks/run` | `test_normality` (`samples`, one array per sample) |
 
-The same 6 operations are CLI commands
-(`scitex-stats tests execute-factorial-anovas --body …`, …), and
-`scitex_stats._rest.register_mcp` turns them into MCP tools
-(`stats_factorial_anovas_run`, …) for a host's MCP server.
+`run_test` also accepts `anova_rm` and `mcnemar`. All six operations have CLI
+commands. A host can register MCP tools such as `stats_factorial_anovas_run`
+using `scitex_stats._rest.register_mcp`. For example, run a two-way ANOVA
+from the CLI with the same JSON body as the REST operation:
+
+```bash
+scitex-stats tests execute-factorial-anovas --body '{"values":[1,3,3,4,4,6,8,10],"factor_a":["A","A","A","A","B","B","B","B"],"factor_b":["X","X","Y","Y","X","X","Y","Y"]}'
+```
 
 </details>
 
@@ -423,14 +396,27 @@ The same 6 operations are CLI commands
 <br>
 
 AI agents can recommend and run tests, compute effect sizes, power and
-corrections, and format or verify results through the same engine
+corrections, and format or verify results through MCP tools
 (`run_test`, `recommend_tests`, `power_analysis`, `correct_pvalues`,
 `format_results`, `verify_result`, …).
 
 ```bash
 scitex-stats mcp list-tools                  # every tool, grouped by module
 scitex-stats mcp install                     # print the client config snippet
+```
+
+An MCP client launches the server using standard input and output:
+
+```bash
 scitex-stats mcp start
+```
+
+In your client, call `run_test` with these arguments for an independent t-test.
+Put each sample in its own array within `data`. The response reports the
+p-value in `p_value`.
+
+```json
+{"test_name": "ttest_ind", "data": [[1, 2, 3, 4, 5], [4, 8, 5, 10, 11]]}
 ```
 
 > **[Full MCP reference](https://scitex-stats.readthedocs.io/en/latest/mcp.html)**
@@ -466,7 +452,7 @@ flowchart LR
     clew["scitex-clew"] -.->|combine_hashes<br/>optional| stats
 ```
 
-<p align="center"><sub><b>Figure 4.</b> scitex-stats and the packages it is most often used with. The dashed edge is an optional import.</sub></p>
+<p align="center"><sub><b>Figure 3.</b> scitex-stats and the packages it is most often used with. The dashed edge is an optional import.</sub></p>
 
 - **scitex-sdk** owns the app and API contracts. The Statistics GUI and the `/api/v1/stats` operations are built on its app shell and `ApiPlugin` (`[all]` install).
 - **scitex-dev** owns the linter, skills tooling and shared CLI helpers; scitex-stats contributes the `STX-ST` rules through the `scitex_dev.linter.plugins` entry point.

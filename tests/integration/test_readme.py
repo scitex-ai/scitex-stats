@@ -12,7 +12,6 @@ import io
 import re
 from pathlib import Path
 
-import numpy as np
 import pytest
 
 import scitex_stats
@@ -22,36 +21,20 @@ from scitex_stats import _dispatch
 ROOT = Path(__file__).resolve().parents[2]
 README = (ROOT / "README.md").read_text(encoding="utf-8")
 LINTER = (ROOT / "src/scitex_stats/_linter_plugin.py").read_text(encoding="utf-8")
-#: Blocks that need more than this package: the umbrella `scitex` session
-#: example reads measurements.csv through scitex.io and plots with scitex.plt.
-NOT_STANDALONE = ("@scitex.session",)
 
 
 def _python_blocks() -> list:
     return re.findall(r"```python\n(.*?)```", README, re.S)
 
 
-def _runnable_blocks() -> list:
-    return [b for b in _python_blocks() if not any(m in b for m in NOT_STANDALONE)]
-
-
-def _prelude() -> dict:
-    """Names the README's later blocks assume from the surrounding prose."""
-    rng = np.random.default_rng(0)
-    g1, g2, g3 = (rng.normal(m, 1.0, 20) for m in (0.0, 0.5, 1.0))
-    results = [{"name": f"p{i}", "pvalue": p} for i, p in enumerate([0.01, 0.02, 0.2])]
-    return {"g1": g1, "g2": g2, "g3": g3, "data": g1, "results": results}
-
-
 @pytest.fixture
 def executed() -> list:
-    """(block, stdout) for every runnable block, run in order in one namespace."""
-    namespace = _prelude()
+    """(block, stdout) for every Python example, each in a fresh namespace."""
     out = []
-    for block in _runnable_blocks():
+    for block in _python_blocks():
         buffer = io.StringIO()
         with contextlib.redirect_stdout(buffer):
-            exec(compile(block, "README.md", "exec"), namespace)  # noqa: S102
+            exec(compile(block, "README.md", "exec"), {})  # noqa: S102
         out.append((block, buffer.getvalue()))
     return out
 
@@ -69,15 +52,6 @@ def _documented_prints(block: str) -> list:
 
 def _test_functions() -> set:
     return {name for name in stats_tests.__all__ if name.startswith("test_")}
-
-
-def test_every_standalone_python_block_runs(executed):
-    # Arrange
-    expected = len(_runnable_blocks())
-    # Act
-    ran = len(executed)
-    # Assert
-    assert ran == expected
 
 
 def test_documented_printed_output_matches(executed):
