@@ -127,8 +127,12 @@ ctx = ss.StatContext(
     outcome_type="continuous", design="between", paired=False,
 )
 print(ss.recommend_tests(ctx, top_k=3))
-# → ['brunner_munzel', 'ttest_ind', 'mannwhitneyu']
+# → ['ttest_welch', 'brunner_munzel', 'mannwhitneyu']
 ```
+
+For two independent continuous groups, Welch's t-test is the first candidate
+when normality is met or unknown. Use `ss.recommend_test(groups, design="independent")`
+to check assumptions from the observations and get the report's primary test.
 
 ### 2. Run the test, get the unified result
 

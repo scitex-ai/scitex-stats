@@ -68,7 +68,7 @@ Example 2 — Automatic test recommendation
        paired=False,
    )
    ss.recommend_tests(ctx, top_k=3)
-   # → ['brunner_munzel', 'ttest_ind', 'mannwhitneyu']
+   # → ['ttest_welch', 'brunner_munzel', 'mannwhitneyu']
 
 
 Example 3 — Multiple comparison correction

@@ -46,7 +46,7 @@ ctx = sst.StatContext(
     design="between",
 )
 sst.recommend_tests(ctx, top_k=3)
-# → ['brunner_munzel', 'ttest_ind', 'mannwhitneyu']
+# → ['ttest_welch', 'brunner_munzel', 'mannwhitneyu']
 ```
 
 ## Same workflow from the CLI

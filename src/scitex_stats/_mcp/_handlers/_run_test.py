@@ -24,6 +24,7 @@ __all__ = ["run_test_handler", "run_test_sync"]
 _TEST_DISPATCH = {
     # Parametric tests
     "ttest_ind": ("parametric", "test_ttest_ind"),
+    "ttest_welch": ("parametric", "test_ttest_ind"),
     "ttest_paired": ("parametric", "test_ttest_rel"),
     "ttest_1samp": ("parametric", "test_ttest_1samp"),
     "anova": ("parametric", "test_anova"),
@@ -56,6 +57,7 @@ _TEST_DISPATCH = {
 # Tests that need special input handling
 _TWO_GROUP = {
     "ttest_ind",
+    "ttest_welch",
     "ttest_paired",
     "brunner_munzel",
     "mannwhitneyu",
@@ -199,6 +201,8 @@ def run_test_sync(
 
     # {"alternative": ...} for a test that has it; any other refuses a one-sided request.
     direction = check_alternative(test_func, test_name, alternative)
+    if test_name == "ttest_welch":
+        direction["equal_var"] = False
 
     # Call the test function with appropriate arguments
     if test_name == "anova_2way":

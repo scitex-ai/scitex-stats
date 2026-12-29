@@ -53,8 +53,8 @@ Step 2: How Many Groups?
      - Shapiro-Wilk (normality)
    * - **2**
      - Independent
-     - Student's t-test
-     - Brunner-Munzel*, Mann-Whitney U
+     - Welch's t-test
+     - Brunner-Munzel, Mann-Whitney U
    * - **2**
      - Paired
      - Paired t-test
@@ -68,8 +68,8 @@ Step 2: How Many Groups?
      - Repeated-measures ANOVA
      - Friedman
 
-\* *Brunner-Munzel is recommended as the default for two-group comparisons
-because it does not assume equal variances or normality.*
+Welch's t-test compares independent means without assuming equal variances.
+Brunner-Munzel and Mann-Whitney U are candidates for rank-based comparisons.
 
 Step 3: Check Assumptions
 --------------------------
@@ -110,7 +110,7 @@ Let SciTeX Stats decide for you:
    )
    recs = ss.recommend_tests(ctx, top_k=3)
    print(recs)
-   # ['brunner_munzel', 'ttest_ind', 'mannwhitneyu']
+   # ['ttest_welch', 'brunner_munzel', 'mannwhitneyu']
 
 The recommendation engine considers:
 

@@ -16,7 +16,7 @@ def _get_test_rationale(test_name: str) -> str:
     """Get rationale for recommending a specific test."""
     rationales = {
         "brunner_munzel": "Robust nonparametric test - no normality/equal variance assumptions",
-        "ttest_ind": "Classic parametric test for comparing two independent groups",
+        "ttest_welch": "Compares independent group means without assuming equal variances",
         "ttest_paired": "Parametric test for paired/matched samples",
         "ttest_1samp": "One-sample t-test for comparing to a population mean",
         "mannwhitneyu": "Nonparametric alternative to independent t-test",
@@ -60,11 +60,16 @@ async def recommend_tests_handler(
             tests = recommend_tests(ctx, top_k=top_k)
 
             # Get details about each recommended test
+            from scitex_stats.auto._recommendation import WELCH_RULE
             from scitex_stats.auto._rules import TEST_RULES
 
             recommendations = []
             for test_name in tests:
-                rule = TEST_RULES.get(test_name)
+                rule = (
+                    WELCH_RULE
+                    if test_name == WELCH_RULE.name
+                    else TEST_RULES.get(test_name)
+                )
                 if rule:
                     recommendations.append(
                         {

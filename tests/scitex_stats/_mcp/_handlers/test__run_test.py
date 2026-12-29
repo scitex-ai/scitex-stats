@@ -14,6 +14,7 @@ from statsmodels.formula.api import ols
 from statsmodels.stats.anova import anova_lm
 
 import scitex_stats as ss
+from scitex_stats._mcp._handlers._recommend import recommend_tests_handler
 from scitex_stats._mcp._handlers._run_test import (
     _convert_to_mcp_format,
     run_test_handler,
@@ -34,6 +35,18 @@ def _balanced():
 def _reference(y, a, b):
     table = anova_lm(ols("y ~ C(a) * C(b)", pd.DataFrame({"y": y, "a": a, "b": b})).fit())
     return table["PR(>F)"].iloc[:3].tolist()
+
+
+def test_mcp_can_run_its_default_recommendation():
+    # Arrange
+    groups = [[1, 2, 3, 4, 5], [4, 8, 5, 10, 11]]
+    expected = stats.ttest_ind(*groups, equal_var=False)
+    # Act
+    recommendation = asyncio.run(recommend_tests_handler(top_k=1))
+    name = recommendation["recommendations"][0]["name"]
+    result = run_test_sync(name, groups)
+    # Assert
+    assert (name, result["p_value"]) == ("ttest_welch", pytest.approx(expected.pvalue))
 
 
 @pytest.mark.parametrize("sample", SAMPLES)

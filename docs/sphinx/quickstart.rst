@@ -20,7 +20,7 @@ Python API
        outcome_type="continuous", design="between", paired=False,
    )
    recs = ss.recommend_tests(ctx)
-   print(recs)  # ['brunner_munzel', 'ttest_ind', 'mannwhitneyu']
+   print(recs)  # ['ttest_welch', 'brunner_munzel', 'mannwhitneyu']
 
    # Step 2: Run a test
    result = ss.run_test("ttest_ind", data=group1, data2=group2)
