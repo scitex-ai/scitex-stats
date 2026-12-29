@@ -133,7 +133,9 @@ def prepare(
     if design_key == "paired" and isinstance(data, (dict, list, tuple)):
         from scitex_stats._utils._paired import require_same_labels
 
-        require_same_labels(*(data.values() if isinstance(data, dict) else data))
+        by_position = require_same_labels(*(data.values() if isinstance(data, dict) else data))
+        if by_position:
+            notes.append(note(by_position))
 
     if scale is None:
         scale_key, scale_specified = "continuous", False

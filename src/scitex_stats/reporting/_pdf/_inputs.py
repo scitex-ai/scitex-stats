@@ -34,6 +34,7 @@ class Prepared:
     source: str = ""
     rows_without_group: int = 0
     n_rows: int = 0
+    paired_by_position: Optional[str] = None
 
 
 def _design(design: Any) -> Dict[str, Any]:
@@ -152,10 +153,11 @@ def prepare(data: Any, design: Any = "between", group_names: Optional[Sequence[s
     from scitex_stats import _provenance
 
     spec = _design(design)
+    by_position = None
     if spec["type"] == "within" and isinstance(data, (dict, list, tuple)):
         from scitex_stats._utils._paired import require_same_labels
 
-        require_same_labels(*(data.values() if isinstance(data, dict) else data))
+        by_position = require_same_labels(*(data.values() if isinstance(data, dict) else data))
     columns = _columns(data, spec)
     if group_names:
         if len(group_names) != len(columns):
@@ -232,7 +234,7 @@ def prepare(data: Any, design: Any = "between", group_names: Optional[Sequence[s
                                "reason": item["reason"]})
     exclusions.sort(key=lambda e: (names.index(e["group"]), e["row"]))
     source = str(data) if isinstance(data, (str, Path)) else type(data).__name__
-    return Prepared(rows_without_group=spec.get("rows_without_group", 0), n_rows=spec.get("n_rows", 0), names=names, groups=groups, design=spec["type"], exclusions=exclusions, n_raw=n_raw,
+    return Prepared(paired_by_position=by_position, rows_without_group=spec.get("rows_without_group", 0), n_rows=spec.get("n_rows", 0), names=names, groups=groups, design=spec["type"], exclusions=exclusions, n_raw=n_raw,
                     input_sha256=digest, analysis_sha256=analysis_digest,
                     source=Path(source).name if isinstance(data, (str, Path)) else source)
 

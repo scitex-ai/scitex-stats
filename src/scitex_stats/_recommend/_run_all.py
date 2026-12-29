@@ -13,6 +13,8 @@ from typing import Any, Dict, List, Optional
 
 import numpy as np
 
+from scitex_stats._utils._paired import PairedByPositionWarning
+
 from ._applicability import CATALOG, SPECS, welch_anova
 from ._data import prepare
 from ._decide import recommend_test
@@ -89,7 +91,9 @@ def run_all_applicable(
         primary_id = rec["primary"]["test_id"] if rec["primary"] else None
         source = "recommend_test"
 
-    prep = prepare(data, design=design, scale=scale, group_names=group_names)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", PairedByPositionWarning)  # recommend_test has said it
+        prep = prepare(data, design=design, scale=scale, group_names=group_names)
     alpha = rec["thresholds"]["alpha"]
     order = ([primary_id] if primary_id else []) + [s.test_id for s in CATALOG if s.test_id in applicable and s.test_id != primary_id]
 

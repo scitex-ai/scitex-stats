@@ -334,8 +334,16 @@ def _small_result(name, samples, options):
     }
 
 
-def _check_outcome(name, report):
-    """Accept an explained absence, but reject an invalid numerical result."""
+#: Added to a result whose odds ratio has no finite value.
+INFINITE_ODDS = "Infinite odds ratio because the denominator is zero."
+
+
+def _check_outcome(name, report, undefined_odds=False):
+    """Accept an explained absence, but reject an invalid numerical result.
+
+    ``undefined_odds`` keeps the NaN odds ratio of a table with an empty row or column,
+    as :func:`scitex_stats.verify` needs it for results saved by 1.7.1.
+    """
     if name == "theilsen":
         # This estimate has a slope and confidence interval rather than a p-value.
         if not all(
@@ -370,7 +378,9 @@ def _check_outcome(name, report):
             row["statistic"] = "Infinity"
             if row.get("effect_size") == np.inf:
                 row["effect_size"] = "Infinity"
-            row["warning"] = "Infinite odds ratio because the denominator is zero."
+            row["warning"] = INFINITE_ODDS
+            continue
+        if name == "fisher_exact" and undefined_odds and statistic is not None and np.isnan(statistic):
             continue
         if statistic is None or not np.isfinite(statistic):
             raise ValueError(
@@ -385,8 +395,12 @@ def run_test_sync(
     nan_policy: str = "omit",
     source: dict | None = None,
     rows_without_group: int | None = None,
+    undefined_odds: bool = False,
 ) -> dict:
-    """Synchronous core of the MCP ``run_test`` tool, with integrity report and receipt."""
+    """Synchronous core of the MCP ``run_test`` tool, with integrity report and receipt.
+
+    ``undefined_odds`` is for ``verify`` only, see :func:`_check_outcome`.
+    """
     from scitex_stats import _provenance, tests
     from scitex_stats._dispatch import check_alternative, check_count
 
@@ -454,7 +468,7 @@ def run_test_sync(
         **_to_mcp(test_name, result),
         "input_integrity": integrity,
     }
-    _check_outcome(test_name, out)
+    _check_outcome(test_name, out, undefined_odds)
     if test_name not in _CONTINGENCY and min(map(len, groups)) < 3:
         # A return value can contain NumPy count and significance scalars.
         for field, value in out.items():

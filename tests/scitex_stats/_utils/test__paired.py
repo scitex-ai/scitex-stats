@@ -16,7 +16,7 @@ from scitex_stats.reporting._pdf import build_report
 A = pd.Series([1.0, 2.0, 3.0, 4.0], index=["s1", "s2", "s3", "s4"])
 B = pd.Series([4.5, 1.2, 3.9, 2.1], index=["s4", "s1", "s3", "s2"])
 C = pd.Series([2.0, 2.5, 5.0, 4.0], index=A.index)
-SENTENCE = r"b\.loc\[a\.index\].*to_numpy\(\)"
+SENTENCE = r"by label.*join=\"inner\".*by position.*to_numpy\(\)"
 
 
 def _difference(x, y):
@@ -80,11 +80,29 @@ def test_pairs_by_position_stay_as_they_were(first, second):
 
 def test_pairing_by_label_as_the_message_says():
     # Arrange
-    by_label = B.loc[A.index]
+    a, b = A.align(B, join="inner")
     # Act
-    out = ss.run_test("ttest_rel", data=A, data2=by_label)
+    out = ss.run_test("ttest_rel", data=a, data2=b)
     # Assert
     assert round(out["statistic"], 2) == -2.37
+
+
+def test_the_way_by_label_works_when_a_label_is_missing():
+    # Arrange
+    a, b = A.align(B.drop("s2"), join="inner")
+    # Act
+    out = ss.run_test("ttest_rel", data=a, data2=b)
+    # Assert
+    assert out["n_pairs"] == 3
+
+
+def test_the_way_by_label_works_for_three_series():
+    # Arrange
+    table = pd.concat([A, B, C.drop("s2")], axis=1, join="inner", keys=range(3))
+    # Act
+    out = ss.run_test("friedman", groups=[table[i] for i in table])
+    # Assert
+    assert out["n_subjects"] == 3
 
 
 def test_independent_groups_may_have_any_labels():

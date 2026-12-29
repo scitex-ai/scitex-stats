@@ -91,7 +91,9 @@ def _resolve_inputs(prov, supplied):
     return resolved, rows
 
 
-def _recompute(prov: Dict[str, Any], inputs: Dict[str, Any], source_result, with_plot: bool = False) -> Dict[str, Any]:
+def _recompute(
+    prov: Dict[str, Any], inputs: Dict[str, Any], source_result, with_plot: bool = False, undefined_odds: bool = False
+) -> Dict[str, Any]:
     api = prov["api"]
     params = dict(prov["test"]["parameters"])
     name = prov["test"]["name"]
@@ -125,7 +127,7 @@ def _recompute(prov: Dict[str, Any], inputs: Dict[str, Any], source_result, with
         from ._mcp._handlers._run_test import run_test_sync
 
         data = [inputs[k] for k in sorted(inputs, key=_group_index)]
-        return run_test_sync(name, data=data, **params)
+        return run_test_sync(name, data=data, undefined_odds=undefined_odds, **params)
     raise LookupError(f"no recompute rule for api {api!r}")
 
 
@@ -187,6 +189,17 @@ def _old_welch_power(fresh):
     )
 
 
+def _spelled_number(value):
+    """``inf``, ``-inf`` or ``nan`` for such a float or its name as text, else ``None``."""
+    if isinstance(value, str) and value.lower().lstrip("+-") not in {"inf", "infinity", "nan"}:
+        return None
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return None
+    return None if np.isfinite(number) else str(number)
+
+
 def _explanation(stored, fresh, delta):
     """Accept an exact historical spelling or rendering, never a whole report."""
     field = delta["field"]
@@ -202,6 +215,14 @@ def _explanation(stored, fresh, delta):
         and (prov["api"] == "mcp.run_test" or field == "effect_size_ci_method")
     ):
         return "Additional field, absent from the saved result."
+    if test["name"] == "fisher_exact" and prov["api"] == "mcp.run_test":
+        from ._mcp._handlers._run_test import INFINITE_ODDS
+
+        same = _spelled_number(before)
+        if field in {"statistic", "effect_size"} and same and same == _spelled_number(after):
+            return "The same number, now written as text."
+        if field == "warning" and field not in stored and after == INFINITE_ODDS:
+            return "Additional field, absent from the saved result."
     if (
         field == "test"
         and prov["api"] == "mcp.run_test"
@@ -329,7 +350,10 @@ def verify(
         checks.append(_check("recompute", None, "skipped: inputs not verified"))
     else:
         try:
-            fresh = _recompute(prov, inputs, source_result, with_plot="plot_spec" in res)
+            fresh = _recompute(
+                prov, inputs, source_result, with_plot="plot_spec" in res,
+                undefined_odds=_spelled_number(res.get("statistic")) == "nan",
+            )
         except Exception as exc:  # the failure itself is the finding
             checks.append(_check("recompute", False, f"recompute raised {type(exc).__name__}: {exc}"))
         else:

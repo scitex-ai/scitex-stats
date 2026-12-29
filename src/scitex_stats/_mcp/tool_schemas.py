@@ -77,8 +77,8 @@ def get_tool_schemas() -> list[types.Tool]:
         types.Tool(
             name="run_test",
             description=(
-                "Run ANY of 23 statistical tests on data — t-test (independent/"
-                "paired/one-sample), ANOVA (one-way/repeated-measures/two-way), "
+                "Run ANY of 26 statistical tests on data — t-test (Welch/Student/"
+                "paired/one-sample), Levene, ANOVA (one-way/Welch/repeated-measures/two-way), "
                 "Mann-Whitney U, Wilcoxon signed-rank, Kruskal-Wallis, Friedman, "
                 "Brunner-Munzel, Pearson/Spearman/Kendall/Theil-Sen correlation, "
                 "chi-square, Fisher's exact, McNemar, Cochran's Q, Shapiro-Wilk, "
@@ -99,8 +99,10 @@ def get_tool_schemas() -> list[types.Tool]:
                         "type": "string",
                         "description": "Name of test to run",
                         "enum": [
-                            # Parametric (6)
+                            # Parametric (9)
                             "ttest_ind",
+                            "ttest_welch",
+                            "levene",
                             "ttest_paired",
                             "ttest_1samp",
                             "anova",

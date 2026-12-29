@@ -17,9 +17,12 @@ versions follow [Semantic Versioning](https://semver.org/).
   in all earlier versions: the values were paired by position, not by label. With
   the labels in another order the result was wrong without a word (t = -0.36,
   p = .742 instead of t = -2.37, p = .099). Calculate again if your Series could
-  be ordered differently. Series with different labels or another order are now an
-  error that names both ways: `b.loc[a.index]` to pair by label, `.to_numpy()` to
-  pair by position. Equal labels in equal order, and arrays, work as before.
+  be ordered differently. Labels that overlap but differ, or stand in another
+  order, are now an error that names the ways that work: `a.align(b, join="inner")`
+  to pair by label, `.to_numpy()` to pair by position. Series of equal length
+  without any common label, such as two groups filtered from one long table, are
+  still paired by position, now with a warning. Equal labels in equal order, the
+  default index and arrays work as before.
 - **ICC and Kendall's W from a long table** (one score per row), through
   1.7.1: missing or misspelled column names could turn IDs into measurements
   and change the agreement estimate.
@@ -38,7 +41,7 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 - Verification checks the whole APA text and every table cell. By default it
   recomputes from the inputs. Results saved by 1.7.1 that these corrections
-  do not touch still pass; we tried 46.
+  do not touch still pass; we tried 48.
   An unchanged file can fail if the corrected calculation gives a different
   p-value, as in McNemar's test above.
 - `correct_holm`, `correct_fdr` and `correct_pvalues` report how many tests
@@ -54,9 +57,17 @@ versions follow [Semantic Versioning](https://semver.org/).
   This interval and the test of the mean difference can disagree at small n.
 - The short answers to `check_applicability` and `run_all_applicable` list
   failed checks and cautions. Set `detail="full"` for all fields.
+- The `run_test` tool returns an error when a test has no finite result. It
+  returned `nan` as a success for constant input (`pearson`, `spearman`, `kendall`,
+  `shapiro`, `normality`, `mannwhitneyu`, `brunner_munzel`, `kruskal`, `friedman`),
+  for `brunner_munzel` with fully separated groups and for `fisher_exact` with an
+  empty row or column.
 
 ### Added
 
+- The `run_test` tool takes two more names: `ttest_welch`, the t-test without the
+  assumption of equal variances, and `levene`, which compares variances around the
+  median (Brown-Forsythe).
 - The tools `generate_report` and `run_test` read a file with one row per value
   (a group column and a number column). `generate_report` takes `group_col`,
   `value_col`, `subject_col` and `y_label`, as the command line does; `run_test`

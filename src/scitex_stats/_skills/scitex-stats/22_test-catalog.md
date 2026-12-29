@@ -67,7 +67,7 @@ tags: [scitex-stats-test-catalog, scitex-stats]
 ## Dispatcher Coverage
 
 `run_test()` routes 25 names and aliases to 20 tests; the MCP `run_test` tool
-lists 24 names. The Python dispatcher does not route
+lists 26 names. The Python dispatcher does not route
 `test_anova_2way`, `test_theilsen`, `test_cochran_q`,
 `test_kendalls_w`, `test_icc`, or `test_normality` by name (call these
 directly, e.g. `sst.test_cochran_q(...)`), and the MCP tool does not route

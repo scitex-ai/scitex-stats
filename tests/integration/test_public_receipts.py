@@ -119,3 +119,39 @@ def test_only_a_withdrawn_welch_estimate_can_disappear(method, field):
         check["status"],
         [d["field"] for d in check["differences"]],
     ) == (True, "fail", [field])
+
+
+def _infinite_with(**changes):
+    """The result with an infinite odds ratio beside a changed recomputation."""
+    from scitex_stats._mcp._handlers._run_test import run_test_sync
+
+    module = importlib.import_module("scitex_stats._verify")
+    fresh = run_test_sync("fisher_exact", [[8, 2], [0, 9]])
+    return module._comparison(BUNDLES["mcp_fisher_infinite"], {**fresh, **changes})
+
+
+@pytest.mark.parametrize("field,value", [
+    ("statistic", "-Infinity"),
+    ("statistic", 12.5),
+    ("effect_size", "NaN"),
+    ("warning", "something else"),
+    ("p_value", 0.5),
+])
+def test_an_infinite_ratio_equals_only_the_same_infinity(field, value):
+    # Arrange
+    changes = {field: value}
+    # Act
+    check = _infinite_with(**changes)
+    # Assert
+    assert [d["field"] for d in check["differences"]] == [field]
+
+
+def test_an_undefined_odds_ratio_stays_an_error_for_new_calls():
+    # Arrange
+    from scitex_stats._mcp._handlers._run_test import run_test_sync
+
+    # Act
+    call = lambda: run_test_sync("fisher_exact", [[0, 0], [1, 5]])  # noqa: E731
+    # Assert
+    with pytest.raises(ValueError, match="finite statistic"):
+        call()

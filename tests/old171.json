@@ -17009,5 +17009,197 @@
       "timestamp_utc": "2026-12-29T01:20:09.458229Z",
       "receipt_sha256": "e0716338e3663da8c4d51defac183161e8026c9dc818ef8a73687f42c2ffe5ba"
     }
+  },
+  "mcp_fisher_infinite": {
+    "success": true,
+    "test_name": "fisher_exact",
+    "alternative": "two-sided",
+    "test": "Fisher's exact test",
+    "statistic": Infinity,
+    "statistic_name": "",
+    "p_value": 0.0007144558228149559,
+    "stars": "***",
+    "significant": true,
+    "alpha": 0.05,
+    "effect_size": Infinity,
+    "effect_size_metric": "Odds ratio",
+    "effect_size_interpretation": "very strong positive association",
+    "H0": "row_variable and col_variable are independent (OR = 1)",
+    "ci_lower": 2.701950971552168,
+    "ci_upper": 1544.4987877047504,
+    "input_integrity": {
+      "nan_policy": "omit",
+      "inputs": {
+        "data[0]": {
+          "n_input": 2,
+          "n_used": 2,
+          "n_excluded": 0,
+          "excluded_indices": [],
+          "excluded_reason": {},
+          "coercion": "list[int64] -> ndarray[float64]"
+        },
+        "data[1]": {
+          "n_input": 2,
+          "n_used": 2,
+          "n_excluded": 0,
+          "excluded_indices": [],
+          "excluded_reason": {},
+          "coercion": "list[int64] -> ndarray[float64]"
+        }
+      }
+    },
+    "provenance": {
+      "schema": "scitex-stats/provenance@1",
+      "api": "mcp.run_test",
+      "test": {
+        "name": "fisher_exact",
+        "function": "test_fisher",
+        "parameters": {
+          "alternative": "two-sided",
+          "nan_policy": "omit"
+        }
+      },
+      "inputs": {
+        "data[0]": {
+          "sha256": "ea0879082e71670866ee6d762ef268c3e2399ffbd55aef893b712f542de1465a",
+          "n": 2,
+          "shape": [
+            2
+          ],
+          "values": [
+            8.0,
+            2.0
+          ]
+        },
+        "data[1]": {
+          "sha256": "c76291e2e6e0db8d47897b85f657fdd4f594789fe5316c40b4d4c43df4e4c535",
+          "n": 2,
+          "shape": [
+            2
+          ],
+          "values": [
+            0.0,
+            9.0
+          ]
+        }
+      },
+      "input_sha256": "2f5a70770d0d90de5498dc4d8cdbae4b802881ecabbd7067f5e8c2f443c621ba",
+      "randomness": {
+        "stochastic": false,
+        "seed": null,
+        "generator": null
+      },
+      "versions": {
+        "scitex-stats": "1.7.1",
+        "numpy": "2.5.5",
+        "scipy": "1.18.1",
+        "pandas": "3.1.2",
+        "statsmodels": "0.15.0",
+        "pingouin": "0.7.0",
+        "scitex-clew": "0.49.1",
+        "python": "3.12.13",
+        "platform": "Linux-x86_64"
+      },
+      "result_sha256": "09f1ecb251821d849b817e995b8b39db15c7a9d4204be767fd1b6b108f5a4d6d",
+      "hash_algorithm": "sha256",
+      "timestamp_utc": "2026-12-29T09:26:37.197557Z",
+      "receipt_sha256": "c05708cade67763e6052380e4cec468e78695f431a1eb8440f1df494873e9178"
+    }
+  },
+  "mcp_fisher_undefined": {
+    "success": true,
+    "test_name": "fisher_exact",
+    "alternative": "two-sided",
+    "test": "Fisher's exact test",
+    "statistic": NaN,
+    "statistic_name": "",
+    "p_value": 1.0,
+    "stars": "ns",
+    "significant": false,
+    "alpha": 0.05,
+    "effect_size": NaN,
+    "effect_size_metric": "Odds ratio",
+    "effect_size_interpretation": "undefined",
+    "H0": "row_variable and col_variable are independent (OR = 1)",
+    "ci_lower": 0.04897645180797494,
+    "ci_upper": 274.5083391740365,
+    "input_integrity": {
+      "nan_policy": "omit",
+      "inputs": {
+        "data[0]": {
+          "n_input": 2,
+          "n_used": 2,
+          "n_excluded": 0,
+          "excluded_indices": [],
+          "excluded_reason": {},
+          "coercion": "list[int64] -> ndarray[float64]"
+        },
+        "data[1]": {
+          "n_input": 2,
+          "n_used": 2,
+          "n_excluded": 0,
+          "excluded_indices": [],
+          "excluded_reason": {},
+          "coercion": "list[int64] -> ndarray[float64]"
+        }
+      }
+    },
+    "provenance": {
+      "schema": "scitex-stats/provenance@1",
+      "api": "mcp.run_test",
+      "test": {
+        "name": "fisher_exact",
+        "function": "test_fisher",
+        "parameters": {
+          "alternative": "two-sided",
+          "nan_policy": "omit"
+        }
+      },
+      "inputs": {
+        "data[0]": {
+          "sha256": "c7051c73c0410e49ee85e1b84190ae8bfdeeb95c47ac15f7bbb1019a2864da66",
+          "n": 2,
+          "shape": [
+            2
+          ],
+          "values": [
+            0.0,
+            0.0
+          ]
+        },
+        "data[1]": {
+          "sha256": "450d4493fee2813b69d795bbdf8a4ee1ae703754ffcede165ad044b91ad82bc0",
+          "n": 2,
+          "shape": [
+            2
+          ],
+          "values": [
+            1.0,
+            5.0
+          ]
+        }
+      },
+      "input_sha256": "00bd16714df7327ba37c5bd437500025524e5598f62255bd5d457d6772912b78",
+      "randomness": {
+        "stochastic": false,
+        "seed": null,
+        "generator": null
+      },
+      "versions": {
+        "scitex-stats": "1.7.1",
+        "numpy": "2.5.5",
+        "scipy": "1.18.1",
+        "pandas": "3.1.2",
+        "statsmodels": "0.15.0",
+        "pingouin": "0.7.0",
+        "scitex-clew": "0.49.1",
+        "python": "3.12.13",
+        "platform": "Linux-x86_64"
+      },
+      "result_sha256": "af88185cba0e1c6fd0391867e427909800abdea394cc6fe810c7a95096857b66",
+      "hash_algorithm": "sha256",
+      "timestamp_utc": "2026-12-29T09:26:37.295029Z",
+      "receipt_sha256": "62fc64ff01655380f6248563fd81d361150ce680eab2d49ae28d55779d41b2b8"
+    }
   }
 }

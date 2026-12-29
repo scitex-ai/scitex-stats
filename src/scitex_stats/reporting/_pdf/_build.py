@@ -120,6 +120,8 @@ def _data(prep: Prepared, primary: str) -> List[Dict[str, Any]]:
         from scitex_stats._utils._no_group import left_out_sentence
 
         blocks.append(_para(_t(left_out_sentence(prep.rows_without_group, prep.n_rows) + "."), "note"))
+    if prep.paired_by_position:
+        blocks.append(_para(_t(prep.paired_by_position), "note"))
     if prep.exclusions:
         ex_rows = [[_t(e["group"]), _t(e["row"]), _t(e["value"] or "(empty)"), _t(e["reason"])] for e in prep.exclusions]
         blocks.append(_table([_t("Group"), _t("Row"), _t("Value"), _t("Reason")], ex_rows, "Excluded values"))

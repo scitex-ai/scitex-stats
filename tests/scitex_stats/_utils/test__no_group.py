@@ -100,7 +100,7 @@ def test_every_door_gives_the_same_answer(tmp_path, blank):
 
 
 @pytest.mark.parametrize("blank", ["", "   "], ids=["empty", "spaces"])
-def test_python_warns(tmp_path, blank):
+def test_python_warns_and_gives_the_count_left(tmp_path, blank):
     # Arrange
     path = _file(tmp_path, blank)
     # Act
