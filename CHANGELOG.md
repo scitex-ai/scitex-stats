@@ -7,6 +7,10 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.9.1] — 2026-12-29
+
+1.8.0 and 1.9.0 were tagged but not published; their changes come with this version.
+
 ### Check your results
 
 - **ICC and Kendall's W from a long table** (one score per row), through
@@ -50,6 +54,9 @@ versions follow [Semantic Versioning](https://semver.org/).
 - `run_test("mcnemar", data=table)`: McNemar's test with the receipt that `verify` checks (#218). It could only be called directly, and such a result is never verified.
 - The page and `recommend_test` offer McNemar's test for paired counts in a 2 × 2 table. They said that it is needed and not covered. They name the layout of the table and name the exact test when fewer than 25 pairs changed.
 - The methods paragraph of the page for the tests of a table: `chi2`, `fisher` and `mcnemar`. It was missing without a word.
+- `posthoc_test`: each pair has `difference`, e.g. `"B - A"`: what was subtracted from what. **Look at it if you report which group is higher:** `mean_diff` of `method="tukey"` is the second group minus the first (as in statsmodels), that of `"games_howell"` and `"dunn"` the first minus the second. This was not documented. The numbers and signs are unchanged.
+- `posthoc_test`: each pair names its test in `test_method`, e.g. `"Tukey HSD"`; a saved pair came back with the method "unknown".
+- `load_stats` gives back `correction_method`, and for a pair of a post-hoc test `difference` and `mean_diff` (Dunn: `mean_rank_diff`). They were lost when a result was saved or read. In bundles saved before, the differences are missing (`None`).
 
 ### Fixed
 
@@ -58,31 +65,15 @@ versions follow [Semantic Versioning](https://semver.org/).
 - **McNemar's test gave a p value below 1 when equally many pairs had changed in both directions** (3 and 3: .68; it is 1). The continuity correction went past zero. The p value was never below .47 there, so no result became significant by it.
 - `verify` confirms a result of `run_test(..., plot_spec=True)`. It said "NOT verified" for each of them, although the numbers were right, because it recomputed without the plot.
 - In the plot of a table (`chi2`, `fisher`, `mcnemar`) the legend stands beside the bars. It covered those of the last column when they were high.
-
-### Documentation
-
-- The catalog of tests said that the MCP names `theilsen` and `anova_2way` always fail and that `normality` always gives p = 1.0. All three work.
-
-## [1.9.0] — 2026-12-25
-
-1.8.0 was tagged but not published; its changes come with this version.
-
-### Fixed
-
 - **A long table (one row for each value) without the names of its columns is no longer read as a wide one** when its rows are shuffled or it has further columns. Its subject numbers counted as measurements. Only the sorted form with three columns was refused. From ten rows on every order is recognised; a shuffled table of six to nine rows still is not, because a few genuine ratings can look like one; `test_icc` and `test_kendalls_w` check too, which they did not. An array gives a warning.
 - A mistyped or missing name among the three columns of a long table raises an error. The table was read as a wide one without a word by `test_friedman` and `test_anova_rm` when one of the three was left out, by `test_icc` and `test_kendalls_w` also when one was mistyped. **If you gave such a table, calculate again**: random numbers with a right p of .041 gave .00003.
 - **Stars in a figure: FigRecipe 0.58.0 is needed now** (extra `figrecipe`; it was 0.28.0). With 0.57.2, `annotate` wrote a whole line of text instead of stars for the results of `scitex_stats.correct`, and FigRecipe called directly with results of this package drew no mark; by its own changelog it could also draw the stars of the p before the correction. `scitex_stats.annotate` hands over the corrected p since 1.6.0. Draw figures with stars from several comparisons again.
 - `annotate` draws nothing for a comparison that could not be calculated, also in a table; with FigRecipe 0.58.0 the text "NaN" was drawn.
 - `load_and_annotate` reads a saved bundle again. With older FigRecipe it stopped with "no attribute 'load_statsz'"; its only test was skipped in every run.
 
-### Added
-
-- `posthoc_test`: each pair has `difference`, e.g. `"B - A"`: what was subtracted from what. **Look at it if you report which group is higher:** `mean_diff` of `method="tukey"` is the second group minus the first (as in statsmodels), that of `"games_howell"` and `"dunn"` the first minus the second. This was not documented. The numbers and signs are unchanged.
-- `posthoc_test`: each pair names its test in `test_method`, e.g. `"Tukey HSD"`; a saved pair came back with the method "unknown".
-- `load_stats` gives back `correction_method`, and for a pair of a post-hoc test `difference` and `mean_diff` (Dunn: `mean_rank_diff`). They were lost when a result was saved or read. In bundles saved before, the differences are missing (`None`).
-
 ### Documentation
 
+- The catalog of tests said that the MCP names `theilsen` and `anova_2way` always fail and that `normality` always gives p = 1.0. All three work.
 - The presets `nature`, `cell` and `elsevier` are described as what they are: defaults of this package named after the look they are modelled on. They were called the style of those journals, whose rules differ from title to title.
 
 ## [1.8.0] — 2026-12-25
