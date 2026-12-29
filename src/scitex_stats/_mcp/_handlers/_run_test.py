@@ -109,6 +109,8 @@ async def run_test_handler(  # noqa: C901
     columns: list[str] | None = None,
     alternative: str = "two-sided",
     sep: str | None = None,
+    group_col: str | None = None,
+    value_col: str | None = None,
 ) -> dict:
     """Execute a statistical test by delegating to scitex.stats.tests.
 
@@ -131,6 +133,10 @@ async def run_test_handler(  # noqa: C901
         Path to CSV file. Use with ``columns`` instead of ``data``.
     columns : list[str], optional
         Column names to extract from ``data_file``.
+    group_col, value_col : str, optional
+        For a ``data_file`` with one row per value, instead of ``columns``: one
+        data array per group, in order of first appearance (as in the report).
+        Refused for paired tests and tables of counts.
     sep : str or None, optional
         Hard file separator (``" "`` = whitespace runs); None estimates
         (tab/comma/semicolon/pipe/space, ``.tsv`` keeps tab).
@@ -141,7 +147,13 @@ async def run_test_handler(  # noqa: C901
     try:
         source = None
         # Resolve data from CSV if needed
-        if data_file and columns:
+        if group_col or value_col:
+            if data is not None or columns or not data_file or not (group_col and value_col):
+                raise ValueError(
+                    "Pass group_col and value_col together with data_file, without data or columns."
+                )
+            data, source = _split_by_group(test_name, data_file, group_col, value_col, sep)
+        elif data_file and columns:
             from scitex_stats._utils._csv_support import _load_file
 
             factors = columns[1:] if test_name == "anova_2way" else ()
@@ -151,12 +163,17 @@ async def run_test_handler(  # noqa: C901
                 raise ValueError(
                     f"Columns not found: {missing}. Available: {list(df.columns)}"
                 )
+            _refuse_one_row_per_value(test_name, df, columns)
             # NaN is kept so the integrity report can say what was excluded.
             source = {"data_file": str(data_file), "columns": list(columns)}
             if test_name == "anova_2way":
                 df, source["factor_levels"] = _code_factor_levels(df, columns[1:])
             data = [df[col].tolist() for col in columns]
         elif data is None:
+            if data_file:
+                from scitex_stats._utils._csv_support import _load_file
+
+                _refuse_one_row_per_value(test_name, _load_file(data_file, sep=sep), None)
             raise ValueError("Provide 'data' or 'data_file'+'columns'")
 
         loop = asyncio.get_event_loop()
@@ -170,6 +187,47 @@ async def run_test_handler(  # noqa: C901
 
     except Exception as e:
         return {"success": False, "error": str(e)}
+
+
+def _refuse_one_row_per_value(test_name, df, columns):
+    """Say what to pass when the file is one group column and one number column."""
+    from scitex_stats._utils._long_table import one_text_one_number
+
+    if test_name in _NAN_PAIRWISE or test_name in _CONTINGENCY:
+        return
+    found = one_text_one_number(df)
+    if found and (columns is None or found[0] in columns):
+        raise ValueError(
+            f"This file has one row per value: pass group_col={found[0]!r} and "
+            f"value_col={found[1]!r} instead of columns."
+        )
+
+
+def _split_by_group(test_name, data_file, group_col, value_col, sep):
+    """One array per group, split and ordered as the report does it."""
+    from scitex_stats._utils._csv_support import _load_file
+    from scitex_stats.reporting._pdf._inputs import _columns
+
+    if test_name in _NAN_PAIRWISE or test_name in _CONTINGENCY:
+        raise ValueError(
+            f"{test_name} does not take group_col and value_col: the rows of one group "
+            "cannot be matched to those of another; pass columns, one per condition."
+        )
+    df = _load_file(data_file, sep=sep, labels=[group_col])
+    missing = [c for c in (group_col, value_col) if c not in df.columns]
+    if missing:
+        raise ValueError(f"Columns not found: {missing}. Available: {list(df.columns)}")
+    # A row with an empty group cell belongs to no group (as in resolve_groups).
+    named = df[df[group_col].notna()]
+    groups = _columns(named, {"group_col": group_col, "value_col": value_col})
+    source = {
+        "data_file": str(data_file),
+        "group_col": group_col,
+        "value_col": value_col,
+        "groups": list(groups),
+        "rows_without_group": len(df) - len(named),
+    }
+    return list(groups.values()), source
 
 
 def _check_samples(name, samples):

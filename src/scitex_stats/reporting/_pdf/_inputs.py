@@ -86,6 +86,10 @@ def _columns(data: Any, spec: Dict[str, Any]) -> Dict[str, List[Any]]:
         if group_col and value_col:
             out: Dict[str, List[Any]] = {}
             subject_col = spec.get("subject_col")
+            asked = [c for c in (group_col, value_col, subject_col) if c]
+            missing = [c for c in asked if c not in data.columns]
+            if missing:
+                raise ValueError(f"Columns not found: {missing}. Available: {list(data.columns)}")
             if subject_col:
                 # Align BY SUBJECT ID, because the ids are the only thing that says
                 # which B value belongs to which A value. Sorting by subject and then
@@ -123,6 +127,19 @@ def _trim_trailing_empty(cells: List[Any]) -> List[Any]:
     while end and (cells[end - 1] is None or (isinstance(cells[end - 1], str) and not cells[end - 1].strip())):
         end -= 1
     return cells[:end]
+
+
+def _refuse_one_row_per_value(path: Path) -> None:
+    """Name the arguments a file of one group column and one number column needs."""
+    from scitex_stats._utils._long_table import one_text_one_number
+
+    found = one_text_one_number(_read_path(path))
+    if found:
+        group, value = found
+        raise ValueError(
+            f"This file has one row per value: pass group_col={group!r} and value_col={value!r} "
+            f"(command line: --group-col {group} --value-col {value})."
+        )
 
 
 def prepare(data: Any, design: Any = "between", group_names: Optional[Sequence[str]] = None) -> Prepared:
@@ -178,6 +195,8 @@ def prepare(data: Any, design: Any = "between", group_names: Optional[Sequence[s
 
     for name, g in zip(names, groups):
         if g.size < 2:
+            if isinstance(data, (str, Path)) and not (spec.get("group_col") or spec.get("value_col")):
+                _refuse_one_row_per_value(Path(data))
             raise ValueError(f"Group {name!r} has {g.size} usable value(s); at least 2 are needed.")
 
     # TWO digests, because they answer different questions. `input_sha256` covers the

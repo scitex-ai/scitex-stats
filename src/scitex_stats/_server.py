@@ -197,13 +197,21 @@ async def generate_report(
     posthoc: str = "auto",
     formats: Optional[List[str]] = None,
     title: str = "Statistical report",
+    group_col: Optional[str] = None,
+    value_col: Optional[str] = None,
+    subject_col: Optional[str] = None,
+    y_label: str = "Value",
 ) -> str:
-    """Write one bundled report (PDF, HTML, Markdown): assumptions, primary test, sensitivity, post-hoc, figure, methods."""
+    """Write one bundled report (PDF, HTML, Markdown): assumptions, primary test, sensitivity, post-hoc, figure, methods.
+
+    data_file has one column per group; for one row per value pass group_col and value_col (design within: also subject_col).
+    """
     from scitex_stats._mcp.handlers import generate_report_handler
 
     result = await generate_report_handler(
         data=data, data_file=data_file, output=output, design=design, group_names=group_names,
         alpha=alpha, posthoc=posthoc, formats=formats, title=title,
+        group_col=group_col, value_col=value_col, subject_col=subject_col, y_label=y_label,
     )
     return _json(result)
 
@@ -216,8 +224,12 @@ async def run_test(
     columns: Optional[List[str]] = None,
     alternative: str = "two-sided",
     sep: Optional[str] = None,
+    group_col: Optional[str] = None,
+    value_col: Optional[str] = None,
 ) -> str:
     """Execute a statistical test on provided data.
+
+    data_file with one row per value: pass group_col and value_col instead of columns (not for paired tests or tables of counts).
 
     For two independent groups, ttest_welch runs Welch’s t-test without assuming
     equal population variances. ttest_ind runs Student’s t-test and assumes equal
@@ -238,6 +250,8 @@ async def run_test(
         columns=columns,
         alternative=alternative,
         sep=sep,
+        group_col=group_col,
+        value_col=value_col,
     )
     return _json(result)
 

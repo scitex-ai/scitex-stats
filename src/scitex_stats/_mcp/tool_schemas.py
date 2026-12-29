@@ -89,7 +89,8 @@ def get_tool_schemas() -> list[types.Tool]:
                 "groups', 'test correlation', 'test normality', 'test independence', "
                 "'do an ANOVA'. Accepts raw arrays OR a CSV path + column names. "
                 "Returns test statistic, p-value, effect size, and confidence "
-                "intervals in one call."
+                "intervals in one call. For a CSV with one row per value pass group_col "
+                "and value_col instead of columns."
             ),
             inputSchema={
                 "type": "object",
@@ -146,6 +147,14 @@ def get_tool_schemas() -> list[types.Tool]:
                         "type": "array",
                         "items": {"type": "string"},
                         "description": "Column names to extract from data_file",
+                    },
+                    "group_col": {
+                        "type": "string",
+                        "description": "data_file with one row per value: the column naming the group",
+                    },
+                    "value_col": {
+                        "type": "string",
+                        "description": "data_file with one row per value: the column holding the numbers",
                     },
                     "alternative": {
                         "type": "string",

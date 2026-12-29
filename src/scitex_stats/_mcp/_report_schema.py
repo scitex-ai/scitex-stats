@@ -18,13 +18,18 @@ def report_tool_schema() -> types.Tool:
             "2+ groups: data summary with exclusions, assumption checks, applicability "
             "table and rule-based primary test, APA result, sensitivity analyses with "
             "agreement, automatic post-hoc (Tukey/Games–Howell, Dunn–Holm, Nemenyi), "
-            "figure with brackets, a methods paragraph and references."
+            "figure with brackets, a methods paragraph and references. "
+            "For a file with one row per value pass group_col and value_col."
         ),
         inputSchema={
             "type": "object",
             "properties": {
                 "data": {"type": "object", "description": "Group name -> list of numbers (or pass data_file)"},
-                "data_file": {"type": "string", "description": "CSV/TSV, one column per group"},
+                "data_file": {"type": "string", "description": "CSV/TSV, one column per group, or one row per value with group_col and value_col"},
+                "group_col": {"type": "string", "description": "data_file with one row per value: the column naming the group"},
+                "value_col": {"type": "string", "description": "data_file with one row per value: the column holding the numbers"},
+                "subject_col": {"type": "string", "description": "With group_col, design within: the column naming the subject"},
+                "y_label": {"type": "string", "default": "Value"},
                 "output": {"type": "string", "default": "report.pdf"},
                 "design": {"type": "string", "enum": ["between", "within", "paired"], "default": "between"},
                 "group_names": {"type": "array", "items": {"type": "string"}},
