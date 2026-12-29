@@ -1,203 +1,266 @@
 name: release
 
-# Central release route, modelled on scitex-io's admitted caller.
-#
-#   admission  organization membership, before any checkout or SIF execution
-#   preflight  hosted: the existing vX.Y.Z tag resolves once to a commit that is
-#              already on protected main, whose pyproject version equals the
-#              tag, and whose version is not yet on PyPI
-#   test       registered central executor (scitex-ai/.github
-#              leaf-release-sif.yml, pinned below): the full 3.11/3.12/3.13
-#              suite on the qualified compute-03 image/runtime/helper closure
-#   build      same executor: wheel + sdist, the archive-identity proof, a
-#              fresh installed-wheel probe and the proof again, then upload of
-#              stats-dist-<commit>
-#   publish    hosted, environment `pypi`, OIDC: re-resolve the tag, re-verify
-#              the downloaded bytes against the source, then upload the wheel
-#              and sdist only
-#   release    hosted: GitHub Release from the same verified two assets
-#
-# Promote develop to main first; then push the tag or dispatch this workflow
-# from main with an existing tag. The PyPI trusted publisher (this workflow
-# file, environment `pypi`, repository scitex-ai/scitex-stats) is unchanged.
+# The shared qualification workflow has read-only permissions. Trusted
+# Publishing stays in this registered top-level workflow behind pypi.
 on:
   push:
     tags: ['v*']
   workflow_dispatch:
     inputs:
       version:
-        description: 'Existing vX.Y.Z tag to publish'
+        description: Existing vX.Y.Z tag to qualify from main
         required: true
         type: string
+      publish:
+        description: Request operator approval for PyPI after qualification
+        type: boolean
+        default: false
 
 permissions:
   contents: read
+defaults:
+  run:
+    shell: bash
 concurrency:
-  group: stats-release-${{ inputs.version || github.ref_name }}
+  group: scitex-stats-release-${{ inputs.version || github.ref_name }}
   cancel-in-progress: false
+
 env:
-  RELEASE_TAG: ${{ inputs.version || github.ref_name }}
+  RELEASE_PROJECT: scitex-stats
 
 jobs:
-  admission:
-    uses: scitex-ai/.github/.github/workflows/runner-admission.yml@49c5ad4d8905e8cbd0fabfbb6219ec810616c95b
-    with:
-      runs_on: '["self-hosted","Linux","X64","scitex-org-cpu"]'
-
   preflight:
-    needs: admission
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
+    if: github.repository == 'scitex-ai/scitex-stats'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
     outputs:
       tag: ${{ steps.identity.outputs.tag }}
-      commit: ${{ steps.identity.outputs.commit }}
       version: ${{ steps.identity.outputs.version }}
+      commit: ${{ steps.identity.outputs.commit }}
+      runner: ${{ steps.identity.outputs.runner }}
+      publish: ${{ steps.identity.outputs.publish }}
     steps:
-      - name: Require confirmed organization membership
-        env:
-          AUTHORIZED: ${{ needs.admission.outputs.native_authorized }}
-        run: test "$AUTHORIZED" = true
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ github.workflow_sha }}
           fetch-depth: 0
           persist-credentials: false
       - id: identity
-        name: Resolve the existing tag, promoted commit and unused version
-        run: |
-          set -euo pipefail
-          [[ "$RELEASE_TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]] || {
-            echo "::error::release tag must be vX.Y.Z: $RELEASE_TAG"; exit 1; }
-          git fetch --no-tags origin "+refs/tags/$RELEASE_TAG:refs/tags/$RELEASE_TAG" \
-            "+refs/heads/main:refs/remotes/origin/main"
-          commit="$(git rev-parse --verify "refs/tags/$RELEASE_TAG^{commit}")"
-          git merge-base --is-ancestor "$commit" refs/remotes/origin/main || {
-            echo "::error::$RELEASE_TAG ($commit) is not on protected main"; exit 1; }
-          version="${RELEASE_TAG#v}"
-          project="$(git show "$commit:pyproject.toml" | python3 -c \
-            'import sys, tomllib; p = tomllib.loads(sys.stdin.read())["project"]; print(p["name"], p["version"])')"
-          [ "$project" = "scitex-stats $version" ] || {
-            echo "::error::$commit declares '$project', not scitex-stats $version"; exit 1; }
-          status="$(curl -sS -o /dev/null -w '%{http_code}' "https://pypi.org/pypi/scitex-stats/$version/json")"
-          [ "$status" = 404 ] || {
-            echo "::error::scitex-stats $version is not an unused PyPI version (HTTP $status)"; exit 1; }
-          echo "tag=$RELEASE_TAG" >> "$GITHUB_OUTPUT"
-          echo "commit=$commit" >> "$GITHUB_OUTPUT"
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "release: $RELEASE_TAG -> $commit (on main, scitex-stats $version unused on PyPI)"
+        uses: scitex-ai/.github/.github/actions/qualified-release@f994d418c59c7269a7b315a253f9bf2f3a7527c0
+        with:
+          operation: resolve
+          project: scitex-stats
+          tag: ${{ inputs.version || github.ref_name }}
+          publish: ${{ github.event_name == 'push' || inputs.publish }}
 
-  test:
-    needs: [admission, preflight]
-    if: needs.admission.outputs.native_authorized == 'true'
+  admission:
+    needs: preflight
+    if: needs.preflight.outputs.runner == 'organization'
+    uses: scitex-ai/.github/.github/workflows/runner-admission.yml@f994d418c59c7269a7b315a253f9bf2f3a7527c0
+    permissions: {}
+    with:
+      runs_on: ${{ vars.CI_RUNS_ON }}
+
+  route:
+    needs: [preflight, admission]
+    if: >-
+      ${{ !cancelled() && needs.preflight.result == 'success' }}
+    runs-on: ubuntu-24.04
+    permissions: {}
+    timeout-minutes: 5
+    outputs:
+      runs_on: ${{ steps.runner.outputs.runs_on }}
+    steps:
+      - id: runner
+        name: Require an admitted organization route when selected
+        env:
+          MODE: ${{ needs.preflight.outputs.runner }}
+          ADMISSION: ${{ needs.admission.result }}
+          NATIVE_AUTHORIZED: ${{ needs.admission.outputs.native_authorized }}
+          NATIVE_RUNS_ON: ${{ needs.admission.outputs.runs_on }}
+        run: |
+          if [[ "$MODE" == github && "$ADMISSION" == skipped ]]; then
+            echo 'runs_on=["ubuntu-24.04"]' >> "$GITHUB_OUTPUT"
+          elif [[ "$MODE" == organization && "$ADMISSION" == success && "$NATIVE_AUTHORIZED" == true ]]; then
+            jq -ce 'select(.group == "Organization" and (.labels | index("self-hosted") != null))' \
+              <<< "$NATIVE_RUNS_ON" | sed 's/^/runs_on=/' >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::Requested release runner was not admitted."
+            exit 1
+          fi
+
+  hosted-qualify:
+    needs: [preflight, route]
+    if: needs.preflight.outputs.runner == 'github'
+    uses: scitex-ai/.github/.github/workflows/release-qualify.yml@f994d418c59c7269a7b315a253f9bf2f3a7527c0
+    with:
+      project: scitex-stats
+      source_commit: ${{ needs.preflight.outputs.commit }}
+      tag: ${{ needs.preflight.outputs.tag }}
+
+  test-native:
+    needs: [preflight, route]
+    if: needs.preflight.outputs.runner == 'organization'
     uses: scitex-ai/.github/.github/workflows/leaf-release-sif.yml@49c5ad4d8905e8cbd0fabfbb6219ec810616c95b
     with:
       operation: test
       source_commit: ${{ needs.preflight.outputs.commit }}
       release_tag: ${{ needs.preflight.outputs.tag }}
 
-  build:
-    # Uploads stats-dist-<source_commit> only after the proof and the probe.
-    needs: [admission, preflight, test]
-    if: needs.admission.outputs.native_authorized == 'true'
+  build-native:
+    needs: [preflight, route, test-native]
+    if: needs.preflight.outputs.runner == 'organization'
     uses: scitex-ai/.github/.github/workflows/leaf-release-sif.yml@49c5ad4d8905e8cbd0fabfbb6219ec810616c95b
     with:
       operation: build
       source_commit: ${{ needs.preflight.outputs.commit }}
       release_tag: ${{ needs.preflight.outputs.tag }}
 
+  verify:
+    needs: [preflight, route, hosted-qualify, build-native]
+    if: >-
+      ${{ !cancelled() && needs.preflight.result == 'success' && needs.route.result == 'success' &&
+        ((needs.preflight.outputs.runner == 'github' && needs.hosted-qualify.result == 'success' && needs.build-native.result == 'skipped')
+          || (needs.preflight.outputs.runner == 'organization' && needs.build-native.result == 'success' && needs.hosted-qualify.result == 'skipped')) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      artifact_id: ${{ steps.artifact.outputs.artifact-id }}
+      attempt: ${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          ref: ${{ needs.preflight.outputs.commit }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Confirm the pinned release checkout
+        env:
+          RELEASE_COMMIT: ${{ needs.preflight.outputs.commit }}
+        run: test "$(git rev-parse HEAD)" = "$RELEASE_COMMIT"
+      - name: Receive immutable hosted build
+        if: needs.preflight.outputs.runner == 'github'
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          artifact-ids: ${{ needs.hosted-qualify.outputs.artifact_id }}
+          path: incoming
+      - name: Receive admitted SIF build from this run
+        if: needs.preflight.outputs.runner == 'organization'
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: stats-dist-${{ needs.preflight.outputs.commit }}
+          path: incoming
+      - name: Verify the existing archive identity proof
+        env:
+          RELEASE_TAG: ${{ needs.preflight.outputs.tag }}
+          RELEASE_COMMIT: ${{ needs.preflight.outputs.commit }}
+          RELEASE_VERSION: ${{ needs.preflight.outputs.version }}
+        run: |
+          python3 -I .github/ci/release-identity.py verify-proof \
+            --commit "$RELEASE_COMMIT" --version "$RELEASE_VERSION" --dist incoming
+      - name: Stage only the two expected archives and the tagged notes
+        env:
+          RELEASE_TAG: ${{ needs.preflight.outputs.tag }}
+          RELEASE_VERSION: ${{ needs.preflight.outputs.version }}
+        run: |
+          mkdir -p release-bundle/dist
+          cp -- "incoming/scitex_stats-$RELEASE_VERSION-py3-none-any.whl" "incoming/scitex_stats-$RELEASE_VERSION.tar.gz" release-bundle/dist/
+          awk -v v="$RELEASE_VERSION" '
+            $0 ~ "^## \[" v "\]" {p=1; next}
+            p && /^## \[/ {exit}
+            p
+          ' CHANGELOG.md > release-bundle/release-notes.md
+          if [[ ! -s release-bundle/release-notes.md ]]; then
+            printf 'Release %s. See CHANGELOG.md for details.\n' "$RELEASE_TAG" > release-bundle/release-notes.md
+          fi
+      - uses: scitex-ai/.github/.github/actions/qualified-release@f994d418c59c7269a7b315a253f9bf2f3a7527c0
+        with:
+          operation: seal
+          project: scitex-stats
+          tag: ${{ needs.preflight.outputs.tag }}
+          commit: ${{ needs.preflight.outputs.commit }}
+          attempt: ${{ github.run_attempt }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        id: artifact
+        with:
+          name: qualified-release-${{ github.run_id }}-${{ github.run_attempt }}
+          path: release-bundle/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Show the exact artifact for review
+        env:
+          ARTIFACT_URL: ${{ steps.artifact.outputs.artifact-url }}
+          ARTIFACT_DIGEST: ${{ steps.artifact.outputs.artifact-digest }}
+        run: |
+          {
+            printf 'Qualified artifact: %s\n\nArchive digest: %s\n\n' "$ARTIFACT_URL" "$ARTIFACT_DIGEST"
+            cat release-bundle/release-manifest.json
+          } >> "$GITHUB_STEP_SUMMARY"
+
   publish:
-    needs: [admission, preflight, build]
-    if: needs.admission.outputs.native_authorized == 'true'
-    runs-on: ubuntu-latest
+    needs: [preflight, verify]
+    if: needs.preflight.outputs.publish == 'true'
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     environment:
       name: pypi
       url: https://pypi.org/p/scitex-stats
     permissions:
       contents: read
+      actions: read
       id-token: write
-    env:
-      RELEASE_COMMIT: ${{ needs.preflight.outputs.commit }}
-      RELEASE_VERSION: ${{ needs.preflight.outputs.version }}
     steps:
-      - uses: actions/checkout@v4
+      - name: Require the operator's approval and a still-promoted tag
+        uses: scitex-ai/.github/.github/actions/qualified-release@f994d418c59c7269a7b315a253f9bf2f3a7527c0
         with:
-          ref: ${{ needs.preflight.outputs.commit }}
-          fetch-depth: 0
-          persist-credentials: false
-      - uses: actions/setup-python@v5
+          operation: approved
+          project: scitex-stats
+          tag: ${{ needs.preflight.outputs.tag }}
+          commit: ${{ needs.preflight.outputs.commit }}
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
-          python-version: '3.12'
-      - uses: actions/download-artifact@v4
+          artifact-ids: ${{ needs.verify.outputs.artifact_id }}
+          path: release-bundle
+      - uses: scitex-ai/.github/.github/actions/qualified-release@f994d418c59c7269a7b315a253f9bf2f3a7527c0
         with:
-          name: stats-dist-${{ needs.preflight.outputs.commit }}
-          path: dist
-      - name: Verify the tag and the downloaded bytes before upload
-        run: |
-          set -euo pipefail
-          git fetch --no-tags origin "+refs/tags/$RELEASE_TAG:refs/tags/$RELEASE_TAG" \
-            "+refs/heads/main:refs/remotes/origin/main"
-          [ "$(git rev-parse --verify "refs/tags/$RELEASE_TAG^{commit}")" = "$RELEASE_COMMIT" ] || {
-            echo "::error::$RELEASE_TAG moved after preflight"; exit 1; }
-          git merge-base --is-ancestor "$RELEASE_COMMIT" refs/remotes/origin/main
-          python -I .github/ci/release-identity.py verify-proof \
-            --commit "$RELEASE_COMMIT" --version "$RELEASE_VERSION" --dist dist
-          mkdir "$RUNNER_TEMP/proof"
-          mv dist/release-proof.json "$RUNNER_TEMP/proof/"
-          ls -l dist
-          [ "$(find dist -mindepth 1 | wc -l)" -eq 2 ]
-          test -f "dist/scitex_stats-$RELEASE_VERSION.tar.gz"
-          test -f "dist/scitex_stats-$RELEASE_VERSION-py3-none-any.whl"
-      - name: Publish the verified wheel and sdist (PyPI trusted publishing)
-        # v1.14.2+ bundles Twine 7, which accepts core metadata 2.5 (current
-        # hatchling). v1.13.0 rejected the 1.1.1 wheel: "'2.5' is not a valid
-        # metadata version" (run 46176031963).
-        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+          operation: verify
+          project: scitex-stats
+          tag: ${{ needs.preflight.outputs.tag }}
+          commit: ${{ needs.preflight.outputs.commit }}
+          attempt: ${{ needs.verify.outputs.attempt }}
+      - name: Publish only the verified distributions using PyPI OIDC
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086
         with:
-          packages-dir: dist/
+          packages-dir: release-bundle/dist/
+          skip-existing: false
 
   release:
-    needs: [preflight, build, publish]
-    runs-on: ubuntu-latest
+    needs: [preflight, verify, publish]
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
       contents: write
-    env:
-      RELEASE_COMMIT: ${{ needs.preflight.outputs.commit }}
-      RELEASE_VERSION: ${{ needs.preflight.outputs.version }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
-          ref: ${{ needs.preflight.outputs.commit }}
-          fetch-depth: 0
-          persist-credentials: false
-      - uses: actions/setup-python@v5
+          artifact-ids: ${{ needs.verify.outputs.artifact_id }}
+          path: release-bundle
+      - uses: scitex-ai/.github/.github/actions/qualified-release@f994d418c59c7269a7b315a253f9bf2f3a7527c0
         with:
-          python-version: '3.12'
-      - uses: actions/download-artifact@v4
+          operation: verify
+          project: scitex-stats
+          tag: ${{ needs.preflight.outputs.tag }}
+          commit: ${{ needs.preflight.outputs.commit }}
+          attempt: ${{ needs.verify.outputs.attempt }}
+      - name: Create the GitHub Release after PyPI succeeds
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65
         with:
-          name: stats-dist-${{ needs.preflight.outputs.commit }}
-          path: dist
-      - name: Verify release assets and extract notes
-        run: |
-          set -euo pipefail
-          git fetch --no-tags origin "+refs/tags/$RELEASE_TAG:refs/tags/$RELEASE_TAG"
-          [ "$(git rev-parse --verify "refs/tags/$RELEASE_TAG^{commit}")" = "$RELEASE_COMMIT" ] || {
-            echo "::error::$RELEASE_TAG moved after publication"; exit 1; }
-          python -I .github/ci/release-identity.py verify-proof \
-            --commit "$RELEASE_COMMIT" --version "$RELEASE_VERSION" --dist dist
-          awk -v v="$RELEASE_VERSION" '
-            $0 ~ "^## \\[" v "\\]" {p=1; next}
-            p && /^## \[/ {exit}
-            p
-          ' CHANGELOG.md > "$RUNNER_TEMP/release-notes.md"
-          test -s "$RUNNER_TEMP/release-notes.md"
-      - name: Create the GitHub Release from the verified two assets
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          gh release create "$RELEASE_TAG" --verify-tag --title "$RELEASE_TAG" \
-            --notes-file "$RUNNER_TEMP/release-notes.md" \
-            "dist/scitex_stats-$RELEASE_VERSION-py3-none-any.whl" \
-            "dist/scitex_stats-$RELEASE_VERSION.tar.gz"
+          tag_name: ${{ needs.preflight.outputs.tag }}
+          name: ${{ needs.preflight.outputs.tag }}
+          body_path: release-bundle/release-notes.md
+          files: |
+            release-bundle/dist/*.whl
+            release-bundle/dist/*.tar.gz
+          fail_on_unmatched_files: true
