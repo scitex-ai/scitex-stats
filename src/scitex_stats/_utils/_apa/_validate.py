@@ -17,6 +17,7 @@ TOKEN = re.compile(
     r"(?<![\w.'’])(?P<base>SD|SE|Mdn|IQR|OR|[χτηεωρδ]|[tFUHDTWrzpdgVnNPM])"
     r"(?P<sup>²)?(?P<sub>_[A-Za-z0-9+]+|[₀-₉₊ₐₑₕᵢⱼₖₗₘₙₒₚᵣₛₜᵤᵥₓ]+)?"
     r"\s*(?P<df>\([^()]*\))?\s*(?P<rel><=|>=|=|<|>|≤|≥)\s*(?P<val>[−-]?(?:\d+(?:\.\d+)?|\.\d+))"
+    r"(?P<exponent>[eE][+−-]?\d+)?"
 )
 
 _TEST_RULES: Dict[str, list] = {}
@@ -57,9 +58,20 @@ def _check_value(out: list, key: str, m: re.Match) -> None:
         _v(out, "APA-MINUS", "minus", "Hyphen used as a minus sign.", "Use the minus sign − (U+2212).", text)
     digits = val.lstrip("−-")
     if key == "p":
+        probability = float((val + (m.group("exponent") or "")).replace("−", "-"))
+        if not 0 <= probability <= 1:
+            _v(
+                out,
+                "APA-P-RANGE",
+                "p",
+                "p is outside [0, 1].",
+                "Check the original test result for the correct p value.",
+                text,
+            )
+            return
         if float(digits) == 0:
             _v(out, "APA-P-ZERO", "p", "p reported as zero.", "Write p < .001.", text)
-        elif m.group("rel") == "=" and float(digits) < 0.001:
+        elif m.group("rel") == "=" and probability < 0.001:
             _v(out, "APA-P-SMALL", "p", "Exact p below .001.", "Write p < .001.", text)
         if digits.startswith("0."):
             _v(out, "APA-LEADING-ZERO", "zero", "Leading zero on p (cannot exceed 1).", "Drop the zero: p = .032.", text)
