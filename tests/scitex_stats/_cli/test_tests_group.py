@@ -2,6 +2,11 @@
 
 from __future__ import annotations
 
+import json
+
+import pytest
+from click.testing import CliRunner
+
 from scitex_stats._cli import main
 from scitex_stats._cli.tests_group import tests_group as group_under_check
 
@@ -19,7 +24,15 @@ def test_tests_group_has_recommend_commands():
     # Act
     names = set(group_under_check.commands)
     # Assert
-    assert {"list", "execute", "describe", "recommend", "check-applicability", "recommend-test", "execute-all"} <= names
+    assert {
+        "list",
+        "execute",
+        "describe",
+        "recommend",
+        "check-applicability",
+        "recommend-test",
+        "execute-all",
+    } <= names
 
 
 def test_renamed_noun_leaves_stay_hidden_aliases():
@@ -27,7 +40,10 @@ def test_renamed_noun_leaves_stay_hidden_aliases():
     renamed = {"applicability": "check-applicability", "run-all": "execute-all"}
     # Act
     aliases = {
-        name: (group_under_check.commands[name].hidden, group_under_check.commands[name]._deprecated_alias["target"])
+        name: (
+            group_under_check.commands[name].hidden,
+            group_under_check.commands[name]._deprecated_alias["target"],
+        )
         for name in renamed
     }
     # Assert
@@ -47,3 +63,83 @@ def test_direct_commands_are_mounted():
         "execute-robust-regressions",
         "execute-normality-checks",
     } <= names
+
+
+def test_execute_exits_nonzero_for_a_test_error():
+    # Arrange
+    args = ["tests", "execute", "mcnemar", "-"]
+    # Act
+    result = CliRunner().invoke(main, args, input="[1, 2, 3]")
+    # Assert
+    assert (result.exit_code, json.loads(result.output)["test"]) == (1, "mcnemar")
+
+
+@pytest.mark.parametrize(
+    ("args", "hint"),
+    [
+        (["describe", "missing.csv"], "missing.csv"),
+        (["execute", "ttest_ind", "missing.csv"], "missing.csv"),
+        (["check-applicability", "missing.csv"], "missing.csv"),
+        (["recommend-test", "missing.csv"], "missing.csv"),
+        (["execute-all", "missing.csv"], "missing.csv"),
+        (["execute", "shapiro", "-", "--y", "right"], "--y"),
+        (["describe", "-", "--funcs", "bogus"], "bogus"),
+        (["recommend", "--n-groups", "0", "--sample-sizes", "30"], "--n-groups"),
+        (["recommend", "--n-groups", "2", "--sample-sizes=-30,28"], "--sample-sizes"),
+        (
+            ["recommend", "--n-groups", "2", "--sample-sizes", "30,abc"],
+            "--sample-sizes",
+        ),
+        (["recommend", "--n-groups", "2", "--sample-sizes", "30"], "--sample-sizes"),
+        (
+            [
+                "recommend",
+                "--n-groups",
+                "2",
+                "--sample-sizes",
+                "30,28",
+                "--top-k",
+                "-1",
+            ],
+            "--top-k",
+        ),
+    ],
+)
+def test_invalid_input_reports_a_cli_error(args, hint):
+    # Arrange
+    runner = CliRunner()
+    # Act
+    result = runner.invoke(main, ["tests", *args], input="[1, 2, 3]")
+    # Assert
+    assert (
+        result.exit_code > 0
+        and hint in result.output
+        and "Traceback" not in result.output
+    )
+
+
+def test_recommend_within_design_infers_pairing():
+    # Arrange
+    args = ["tests", "recommend", "--n-groups", "2", "--sample-sizes", "30,30"]
+    runner = CliRunner()
+    # Act
+    within = runner.invoke(main, [*args, "--design", "within"])
+    paired = runner.invoke(main, [*args, "--paired"])
+    # Assert
+    assert (
+        json.loads(within.output)
+        == json.loads(paired.output)
+        == ["ttest_rel", "wilcoxon"]
+    )
+
+
+def test_recursive_help_uses_public_command_names():
+    # Arrange
+    runner = CliRunner()
+    # Act
+    output = runner.invoke(main, ["--help-recursive"]).output
+    # Assert
+    assert (
+        "Command: tests execute-all\n" in output
+        and "Command: tests run-all\n" not in output
+    )

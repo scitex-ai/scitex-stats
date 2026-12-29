@@ -22,34 +22,29 @@ from ._version_fastpath import maybe_print_version_and_exit as _maybe_version_ex
 # `scitex_dev._cli` (see `_version_fastpath.py` for why).
 _maybe_version_exit(_sys.argv[1:])
 
-import json
 import sys
 
 import click
+from scitex_dev.ecosystem import deprecated_alias
 
 from .. import __version__
 from ._help import print_help_recursive as _print_help_recursive
 from ._integrations import attach_scitex_dev_integrations
-from .introspect import (
-    cmd_api as _cmd_api,
-    cmd_list_python_apis as _cmd_list_python_apis,
-)
-from .mcp import (
-    CLAUDE_DESKTOP_CONFIG_CLI,
-    CLAUDE_DESKTOP_CONFIG_PYTHON,
-    cmd_config as _cmd_config,
-    cmd_doctor as _cmd_doctor,
-    cmd_list_tools as _cmd_list_tools,
-    cmd_start as _cmd_start,
-)
-from .skills_group import skills_group as _skills_group
 from .gui import gui as _gui
+from .introspect import cmd_api as _cmd_api
+from .introspect import cmd_list_python_apis as _cmd_list_python_apis
+from .mcp import CLAUDE_DESKTOP_CONFIG_CLI as CLAUDE_DESKTOP_CONFIG_CLI
+from .mcp import CLAUDE_DESKTOP_CONFIG_PYTHON as CLAUDE_DESKTOP_CONFIG_PYTHON
+from .mcp import cmd_config as _cmd_config
+from .mcp import cmd_doctor as _cmd_doctor
+from .mcp import cmd_list_tools as _cmd_list_tools
+from .mcp import cmd_start as _cmd_start
+from .report import report as _report_cmd
+from .skills_group import skills_group as _skills_group
+from .stats import run_format_pvalue as _run_format_pvalue
+from .tests_group import tests_group as _tests_group
 from .validate_apa import validate_apa_cmd as _validate_apa_cmd
 from .verify import verify as _verify_cmd
-from .report import report as _report_cmd
-from .stats import run_format_pvalue as _run_format_pvalue
-from scitex_dev.ecosystem import deprecated_alias
-from .tests_group import tests_group as _tests_group
 
 
 def _get_version() -> str:
@@ -67,7 +62,7 @@ def _get_version() -> str:
     is_eager=True,
     expose_value=False,
     callback=_print_help_recursive,
-    help="Show help for the root and every subcommand.",
+    help="Show help for the root and all public subcommands.",
 )
 @click.option(
     "--json",
@@ -78,8 +73,8 @@ def _get_version() -> str:
 )
 @click.pass_context
 def main(ctx, as_json):
-    """SciTeX Stats — publication-ready statistical testing (26 tests, effect sizes,
-    power analysis, MCP server).
+    """SciTeX Stats — publication-ready statistical testing, effect sizes,
+    power analysis, and an MCP server.
 
     \b
     Configuration:
@@ -99,6 +94,15 @@ def main(ctx, as_json):
     ctx.obj["as_json"] = as_json
     if ctx.invoked_subcommand is None:
         click.echo(ctx.get_help())
+
+
+@main.result_callback()
+@click.pass_context
+def _propagate_exit_code(ctx, result, **_options):
+    """Report a failed command to the calling shell."""
+    if type(result) is int and result:
+        ctx.exit(result)
+    return result
 
 
 # ----------------------------------------------------------------------------
@@ -136,8 +140,17 @@ def mcp_show_installation_deprecated(ctx):
 
 @mcp.command("install")
 @click.option("--json", "as_json", is_flag=True, default=False, help="Emit JSON.")
-@click.option("--dry-run", is_flag=True, help="Accepted for §2; this verb is informational, never mutates state.")
-@click.option("--yes", "-y", is_flag=True, help="Accepted for §2; this verb is informational, never mutates state.")
+@click.option(
+    "--dry-run",
+    is_flag=True,
+    help="Accepted for §2; this verb is informational, never mutates state.",
+)
+@click.option(
+    "--yes",
+    "-y",
+    is_flag=True,
+    help="Accepted for §2; this verb is informational, never mutates state.",
+)
 def mcp_install(as_json, dry_run, yes):
     """Print the Claude Desktop config snippet for the scitex-stats MCP server.
 
@@ -344,6 +357,7 @@ def _entry(argv=None) -> int:
 # audit §4 — inject version into root --help
 try:
     from importlib.metadata import version as _v
+
     main.help = f"scitex-stats (v{_v('scitex-stats')}) — " + (main.help or "").lstrip()
 except Exception:
     pass

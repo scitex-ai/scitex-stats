@@ -22,6 +22,8 @@ def print_help_recursive(ctx: click.Context, _param, value):
         if isinstance(c, click.Group):
             for name in sorted(c.commands):
                 sub = c.commands[name]
+                if sub.hidden:
+                    continue
                 sub_ctx = click.Context(sub, info_name=name, parent=parent_ctx)
                 click.echo("\n---\n")
                 click.echo(f"Command: {prefix}{name}\n")

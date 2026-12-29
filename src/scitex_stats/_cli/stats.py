@@ -67,6 +67,14 @@ def _select_column(df, name: "str | None"):
     return df[name].to_numpy()
 
 
+def _read_cli_data(path: str) -> Any:
+    """Convert input-file errors to messages the CLI can display."""
+    try:
+        return _read_data(path)
+    except (OSError, ValueError) as exc:
+        raise click.ClickException(str(exc)) from exc
+
+
 def _emit(payload: "dict | list", as_json: bool = True, indent: int = 2):
     """Print payload to stdout. JSON if as_json else readable."""
     if as_json:
@@ -121,7 +129,7 @@ def run_tests_execute(
     """
     import scitex_stats as ss
 
-    df = _read_data(data)
+    df = _read_cli_data(data)
     kwargs: dict[str, Any] = {
         "alternative": alternative,
         "popmean": popmean,
@@ -134,7 +142,7 @@ def run_tests_execute(
             import pandas as pd
 
             if isinstance(df, pd.DataFrame):
-                kwargs["groups"] = [df[c].to_numpy() for c in cols]
+                kwargs["groups"] = [_select_column(df, c) for c in cols]
             else:
                 raise SystemExit("--groups requires CSV / DataFrame input.")
         except ImportError:
@@ -185,21 +193,26 @@ def run_tests_describe(
     """
     import scitex_stats as ss
 
-    arr = _read_data(data)
+    arr = _read_cli_data(data)
     try:
         import pandas as pd
 
         if isinstance(arr, pd.DataFrame) and column:
-            arr = arr[column].to_numpy()
+            arr = _select_column(arr, column)
         elif hasattr(arr, "to_numpy"):
             arr = arr.to_numpy()
     except ImportError:
         pass
 
-    if funcs:
-        values, names = ss.describe(arr, funcs=funcs.split(","))
-    else:
-        values, names = ss.describe(arr)
+    try:
+        if funcs:
+            values, names = ss.describe(arr, funcs=funcs.split(","))
+        else:
+            values, names = ss.describe(arr)
+    except KeyError as exc:
+        raise click.BadParameter(
+            f"Unknown statistic {exc.args[0]!r}.", param_hint="--funcs"
+        ) from exc
     payload = dict(
         zip(names, [v.tolist() if hasattr(v, "tolist") else v for v in values])
     )
@@ -232,15 +245,28 @@ def run_tests_recommend(
     """
     import scitex_stats as ss
 
-    sizes = [int(s) for s in sample_sizes.split(",")]
     eff_design = "within" if paired else design
-    ctx = ss.StatContext(
-        n_groups=n_groups,
-        sample_sizes=sizes,
-        outcome_type=outcome,
-        design=eff_design,
-        paired=paired,
-    )
+    try:
+        sizes = [int(s) for s in sample_sizes.split(",")]
+    except ValueError as exc:
+        raise click.BadParameter(
+            "Expected comma-separated integers, e.g. 30,28.",
+            param_hint="--sample-sizes",
+        ) from exc
+    if min(sizes) < 1:
+        raise click.BadParameter(
+            "Sample sizes must be positive.", param_hint="--sample-sizes"
+        )
+    try:
+        ctx = ss.StatContext(
+            n_groups=n_groups,
+            sample_sizes=sizes,
+            outcome_type=outcome,
+            design=eff_design,
+            paired=True if paired else None,
+        )
+    except ValueError as exc:
+        raise click.BadParameter(str(exc), param_hint="--sample-sizes") from exc
     tests = ss.recommend_tests(ctx, top_k=top_k)
     if as_json:
         click.echo(json.dumps(tests, indent=2))

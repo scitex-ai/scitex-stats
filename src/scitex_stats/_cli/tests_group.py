@@ -5,21 +5,16 @@
 from __future__ import annotations
 
 import click
-
 from scitex_dev.ecosystem import deprecated_alias
 
-from .recommend import (
-    run_applicability as _run_applicability,
-    run_recommend_test as _run_recommend_test,
-    run_run_all as _run_run_all,
-)
 from .direct import run_direct as _run_direct
-from .stats import (
-    run_tests_describe as _run_tests_describe,
-    run_tests_execute as _run_tests_execute,
-    run_tests_list as _run_tests_list,
-    run_tests_recommend as _run_tests_recommend,
-)
+from .recommend import run_applicability as _run_applicability
+from .recommend import run_recommend_test as _run_recommend_test
+from .recommend import run_run_all as _run_run_all
+from .stats import run_tests_describe as _run_tests_describe
+from .stats import run_tests_execute as _run_tests_execute
+from .stats import run_tests_list as _run_tests_list
+from .stats import run_tests_recommend as _run_tests_recommend
 
 
 @click.group("tests")
@@ -91,6 +86,8 @@ def tests_execute(test_name, data, x, y, groups, popmean, alternative, as_json):
         $ scitex-stats tests execute pearson data.csv --x x --y y
         $ scitex-stats tests execute chi2 contingency.csv
     """
+    if y is not None and x is None:
+        raise click.UsageError("--y requires --x. To select one column, use --x.")
     return _run_tests_execute(
         test_name=test_name,
         data=data,
@@ -135,7 +132,12 @@ def tests_describe(data, column, funcs, as_json):
 
 
 @tests_group.command("recommend")
-@click.option("--n-groups", type=int, required=True, help="Number of groups (1, 2, K).")
+@click.option(
+    "--n-groups",
+    type=click.IntRange(min=1),
+    required=True,
+    help="Number of groups (1, 2, K).",
+)
 @click.option(
     "--sample-sizes",
     required=True,
@@ -159,7 +161,9 @@ def tests_describe(data, column, funcs, as_json):
     default=False,
     help="Paired/related samples (also sets --design=within).",
 )
-@click.option("--top-k", type=int, default=3, help="How many tests to return.")
+@click.option(
+    "--top-k", type=click.IntRange(min=0), default=3, help="How many tests to return."
+)
 @click.option(
     "--json/--no-json",
     "as_json",
@@ -197,7 +201,9 @@ _SCALE = click.option(
     default=None,
     help="Measurement scale (categorical: DATA is a contingency table).",
 )
-_GROUPS = click.option("--groups", default=None, help="Comma-separated CSV columns to use as groups.")
+_GROUPS = click.option(
+    "--groups", default=None, help="Comma-separated CSV columns to use as groups."
+)
 
 
 _BODY = click.option(
@@ -210,7 +216,9 @@ _BODY_FILE = click.option(
     default=None,
     help="Path to a JSON object file, or - for stdin (exactly one of --body/--body-file).",
 )
-_JSON = click.option("--json/--no-json", "as_json", default=True, help="JSON (default) or readable text.")
+_JSON = click.option(
+    "--json/--no-json", "as_json", default=True, help="JSON (default) or readable text."
+)
 
 
 @tests_group.command("execute-factorial-anovas")
@@ -226,7 +234,10 @@ def tests_execute_factorial_anovas(body, body_file, as_json):
             | scitex-stats tests execute-factorial-anovas --body-file -
     """
     return _run_direct(
-        operation="execute-factorial-anovas", body=body, body_file=body_file, as_json=as_json
+        operation="execute-factorial-anovas",
+        body=body,
+        body_file=body_file,
+        as_json=as_json,
     )
 
 
@@ -242,7 +253,10 @@ def tests_execute_repeated_measures(body, body_file, as_json):
         $ scitex-stats tests execute-repeated-measures --body '{"matrix": [[...]], "test": "anova_rm"}'
     """
     return _run_direct(
-        operation="execute-repeated-measures", body=body, body_file=body_file, as_json=as_json
+        operation="execute-repeated-measures",
+        body=body,
+        body_file=body_file,
+        as_json=as_json,
     )
 
 
@@ -258,7 +272,10 @@ def tests_execute_paired_tables(body, body_file, as_json):
         $ scitex-stats tests execute-paired-tables --body '{"table": [[59, 6], [16, 19]]}'
     """
     return _run_direct(
-        operation="execute-paired-tables", body=body, body_file=body_file, as_json=as_json
+        operation="execute-paired-tables",
+        body=body,
+        body_file=body_file,
+        as_json=as_json,
     )
 
 
@@ -290,7 +307,10 @@ def tests_execute_robust_regressions(body, body_file, as_json):
         $ scitex-stats tests execute-robust-regressions --body '{"x": [...], "y": [...]}'
     """
     return _run_direct(
-        operation="execute-robust-regressions", body=body, body_file=body_file, as_json=as_json
+        operation="execute-robust-regressions",
+        body=body,
+        body_file=body_file,
+        as_json=as_json,
     )
 
 
@@ -306,7 +326,10 @@ def tests_execute_normality_checks(body, body_file, as_json):
         $ scitex-stats tests execute-normality-checks --body '{"samples": [[...], [...]]}'
     """
     return _run_direct(
-        operation="execute-normality-checks", body=body, body_file=body_file, as_json=as_json
+        operation="execute-normality-checks",
+        body=body,
+        body_file=body_file,
+        as_json=as_json,
     )
 
 
@@ -315,7 +338,9 @@ def tests_execute_normality_checks(body, body_file, as_json):
 @_GROUPS
 @_DESIGN
 @_SCALE
-@click.option("--json/--no-json", "as_json", default=True, help="JSON (default) or ✓/✗ lines.")
+@click.option(
+    "--json/--no-json", "as_json", default=True, help="JSON (default) or ✓/✗ lines."
+)
 def tests_applicability(data, groups, design, scale, as_json):
     """Decide for every test whether it applies to DATA, with reasons.
 
@@ -324,7 +349,9 @@ def tests_applicability(data, groups, design, scale, as_json):
         $ scitex-stats tests check-applicability data.csv --design independent
         $ scitex-stats tests check-applicability table.json --scale categorical --no-json
     """
-    return _run_applicability(data=data, groups=groups, design=design, scale=scale, as_json=as_json)
+    return _run_applicability(
+        data=data, groups=groups, design=design, scale=scale, as_json=as_json
+    )
 
 
 @tests_group.command("recommend-test")
@@ -332,8 +359,15 @@ def tests_applicability(data, groups, design, scale, as_json):
 @_GROUPS
 @_DESIGN
 @_SCALE
-@click.option("--assume-equal-variance", is_flag=True, default=False, help="Documented reason to prefer Student over Welch.")
-@click.option("--json/--no-json", "as_json", default=True, help="JSON (default) or readable text.")
+@click.option(
+    "--assume-equal-variance",
+    is_flag=True,
+    default=False,
+    help="Documented reason to prefer Student over Welch.",
+)
+@click.option(
+    "--json/--no-json", "as_json", default=True, help="JSON (default) or readable text."
+)
 def tests_recommend_test(data, groups, design, scale, assume_equal_variance, as_json):
     """Recommend ONE primary test for DATA, with reason and decision path.
 
@@ -343,8 +377,12 @@ def tests_recommend_test(data, groups, design, scale, assume_equal_variance, as_
         $ scitex-stats tests recommend-test data.csv --groups pre,post --design paired
     """
     return _run_recommend_test(
-        data=data, groups=groups, design=design, scale=scale,
-        assume_equal_variance=assume_equal_variance, as_json=as_json,
+        data=data,
+        groups=groups,
+        design=design,
+        scale=scale,
+        assume_equal_variance=assume_equal_variance,
+        as_json=as_json,
     )
 
 
@@ -353,14 +391,20 @@ def tests_recommend_test(data, groups, design, scale, assume_equal_variance, as_
 @_GROUPS
 @_DESIGN
 @_SCALE
-@click.option("--primary", default=None, help="Pre-registered primary test id (default: the recommendation).")
+@click.option(
+    "--primary",
+    default=None,
+    help="Pre-registered primary test id (default: the recommendation).",
+)
 @click.option(
     "--alternative",
     type=click.Choice(["two-sided", "greater", "less"]),
     default="two-sided",
     help="Alternative hypothesis (two-group tests).",
 )
-@click.option("--json/--no-json", "as_json", default=True, help="JSON (default) or readable text.")
+@click.option(
+    "--json/--no-json", "as_json", default=True, help="JSON (default) or readable text."
+)
 def tests_run_all(data, groups, design, scale, primary, alternative, as_json):
     """Run every applicable test: primary + sensitivity analyses (never picks by p-value).
 
@@ -370,8 +414,13 @@ def tests_run_all(data, groups, design, scale, primary, alternative, as_json):
         $ scitex-stats tests execute-all data.csv --design paired --primary wilcoxon
     """
     return _run_run_all(
-        data=data, groups=groups, design=design, scale=scale,
-        primary=primary, alternative=alternative, as_json=as_json,
+        data=data,
+        groups=groups,
+        design=design,
+        scale=scale,
+        primary=primary,
+        alternative=alternative,
+        as_json=as_json,
     )
 
 
@@ -382,7 +431,9 @@ def tests_run_all(data, groups, design, scale, primary, alternative, as_json):
 # names; the old spellings stay as hidden Phase-W warn-forward aliases so no
 # existing invocation breaks (the audit skips hidden commands, so the alias
 # carries no new finding).
-deprecated_alias(tests_group, "applicability", target="check-applicability", remove_in="0.3.0")
+deprecated_alias(
+    tests_group, "applicability", target="check-applicability", remove_in="0.3.0"
+)
 deprecated_alias(tests_group, "run-all", target="execute-all", remove_in="0.3.0")
 
 
