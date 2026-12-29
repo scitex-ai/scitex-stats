@@ -21,10 +21,11 @@ from .stats import run_tests_recommend as _run_tests_recommend
 def tests_group():
     """Statistical tests — list / execute / describe / recommend.
 
+    The six commands that take --body or --body-file require the [server] extra.
+
     \b
     Quick start:
       scitex-stats tests list
-      scitex-stats tests execute-factorial-anovas --body-file body.json
       scitex-stats tests execute ttest_ind data.csv --x a --y b
       scitex-stats tests describe data.csv -c group_a
       scitex-stats tests recommend --n-groups 2 --sample-sizes 30,28
@@ -234,8 +235,7 @@ def tests_execute_factorial_anovas(body, body_file, as_json):
 
     \b
     Example:
-        $ echo '{"values": [...], "factor_a": [...], "factor_b": [...]}' \
-            | scitex-stats tests execute-factorial-anovas --body-file -
+        $ scitex-stats tests execute-factorial-anovas --body '{"values":[1,3,3,4,4,6,8,10],"factor_a":["A","A","A","A","B","B","B","B"],"factor_b":["X","X","Y","Y","X","X","Y","Y"]}'
     """
     return _run_direct(
         operation="execute-factorial-anovas",
@@ -254,7 +254,7 @@ def tests_execute_repeated_measures(body, body_file, as_json):
 
     \b
     Example:
-        $ scitex-stats tests execute-repeated-measures --body '{"matrix": [[...]], "test": "anova_rm"}'
+        $ scitex-stats tests execute-repeated-measures --body '{"matrix":[[2,4,5],[3,3,6],[5,7,8],[6,6,9]],"test":"anova_rm"}'
     """
     return _run_direct(
         operation="execute-repeated-measures",
@@ -292,7 +292,7 @@ def tests_execute_agreements(body, body_file, as_json):
 
     \b
     Example:
-        $ scitex-stats tests execute-agreements --body '{"ratings": [[...]], "test": "icc"}'
+        $ scitex-stats tests execute-agreements --body '{"ratings":[[2,1,3],[3,4,4],[5,4,5],[7,6,8]],"test":"icc"}'
     """
     return _run_direct(
         operation="execute-agreements", body=body, body_file=body_file, as_json=as_json
@@ -308,7 +308,7 @@ def tests_execute_robust_regressions(body, body_file, as_json):
 
     \b
     Example:
-        $ scitex-stats tests execute-robust-regressions --body '{"x": [...], "y": [...]}'
+        $ scitex-stats tests execute-robust-regressions --body '{"x":[1,2,3,4,5],"y":[2,5,6,8,11]}'
     """
     return _run_direct(
         operation="execute-robust-regressions",
@@ -327,7 +327,7 @@ def tests_execute_normality_checks(body, body_file, as_json):
 
     \b
     Example:
-        $ scitex-stats tests execute-normality-checks --body '{"samples": [[...], [...]]}'
+        $ scitex-stats tests execute-normality-checks --body '{"samples":[[1,2,3,4,5],[4,8,5,10,11]]}'
     """
     return _run_direct(
         operation="execute-normality-checks",

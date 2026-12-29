@@ -38,9 +38,11 @@ def report(data, out, design, group_col, value_col, subject_col, alpha, posthoc,
 
     \b
     Example:
-        $ scitex-stats generate-report data.csv --out report.pdf
-        $ scitex-stats generate-report long.csv --group-col condition --value-col score --design within
         $ scitex-stats generate-report data.csv --dry-run --json
+        $ scitex-stats generate-report data.csv --format md --out report.md
+        $ scitex-stats generate-report long.csv --group-col condition --value-col score --subject-col subject --design within --dry-run
+
+    PDF output requires the [report] extra and a working WeasyPrint setup.
     """
     from scitex_stats.reporting._pdf import (
         RendererUnavailable,

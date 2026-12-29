@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import shlex
 
 import pytest
 from click.testing import CliRunner
@@ -72,6 +73,52 @@ def test_execute_exits_nonzero_for_a_test_error():
     result = CliRunner().invoke(main, args, input="[1, 2, 3]")
     # Assert
     assert (result.exit_code, json.loads(result.output)["test"]) == (1, "mcnemar")
+
+
+@pytest.mark.parametrize(
+    "operation",
+    [
+        "execute-factorial-anovas",
+        "execute-repeated-measures",
+        "execute-paired-tables",
+        "execute-agreements",
+        "execute-robust-regressions",
+        "execute-normality-checks",
+    ],
+)
+def test_direct_operation_help_example_runs(operation):
+    # Arrange
+    pytest.importorskip("scitex_sdk")
+    runner = CliRunner()
+    help_text = runner.invoke(main, ["tests", operation, "--help"]).stdout
+    example = next(
+        line.strip().removeprefix("$ ")
+        for line in help_text.splitlines()
+        if line.lstrip().startswith("$ ")
+    )
+    # Act
+    result = runner.invoke(main, shlex.split(example)[1:])
+    # Assert
+    assert result.exit_code == 0, result.output
+
+
+@pytest.mark.parametrize(
+    ("args", "message"),
+    [
+        (["--body-file", "missing.json"], "missing.json"),
+        (["--body", '{"table":[1,2,3]}'], "table must be"),
+    ],
+)
+def test_direct_operation_reports_input_errors(args, message):
+    # Arrange
+    pytest.importorskip("scitex_sdk")
+    runner = CliRunner()
+    # Act
+    result = runner.invoke(main, ["tests", "execute-paired-tables", *args])
+    # Assert
+    assert (
+        result.exit_code != 0 and "Error:" in result.stderr and message in result.stderr
+    )
 
 
 @pytest.mark.parametrize(
