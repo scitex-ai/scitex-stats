@@ -555,7 +555,8 @@ def _convert_to_mcp_format(test_result: dict) -> dict:
     # Pass through df_* and n_* fields
     for key, val in test_result.items():
         if key.startswith(("df", "n_")):
-            mcp_result[key] = val
+            # Strict JSON has no numpy integers, and str() would make a text of them.
+            mcp_result[key] = int(val) if isinstance(val, np.integer) else val
 
     return mcp_result
 

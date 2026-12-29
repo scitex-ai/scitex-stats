@@ -195,7 +195,7 @@ def test_wilcoxon(  # noqa: C901
     diff = paired_differences(x, y)
 
     # Count zeros (ties)
-    n_zeros = int(np.sum(diff == 0))
+    n_zeros = np.sum(diff == 0)
 
     # Perform Wilcoxon signed-rank test
     w_result = stats.wilcoxon(diff, alternative=alternative, zero_method="wilcox")
