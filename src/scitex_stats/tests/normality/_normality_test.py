@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+from inspect import signature
 from typing import Sequence
 
 import numpy as np
@@ -66,14 +67,21 @@ def normality_test(data: Sequence[float], method: str = "shapiro") -> dict:
             "p_value": float(p_value),
         }
     elif method == "anderson":
-        res = scipy_stats.anderson(arr, dist="norm")
-        idx = 2  # the 5% significance level
+        if "method" in signature(scipy_stats.anderson).parameters:
+            res = scipy_stats.anderson(arr, dist="norm", method="interpolate")
+            # Preserve the normal-distribution 5% cutoff from SciPy 1.17–1.18.
+            # The interpolated result no longer exposes critical_values.
+            n = len(arr)
+            critical_value = np.round(0.752 / (1 + 0.75 / n + 2.25 / n / n), 3)
+        else:
+            res = scipy_stats.anderson(arr, dist="norm")
+            critical_value = res.critical_values[2]
         result = {
             "test": "Anderson-Darling",
             "statistic": float(res.statistic),
             "statistic_name": "A2",
-            "critical_value_5pct": float(res.critical_values[idx]),
-            "normal": bool(res.statistic < res.critical_values[idx]),
+            "critical_value_5pct": float(critical_value),
+            "normal": bool(res.statistic < critical_value),
         }
     elif method == "lilliefors":
         try:

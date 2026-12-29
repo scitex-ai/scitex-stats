@@ -1,5 +1,8 @@
 """Tests for `scitex_stats.normality_test` (method-dispatched normality)."""
 
+import warnings
+from inspect import signature
+
 import numpy as np
 import pytest
 from scipy import stats as scipy_stats
@@ -25,6 +28,36 @@ def test_anderson_reports_five_percent_decision():
     result = normality_test(NORMAL, method=method)
     # Assert
     assert set(result) >= {"critical_value_5pct", "normal"}
+
+
+@pytest.mark.parametrize(
+    ("data", "expected_critical", "expected_normal"),
+    [
+        (NORMAL, 0.740, True),
+        ([0.0] * 49 + [10.0], 0.740, False),
+        ([1.0, 2.0, 3.0, np.nan], 0.501, True),
+    ],
+)
+def test_anderson_matches_existing_threshold_contract_without_future_warning(
+    data, expected_critical, expected_normal
+):
+    # Arrange
+    clean = np.asarray(data)[~np.isnan(data)]
+    if "method" in signature(scipy_stats.anderson).parameters:
+        expected = scipy_stats.anderson(clean, method="interpolate")
+    else:
+        expected = scipy_stats.anderson(clean)
+        expected_critical = expected.critical_values[2]
+    # Act
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", FutureWarning)
+        result = normality_test(data, method="anderson")
+    # Assert
+    assert (result["statistic"], result["critical_value_5pct"], result["normal"]) == (
+        pytest.approx(expected.statistic),
+        expected_critical,
+        expected_normal,
+    )
 
 
 def test_too_few_values_raise():
