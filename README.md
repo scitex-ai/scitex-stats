@@ -137,6 +137,10 @@ to check assumptions from the observations and get the report's primary test.
 
 ### 2. Run the test, get the unified result
 
+The counts below describe this checkout. For PyPI v1.7.1, see the
+[v1.7.1 README](https://github.com/scitex-ai/scitex-stats/blob/v1.7.1/README.md).
+Run `scitex-stats tests list` to see the names accepted by your installation.
+
 `run_test` dispatches 20 of the 26 test functions by name. `available_tests()`
 lists 25 names, aliases included (`ttest` and `ttest_ind`, `mann_whitney` and
 `mannwhitneyu`, …). Call `test_anova_2way`, `test_cochran_q`, `test_icc`,
