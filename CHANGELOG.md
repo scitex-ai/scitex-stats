@@ -60,6 +60,7 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- The number of zero differences in the result of the Wilcoxon test (`n_zeros`) is a plain number; strict JSON refused it.
 - `annotate` says what it needs when it is given the axes of plain matplotlib. It stopped with "no attribute 'add_stat_annotation'", although its description promised any axes.
 - `run_test("chi2", data=table, plot_spec=True)`, also for `fisher`, draws the table. It stopped with an error unless the table was given as `groups` or as two rows.
 - **McNemar's test gave a p value below 1 when equally many pairs had changed in both directions** (3 and 3: .68; it is 1). The continuity correction went past zero. The p value was never below .47 there, so no result became significant by it.
