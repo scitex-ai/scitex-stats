@@ -92,6 +92,13 @@ def _as_matrix(
     return mat.astype(float)
 
 
+def _f_ratio(between: float, error: float) -> float:
+    """Zero error with positive between-subject variation gives F = infinity."""
+    if error > 0:
+        return between / error
+    return float("inf") if error == 0 and between > 0 else float("nan")
+
+
 def _compute_iccs(mat: np.ndarray) -> dict:
     """Compute the six Shrout-Fleiss 1979 ICCs from one matrix.
 
@@ -107,7 +114,9 @@ def _compute_iccs(mat: np.ndarray) -> dict:
 
     ss_between_subj = k * ((subj_means - grand) ** 2).sum()
     ss_between_rate = n * ((rater_means - grand) ** 2).sum()
-    within = mat - subj_means[:, None]
+    # Center within each subject without rounding the original rating mean.
+    within = mat - mat[:, :1]
+    within -= within.mean(axis=1, keepdims=True)
     # Compute the residual directly so large effects cannot mask a small error term.
     ss_residual = ((within - within.mean(axis=0)) ** 2).sum()
 
@@ -117,10 +126,9 @@ def _compute_iccs(mat: np.ndarray) -> dict:
     ms_within = (within**2).sum() / (n * (k - 1))
 
     # ICC(1, 1)  one-way random, single
-    icc_1_1 = (ms_between_subj - ms_within) / (
-        ms_between_subj + (k - 1) * ms_within
-    )
-    f_1_1 = ms_between_subj / ms_within if ms_within > 0 else float("nan")
+    denom1 = ms_between_subj + (k - 1) * ms_within
+    icc_1_1 = (ms_between_subj - ms_within) / denom1 if denom1 > 0 else float("nan")
+    f_1_1 = _f_ratio(ms_between_subj, ms_within)
     df1_1, df2_1 = n - 1, n * (k - 1)
 
     # ICC(2, 1)  two-way random, single, absolute agreement
@@ -128,7 +136,7 @@ def _compute_iccs(mat: np.ndarray) -> dict:
               + (k - 1) * ms_residual
               + k * (ms_between_rate - ms_residual) / n)
     icc_2_1 = (ms_between_subj - ms_residual) / denom2 if denom2 > 0 else float("nan")
-    f_2_1 = ms_between_subj / ms_residual if ms_residual > 0 else float("nan")
+    f_2_1 = _f_ratio(ms_between_subj, ms_residual)
     df1_2, df2_2 = n - 1, (n - 1) * (k - 1)
 
     # ICC(3, 1)  two-way mixed, single, consistency
