@@ -13,7 +13,7 @@ __DIR__ = os.path.dirname(__FILE__)
 
 """
 Functionalities:
-  - Compute epsilon-squared (ε²) effect size for Kruskal-Wallis test
+  - Compute rank eta-squared (η²) for the Kruskal-Wallis test
   - Non-parametric analog of eta-squared
   - Measure variance in ranks explained by groups
   - Provide interpretation guidelines
@@ -59,7 +59,7 @@ def epsilon_squared(groups: List[np.ndarray]) -> float:
     Returns
     -------
     float
-        (H - k + 1) / (n - k), set to 0 where it is negative
+        (H - k + 1) / (n - k), set to 0 where it is negative, or NaN when n = k
 
     Notes
     -----
@@ -110,14 +110,10 @@ def epsilon_squared(groups: List[np.ndarray]) -> float:
     k = len(groups)
     n = sum(len(g) for g in groups)
 
-    # Perform Kruskal-Wallis test to get H statistic
+    if n <= k:
+        return float("nan")
+
     h_stat, _ = stats.kruskal(*groups)
-
-    # Compute epsilon-squared using H statistic
-    # Formula: ε² = (H - k + 1) / (n - k)
-    if n == k:
-        return 0.0
-
     epsilon2 = (h_stat - k + 1) / (n - k)
 
     # All values equal: no ranks to compare, so H and the effect do not exist

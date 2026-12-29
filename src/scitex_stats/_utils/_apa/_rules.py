@@ -77,7 +77,7 @@ RULES: Tuple[TestRule, ...] = (
              example="F(2, 21) = 23.36, p < .001, η² = .69, N = 24"),
     TestRule("kruskal", "Kruskal–Wallis H test", r"kruskal", "H", "one", "N", "median",
              reference="APA 7 Table 6.5 (H); df = k − 1 as for χ² (§6.43)",
-             example="H(2) = 16.72, p < .001, ε² = .70, N = 24"),
+             example="H(2) = 16.72, p < .001, η² = .70, N = 24"),
     TestRule("friedman", "Friedman test", r"friedman", "χ²_F", "one_N", "none", "median",
              reference="APA 7 §6.43 χ² layout with N = subjects; χ²_F per Field (2018, ch. 7)",
              example="χ²_F(2, N = 8) = 14.25, p < .001, W = .89"),

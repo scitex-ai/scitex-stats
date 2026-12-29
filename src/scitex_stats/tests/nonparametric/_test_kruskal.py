@@ -8,7 +8,7 @@ Kruskal-Wallis H test for independent samples.
 Functionalities:
   - Perform Kruskal-Wallis H test for independent samples
   - Non-parametric alternative to one-way ANOVA
-  - Compute epsilon-squared effect size
+  - Compute rank eta-squared effect size
   - Generate box plots with significance annotations
   - Support flexible output formats (dict or DataFrame)
 
@@ -97,9 +97,9 @@ def test_kruskal(  # noqa: C901
         - pvalue: p-value
         - stars: Significance stars
         - significant: Whether null hypothesis is rejected
-        - effect_size: Epsilon-squared (ε²)
-        - effect_size_metric: 'epsilon-squared'
-        - effect_size_interpretation: Interpretation of epsilon-squared
+        - effect_size: Rank eta-squared based on H (η²), NaN when N = k
+        - effect_size_metric: 'eta-squared'
+        - effect_size_interpretation: Interpretation of rank eta-squared
         - n_groups: Number of groups
         - n_samples: Sample sizes for each group
         - var_names: Group labels
@@ -142,16 +142,16 @@ def test_kruskal(  # noqa: C901
     - R_i: Sum of ranks for group i
     - n_i: Sample size of group i
 
-    **Effect Size (Epsilon-squared)**:
+    **Effect Size (Rank Eta-squared)**:
 
     .. math::
-        \epsilon^2 = \frac{H - k + 1}{N - k}
+        \eta^2_H = \frac{H - k + 1}{N - k}
 
-    Interpretation (similar to eta-squared):
-    - ε² < 0.01:  negligible
-    - ε² < 0.06:  small
-    - ε² < 0.14:  medium
-    - ε² ≥ 0.14:  large
+    Interpretation:
+    - η² < 0.01:  negligible
+    - η² < 0.06:  small
+    - η² < 0.14:  medium
+    - η² ≥ 0.14:  large
 
     **Post-hoc tests**:
     If significant, use pairwise comparisons with correction:
@@ -251,7 +251,7 @@ def test_kruskal(  # noqa: C901
     # Determine rejection
     rejected = pvalue < alpha
 
-    # Compute effect size (epsilon-squared)
+    # The historical helper name is epsilon_squared; its formula is rank eta-squared.
     effect_size = epsilon_squared(groups)
     effect_size_interp = interpret_epsilon_squared(effect_size)
 
@@ -270,7 +270,7 @@ def test_kruskal(  # noqa: C901
         "alpha": alpha,
         "significant": rejected,
         "effect_size": float(effect_size),
-        "effect_size_metric": "epsilon-squared",
+        "effect_size_metric": "eta-squared",
         "effect_size_interpretation": effect_size_interp,
         "H0": "All groups have the same population median",
     }
@@ -289,7 +289,7 @@ def test_kruskal(  # noqa: C901
         logger.info(
             f"Kruskal-Wallis: H = {h_stat:.3f}, {format_p_text(pvalue)} {p2stars(pvalue)}"
         )
-        logger.info(f"Epsilon-squared = {effect_size:.3f} ({effect_size_interp})")
+        logger.info(f"Rank eta-squared = {effect_size:.3f} ({effect_size_interp})")
 
     # Auto-enable plotting if ax is provided
     if ax is not None:
@@ -332,7 +332,7 @@ def _plot_kruskal(groups, var_names, result, ax):
         [
             fmt_stat("H", result["statistic"]),
             fmt_stat("p", result["pvalue"], stars=result["stars"]),
-            fmt_stat("epsilon2", result["effect_size"]),
+            fmt_stat("eta2", result["effect_size"]),
         ],
     )
 

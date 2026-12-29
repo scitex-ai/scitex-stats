@@ -68,12 +68,12 @@ def test_method_label_kruskal_lower_test(equal_dist_groups):
     assert "kruskal" in out["test_method"].lower()
 
 
-def test_effect_size_is_epsilon_squared(equal_dist_groups):
+def test_effect_size_is_rank_eta_squared(equal_dist_groups):
     # Arrange
     # Act
     out = _kw(groups=equal_dist_groups)
     # Assert
-    assert "epsilon" in out["effect_size_metric"].lower()
+    assert out["effect_size_metric"] == "eta-squared"
 
 
 def test_h0_holds_for_equal_distributions_significant(equal_dist_groups):

@@ -17,7 +17,7 @@ The `effect_sizes` submodule provides measures of practical significance.
 | Cohen's d | `cohens_d(x, y)` | Standardized mean difference (parametric) |
 | Cliff's delta | `cliffs_delta(x, y)` | Non-overlapping proportion (nonparametric) |
 | Eta squared | `eta_squared([g1, g2, g3])` | ANOVA effect size |
-| Epsilon squared | `epsilon_squared([g1, g2, g3])` | Kruskal-Wallis effect size |
+| Rank eta squared based on H | `epsilon_squared([g1, g2, g3])` (historical name) | Kruskal-Wallis effect size |
 | Probability of superiority | `prob_superiority(x, y)` | P(X > Y) for two groups |
 
 ## Usage
@@ -39,7 +39,7 @@ delta = effect_sizes.cliffs_delta(group1, group2)
 | Cohen's d | 0.2 | 0.5 | 0.8 |
 | Cliff's delta | 0.15 | 0.33 | 0.47 |
 | Eta squared | 0.01 | 0.06 | 0.14 |
-| Epsilon squared | 0.01 | 0.06 | 0.14 |
+| Rank eta squared | 0.01 | 0.06 | 0.14 |
 
 ## Automatic Effect Size in run_test
 

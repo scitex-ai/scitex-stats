@@ -121,7 +121,7 @@ def get_plugin():
         severity="warning",
         category="stats",
         message="`scipy.stats.kruskal()` — use `stx.stats.run_test('kruskal', ...)` for post-hoc + effect sizes",
-        suggestion="Replace with `scitex_stats.run_test('kruskal', groups=groups)` which includes epsilon-squared.",
+        suggestion="Replace with `scitex_stats.run_test('kruskal', groups=groups)` which includes rank eta-squared.",
     )
 
     return {

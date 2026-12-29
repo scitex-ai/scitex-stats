@@ -100,7 +100,7 @@ def test_wilcoxon(  # noqa: C901
         - pvalue: p-value
         - stars: Significance stars
         - significant: Whether null hypothesis is rejected
-        - effect_size: rank-biserial correlation
+        - effect_size: rank-biserial correlation, or NaN if all differences are zero
         - effect_size_metric: 'rank-biserial correlation'
         - n_pairs: number of pairs (excluding zeros)
         - n_zeros: number of zero differences (ties)
@@ -201,17 +201,16 @@ def test_wilcoxon(  # noqa: C901
     # Count zeros (ties)
     n_zeros = np.sum(diff == 0)
 
-    # Perform Wilcoxon signed-rank test
-    w_result = stats.wilcoxon(diff, alternative=alternative, zero_method="wilcox")
-    w_stat = float(w_result.statistic)
-    pvalue = float(w_result.pvalue)
-
     # Compute rank-biserial correlation (effect size)
     # Remove zeros for ranking
     diff_nonzero = diff[diff != 0]
     n_nonzero = len(diff_nonzero)
 
     if n_nonzero > 0:
+        w_result = stats.wilcoxon(diff, alternative=alternative, zero_method="wilcox")
+        w_stat = float(w_result.statistic)
+        pvalue = float(w_result.pvalue)
+
         # Rank absolute differences
         abs_diff = np.abs(diff_nonzero)
         ranks = stats.rankdata(abs_diff)
@@ -225,11 +224,14 @@ def test_wilcoxon(  # noqa: C901
         r = (w_plus - w_minus) / max_sum
         effect_size = float(r)
     else:
-        effect_size = 0.0
+        # Every sign assignment gives W = 0; the effect has no rank sum to divide by.
+        w_stat, pvalue, effect_size = 0.0, 1.0, float("nan")
 
     # Interpret effect size
     effect_size_abs = abs(effect_size)
-    if effect_size_abs < 0.1:
+    if not n_nonzero:
+        effect_size_interpretation = "undefined"
+    elif effect_size_abs < 0.1:
         effect_size_interpretation = "negligible"
     elif effect_size_abs < 0.3:
         effect_size_interpretation = "small"
