@@ -181,6 +181,8 @@ def resolve_groups(
     group_col: str,
     *,
     sep: str | None = None,
+    info: Dict[str, int] | None = None,
+    need_two: bool = True,
 ) -> Tuple[List[np.ndarray], List[str]]:
     """Split a DataFrame into groups by a column.
 
@@ -192,7 +194,12 @@ def resolve_groups(
         Column containing measurement values.
     group_col : str
         Column containing group labels. In a file "None", "NA" and "null" are
-        names of groups; a row with an empty cell belongs to no group.
+        names of groups. A row whose cell is missing or blank belongs to no group:
+        it is left out with a warning.
+    info : dict, optional
+        Receives ``rows_without_group`` if rows were left out.
+    need_two : bool, default True
+        Raise if rows were left out and fewer than two groups remain.
     sep : str or None, default None
         Hard file separator (``" "`` = whitespace runs); None estimates.
 
@@ -228,9 +235,17 @@ def resolve_groups(
                 f"Available columns: {list(data.columns)}"
             )
 
+    from scitex_stats._utils._no_group import leave_out_unnamed, left_out_sentence
+
+    total = len(data)
+    data, left = leave_out_unnamed(data, [group_col])
+    if left and info is not None:
+        info["rows_without_group"] = left
     groups: List[np.ndarray] = []
     names: List[str] = []
     for name, group in data.groupby(group_col):
         groups.append(group[value_col].dropna().values)
         names.append(str(name))
+    if left and need_two and len(groups) < 2:
+        raise ValueError(f"Fewer than two groups remain: {left_out_sentence(left, total)}.")
     return groups, names

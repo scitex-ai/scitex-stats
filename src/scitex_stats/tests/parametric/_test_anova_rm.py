@@ -241,6 +241,7 @@ def test_anova_rm(  # noqa: C901
             f"correction must be 'auto', 'none', 'gg' or 'hf', got {correction!r}"
         )
 
+    left_out = {}
     # Convert data to wide format array
     if isinstance(data, pd.DataFrame):
         if names_given(
@@ -249,6 +250,11 @@ def test_anova_rm(  # noqa: C901
             condition_col=condition_col,
             value_col=value_col,
         ):
+            from scitex_stats._utils._no_group import leave_out_unnamed
+
+            data, left = leave_out_unnamed(data, [condition_col])
+            if left:
+                left_out["rows_without_group"] = left
             # Long format - pivot to wide
             data_wide = data.pivot(
                 index=subject_col, columns=condition_col, values=value_col
@@ -423,6 +429,7 @@ def test_anova_rm(  # noqa: C901
             fig = _plot_anova_rm(data_array, condition_names, result)
 
     # Return based on format
+    result.update(left_out)
     if return_as == "dataframe":
         result_df = pd.DataFrame([result])
         if plot and fig is not None:

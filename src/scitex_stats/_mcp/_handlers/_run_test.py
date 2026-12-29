@@ -168,6 +168,7 @@ async def run_test_handler(  # noqa: C901
             source = {"data_file": str(data_file), "columns": list(columns)}
             if test_name == "anova_2way":
                 df, source["factor_levels"] = _code_factor_levels(df, columns[1:])
+                source["rows_without_group"] = int(df[columns[1:]].isna().any(axis=1).sum())
             data = [df[col].tolist() for col in columns]
         elif data is None:
             if data_file:
@@ -229,15 +230,18 @@ def _split_by_group(test_name, data_file, group_col, value_col, sep):
     missing = [c for c in (group_col, value_col) if c not in df.columns]
     if missing:
         raise ValueError(f"Columns not found: {missing}. Available: {list(df.columns)}")
-    # A row with an empty group cell, or one of spaces only, belongs to no group.
-    named = df[df[group_col].notna() & (df[group_col].astype(str).str.strip() != "")]
+    from scitex_stats._utils._no_group import leave_out_unnamed, left_out_sentence
+
+    named, left = leave_out_unnamed(df, [group_col])
     groups = _columns(named, {"group_col": group_col, "value_col": value_col})
+    if left and len(groups) < 2 and test_name not in _ONE_SAMPLE:
+        raise ValueError(f"Fewer than two groups remain: {left_out_sentence(left, len(df))}.")
     source = {
         "data_file": str(data_file),
         "group_col": group_col,
         "value_col": value_col,
         "groups": list(groups),
-        "rows_without_group": len(df) - len(named),
+        "rows_without_group": left,
     }
     return list(groups.values()), source
 
@@ -514,6 +518,7 @@ def _code_factor_levels(df, factors):
     for col in factors:
         if pd.api.types.is_numeric_dtype(df[col]):
             continue
+        df[col] = df[col].where(df[col].astype(str).str.strip() != "")
         codes, labels = pd.factorize(df[col], sort=True)
         df[col] = np.where(codes < 0, np.nan, codes)
         levels[col] = [str(label) for label in labels]

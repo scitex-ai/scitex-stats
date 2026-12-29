@@ -116,10 +116,11 @@ def test_welch_anova(
     from scitex_stats._utils._no_spread import groups_have_no_spread, without_spread
     from scitex_stats._utils._normalizers import convert_results, force_dataframe
 
+    left_out = {}
     if data is not None and value_col is not None and group_col is not None:
         from scitex_stats._utils._csv_support import resolve_groups
 
-        groups, names = resolve_groups(data, value_col, group_col)
+        groups, names = resolve_groups(data, value_col, group_col, info=left_out)
         var_names = names if var_names is None else var_names
     if groups is None or len(groups) < 2:
         raise ValueError("Welch's ANOVA requires at least 2 groups")
@@ -162,6 +163,7 @@ def test_welch_anova(
         logger.info(f"Welch's ANOVA: F({df1:.0f}, {df2:.2f}) = {f:.3f}, {format_p_text(p)}")
     if plot or ax is not None:
         _plot(groups, var_names, result, ax if ax is not None else _mpl_plt.subplots()[1])
+    result.update(left_out)
     if return_as == "dataframe":
         return force_dataframe(result)
     if return_as != "dict":

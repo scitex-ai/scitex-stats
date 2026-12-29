@@ -117,8 +117,9 @@ def _data(prep: Prepared, primary: str) -> List[Dict[str, Any]]:
                      _num(np.median(g)), _num(q3 - q1), _num(g.min()), _num(g.max())])
     blocks = [_table(cols, rows, "Descriptive statistics after exclusions")]
     if prep.rows_without_group:
-        blocks.append(_para(_t(f"{prep.rows_without_group} row(s) with an empty group cell belong to "
-                               "no group and were left out."), "note"))
+        from scitex_stats._utils._no_group import left_out_sentence
+
+        blocks.append(_para(_t(left_out_sentence(prep.rows_without_group, prep.n_rows) + "."), "note"))
     if prep.exclusions:
         ex_rows = [[_t(e["group"]), _t(e["row"]), _t(e["value"] or "(empty)"), _t(e["reason"])] for e in prep.exclusions]
         blocks.append(_table([_t("Group"), _t("Row"), _t("Value"), _t("Reason")], ex_rows, "Excluded values"))

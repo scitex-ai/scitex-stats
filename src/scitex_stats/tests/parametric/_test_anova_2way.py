@@ -270,7 +270,12 @@ def test_anova_2way(  # noqa: C901
         raise ValueError("data, factor_a, and factor_b must have same length")
 
     # Leave out observations with a missing value or factor level
-    keep = ~(np.isnan(y) | pd.isna(factor_a_vals) | pd.isna(factor_b_vals))
+    from scitex_stats._utils._no_group import blank, leave_out_unnamed
+
+    levels = pd.DataFrame({"a": factor_a_vals, "b": factor_b_vals})
+    leave_out_unnamed(levels, ["a", "b"])  # warns; the mask below leaves them out
+    keep = ~(np.isnan(y) | np.array([blank(v) for v in factor_a_vals], dtype=bool)
+             | np.array([blank(v) for v in factor_b_vals], dtype=bool))
     n_dropped = int(len(y) - keep.sum())
     y, factor_a_vals, factor_b_vals = y[keep], factor_a_vals[keep], factor_b_vals[keep]
     if not np.all(np.isfinite(y)):

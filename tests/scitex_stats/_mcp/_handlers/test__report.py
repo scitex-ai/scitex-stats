@@ -133,4 +133,4 @@ def test_the_report_text_says_how_many_rows_were_left_out(tmp_path):
     # Act
     _call(tmp_path, data_file=source, group_col="group", value_col="response_ms")
     # Assert
-    assert "2 row(s) with an empty group cell" in (tmp_path / "report.md").read_text()
+    assert "2 rows without a group were left out" in (tmp_path / "report.md").read_text()
