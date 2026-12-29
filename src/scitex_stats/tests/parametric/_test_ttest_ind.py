@@ -107,7 +107,10 @@ def test_ttest_ind(
         - stars: Significance stars
         - significant: Whether null hypothesis is rejected
         - effect_size: Cohen's d
-        - power: Statistical power
+        - power: Model-based power for Student's test only. Welch's test
+          returns None because the calculation assumes equal variances.
+        - effect_size_ci_method: Approximation used for the effect interval,
+          when available. The interval for d is separate from the test of means.
         - n_x, n_y: Sample sizes
         - var_x, var_y: Variable labels
         - H0: Null hypothesis description
@@ -193,7 +196,8 @@ def test_ttest_ind(
 
     # Compute statistical power; without any spread there is no effect size to use
     power = None
-    if np.isfinite(effect_size):
+    # The two-sample power model assumes a pooled variance and n1+n2-2 df.
+    if equal_var and np.isfinite(effect_size):
         power = power_ttest(
             effect_size=effect_size,  # with its sign: a one-sided test has a direction
             n1=n_x,
@@ -248,14 +252,21 @@ def test_ttest_ind(
             "error), so no t and no p exist",
         )
 
+    from scitex_stats._utils._p_value_text import p_value_text
+
+    text = p_value_text(pvalue)
+    if text is not None:
+        result["p_value_text"] = text
+
     # Log results if verbose
     if verbose and not undefined:
         logger.info(
             f"{test_method}: t = {t_stat:.3f}, {format_p_text(pvalue)} {p2stars(pvalue)}"
         )
-        logger.info(
-            f"Cohen's d = {effect_size:.3f} ({effect_size_interpretation}), power = {power:.3f}"
-        )
+        summary = f"Cohen's d = {effect_size:.3f} ({effect_size_interpretation})"
+        if power is not None:
+            summary += f", power = {power:.3f}"
+        logger.info(summary)
 
     # Auto-enable plotting if ax is provided
     if ax is not None:

@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from typing import Any, Dict
 
+from .._utils._p_value_text import p_value_text
 from ._messages import fmt_p
 
 
@@ -29,7 +30,7 @@ def as_result(raw: Dict[str, Any], spec, role: str, alpha: float) -> Dict[str, A
     if df is None and raw.get("df_between") is not None:
         df = [raw.get("df_between"), raw.get("df_within")]
     apa = raw.get("apa") if isinstance(raw.get("apa"), dict) else {}
-    return {
+    row = {
         "test_id": spec.test_id,
         "label": spec.label,
         "role": role,
@@ -48,6 +49,10 @@ def as_result(raw: Dict[str, Any], spec, role: str, alpha: float) -> Dict[str, A
         "error": raw.get("error"),
         "provenance": raw.get("provenance"),
     }
+    text = p_value_text(p)
+    if text is not None:
+        row["p_value_text"] = text
+    return row
 
 
 # EOF

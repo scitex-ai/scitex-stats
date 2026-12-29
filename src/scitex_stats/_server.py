@@ -28,7 +28,8 @@ mcp = FastMCP(
 
 
 def _json(data: dict) -> str:
-    return json.dumps(data, indent=2, default=str)
+    # Keep the text contract for both plain readers and structured.result.
+    return json.dumps(data, ensure_ascii=False, default=str, separators=(",", ":"))
 
 
 @mcp.tool()
@@ -69,20 +70,84 @@ def _wrap(out):
     return {"applicability": out} if isinstance(out, list) else out
 
 
+def _decision_reason(row):
+    """Keep every blocker for a rejection and every caveat for an eligible test."""
+    status = "note" if row["applicable"] else "fail"
+    messages = [
+        item["text"] for item in row["reason_items"] if item["status"] == status
+    ]
+    return " | ".join(messages) or None
+
+
+def _brief_results(out):
+    """Keep the decision evidence and one reportable primary result."""
+    if "applicability" in out:
+        return {
+            "applicability": [
+                {
+                    "test_id": row["test_id"],
+                    "applicable": row["applicable"],
+                    "reason": _decision_reason(row),
+                }
+                for row in out["applicability"]
+            ]
+        }
+    fields = ("test_id", "role", "statistic", "df", "pvalue", "p_value_text", "significant", "error")
+    reporting = (
+        "effect_size", "effect_size_metric", "effect_size_ci_lower",
+        "effect_size_ci_upper", "ci_level", "effect_size_ci_method", "n_per_group",
+        "apa_plain",
+    )
+    results = []
+    for row in out["results"]:
+        keys = fields + reporting if row["role"] == "primary" else fields
+        results.append({key: row[key] for key in keys if key in row})
+    hint = 'Set detail="full" for all results, assumptions and provenance.'
+    if any(row.get("effect_size_ci_method") for row in results):
+        hint += (
+            " The normal approximation interval describes the standardized effect. "
+            "It can disagree with the small-sample t-test of the mean difference."
+        )
+    return {
+        "primary_test": out["primary_test"],
+        "primary_source": out["primary_source"],
+        "warning": out["warning"],
+        "agreement": out["agreement"],
+        "results": results,
+        "hint": hint,
+    }
+
+
+def _tool_detail(fn_name, detail, **kwargs):
+    if detail not in ("summary", "full"):
+        return _json({"success": False, "error": "Choose detail='summary' or detail='full'."})
+    if detail == "full":
+        return _recommend_call(fn_name, **kwargs)
+    import scitex_stats._recommend as rec
+    try:
+        out = _wrap(getattr(rec, fn_name)(**kwargs))
+    except (TypeError, ValueError) as exc:
+        return _json({"success": False, "error": str(exc)})
+    response = {"success": True, **_brief_results(out), "detail": "summary"}
+    return _json(response)
+
+
 @mcp.tool()
 async def check_applicability(
     groups: List[List[float]],
     design: Optional[str] = None,
     scale: Optional[str] = None,
     group_names: Optional[List[str]] = None,
+    detail: str = "summary",
 ) -> str:
     """Decide for every test whether it applies to the data (✓/✗ with reasons and assumption checks).
+    Set detail="full" for every assumption, diagnostic and provenance field.
 
     groups: one list per group (with scale="categorical": a contingency table, rows of counts).
     design: "independent" or "paired" — state it; None is treated as independent and flagged.
     scale: "continuous", "ordinal" or "categorical".
     """
-    return _recommend_call("check_applicability", data=groups, design=design, scale=scale, group_names=group_names)
+    return _tool_detail("check_applicability", detail, data=groups, design=design, scale=scale, group_names=group_names)
 
 
 @mcp.tool()
@@ -108,13 +173,15 @@ async def run_all_applicable(
     group_names: Optional[List[str]] = None,
     primary: Optional[str] = None,
     alternative: str = "two-sided",
+    detail: str = "summary",
 ) -> str:
     """Run every applicable test: the pre-specified primary plus sensitivity analyses.
+    Set detail="full" for every assumption, diagnostic and provenance field.
 
     Never selects by p-value; the output carries a p-hacking warning and an agreement report.
     """
-    return _recommend_call(
-        "run_all_applicable", data=groups, design=design, scale=scale,
+    return _tool_detail(
+        "run_all_applicable", detail, data=groups, design=design, scale=scale,
         group_names=group_names, primary=primary, alternative=alternative,
     )
 
@@ -151,6 +218,11 @@ async def run_test(
     sep: Optional[str] = None,
 ) -> str:
     """Execute a statistical test on provided data.
+
+    For two independent groups, ttest_welch runs Welch’s t-test without assuming
+    equal population variances. ttest_ind runs Student’s t-test and assumes equal
+    population variances. levene compares variances using median-centered Levene
+    (Brown–Forsythe).
 
     anova_2way takes [values, level of factor A, level of factor B] (levels as numeric
     codes; from a file the levels may be text). A test without a one-sided form
@@ -257,17 +329,19 @@ async def power_analysis(
 
 @mcp.tool()
 async def correct_pvalues(
-    pvalues: List[float],
+    pvalues: List[Optional[float]],
     method: str = "fdr_bh",
     alpha: float = 0.05,
+    n_tests: Optional[int] = None,
 ) -> str:
-    """Apply multiple comparison correction to p-values."""
+    """Correct p-values. Use null for missing tests and n_tests for a planned family."""
     from scitex_stats._mcp.handlers import correct_pvalues_handler
 
     result = await correct_pvalues_handler(
         pvalues=pvalues,
         method=method,
         alpha=alpha,
+        n_tests=n_tests,
     )
     return _json(result)
 

@@ -77,6 +77,8 @@ def correct_fdr(
     -------
     results : dict, list of dict, or DataFrame
         Results with added fields:
+        - n_tests: number of observed tests in the correction. A single warning
+          counts any missing p-values, whose rows keep their original positions.
         - pvalue_adjusted: FDR-adjusted p-value (q-value)
         - alpha_adjusted: Effective alpha threshold for each test
         - rejected: Whether null hypothesis is rejected
@@ -169,6 +171,7 @@ def correct_fdr(
 
     from ._adjust import (
         adjust_pvalues,
+        observed_family,
         ascending_ranks,
         check_alpha,
         harmonic,
@@ -207,7 +210,7 @@ def correct_fdr(
 
     # Number of tests: a missing p-value is not one
     ranks = ascending_ranks(df["pvalue"])
-    m = int(np.sum(~np.isnan(ranks)))
+    m = observed_family(ranks)
     if verbose:
         logger.info(f"Number of tests: {m}, alpha: {alpha}")
 
@@ -229,6 +232,7 @@ def correct_fdr(
     df["stars"] = df["pstars"]
     df["correction_method"] = resolve_method(method)
     refresh_table(before, df)
+    df["n_tests"] = m
     df_result = df
 
     # Log results summary

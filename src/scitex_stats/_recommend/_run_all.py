@@ -100,7 +100,18 @@ def run_all_applicable(
             with warnings.catch_warnings():
                 warnings.simplefilter("ignore")
                 raw = _run_one(test_id, prep.groups, prep.table, alternative)
-            results.append(as_result(raw, SPECS[test_id], role, alpha))
+            result = as_result(raw, SPECS[test_id], role, alpha)
+            if role == "primary":
+                result["n_per_group"] = prep.n
+                for key in (
+                    "effect_size_ci_lower",
+                    "effect_size_ci_upper",
+                    "ci_level",
+                    "effect_size_ci_method",
+                ):
+                    if key in raw:
+                        result[key] = raw[key]
+            results.append(result)
         except Exception as exc:  # noqa: BLE001 - one failing test must not hide the others
             results.append(as_result({"error": f"{type(exc).__name__}: {exc}"}, SPECS[test_id], role, alpha))
 

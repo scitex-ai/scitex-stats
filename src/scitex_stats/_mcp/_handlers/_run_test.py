@@ -24,6 +24,8 @@ __all__ = ["run_test_handler", "run_test_sync"]
 _TEST_DISPATCH = {
     # Parametric tests
     "ttest_ind": ("parametric", "test_ttest_ind"),
+    "ttest_welch": ("parametric", "test_ttest_ind"),
+    "levene": ("scipy", "levene"),
     "ttest_paired": ("parametric", "test_ttest_rel"),
     "ttest_1samp": ("parametric", "test_ttest_1samp"),
     "anova": ("parametric", "test_anova"),
@@ -55,6 +57,7 @@ _TEST_DISPATCH = {
 
 # Tests that need special input handling
 _TWO_GROUP = {
+    "ttest_welch",
     "ttest_ind",
     "ttest_paired",
     "brunner_munzel",
@@ -72,6 +75,7 @@ _CONTINGENCY = {"chi2", "fisher_exact", "mcnemar"}
 _DATAFRAME_REQUIRED = {"anova_rm", "friedman", "cochran_q"}
 #: Data arrays per test: (least, most); None = no upper limit.
 _COUNTS = {
+    "levene": (2, None),
     **dict.fromkeys(_TWO_GROUP, (2, 2)),
     **dict.fromkeys(_ONE_SAMPLE, (1, 1)),
     **dict.fromkeys(_MULTI_GROUP, (2, None)),
@@ -168,6 +172,138 @@ async def run_test_handler(  # noqa: C901
         return {"success": False, "error": str(e)}
 
 
+def _check_samples(name, samples):
+    """Validate the observations left after the requested omission policy."""
+    if name in _CONTINGENCY:
+        # Rows are contingency counts, not a list of independent samples.
+        return
+    if name == "anova_2way":
+        # The two factor columns are labels, not measurements.
+        samples = samples[:1]
+    smallest = min(map(len, samples))
+    if name == "ttest_welch" and smallest < 2:
+        raise ValueError(f"{name} needs at least two observations per group.")
+    if name == "ttest_ind" and (smallest == 0 or sum(map(len, samples)) <= 2):
+        raise ValueError(
+            "Student's t-test needs two nonempty groups and positive residual degrees of freedom."
+            " Add observations before running the test."
+        )
+    if name in {"shapiro", "normality"}:
+        minimum = 3
+    elif name in {
+        "ttest_ind", "mannwhitneyu", "kruskal", "ks_1samp", "ks_2samp", "wilcoxon", "anova", "levene",
+    }:
+        minimum = 1
+    else:
+        minimum = 2
+    if smallest < minimum:
+        raise ValueError(
+            f"{name} needs at least {minimum} usable observations per sample. "
+            "Add observations or check for missing values."
+        )
+    if name in {"pearson", "spearman", "kendall"} and any(
+        np.ptp(s) == 0 for s in samples
+    ):
+        raise ValueError(
+            f"{name} needs variation in each column. Check the input columns."
+        )
+    if name == "theilsen" and np.ptp(samples[0]) == 0:
+        raise ValueError("Theil-Sen needs distinct x values. Check the first column.")
+    # The t and F tests with an explicit undefined result explain it themselves.
+    needs_spread = {"levene", "shapiro", "normality", "anova_2way"}
+    if name in needs_spread and not any(np.ptp(s) for s in samples):
+        raise ValueError(
+            f"{name} needs variation in the measurements. Check the input data."
+        )
+
+
+# Exact boundary cases where the ordinary report also tries to estimate
+# quantities (for example, within-group variances) the data cannot support.
+def _small_result(name, samples, options):
+    """Use a direct reference test if a secondary estimate needs more data."""
+    from scipy import stats
+
+    smallest = min(map(len, samples))
+    if (
+        name in {"ttest_ind", "anova"}
+        and smallest < 3
+        and all(np.ptp(s) == 0 for s in samples)
+    ):
+        # Let the ordinary test explain why the error variance is zero.
+        return None
+    if name == "ks_1samp" and smallest < 3:
+        answer = stats.ks_1samp(samples[0], stats.norm.cdf, **options)
+        label, symbol = "One-sample Kolmogorov-Smirnov vs standard normal", "D"
+    elif name == "pearson" and smallest == 2:
+        answer = stats.pearsonr(*samples, **options)
+        label, symbol = "Pearson correlation", "r"
+    elif name == "anova" and smallest < 3:
+        answer = stats.f_oneway(*samples, **options)
+        label, symbol = "One-way ANOVA", "F"
+    elif name == "ttest_ind" and smallest == 1:
+        answer = stats.ttest_ind(*samples, **options)
+        return {
+            "test_method": "Student's t-test (independent samples)",
+            "statistic": float(answer.statistic),
+            "statistic_name": "t",
+            "pvalue": float(answer.pvalue),
+            "df": int(answer.df),
+            "power": None,
+        }
+    else:
+        return None
+    return {
+        "test_method": label,
+        "statistic": float(answer.statistic),
+        "statistic_name": symbol,
+        "pvalue": float(answer.pvalue),
+    }
+
+
+def _check_outcome(name, report):
+    """Accept an explained absence, but reject an invalid numerical result."""
+    if name == "theilsen":
+        # This estimate has a slope and confidence interval rather than a p-value.
+        if not all(
+            np.isfinite(report[x])
+            for x in ("slope", "intercept", "low_slope", "high_slope")
+        ):
+            raise ValueError(
+                "Theil-Sen returned incomplete estimates. Check the distinct x values and sample size."
+            )
+        return
+    if "effects" in report and not report["effects"]:
+        raise ValueError(
+            "No ANOVA effects were estimable. Check the observations in each cell."
+        )
+    # Only a backend explanation and two explicit nulls count as undefined.
+    if (
+        report.get("undefined")
+        and report["statistic"] is None
+        and report["p_value"] is None
+    ):
+        return
+    for row in report.get("effects", [report]):
+        p = row.get("p_value")
+        statistic = row.get("statistic")
+        if p is None or not np.isfinite(p) or not 0 <= p <= 1:
+            raise ValueError(
+                f"{name} could not compute a finite p-value. Check sample sizes and variation."
+            )
+        # An infinite sample odds ratio can have a valid exact p-value.
+        # Use a string in both fields so strict JSON preserves the direction.
+        if name == "fisher_exact" and statistic is not None and np.isposinf(statistic):
+            row["statistic"] = "Infinity"
+            if row.get("effect_size") == np.inf:
+                row["effect_size"] = "Infinity"
+            row["warning"] = "Infinite odds ratio because the denominator is zero."
+            continue
+        if statistic is None or not np.isfinite(statistic):
+            raise ValueError(
+                f"{name} could not compute a finite statistic. Check sample sizes and tied observations."
+            )
+
+
 def run_test_sync(
     test_name: str,
     data: list,
@@ -186,7 +322,10 @@ def run_test_sync(
         )
 
     category, func_name = _TEST_DISPATCH[test_name]
-    test_func = getattr(getattr(tests, category), func_name)
+    if test_name == "levene":
+        from scipy.stats import levene as test_func
+    else:
+        test_func = getattr(getattr(tests, category), func_name)
     check_count(test_name, len(data), *_COUNTS[test_name], what="data array")
     names = [f"data[{i}]" for i in range(len(data))]
     raw, used, integrity = _provenance.sanitize_inputs(
@@ -196,12 +335,29 @@ def run_test_sync(
         nan_policy=nan_policy,
     )
     groups = [used[n] for n in names]
+    _check_samples(test_name, groups)
 
     # {"alternative": ...} for a test that has it; any other refuses a one-sided request.
     direction = check_alternative(test_func, test_name, alternative)
 
     # Call the test function with appropriate arguments
-    if test_name == "anova_2way":
+    if test_name in {"ttest_ind", "ttest_welch"}:
+        direction["equal_var"] = test_name == "ttest_ind"
+
+    boundary = _small_result(test_name, groups, direction)
+    if boundary is not None:
+        result = boundary
+    elif test_name == "levene":
+        direction["center"] = "median"
+        stat, pvalue = test_func(*groups, **direction)
+        result = {
+            "test_method": "Brown-Forsythe (median-centered Levene)",
+            "statistic": float(stat),
+            "statistic_name": "F",
+            "pvalue": float(pvalue),
+            "significant": bool(pvalue < 0.05),
+        }
+    elif test_name == "anova_2way":
         result = _call_two_way(test_func, groups)
     elif test_name in _TWO_GROUP:
         result = test_func(groups[0], groups[1], **direction)
@@ -223,9 +379,36 @@ def run_test_sync(
         **_to_mcp(test_name, result),
         "input_integrity": integrity,
     }
+    _check_outcome(test_name, out)
+    if test_name not in _CONTINGENCY and min(map(len, groups)) < 3:
+        # A return value can contain NumPy count and significance scalars.
+        for field, value in out.items():
+            if isinstance(value, np.generic):
+                out[field] = value.item()
+        out["warning"] = (
+            f"Very small sample (minimum n={min(map(len, groups))}). "
+            "Check the assumptions and prefer an exact test "
+            "where available. Some interval or power estimates may be unavailable."
+        )
+    if test_name in {"ttest_ind", "ttest_welch"}:
+        out["equal_var"] = direction["equal_var"]
+        out["method_note"] = (
+            "Student’s independent two-sample t-test ran. It assumes equal "
+            "population variances. Without that assumption, use ttest_welch."
+            if direction["equal_var"]
+            else "Welch’s independent two-sample t-test ran. It does not assume "
+            "equal population variances. "
+            "Power is omitted because the available estimate assumes equal variances."
+        )
+    elif test_name == "levene":
+        out["center"] = direction["center"]
     extra = None
     if source:
         extra = {"source": {**source, "file_sha256": _file_sha256(source["data_file"])}}
+    from scitex_stats import __version__
+
+    # Include the version before hashing the result so verification sees the same data.
+    out["version"] = __version__
     return _provenance.attach(
         out,
         api="mcp.run_test",
@@ -307,7 +490,11 @@ def _to_mcp(test_name: str, result) -> dict:
         return {
             "test": "Two-way ANOVA",
             "effects": [
-                {"effect": r["effect"], "effect_type": r["effect_type"], **_convert_to_mcp_format(r)}
+                {
+                    "effect": r["effect"],
+                    "effect_type": r["effect_type"],
+                    **_convert_to_mcp_format(r),
+                }
                 for r in result
             ],
         }
@@ -329,6 +516,8 @@ def _convert_to_mcp_format(test_result: dict) -> dict:
     absent = [key for key in ("statistic", "pvalue") if key not in test_result]
     if absent:
         raise ValueError(f"the test returned no {' and no '.join(absent)}")
+    from scitex_stats._utils._p_value_text import p_value_text
+
     mcp_result = {
         "test": test_result.get("test_method") or test_result.get("test", ""),
         "statistic": test_result["statistic"],
@@ -340,9 +529,18 @@ def _convert_to_mcp_format(test_result: dict) -> dict:
     }
 
     # Optional fields
+    text = p_value_text(test_result["pvalue"])
+    if text is not None:
+        mcp_result["p_value_text"] = text
+
     for key in (
+        "undefined",
         "effect_size",
         "effect_size_metric",
+        "effect_size_ci_lower",
+        "effect_size_ci_upper",
+        "ci_level",
+        "effect_size_ci_method",
         "effect_size_interpretation",
         "power",
         "H0",

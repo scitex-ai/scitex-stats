@@ -7,6 +7,43 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Check your results
+
+- **ICC and Kendall's W from a long table** (one score per row), through
+  1.7.1: missing or misspelled column names could turn IDs into measurements
+  and change the agreement estimate.
+  Rerun `test_icc` and `test_kendalls_w` with `subj_col`, `rater_col` and
+  `score_col` set. A shuffled table with 6–9 rows can still look wide.
+- **`correct_holm` and `correct_fdr` with a missing p-value**, through 1.3.0:
+  adjusted values could be wrong. Run the correction again.
+- **McNemar's test**, 0.2.0 through 1.7.1: the default continuity correction
+  gave too small a p-value for equal, positive counts of changes each way.
+  Three pairs each way gave .683 instead of 1. Rerun those tests.
+- **Power of Welch's independent t-test**, through 1.7.1: it came from the
+  pooled-variance model. Discard the estimate. Welch now returns `power=None`.
+  Set `equal_var=True` only if you intend to use Student's pooled model.
+
+### Changed
+
+- Verification checks the whole APA text and every table cell. By default it
+  recomputes from the inputs. Results saved by 1.7.1 that these corrections
+  do not touch still pass; we tried 46.
+  An unchanged file can fail if the corrected calculation gives a different
+  p-value, as in McNemar's test above.
+- `correct_holm`, `correct_fdr` and `correct_pvalues` report how many tests
+  they used and warn about missing p-values. The default counts observed tests.
+  Pass `n_tests` to `correct_pvalues` for a planned family.
+- The `run_test` tool keeps Fisher's exact p-value when the odds ratio is
+  infinite (the statistic is the string `"Infinity"`). It warns for certain
+  small samples.
+- An independent t-test whose p-value is 0.0 also returns `p_value_text`
+  (`< 1e-300`). Very small positive p-values retain their scientific notation.
+- The independent t-test names the normal approximation for the
+  interval of Cohen's d.
+  This interval and the test of the mean difference can disagree at small n.
+- The short answers to `check_applicability` and `run_all_applicable` list
+  failed checks and cautions. Set `detail="full"` for all fields.
+
 ### Added
 
 - `test_mcnemar(table, exact=True)`, also through `run_test`: the exact binomial p value, for few changed pairs.
