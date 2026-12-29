@@ -38,7 +38,7 @@ Add to your MCP client configuration (e.g., Claude Desktop, Cursor):
 Available Tools
 ---------------
 
-.. list-table:: **Table 1.** Main MCP tools for AI-assisted statistical analysis (``scitex-stats mcp list-tools`` shows all 19). All tools accept JSON parameters and return JSON results.
+.. list-table:: **Table 1.** Main MCP tools for AI-assisted statistical analysis. Run ``scitex-stats mcp list-tools`` for the complete list in your installation.
    :header-rows: 1
    :widths: 25 75
 

@@ -8,7 +8,7 @@ Overview
 
 .. code-block:: bash
 
-   scitex-stats --help-recursive    # Show all commands and subcommands
+   scitex-stats --help-recursive    # Show all public commands and subcommands
 
 Core Commands
 -------------
@@ -16,8 +16,20 @@ Core Commands
 .. code-block:: bash
 
    scitex-stats list-python-apis         # List all Python API functions
-   scitex-stats list-python-apis -v      # With signatures
-   scitex-stats list-python-apis -vv     # With descriptions
+   scitex-stats list-python-apis -v      # With short docstrings
+   scitex-stats list-python-apis -vv     # With full docstrings
+
+Run a test on a CSV
+-------------------
+
+.. code-block:: bash
+
+   printf 'group_a,group_b\n1,4\n2,8\n3,5\n4,10\n5,11\n' > groups.csv
+   scitex-stats tests execute ttest_ind groups.csv --x group_a --y group_b
+
+The command compares the two named columns and writes the result as JSON.
+Read the full p-value from ``pvalue`` and the APA report text from
+``apa.plain``.
 
 MCP Subcommands
 ---------------

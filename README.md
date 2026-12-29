@@ -350,7 +350,7 @@ print(result["formatted"])
 <br>
 
 ```bash
-scitex-stats --help-recursive                # Show all commands
+scitex-stats --help-recursive                # Show all public commands
 scitex-stats list-python-apis                # List Python API tree
 scitex-stats list-python-apis -v             # With docstrings
 scitex-stats mcp list-tools                  # List MCP tools

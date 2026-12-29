@@ -11,10 +11,10 @@ SciTeX Stats
    <p align="center"><b>Publication-ready statistical testing with 26 tests, effect sizes, power analysis, and APA formatting</b></p>
    <br>
 
-**SciTeX Stats** provides a unified interface for the full statistical workflow:
-from test recommendation through execution to publication-ready output. All 26
-tests return a consistent result dictionary with test statistics, p-values,
-effect sizes, power analysis, and APA-formatted strings.
+**SciTeX Stats** helps recommend tests, run analyses, and format results.
+Tests run through ``run_test`` share a result dictionary with a statistic,
+p-value, and APA text. Effect sizes, confidence intervals, and power depend on
+the test. See :doc:`unified_output` for the result fields.
 
 .. toctree::
    :maxdepth: 2
@@ -49,31 +49,23 @@ Quick Example
 
 .. code-block:: python
 
+   import numpy as np
    import scitex_stats as ss
 
-   # Get test recommendation
+   rng = np.random.default_rng(42)
+   group1 = rng.normal(0, 1, 30)
+   group2 = rng.normal(0.5, 1, 30)
+
    ctx = ss.StatContext(
-       n_groups=2, sample_sizes=[30, 30],
+       n_groups=2, sample_sizes=[len(group1), len(group2)],
        outcome_type="continuous", design="between", paired=False,
    )
-   recs = ss.recommend_tests(ctx)
+   test_id = ss.recommend_tests(ctx, top_k=1)[0]
+   result = ss.run_test(test_id, data=group1, data2=group2)
+   print(result["apa"]["plain"])
 
-   # Run a test
-   result = ss.run_test("ttest_ind", data=group1, data2=group2)
-
-   # APA-formatted output
-   print(result["formatted"])
-   # t = -3.210, p = .002, Cohen's d = -0.829, **
-
-.. figure:: _static/decision_flowchart.png
-   :alt: Statistical test decision flowchart
-   :align: center
-   :width: 90%
-
-   **Figure 1.** Decision flowchart for choosing a statistical test. Starting from
-   data type (categorical vs. continuous), the tree guides researchers through
-   number of groups and study design to the appropriate test. Brunner-Munzel is
-   recommended as the default for two-group comparisons due to its robustness.
+For this design, ``recommend_tests`` returns Welch's t-test first.
+See :doc:`choosing_tests` for other designs and assumptions.
 
 Indices and tables
 ==================

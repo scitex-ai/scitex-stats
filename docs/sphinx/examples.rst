@@ -1,9 +1,8 @@
 Examples
 ========
 
-Three runnable Jupyter notebooks ship with the package under
-``examples/`` — each one executes end-to-end in CI and is the
-canonical reference for its workflow.
+The source checkout includes three runnable Jupyter notebooks under
+``examples/``. CI executes each notebook end to end.
 
 .. list-table::
    :header-rows: 1
@@ -18,10 +17,12 @@ canonical reference for its workflow.
    * - `03_multiple_comparison.ipynb <https://github.com/scitex-ai/scitex-stats/blob/develop/examples/03_multiple_comparison.ipynb>`__
      - Family of comparisons → ``correct.correct_fdr`` (Benjamini-Hochberg)
 
-To re-execute every notebook in place (refreshing outputs):
+From the source checkout, use the same Python environment in which you installed
+``scitex-stats``. The runner refreshes the notebook outputs in place.
 
 .. code-block:: bash
 
+   python -m pip install nbconvert ipykernel
    bash examples/00_run_all.sh
 
 
@@ -67,7 +68,7 @@ Example 2 — Automatic test recommendation
        design="between",
        paired=False,
    )
-   ss.recommend_tests(ctx, top_k=3)
+   print(ss.recommend_tests(ctx, top_k=3))
    # → ['ttest_welch', 'brunner_munzel', 'mannwhitneyu']
 
 

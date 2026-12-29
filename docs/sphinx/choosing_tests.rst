@@ -5,16 +5,9 @@ One of the most common questions in statistics is *"Which test should I use?"*.
 SciTeX Stats provides automatic test recommendation, but understanding the
 decision logic helps you make informed choices.
 
-Decision Flowchart
-------------------
-
-.. figure:: _static/decision_flowchart.png
-   :alt: Statistical test decision flowchart
-   :align: center
-   :width: 90%
-
-   **Figure 1.** Decision flowchart for choosing a statistical test. Start with
-   your data type, then follow the branches based on your study design.
+Start with the outcome type and study design. For two independent continuous
+groups, Welch's t-test compares means and allows unequal variances.
+Brunner-Munzel compares ranks.
 
 Step 1: What Type of Data?
 --------------------------
@@ -74,22 +67,18 @@ Brunner-Munzel and Mann-Whitney U are candidates for rank-based comparisons.
 Step 3: Check Assumptions
 --------------------------
 
-Before running a parametric test, verify:
-
-1. **Normality** — Use ``ss.run_test("shapiro", data=x)``
-2. **Equal variances** — Brunner-Munzel avoids this assumption entirely
-3. **Independence** — Observations must be independent (unless paired design)
+Check the assumptions of the test you plan to run. For paired tests, check
+the differences within pairs. Assess independence from the study design
+and equal variances when the chosen test assumes them. Use the distribution
+of your data and the study design alongside a normality diagnostic.
 
 .. code-block:: python
 
    import scitex_stats as ss
 
-   # Check normality
-   norm_result = ss.run_test("shapiro", data=my_data)
-   if norm_result["normal"]:
-       print("Data appear normal → parametric tests OK")
-   else:
-       print("Data deviate from normality → use nonparametric tests")
+   sample = [1, 2, 3, 5, 8, 13]
+   diagnostic = ss.run_test("shapiro", data=sample)
+   print(diagnostic["apa"]["plain"])
 
 
 Automatic Recommendation
