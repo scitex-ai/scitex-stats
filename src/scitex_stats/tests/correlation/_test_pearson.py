@@ -192,6 +192,7 @@ def test_pearson(  # noqa: C901
         x, y = resolved["x"], resolved["y"]
 
     from scitex_stats._utils._formatters import p2stars
+    from scitex_stats._utils._no_spread import common_offset
     from scitex_stats._utils._normalizers import convert_results, force_dataframe
 
     # Convert to numpy arrays
@@ -209,7 +210,10 @@ def test_pearson(  # noqa: C901
         raise ValueError("Pearson correlation requires at least 3 valid pairs")
 
     # Perform Pearson correlation test
-    r, pvalue = stats.pearsonr(x, y)
+    origin_x, origin_y = common_offset(x), common_offset(y)
+    centered_x = x - origin_x if origin_x else x
+    centered_y = y - origin_y if origin_y else y
+    r, pvalue = stats.pearsonr(centered_x, centered_y)
     r = float(r)
     pvalue = float(pvalue)
 
