@@ -82,7 +82,13 @@ async def check_applicability(
     design: "independent" or "paired" — state it; None is treated as independent and flagged.
     scale: "continuous", "ordinal" or "categorical".
     """
-    return _recommend_call("check_applicability", data=groups, design=design, scale=scale, group_names=group_names)
+    return _recommend_call(
+        "check_applicability",
+        data=groups,
+        design=design,
+        scale=scale,
+        group_names=group_names,
+    )
 
 
 @mcp.tool()
@@ -95,8 +101,12 @@ async def recommend_test(
 ) -> str:
     """Recommend ONE primary test with a plain-language reason, the decision path and secondary alternatives."""
     return _recommend_call(
-        "recommend_test", data=groups, design=design, scale=scale,
-        group_names=group_names, assume_equal_variance=assume_equal_variance,
+        "recommend_test",
+        data=groups,
+        design=design,
+        scale=scale,
+        group_names=group_names,
+        assume_equal_variance=assume_equal_variance,
     )
 
 
@@ -114,8 +124,13 @@ async def run_all_applicable(
     Never selects by p-value; the output carries a p-hacking warning and an agreement report.
     """
     return _recommend_call(
-        "run_all_applicable", data=groups, design=design, scale=scale,
-        group_names=group_names, primary=primary, alternative=alternative,
+        "run_all_applicable",
+        data=groups,
+        design=design,
+        scale=scale,
+        group_names=group_names,
+        primary=primary,
+        alternative=alternative,
     )
 
 
@@ -135,8 +150,15 @@ async def generate_report(
     from scitex_stats._mcp.handlers import generate_report_handler
 
     result = await generate_report_handler(
-        data=data, data_file=data_file, output=output, design=design, group_names=group_names,
-        alpha=alpha, posthoc=posthoc, formats=formats, title=title,
+        data=data,
+        data_file=data_file,
+        output=output,
+        design=design,
+        group_names=group_names,
+        alpha=alpha,
+        posthoc=posthoc,
+        formats=formats,
+        title=title,
     )
     return _json(result)
 
@@ -152,6 +174,7 @@ async def run_test(
 ) -> str:
     """Execute a statistical test on provided data.
 
+    Pass test_name="ttest_welch" for independent groups with unequal variances.
     anova_2way takes [values, level of factor A, level of factor B] (levels as numeric
     codes; from a file the levels may be text). A test without a one-sided form
     refuses alternative "less" or "greater".
