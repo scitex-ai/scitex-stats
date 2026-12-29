@@ -116,6 +116,9 @@ def _data(prep: Prepared, primary: str) -> List[Dict[str, Any]]:
         rows.append([_t(name), _t(g.size), _t(excluded[name]), _num(g.mean()), _num(g.std(ddof=1)),
                      _num(np.median(g)), _num(q3 - q1), _num(g.min()), _num(g.max())])
     blocks = [_table(cols, rows, "Descriptive statistics after exclusions")]
+    if prep.rows_without_group:
+        blocks.append(_para(_t(f"{prep.rows_without_group} row(s) with an empty group cell belong to "
+                               "no group and were left out."), "note"))
     if prep.exclusions:
         ex_rows = [[_t(e["group"]), _t(e["row"]), _t(e["value"] or "(empty)"), _t(e["reason"])] for e in prep.exclusions]
         blocks.append(_table([_t("Group"), _t("Row"), _t("Value"), _t("Reason")], ex_rows, "Excluded values"))
@@ -350,7 +353,7 @@ def build_report(
             primary_test, [o["test"] for o in others], (ph or {}).get("references", []), prep.design)]}],
     }
     sections = [{"id": sid, "title": stitle, "blocks": content[sid]} for sid, stitle in SECTIONS]
-    return {
+    model = {
         "schema": "scitex-stats/report/v1",
         "title": title,
         "subtitle": f"{an['primary']['label']} · {', '.join(prep.names)}",
@@ -371,6 +374,9 @@ def build_report(
             "seed": seed, "alpha": alpha,
         },
     }
+    if prep.rows_without_group:
+        model["summary"]["rows_without_group"] = prep.rows_without_group
+    return model
 
 
 def _mean_ci(spec: Dict[str, Any]) -> bool:

@@ -36,7 +36,8 @@ async def generate_report_handler(
         named = {key: value for key, value in named.items() if value}
         if named and data_file is None:
             raise ValueError(f"{', '.join(named)} name columns of a file; pass data_file")
-        spec = {"type": design, **named} if named else design
+        # A row with an empty group cell belongs to no group, as in run_test.
+        spec = {"type": design, **named, "leave_out_unnamed": True} if named else design
 
         from scitex_stats.reporting._pdf import FORMATS, planned_paths, report
 

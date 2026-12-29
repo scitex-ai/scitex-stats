@@ -56,6 +56,9 @@ versions follow [Semantic Versioning](https://semver.org/).
   takes `group_col` and `value_col` in place of `columns`, not for paired tests or
   tables of counts. Without them, such a file gives an error that names the two
   arguments with its column names. A missing column is named with those that exist.
+  In both tools a row whose group cell is empty or only spaces belongs to no
+  group: it is left out and counted (`rows_without_group`, and in the report
+  text). The Python API and the command line are unchanged.
 - `test_mcnemar(table, exact=True)`, also through `run_test`: the exact binomial p value, for few changed pairs.
 - `run_test("mcnemar", data=table)`: McNemar's test with the receipt that `verify` checks (#218). It could only be called directly, and such a result is never verified.
 - The page and `recommend_test` offer McNemar's test for paired counts in a 2 × 2 table. They said that it is needed and not covered. They name the layout of the table and name the exact test when fewer than 25 pairs changed.

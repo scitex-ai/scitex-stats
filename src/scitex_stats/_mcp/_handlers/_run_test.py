@@ -180,7 +180,8 @@ async def run_test_handler(  # noqa: C901
         result = await loop.run_in_executor(
             None,
             lambda: run_test_sync(
-                test_name, data=data, alternative=alternative, source=source
+                test_name, data=data, alternative=alternative, source=source,
+                rows_without_group=(source or {}).get("rows_without_group") or None,
             ),
         )
         return {**result, "timestamp": datetime.now().isoformat()}
@@ -209,16 +210,27 @@ def _split_by_group(test_name, data_file, group_col, value_col, sep):
     from scitex_stats.reporting._pdf._inputs import _columns
 
     if test_name in _NAN_PAIRWISE or test_name in _CONTINGENCY:
+        if test_name in _CONTINGENCY:
+            instead = "it takes counts: pass columns of counts or the table as data"
+        elif test_name in {"pearson", "spearman", "kendall", "theilsen"}:
+            instead = "pass columns, one per variable"
+        elif test_name == "anova_2way":
+            instead = "pass columns=[value, factor_a, factor_b]"
+        else:
+            instead = (
+                "pass columns, one per condition, or use generate_report with design='within', "
+                "group_col, value_col and subject_col"
+            )
         raise ValueError(
-            f"{test_name} does not take group_col and value_col: the rows of one group "
-            "cannot be matched to those of another; pass columns, one per condition."
+            f"{test_name} does not take group_col and value_col, because rows cannot be "
+            f"matched without a subject: {instead}."
         )
     df = _load_file(data_file, sep=sep, labels=[group_col])
     missing = [c for c in (group_col, value_col) if c not in df.columns]
     if missing:
         raise ValueError(f"Columns not found: {missing}. Available: {list(df.columns)}")
-    # A row with an empty group cell belongs to no group (as in resolve_groups).
-    named = df[df[group_col].notna()]
+    # A row with an empty group cell, or one of spaces only, belongs to no group.
+    named = df[df[group_col].notna() & (df[group_col].astype(str).str.strip() != "")]
     groups = _columns(named, {"group_col": group_col, "value_col": value_col})
     source = {
         "data_file": str(data_file),
@@ -368,6 +380,7 @@ def run_test_sync(
     alternative: str = "two-sided",
     nan_policy: str = "omit",
     source: dict | None = None,
+    rows_without_group: int | None = None,
 ) -> dict:
     """Synchronous core of the MCP ``run_test`` tool, with integrity report and receipt."""
     from scitex_stats import _provenance, tests
@@ -465,6 +478,10 @@ def run_test_sync(
         extra = {"source": {**source, "file_sha256": _file_sha256(source["data_file"])}}
     from scitex_stats import __version__
 
+    parameters = {"alternative": alternative, "nan_policy": nan_policy}
+    if rows_without_group:
+        # A parameter too, so that verify() recomputes the same answer.
+        parameters["rows_without_group"] = out["rows_without_group"] = rows_without_group
     # Include the version before hashing the result so verification sees the same data.
     out["version"] = __version__
     return _provenance.attach(
@@ -472,7 +489,7 @@ def run_test_sync(
         api="mcp.run_test",
         test_name=test_name,
         function=func_name,
-        parameters={"alternative": alternative, "nan_policy": nan_policy},
+        parameters=parameters,
         raw_inputs=raw,
         extra=extra,
     )

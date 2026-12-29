@@ -107,3 +107,30 @@ def test_both_descriptions_of_the_tool_have_the_argument(argument):
     served = asyncio.run(_server.mcp.get_tool("generate_report")).parameters
     # Assert
     assert argument in served["properties"] and argument in listed.inputSchema["properties"]
+
+
+def _with_unnamed_rows(tmp_path, cell):
+    # Its own name: _call writes long.csv again before every call.
+    source = tmp_path / "unnamed.csv"
+    source.write_text(_file(tmp_path).read_text() + f"{cell},500\n{cell},501\n")
+    return str(source)
+
+
+@pytest.mark.parametrize("cell", ["", "   "])
+def test_a_row_without_a_group_belongs_to_no_group(tmp_path, cell):
+    # Arrange
+    expected = _call(tmp_path, group_col="group", value_col="response_ms")["summary"]["primary_apa"]
+    source = _with_unnamed_rows(tmp_path, cell)
+    # Act
+    out = _call(tmp_path, data_file=source, group_col="group", value_col="response_ms")
+    # Assert
+    assert (out["summary"]["primary_apa"], out["summary"].get("rows_without_group")) == (expected, 2), out
+
+
+def test_the_report_text_says_how_many_rows_were_left_out(tmp_path):
+    # Arrange
+    source = _with_unnamed_rows(tmp_path, "")
+    # Act
+    _call(tmp_path, data_file=source, group_col="group", value_col="response_ms")
+    # Assert
+    assert "2 row(s) with an empty group cell" in (tmp_path / "report.md").read_text()

@@ -32,6 +32,7 @@ class Prepared:
     input_sha256: str = ""
     analysis_sha256: str = ""
     source: str = ""
+    rows_without_group: int = 0
 
 
 def _design(design: Any) -> Dict[str, Any]:
@@ -83,6 +84,10 @@ def _columns(data: Any, spec: Dict[str, Any]) -> Dict[str, List[Any]]:
         data = _read_path(Path(data))
     if isinstance(data, pd.DataFrame):
         group_col, value_col = spec.get("group_col"), spec.get("value_col")
+        if group_col and value_col and spec.get("leave_out_unnamed") and group_col in data.columns:
+            named = data[group_col].notna() & (data[group_col].astype(str).str.strip() != "")
+            spec["rows_without_group"] = int((~named).sum())
+            data = data[named]
         if group_col and value_col:
             out: Dict[str, List[Any]] = {}
             subject_col = spec.get("subject_col")
@@ -217,7 +222,7 @@ def prepare(data: Any, design: Any = "between", group_names: Optional[Sequence[s
                                "reason": item["reason"]})
     exclusions.sort(key=lambda e: (names.index(e["group"]), e["row"]))
     source = str(data) if isinstance(data, (str, Path)) else type(data).__name__
-    return Prepared(names=names, groups=groups, design=spec["type"], exclusions=exclusions, n_raw=n_raw,
+    return Prepared(rows_without_group=spec.get("rows_without_group", 0), names=names, groups=groups, design=spec["type"], exclusions=exclusions, n_raw=n_raw,
                     input_sha256=digest, analysis_sha256=analysis_digest,
                     source=Path(source).name if isinstance(data, (str, Path)) else source)
 

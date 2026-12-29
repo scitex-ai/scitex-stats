@@ -243,3 +243,37 @@ def test_both_descriptions_of_run_test_have_the_argument(argument):
     served = asyncio.run(_server.mcp.get_tool("run_test")).parameters
     # Assert
     assert argument in served["properties"] and argument in listed.inputSchema["properties"]
+
+
+@pytest.mark.parametrize("cell", ["", "   "])
+def test_a_row_without_a_group_is_left_out_and_counted(tmp_path, cell):
+    # Arrange
+    source = _long_file(tmp_path, LONG + f"{cell},500\n{cell},501\n")
+    # Act
+    out = _run("ttest_welch", data_file=source, group_col="group", value_col="response_ms")
+    # Assert
+    assert (out.get("rows_without_group"), out["provenance"]["source"]["groups"]) == (2, ["web", "app"]), out
+
+
+def test_a_result_with_rows_left_out_verifies(tmp_path):
+    # Arrange
+    source = _long_file(tmp_path, LONG + ",500\n")
+    out = _run("ttest_welch", data_file=source, group_col="group", value_col="response_ms")
+    out.pop("timestamp", None)
+    # Act
+    report = ss.verify(out)
+    # Assert
+    assert report["verified"] is True, report
+
+
+@pytest.mark.parametrize(
+    "name, instead",
+    [("ttest_paired", "subject_col"), ("pearson", "one per variable"), ("chi2", "counts")],
+)
+def test_the_refusal_names_what_works_instead(tmp_path, name, instead):
+    # Arrange
+    source = _long_file(tmp_path)
+    # Act
+    out = _run(name, data_file=source, group_col="group", value_col="response_ms")
+    # Assert
+    assert instead in out.get("error", ""), out
