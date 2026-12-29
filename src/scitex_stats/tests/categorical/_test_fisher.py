@@ -25,6 +25,8 @@ from scitex_stats._utils._formatters import p2stars
 from scitex_stats._utils._normalizers import convert_results, force_dataframe
 from scitex_stats._utils._apa._numbers import format_p, format_p_text  # noqa: E402
 
+from ._counts import as_counts
+
 __FILE__ = __file__
 __DIR__ = os.path.dirname(__FILE__)
 
@@ -147,7 +149,7 @@ def test_fisher(  # noqa: C901
     Parameters
     ----------
     observed : array-like or DataFrame
-        2×2 contingency table as [[a, b], [c, d]]
+        2×2 contingency table of non-negative integer counts as [[a, b], [c, d]]
         If DataFrame, row/column names used as variable names
     var_row : str, optional
         Name of row variable (default: 'row_variable')
@@ -287,6 +289,7 @@ def test_fisher(  # noqa: C901
         )
 
     # Extract table values
+    observed = as_counts(observed)
     a, b = int(observed[0, 0]), int(observed[0, 1])
     c, d = int(observed[1, 0]), int(observed[1, 1])
 

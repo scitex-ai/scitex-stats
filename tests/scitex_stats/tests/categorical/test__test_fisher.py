@@ -5,6 +5,7 @@ from math import comb
 import numpy as np
 import pytest
 
+from scitex_stats import run_test
 from scitex_stats.tests.categorical import test_fisher as fisher
 
 
@@ -50,3 +51,31 @@ def test_odds_ratios_at_the_ends_of_the_scale_are_named(table, label):
     result = fisher(observed)
     # Assert
     assert result["effect_size_interpretation"] == label
+
+
+@pytest.mark.parametrize("count", [-0.1, 1.9, float("inf")])
+@pytest.mark.parametrize("surface", ["direct", "dispatch"])
+def test_fisher_rejects_invalid_counts(count, surface):
+    # Arrange
+    table = [[count, 2], [3, 1]]
+
+    # Act
+    def call():
+        return fisher(table) if surface == "direct" else run_test("fisher", table)
+
+    # Assert
+    with pytest.raises(ValueError, match="integer|infinite"):
+        call()
+
+
+def test_fisher_accepts_integral_float_counts():
+    # Arrange
+    table = [[0.0, 2.0], [3.0, 1.0]]
+    # Act
+    result = run_test("fisher", table)
+    # Assert
+    assert (result["statistic"], result["pvalue"], result["n"]) == (
+        0.0,
+        pytest.approx(2 * comb(3, 2) / comb(6, 2)),
+        6,
+    )

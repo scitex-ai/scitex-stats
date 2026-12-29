@@ -228,16 +228,19 @@ def test_pearson(  # noqa: C901
     # Determine rejection
     rejected = pvalue < alpha
 
-    # Compute confidence interval using Fisher's z-transformation
-    z = np.arctanh(r)  # Fisher's z
-    se = 1 / np.sqrt(n - 3)  # Standard error of z
-    z_crit = stats.norm.ppf(1 - alpha / 2)
-
-    z_lower = z - z_crit * se
-    z_upper = z + z_crit * se
-
-    ci_lower = np.tanh(z_lower)
-    ci_upper = np.tanh(z_upper)
+    # Fisher's z interval has unbounded width when n = 3.
+    if np.isnan(r):
+        ci_lower = ci_upper = np.nan
+    elif n == 3:
+        ci_lower, ci_upper = -1.0, 1.0
+    elif abs(r) == 1:
+        ci_lower = ci_upper = r
+    else:
+        z = np.arctanh(r)
+        se = 1 / np.sqrt(n - 3)
+        margin = stats.norm.ppf(1 - alpha / 2) * se
+        ci_lower = np.tanh(z - margin)
+        ci_upper = np.tanh(z + margin)
 
     ci_text = f"{100 * (1 - alpha):g}% CI [{ci_lower:.3f}, {ci_upper:.3f}]"
 

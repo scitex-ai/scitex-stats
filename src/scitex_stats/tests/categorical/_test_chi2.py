@@ -25,6 +25,8 @@ from scitex_stats._utils._formatters import p2stars
 from scitex_stats._utils._normalizers import convert_results, force_dataframe
 from scitex_stats._utils._apa._numbers import format_p, format_p_text  # noqa: E402
 
+from ._counts import as_counts
+
 __FILE__ = __file__
 __DIR__ = os.path.dirname(__FILE__)
 
@@ -127,7 +129,7 @@ def test_chi2(  # noqa: C901
     Parameters
     ----------
     observed : array-like or DataFrame
-        Observed frequencies as contingency table (rows × columns)
+        Observed non-negative integer counts as contingency table (rows × columns)
         If DataFrame, row/column names used as variable names
     var_row : str, optional
         Name of row variable (default: 'row_variable')
@@ -256,6 +258,7 @@ def test_chi2(  # noqa: C901
         raise ValueError(f"Need at least 2×2 table (got {rows}×{cols})")
 
     # Total sample size
+    observed = as_counts(observed)
     n = int(np.sum(observed))
 
     if n == 0:

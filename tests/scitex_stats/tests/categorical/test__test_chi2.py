@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+from math import erfc, sqrt
+
 import numpy as np
 import pandas as pd
 import pytest
 
+from scitex_stats import run_test
 from scitex_stats.tests.categorical._test_chi2 import test_chi2 as _chi2
 
 
@@ -19,6 +22,36 @@ def independent_table():
 def dependent_table():
     """3×2 table with strong association."""
     return np.array([[80, 20], [50, 50], [20, 80]])
+
+
+@pytest.mark.parametrize("surface", ["direct", "dispatch"])
+def test_chi2_rejects_fractional_frequencies(surface):
+    # Arrange
+    table = [[1.9, 2], [3, 1]]
+
+    # Act
+    def call():
+        return _chi2(table) if surface == "direct" else run_test("chi2", table)
+
+    # Assert
+    with pytest.raises(ValueError, match="integer"):
+        call()
+
+
+def test_chi2_accepts_integral_float_counts_with_yates_correction():
+    # Arrange
+    table = [[0.0, 2.0], [3.0, 1.0]]
+    # Act
+    result = run_test("chi2", table)
+    # Assert
+    assert tuple(
+        result[field] for field in ("statistic", "pvalue", "effect_size", "n")
+    ) == (
+        pytest.approx(0.75),
+        pytest.approx(erfc(sqrt(0.75 / 2))),
+        pytest.approx(sqrt(0.75 / 6)),
+        6,
+    )
 
 
 def test_returns_dict_case(independent_table):
@@ -82,6 +115,7 @@ def test_h0_holds_for_independent_table_significant(independent_table):
     # Assert
     assert out["significant"] is False
 
+
 def test_h0_holds_for_independent_table_pvalue(independent_table):
     # Arrange
     # Act
@@ -96,6 +130,7 @@ def test_h0_rejected_for_associated_table_significant(dependent_table):
     out = _chi2(observed=dependent_table, alpha=0.05)
     # Assert
     assert out["significant"] is True
+
 
 def test_h0_rejected_for_associated_table_pvalue(dependent_table):
     # Arrange
@@ -175,6 +210,7 @@ def test_var_row_and_col_overrides_age():
     # Assert
     assert out["var_row"] == "age"
 
+
 def test_var_row_and_col_overrides_response():
     # Arrange
     # Act
@@ -214,6 +250,7 @@ def test_zero_cells_handled_statistic():
     out = _chi2(observed=table)
     # Assert
     assert "statistic" in out
+
 
 def test_zero_cells_handled_isfinite_statistic():
     """Tables with zero cells should not crash; degenerate but not an error."""

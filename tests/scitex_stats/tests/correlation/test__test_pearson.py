@@ -2,10 +2,16 @@
 
 from __future__ import annotations
 
+import csv
+import json
+
 import numpy as np
 import pandas as pd
 import pytest
+from click.testing import CliRunner
 
+from scitex_stats import run_test
+from scitex_stats._cli import main
 from scitex_stats.tests.correlation._test_pearson import test_pearson as _pearson
 
 
@@ -16,6 +22,29 @@ def perfectly_correlated():
     x = rng.uniform(-5, 5, 200)
     y = 2 * x + rng.normal(0, 1e-6, 200)
     return x, y
+
+
+@pytest.mark.parametrize("direction", [-1, 1])
+def test_three_perfect_pairs_have_the_full_confidence_interval(direction, tmp_path):
+    # Arrange
+    x = [1, None, 3, 7]
+    y = [2 * direction, 0, 6 * direction, 14 * direction]
+    path = tmp_path / "pairs.csv"
+    with path.open("w", newline="") as stream:
+        writer = csv.writer(stream)
+        writer.writerow(("x", "y"))
+        writer.writerows(zip(x, y))
+    # Act
+    direct = _pearson(x, y)
+    dispatched = run_test("pearson", x, y)
+    cli = CliRunner().invoke(
+        main, ["tests", "execute", "pearson", str(path), "--x", "x", "--y", "y"]
+    )
+    # Assert
+    assert [
+        (result["n"], result["ci_lower"], result["ci_upper"])
+        for result in (direct, dispatched, json.loads(cli.stdout))
+    ] == [(3, -1.0, 1.0)] * 3
 
 
 @pytest.fixture
@@ -171,6 +200,7 @@ def test_var_labels_passthrough_weight_kg(uncorrelated):
     out = _pearson(x=x, y=y, var_x="weight_kg", var_y="height_cm")
     # Assert
     assert out["var_x"] == "weight_kg"
+
 
 def test_var_labels_passthrough_height_cm(uncorrelated):
     # Arrange
