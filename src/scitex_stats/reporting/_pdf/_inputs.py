@@ -75,14 +75,16 @@ def _read_path(path: Path):
 
     suffix = path.suffix.lower()
     with path.open(encoding="utf-8-sig") as stream:
-        sep = (
-            "\t"
-            if suffix in (".tsv", ".tab")
-            else detect_separator(
-                stream.read(65536), prefer="," if suffix == ".csv" else None
+        if suffix in (".tsv", ".tab"):
+            sep = "\t"
+        else:
+            sample = stream.read(65536)
+            sep = detect_separator(
+                sample,
+                prefer="," if suffix == ".csv" else None,
+                truncated=bool(stream.read(1)),
             )
-        )
-        stream.seek(0)
+            stream.seek(0)
         return pd.read_csv(
             stream, sep=r"\s+" if sep == " " else sep, dtype=str, keep_default_na=False
         )

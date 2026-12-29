@@ -196,6 +196,53 @@ def test_report_preserves_comma_csv_with_unquoted_punctuation(tmp_path, punctuat
     ), summary
 
 
+@pytest.mark.parametrize(
+    ("separator", "id_punctuation", "line_break"),
+    [(",", ";", ""), (",", "|", "\n"), (";", "", "\n")],
+)
+def test_report_reads_csv_when_sniff_cuts_through_a_quoted_record(
+    tmp_path, separator, id_punctuation, line_break
+):
+    # Arrange
+    path = tmp_path / "paired.csv"
+    subject_col = f"subject{id_punctuation}id"
+    note = f"{'x' * 35_000}{line_break}{'y' * 35_000}"
+    records = [
+        (subject_col, "condition", "score", "notes"),
+        (f"s{id_punctuation}1", "A", "1", f'"{note}"'),
+        (f"s{id_punctuation}2", "A", "3", "short"),
+        (f"s{id_punctuation}3", "A", "5", "short"),
+        (f"s{id_punctuation}1", "B", "4", "short"),
+        (f"s{id_punctuation}2", "B", "7", "short"),
+        (f"s{id_punctuation}3", "B", "6", "short"),
+    ]
+    path.write_text("\n".join(separator.join(row) for row in records) + "\n")
+    args = [
+        "generate-report",
+        str(path),
+        "--design",
+        "within",
+        "--dry-run",
+        "--json",
+        "--subject-col",
+        subject_col,
+        "--group-col",
+        "condition",
+        "--value-col",
+        "score",
+    ]
+    # Act
+    result = CliRunner().invoke(main, args)
+    summary = (
+        json.loads(result.stdout)["summary"] if result.exit_code == 0 else result.stderr
+    )
+    # Assert
+    assert isinstance(summary, dict) and (summary["groups"], summary["n"]) == (
+        ["A", "B"],
+        [3, 3],
+    ), summary
+
+
 def test_mcp_generate_report_returns_paths(tmp_path):
     # Arrange
     data = {"A": [5.1, 4.9, 5.6, 5.8], "B": [6.3, 6.8, 6.1, 7.0]}

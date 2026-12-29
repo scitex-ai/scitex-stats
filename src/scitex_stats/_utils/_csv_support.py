@@ -23,7 +23,7 @@ _SEP_PRIORITY = ("\t", ",", ";", "|")
 
 
 def detect_separator(
-    text: str, *, filename: str = "", prefer: str | None = None
+    text: str, *, filename: str = "", prefer: str | None = None, truncated: bool = False
 ) -> str:
     """Estimate the delimiter of a tabular text sample.
 
@@ -33,21 +33,42 @@ def detect_separator(
     If ``prefer`` is among the equally plausible separators, use it.
     Otherwise, equally plausible punctuation separators raise ``ValueError``; provide
     an explicit ``sep`` to the file loader in that case.
+    Set ``truncated`` when the sample stops before EOF to exclude a partial
+    trailing record from every delimiter candidate.
     """
     if str(filename).lower().endswith(".tsv"):
         return "\t"
-    lines = [line for line in str(text).lstrip("\ufeff").splitlines() if line.strip()]
+    text = str(text).lstrip("\ufeff")
+    lines = text.splitlines()
+    if truncated and not text.endswith(("\n", "\r")):
+        lines = lines[:-1]
+    lines = [line for line in lines if line.strip()]
     if not lines:
         return ","
-    candidates = []
+    parsed = {}
+    last_complete = len(lines)
     for separator in _SEP_PRIORITY:
+        reader = csv.reader(lines, delimiter=separator, strict=True)
+        records = []
         try:
-            widths = [
-                len(row) for row in csv.reader(lines, delimiter=separator, strict=True)
-            ]
-        except csv.Error:
-            continue
-        counts = Counter(width for width in widths if width > 1)
+            for row in reader:
+                records.append((reader.line_num, len(row)))
+        except csv.Error as exc:
+            if (
+                not truncated
+                or str(exc) != "unexpected end of data"
+                or not any(width > 1 for _, width in records)
+            ):
+                continue
+            # Other dialects can mistake fragments of this record for whole
+            # rows. Compare all candidates over the same complete prefix.
+            last_complete = min(last_complete, records[-1][0])
+        parsed[separator] = records
+    candidates = []
+    for separator, records in parsed.items():
+        counts = Counter(
+            width for line, width in records if width > 1 and line <= last_complete
+        )
         if counts:
             candidates.append((max(counts.values()), separator))
     if candidates:
@@ -65,7 +86,9 @@ def detect_separator(
     # existing strict consistency requirement for whitespace-only detection.
     try:
         fields = list(
-            csv.reader(lines, delimiter=" ", skipinitialspace=True, strict=True)
+            csv.reader(
+                lines[:last_complete], delimiter=" ", skipinitialspace=True, strict=True
+            )
         )
     except csv.Error:
         return ","
