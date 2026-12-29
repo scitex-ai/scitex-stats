@@ -358,6 +358,9 @@ def test_normality(
     >>> check['recommendation']
     'Some samples deviate from normality. Consider non-parametric tests.'
     """
+    if not samples:
+        raise ValueError("Normality checks require at least one sample.")
+
     if var_names is None:
         var_names = [f"sample_{i}" for i in range(len(samples))]
 

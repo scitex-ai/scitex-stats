@@ -28,6 +28,7 @@ from scitex_stats._logging import getLogger
 from scitex_stats._provenance import as_float
 from scitex_stats._utils._long_table import names_given
 from scitex_stats._utils._formatters import p2stars
+from scitex_stats._utils._no_spread import without_spread
 from scitex_stats._utils._apa._numbers import format_p, format_p_text  # noqa: E402
 
 __FILE__ = __file__
@@ -54,7 +55,7 @@ def cochran_q_statistic(data: np.ndarray) -> Tuple[float, int]:
     Returns
     -------
     Q : float
-        Cochran's Q statistic
+        Cochran's Q statistic, or NaN if no subject's response changes
     df : int
         Degrees of freedom
 
@@ -77,10 +78,7 @@ def cochran_q_statistic(data: np.ndarray) -> Tuple[float, int]:
     numerator = (k - 1) * (k * np.sum(G**2) - N**2)
     denominator = k * N - np.sum(L**2)
 
-    if denominator == 0:
-        Q = 0.0
-    else:
-        Q = numerator / denominator
+    Q = numerator / denominator if denominator else np.nan
 
     df = k - 1
 
@@ -363,6 +361,11 @@ def test_cochran_q(  # noqa: C901
         "stars": p2stars(pvalue),
         "H0": "Proportions of successes are equal across conditions",
     }
+    if not np.isfinite(Q):
+        without_spread(
+            result,
+            "No subject changes response across conditions, so Cochran's Q is undefined.",
+        )
 
     # Generate plot if requested
     fig = None
@@ -450,7 +453,7 @@ def _plot_cochran_q(data, result, condition_names):
 
     # Add stats text box
     stars_text = result["stars"].replace("ns", "$n$s")
-    text_str = (
+    text_str = result.get("undefined") or (
         f"$Q$ = {result['statistic']:.3f} {stars_text}\n"
         f"$p$ {format_p(result['pvalue'])}\n"
         f"$k$ = {result['n_conditions']}"
