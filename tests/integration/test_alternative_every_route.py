@@ -98,13 +98,22 @@ def _run(route, name, side):
 
 
 def test_mcp_levene_matches_the_two_sided_reference():
-    # Unequal variances in either order give the upper tail of the same F test.
+    # Arrange: unequal variances in either order give the upper tail of the same F test.
     reference = stats.levene(X, Y, Z, center="median")
+    # Act
     result = run_test_sync("levene", [X, Y, Z])
-    assert result["statistic"] == pytest.approx(reference.statistic)
-    assert result["p_value"] == pytest.approx(reference.pvalue)
-    assert result["provenance"]["test"]["parameters"]["alternative"] == "two-sided"
-    assert ss.verify(result)["verified"] is True
+    # Assert
+    assert (
+        result["statistic"],
+        result["p_value"],
+        result["provenance"]["test"]["parameters"]["alternative"],
+        ss.verify(result)["verified"] is True,
+    ) == (
+        pytest.approx(reference.statistic),
+        pytest.approx(reference.pvalue),
+        "two-sided",
+        True,
+    )
 
 
 def test_every_test_is_classified():

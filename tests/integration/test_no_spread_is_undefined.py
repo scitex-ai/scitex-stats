@@ -213,15 +213,24 @@ def test_the_mcp_tool_answers_as_python_does(test, shift):
     ],
 )
 def test_mcp_keeps_the_reason_for_an_undefined_test(name, groups):
+    # Arrange
     data = [list(sample) for sample in groups]
+    # Act
     report = run_test_sync(name, data)
-    assert report["statistic"] is None and report["p_value"] is None
-    assert report["undefined"]
+    # Assert
+    assert (
+        report["statistic"],
+        report["p_value"],
+        bool(report["undefined"]),
+    ) == (None, None, True)
 
 
 def test_mcp_wilcoxon_preserves_the_all_ties_result():
+    # Arrange
     values = X.tolist()
+    # Act
     result = run_test_sync("wilcoxon", [values, values])
+    # Assert
     assert (result["statistic"], result["p_value"]) == (0, 1)
 
 
