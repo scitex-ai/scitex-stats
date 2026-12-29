@@ -142,6 +142,10 @@ def test_ttest_rel(
     >>> result = test_ttest_rel(before, after, ax=ax)
     >>> plt.show()
     """
+    from scitex_stats._utils._paired import require_same_labels
+
+    require_same_labels(x, y)
+
     # Resolve column names from DataFrame (seaborn-style data= parameter)
     if data is not None:
         from scitex_stats._utils._csv_support import resolve_columns

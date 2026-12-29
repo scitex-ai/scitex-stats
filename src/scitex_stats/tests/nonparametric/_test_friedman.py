@@ -291,6 +291,10 @@ def test_friedman(  # noqa: C901
             if condition_names is None:
                 condition_names = list(data.columns)
     else:
+        if isinstance(data, (list, tuple)):
+            from scitex_stats._utils._paired import require_same_labels
+
+            require_same_labels(*data)
         data_array = np.asarray(data)
         if data_array.ndim != 2:
             raise ValueError("Data must be 2D (subjects × conditions)")

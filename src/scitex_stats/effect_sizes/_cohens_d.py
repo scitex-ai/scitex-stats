@@ -131,6 +131,11 @@ def cohens_d(
     >>> cohens_d(x, y, correction='hedges')
     -0.95...
     """
+    if paired:
+        from scitex_stats._utils._paired import require_same_labels
+
+        require_same_labels(x, y)
+
     # Convert to numpy arrays
     x = as_float(x, "x")
     if y is not None:

@@ -13,6 +13,13 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ### Check your results
 
+- **Paired tests, correlations and repeated measures given pandas Series**,
+  in all earlier versions: the values were paired by position, not by label. With
+  the labels in another order the result was wrong without a word (t = -0.36,
+  p = .742 instead of t = -2.37, p = .099). Calculate again if your Series could
+  be ordered differently. Series with different labels or another order are now an
+  error that names both ways: `b.loc[a.index]` to pair by label, `.to_numpy()` to
+  pair by position. Equal labels in equal order, and arrays, work as before.
 - **ICC and Kendall's W from a long table** (one score per row), through
   1.7.1: missing or misspelled column names could turn IDs into measurements
   and change the agreement estimate.

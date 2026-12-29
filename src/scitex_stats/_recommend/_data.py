@@ -130,6 +130,11 @@ def prepare(
             raise ValueError(f"design must be one of {sorted(set(DESIGNS))}, got {design!r}")
         design_specified = True
 
+    if design_key == "paired" and isinstance(data, (dict, list, tuple)):
+        from scitex_stats._utils._paired import require_same_labels
+
+        require_same_labels(*(data.values() if isinstance(data, dict) else data))
+
     if scale is None:
         scale_key, scale_specified = "continuous", False
         notes.append(note("Measurement scale not specified: treated as continuous."))

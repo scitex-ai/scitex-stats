@@ -172,6 +172,10 @@ def bootstrap_ci(
         raise TypeError(f"seed must be an integer; got {seed!r}.")
     if paired and data2 is None:
         raise ValueError("paired=True requires data2.")
+    if paired:
+        from scitex_stats._utils._paired import require_same_labels
+
+        require_same_labels(data, data2)
 
     if isinstance(statistic, str):
         if statistic not in BOOTSTRAP_STATISTICS:

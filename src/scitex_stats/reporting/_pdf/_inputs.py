@@ -151,6 +151,10 @@ def prepare(data: Any, design: Any = "between", group_names: Optional[Sequence[s
     from scitex_stats import _provenance
 
     spec = _design(design)
+    if spec["type"] == "within" and isinstance(data, (dict, list, tuple)):
+        from scitex_stats._utils._paired import require_same_labels
+
+        require_same_labels(*(data.values() if isinstance(data, dict) else data))
     columns = _columns(data, spec)
     if group_names:
         if len(group_names) != len(columns):

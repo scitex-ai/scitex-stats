@@ -231,6 +231,10 @@ def test_kendall(  # noqa: C901
     test_spearman : Alternative rank correlation
     test_pearson : Parametric correlation
     """
+    from scitex_stats._utils._paired import require_same_labels
+
+    require_same_labels(x, y)
+
     # Resolve column names from DataFrame (seaborn-style data= parameter)
     if data is not None:
         from scitex_stats._utils._csv_support import resolve_columns
