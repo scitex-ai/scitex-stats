@@ -53,14 +53,12 @@ def get_tool_schemas() -> list[types.Tool]:
                     },
                     "design": {
                         "type": "string",
-                        "description": "Study design",
+                        "description": "Study design (defaults to within for paired data, otherwise between)",
                         "enum": ["between", "within", "mixed"],
-                        "default": "between",
                     },
                     "paired": {
                         "type": "boolean",
-                        "description": "Whether data is paired/matched",
-                        "default": False,
+                        "description": "Whether data is paired/matched (inferred from design if omitted)",
                     },
                     "has_control_group": {
                         "type": "boolean",

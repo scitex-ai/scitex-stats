@@ -33,6 +33,7 @@ def run_test_tool_schema() -> types.Tool:
                         "ttest_ind",
                         "ttest_welch",
                         "ttest_paired",
+                        "ttest_rel",
                         "ttest_1samp",
                         "anova",
                         "anova_rm",

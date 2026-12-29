@@ -36,12 +36,16 @@ async def recommend_tests(
     n_groups: int = 2,
     sample_sizes: Optional[List[int]] = None,
     outcome_type: str = "continuous",
-    design: str = "between",
-    paired: bool = False,
+    design: Optional[str] = None,
+    paired: Optional[bool] = None,
     has_control_group: bool = False,
     top_k: int = 3,
 ) -> str:
-    """Recommend statistical tests for a stated design; use recommend_test for raw data."""
+    """Recommend tests for a stated design; use recommend_test for raw data.
+
+    A within-subject design implies pairing unless paired is explicitly set.
+    If design is omitted, paired=True selects a within-subject design.
+    """
     from scitex_stats._mcp.handlers import recommend_tests_handler
 
     result = await recommend_tests_handler(

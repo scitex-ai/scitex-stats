@@ -81,7 +81,7 @@ def test_each_schema_has_description_and_object_input_schema_with_properties():
         assert well_formed, f"{t.name} has a malformed schema: {schema!r}"
 
 
-def test_run_test_schema_lists_all_25_tests_including_welch():
+def test_run_test_schema_lists_welch_and_paired_recommendation_ids():
     """The `run_test` schema's `test_name` enum is the source of truth
     for which tests the MCP surface accepts. Catch additions / removals
     early."""
@@ -90,4 +90,4 @@ def test_run_test_schema_lists_all_25_tests_including_welch():
     schema = _schema_of(next(t for t in get_tool_schemas() if t.name == "run_test"))
     enum_vals = (schema or {})["properties"]["test_name"]["enum"]
     # Assert
-    assert (len(enum_vals), "ttest_welch" in enum_vals) == (25, True)
+    assert len(enum_vals) == 26 and {"ttest_welch", "ttest_rel"} <= set(enum_vals)

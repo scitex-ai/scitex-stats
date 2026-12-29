@@ -5,10 +5,12 @@ was reported), and ``theilsen`` and ``anova_2way`` always failed with a ``TypeEr
 """
 
 import asyncio
+import json
 
 import numpy as np
 import pandas as pd
 import pytest
+from fastmcp import Client
 from scipy import stats
 from statsmodels.formula.api import ols
 from statsmodels.stats.anova import anova_lm
@@ -20,6 +22,7 @@ from scitex_stats._mcp._handlers._run_test import (
     run_test_handler,
     run_test_sync,
 )
+from scitex_stats._server import mcp
 
 SAMPLES = [[1.0] * 9 + [50.0], list(np.random.default_rng(3).normal(size=20))]
 SLOPE = ["slope", "intercept", "low_slope", "high_slope"]
@@ -33,7 +36,9 @@ def _balanced():
 
 
 def _reference(y, a, b):
-    table = anova_lm(ols("y ~ C(a) * C(b)", pd.DataFrame({"y": y, "a": a, "b": b})).fit())
+    table = anova_lm(
+        ols("y ~ C(a) * C(b)", pd.DataFrame({"y": y, "a": a, "b": b})).fit()
+    )
     return table["PR(>F)"].iloc[:3].tolist()
 
 
@@ -49,6 +54,50 @@ def test_mcp_can_run_its_default_recommendation():
     assert (name, result["p_value"]) == ("ttest_welch", pytest.approx(expected.pvalue))
 
 
+def test_mcp_preserves_a_stated_mixed_design():
+    # Arrange
+    design = "mixed"
+    # Act
+    result = asyncio.run(recommend_tests_handler(design=design, paired=True))
+    # Assert
+    assert result["context"]["design"] == design
+
+
+@pytest.mark.parametrize("design_options", [{"design": "within"}, {"paired": True}])
+def test_mcp_runs_the_paired_recommendation(design_options):
+    # Arrange
+    groups = [[1, 2, 3, 4], [2, 4, 3, 7]]
+    expected = stats.ttest_rel(*groups).pvalue
+
+    async def recommend_and_run():
+        async with Client(mcp) as client:
+            recommendation = await client.call_tool(
+                "recommend_tests", {**design_options, "top_k": 1}
+            )
+            payload = json.loads(recommendation.content[0].text)
+            name = next(iter(payload["recommendations"]), {}).get("name")
+            if name is None:
+                return payload["context"], None, None
+            execution = await client.call_tool(
+                "run_test", {"test_name": name, "data": groups}
+            )
+            return (
+                payload["context"],
+                name,
+                json.loads(execution.content[0].text).get("p_value"),
+            )
+
+    # Act
+    context, name, p_value = asyncio.run(recommend_and_run())
+    # Assert
+    assert (context["design"], context["paired"], name, p_value) == (
+        "within",
+        True,
+        "ttest_rel",
+        pytest.approx(expected),
+    )
+
+
 @pytest.mark.parametrize("sample", SAMPLES)
 def test_normality_is_scipys_shapiro(sample):
     # Arrange
@@ -56,7 +105,12 @@ def test_normality_is_scipys_shapiro(sample):
     # Act
     out = run_test_sync("normality", [sample])
     # Assert
-    assert (out["statistic"], out["p_value"], out["significant"], out["all_normal"]) == (
+    assert (
+        out["statistic"],
+        out["p_value"],
+        out["significant"],
+        out["all_normal"],
+    ) == (
         pytest.approx(expected.statistic),
         pytest.approx(expected.pvalue),
         expected.pvalue < 0.05,
@@ -117,11 +171,17 @@ def test_anova_2way_from_a_file_takes_text_levels(tmp_path):
     y, a, b = _balanced()
     source = tmp_path / "two_way.csv"
     pd.DataFrame(
-        {"y": y, "drug": np.array(["none", "low", "high"])[a], "sex": np.array(["m", "f"])[b]}
+        {
+            "y": y,
+            "drug": np.array(["none", "low", "high"])[a],
+            "sex": np.array(["m", "f"])[b],
+        }
     ).to_csv(source, index=False)
     # Act
     out = asyncio.run(
-        run_test_handler("anova_2way", data_file=str(source), columns=["y", "drug", "sex"])
+        run_test_handler(
+            "anova_2way", data_file=str(source), columns=["y", "drug", "sex"]
+        )
     )
     # Assert
     assert (
@@ -138,14 +198,24 @@ def test_anova_2way_from_a_file_keeps_a_level_named_none(tmp_path):
     y, a, b = _balanced()
     source = tmp_path / "long.csv"
     pd.DataFrame(
-        {"y": y, "drug": np.take(["None", "low", "high"], a), "sex": np.take(["f", "m"], b)}
+        {
+            "y": y,
+            "drug": np.take(["None", "low", "high"], a),
+            "sex": np.take(["f", "m"], b),
+        }
     ).to_csv(source, index=False)
     # Act
     out = asyncio.run(
-        run_test_handler("anova_2way", data_file=str(source), columns=["y", "drug", "sex"])
+        run_test_handler(
+            "anova_2way", data_file=str(source), columns=["y", "drug", "sex"]
+        )
     )
     # Assert
-    assert out["provenance"]["source"]["factor_levels"]["drug"] == ["None", "high", "low"]
+    assert out["provenance"]["source"]["factor_levels"]["drug"] == [
+        "None",
+        "high",
+        "low",
+    ]
 
 
 @pytest.mark.parametrize(

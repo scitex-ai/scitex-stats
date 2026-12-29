@@ -17,7 +17,7 @@ def _get_test_rationale(test_name: str) -> str:
     rationales = {
         "brunner_munzel": "Robust nonparametric test - no normality/equal variance assumptions",
         "ttest_welch": "Compares independent group means without assuming equal variances",
-        "ttest_paired": "Parametric test for paired/matched samples",
+        "ttest_rel": "Parametric test for paired/matched samples",
         "ttest_1samp": "One-sample t-test for comparing to a population mean",
         "mannwhitneyu": "Nonparametric alternative to independent t-test",
         "wilcoxon": "Nonparametric alternative to paired t-test",
@@ -36,8 +36,8 @@ async def recommend_tests_handler(
     n_groups: int = 2,
     sample_sizes: list[int] | None = None,
     outcome_type: str = "continuous",
-    design: str = "between",
-    paired: bool = False,
+    design: str | None = None,
+    paired: bool | None = None,
     has_control_group: bool = False,
     top_k: int = 3,
 ) -> dict:
@@ -46,13 +46,16 @@ async def recommend_tests_handler(
         from scitex_stats.auto import StatContext, recommend_tests
 
         loop = asyncio.get_event_loop()
+        effective_design = (
+            design if design is not None else ("within" if paired else "between")
+        )
 
         def do_recommend():
             ctx = StatContext(
                 n_groups=n_groups,
                 sample_sizes=sample_sizes or [30] * n_groups,
                 outcome_type=outcome_type,
-                design=design,
+                design=effective_design,
                 paired=paired,
                 has_control_group=has_control_group,
                 n_factors=1,
@@ -82,9 +85,9 @@ async def recommend_tests_handler(
                         }
                     )
 
-            return recommendations
+            return ctx, recommendations
 
-        recommendations = await loop.run_in_executor(None, do_recommend)
+        ctx, recommendations = await loop.run_in_executor(None, do_recommend)
 
         return {
             "success": True,
@@ -92,8 +95,8 @@ async def recommend_tests_handler(
                 "n_groups": n_groups,
                 "sample_sizes": sample_sizes,
                 "outcome_type": outcome_type,
-                "design": design,
-                "paired": paired,
+                "design": ctx.design,
+                "paired": ctx.paired,
                 "has_control_group": has_control_group,
             },
             "recommendations": recommendations,

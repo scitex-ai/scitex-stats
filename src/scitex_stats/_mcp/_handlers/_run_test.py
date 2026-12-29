@@ -26,6 +26,7 @@ _TEST_DISPATCH = {
     "ttest_ind": ("parametric", "test_ttest_ind"),
     "ttest_welch": ("parametric", "test_ttest_ind"),
     "ttest_paired": ("parametric", "test_ttest_rel"),
+    "ttest_rel": ("parametric", "test_ttest_rel"),
     "ttest_1samp": ("parametric", "test_ttest_1samp"),
     "anova": ("parametric", "test_anova"),
     "anova_rm": ("parametric", "test_anova_rm"),
@@ -59,6 +60,7 @@ _TWO_GROUP = {
     "ttest_ind",
     "ttest_welch",
     "ttest_paired",
+    "ttest_rel",
     "brunner_munzel",
     "mannwhitneyu",
     "wilcoxon",
@@ -88,6 +90,7 @@ _COUNTS = {
 # NaN excluded position-wise across every column for these designs
 _NAN_PAIRWISE = {
     "ttest_paired",
+    "ttest_rel",
     "wilcoxon",
     "pearson",
     "spearman",
@@ -311,7 +314,11 @@ def _to_mcp(test_name: str, result) -> dict:
         return {
             "test": "Two-way ANOVA",
             "effects": [
-                {"effect": r["effect"], "effect_type": r["effect_type"], **_convert_to_mcp_format(r)}
+                {
+                    "effect": r["effect"],
+                    "effect_type": r["effect_type"],
+                    **_convert_to_mcp_format(r),
+                }
                 for r in result
             ],
         }
