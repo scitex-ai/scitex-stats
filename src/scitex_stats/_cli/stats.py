@@ -75,6 +75,31 @@ def _read_cli_data(path: str) -> Any:
         raise click.ClickException(str(exc)) from exc
 
 
+def _require_column_file(path: str, option: str) -> None:
+    if not path.endswith((".csv", ".tsv")):
+        raise click.UsageError(f"{option} requires CSV or TSV input.")
+
+
+def _test_input_kwargs(data: str, x, y, groups) -> dict[str, Any]:
+    """Read the same input slots for execution and provenance verification."""
+    if groups is not None and (x is not None or y is not None):
+        raise click.UsageError("--groups cannot be combined with --x or --y.")
+    if y is not None and x is None:
+        raise click.UsageError("--y requires --x. To select one column, use --x.")
+    if groups is not None or x is not None:
+        _require_column_file(data, "--groups" if groups is not None else "--x")
+
+    table = _read_cli_data(data)
+    if groups is not None:
+        return {"groups": [_select_column(table, c.strip()) for c in groups.split(",")]}
+    if x is not None:
+        slots = {"data": _select_column(table, x)}
+        if y is not None:
+            slots["data2"] = _select_column(table, y)
+        return slots
+    return {"data": table.to_numpy() if hasattr(table, "to_numpy") else table}
+
+
 def _emit(payload: "dict | list", as_json: bool = True, indent: int = 2):
     """Print payload to stdout. JSON if as_json else readable."""
     if as_json:
@@ -129,36 +154,12 @@ def run_tests_execute(
     """
     import scitex_stats as ss
 
-    df = _read_cli_data(data)
     kwargs: dict[str, Any] = {
+        **_test_input_kwargs(data, x, y, groups),
         "alternative": alternative,
         "popmean": popmean,
         "json_safe": True,
     }
-
-    if groups:
-        cols = [c.strip() for c in groups.split(",")]
-        try:
-            import pandas as pd
-
-            if isinstance(df, pd.DataFrame):
-                kwargs["groups"] = [_select_column(df, c) for c in cols]
-            else:
-                raise SystemExit("--groups requires CSV / DataFrame input.")
-        except ImportError:
-            raise SystemExit("pandas required for --groups")
-    elif x and y:
-        kwargs["data"] = _select_column(df, x)
-        kwargs["data2"] = _select_column(df, y)
-    elif x:
-        kwargs["data"] = _select_column(df, x)
-    else:
-        try:
-            import pandas as pd
-
-            kwargs["data"] = df.to_numpy() if isinstance(df, pd.DataFrame) else df
-        except ImportError:
-            kwargs["data"] = df
 
     try:
         result = ss.run_test(test_name, **kwargs)
@@ -193,29 +194,29 @@ def run_tests_describe(
     """
     import scitex_stats as ss
 
+    if column is not None:
+        _require_column_file(data, "--column")
     arr = _read_cli_data(data)
-    try:
-        import pandas as pd
+    dim = -1
+    if column is not None:
+        arr = _select_column(arr, column)
+    elif hasattr(arr, "select_dtypes"):
+        numeric = arr.select_dtypes(include="number")
+        if numeric.shape[1] == 0:
+            raise click.ClickException("No numeric columns found.")
+        arr = numeric.to_numpy()
+        dim = 0
 
-        if isinstance(arr, pd.DataFrame) and column:
-            arr = _select_column(arr, column)
-        elif hasattr(arr, "to_numpy"):
-            arr = arr.to_numpy()
-    except ImportError:
-        pass
-
+    names_requested = [name.strip() for name in funcs.split(",")] if funcs else None
     try:
-        if funcs:
-            values, names = ss.describe(arr, funcs=funcs.split(","))
-        else:
-            values, names = ss.describe(arr)
+        values, names = ss.describe(arr, dim=dim, funcs=names_requested)
     except KeyError as exc:
         raise click.BadParameter(
             f"Unknown statistic {exc.args[0]!r}.", param_hint="--funcs"
         ) from exc
-    payload = dict(
-        zip(names, [v.tolist() if hasattr(v, "tolist") else v for v in values])
-    )
+    except (TypeError, ValueError) as exc:
+        raise click.ClickException(str(exc)) from exc
+    payload = {name: values[..., index].tolist() for index, name in enumerate(names)}
     _emit(payload, as_json=as_json)
     return 0
 

@@ -69,7 +69,7 @@ def _get_version() -> str:
     "as_json",
     is_flag=True,
     default=False,
-    help="Emit machine-readable JSON output where supported (propagates to subcommands).",
+    hidden=True,
 )
 @click.pass_context
 def main(ctx, as_json):
@@ -82,6 +82,8 @@ def main(ctx, as_json):
       Package-wide YAML defaults are not currently loaded.
       config.yaml and SCITEX_STATS_CONFIG do not supply command defaults.
       See each command's --help for its options.
+
+    Put --json after the subcommand name where supported.
 
     \b
     Example:

@@ -54,12 +54,14 @@ def tests_list(as_json):
 @tests_group.command("execute")
 @click.argument("test_name")
 @click.argument("data")
-@click.option("--x", default=None, help="Column for the first sample.")
-@click.option("--y", default=None, help="Column for the second sample.")
+@click.option("--x", default=None, help="CSV/TSV column for the first sample.")
+@click.option(
+    "--y", default=None, help="CSV/TSV column for the second sample (requires --x)."
+)
 @click.option(
     "--groups",
     default=None,
-    help="Comma-separated columns for K groups (anova/kruskal).",
+    help="Comma-separated CSV/TSV columns for K groups (instead of --x/--y).",
 )
 @click.option(
     "--popmean", type=float, default=0.0, help="Population mean (1-sample tests)."
@@ -77,7 +79,9 @@ def tests_list(as_json):
     help="JSON output (default) or plain key/value pairs.",
 )
 def tests_execute(test_name, data, x, y, groups, popmean, alternative, as_json):
-    """Run a named statistical test on CSV/NPY/JSON data.
+    """Run a named statistical test on CSV, TSV, NPY or JSON data.
+
+    Use DATA=- to read a JSON array from standard input.
 
     \b
     Example:
@@ -86,8 +90,6 @@ def tests_execute(test_name, data, x, y, groups, popmean, alternative, as_json):
         $ scitex-stats tests execute pearson data.csv --x x --y y
         $ scitex-stats tests execute chi2 contingency.csv
     """
-    if y is not None and x is None:
-        raise click.UsageError("--y requires --x. To select one column, use --x.")
     return _run_tests_execute(
         test_name=test_name,
         data=data,
@@ -106,7 +108,7 @@ def tests_execute(test_name, data, x, y, groups, popmean, alternative, as_json):
     "-c",
     "--column",
     default=None,
-    help="Column to describe (CSV only). Defaults to all numeric.",
+    help="CSV/TSV column to describe. By default, summarize each numeric column.",
 )
 @click.option(
     "--funcs",
@@ -120,7 +122,9 @@ def tests_execute(test_name, data, x, y, groups, popmean, alternative, as_json):
     help="JSON output (default) or plain key/value pairs.",
 )
 def tests_describe(data, column, funcs, as_json):
-    """Compute descriptive statistics from a CSV/NPY/JSON file.
+    """Compute descriptive statistics from a CSV, TSV, NPY or JSON file.
+
+    Use DATA=- to read a JSON array from standard input.
 
     \b
     Example:
@@ -202,7 +206,7 @@ _SCALE = click.option(
     help="Measurement scale (categorical: DATA is a contingency table).",
 )
 _GROUPS = click.option(
-    "--groups", default=None, help="Comma-separated CSV columns to use as groups."
+    "--groups", default=None, help="Comma-separated CSV/TSV columns to use as groups."
 )
 
 

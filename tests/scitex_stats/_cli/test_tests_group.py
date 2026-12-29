@@ -83,6 +83,15 @@ def test_execute_exits_nonzero_for_a_test_error():
         (["recommend-test", "missing.csv"], "missing.csv"),
         (["execute-all", "missing.csv"], "missing.csv"),
         (["execute", "shapiro", "-", "--y", "right"], "--y"),
+        (["execute", "shapiro", "-", "--x", "left"], "CSV or TSV"),
+        (["describe", "-", "--column", "left"], "CSV or TSV"),
+        (["recommend-test", "-", "--groups", "left,right"], "CSV or TSV"),
+        (["check-applicability", "-", "--groups", "left,right"], "CSV or TSV"),
+        (["execute-all", "-", "--groups", "left,right"], "CSV or TSV"),
+        (
+            ["execute", "anova", "-", "--groups", "left,right", "--x", "left"],
+            "cannot be combined",
+        ),
         (["describe", "-", "--funcs", "bogus"], "bogus"),
         (["recommend", "--n-groups", "0", "--sample-sizes", "30"], "--n-groups"),
         (["recommend", "--n-groups", "2", "--sample-sizes=-30,28"], "--sample-sizes"),
@@ -131,6 +140,17 @@ def test_recommend_within_design_infers_pairing():
         == json.loads(paired.output)
         == ["ttest_rel", "wilcoxon"]
     )
+
+
+def test_describe_summarizes_each_numeric_column(tmp_path):
+    # Arrange
+    path = tmp_path / "samples.tsv"
+    path.write_text("label\ta\tb\nfirst\t1\t20\nsecond\t3\t30\nthird\t5\t40\n")
+    args = ["tests", "describe", str(path), "--funcs", "mean, median"]
+    # Act
+    result = CliRunner().invoke(main, args)
+    # Assert
+    assert json.loads(result.stdout) == {"mean": [3.0, 30.0], "median": [3.0, 30.0]}
 
 
 def test_recursive_help_uses_public_command_names():

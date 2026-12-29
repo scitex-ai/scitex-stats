@@ -10,9 +10,13 @@ from typing import Any, List, Optional, Tuple
 
 import click
 
+from .stats import _read_cli_data, _require_column_file
+
 
 def _load_groups(data: str, columns: Optional[str]) -> Tuple[Any, Optional[List[str]]]:
     """CSV/TSV: one column per group (``--groups`` picks columns); JSON: list of groups or table."""
+    if columns is not None:
+        _require_column_file(data, "--groups")
     try:
         if data == "-":
             return json.load(sys.stdin), None
@@ -23,21 +27,20 @@ def _load_groups(data: str, columns: Optional[str]) -> Tuple[Any, Optional[List[
                 return list(payload.values()), [str(k) for k in payload]
             return payload, None
         if data.endswith((".csv", ".tsv")):
-            import pandas as pd
-
-            df = pd.read_csv(data, sep="\t" if data.endswith(".tsv") else ",")
-            if columns:
+            df = _read_cli_data(data)
+            if columns is not None:
                 names = [c.strip() for c in columns.split(",")]
                 missing = [c for c in names if c not in df.columns]
                 if missing:
-                    raise SystemExit(
-                        f"Error: column(s) {missing} not found. Available: {list(df.columns)}"
+                    raise click.BadParameter(
+                        f"Column(s) {missing} not found. Available: {list(df.columns)}",
+                        param_hint="--groups",
                     )
                 df = df[names]
             return [df[c].tolist() for c in df.columns], [str(c) for c in df.columns]
     except (OSError, ValueError) as exc:
         raise click.ClickException(str(exc)) from exc
-    raise SystemExit(
+    raise click.ClickException(
         f"Unsupported data format: {data} (use .csv / .tsv / .json or '-' for stdin JSON)"
     )
 
