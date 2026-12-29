@@ -2,12 +2,28 @@
 
 import json
 
+import numpy as np
 import pytest
 from click.testing import CliRunner
 from scipy import stats
 
 import scitex_stats as ss
 from scitex_stats._cli import main
+
+
+def _wilcoxon_result(tmp_path, route, x, y):
+    if route == "direct":
+        return ss.test_wilcoxon(x, y, return_as="dict", verbose=False)
+    if route == "dispatch":
+        return ss.run_test("wilcoxon", data=x, data2=y)
+    path = tmp_path / "pairs.csv"
+    path.write_text(
+        "x,y\n" + "\n".join(f"{a},{b if b is not None else ''}" for a, b in zip(x, y))
+    )
+    response = CliRunner().invoke(
+        main, ["tests", "execute", "wilcoxon", str(path), "--x", "x", "--y", "y"]
+    )
+    return json.loads(response.stdout)
 
 
 @pytest.mark.parametrize("route", ["direct", "dispatch", "cli"])
@@ -21,20 +37,7 @@ def test_wilcoxon_keeps_representable_differences_at_large_offsets(
     y = [offset] * 4 + [None]
     reference = stats.wilcoxon([1, 2, -3, 4])
     # Act
-    if route == "direct":
-        result = ss.test_wilcoxon(x, y, return_as="dict", verbose=False)
-    elif route == "dispatch":
-        result = ss.run_test("wilcoxon", data=x, data2=y)
-    else:
-        path = tmp_path / "pairs.csv"
-        path.write_text(
-            "x,y\n"
-            + "\n".join(f"{a},{b if b is not None else ''}" for a, b in zip(x, y))
-        )
-        response = CliRunner().invoke(
-            main, ["tests", "execute", "wilcoxon", str(path), "--x", "x", "--y", "y"]
-        )
-        result = json.loads(response.stdout)
+    result = _wilcoxon_result(tmp_path, route, x, y)
     # Assert
     assert (
         result["statistic"],
@@ -42,6 +45,25 @@ def test_wilcoxon_keeps_representable_differences_at_large_offsets(
         result["effect_size"],
         result["n_pairs"],
     ) == (reference.statistic, reference.pvalue, 0.4, 4)
+
+
+@pytest.mark.parametrize("route", ["direct", "dispatch", "cli"])
+def test_wilcoxon_keeps_one_ulp_ties_with_or_without_offset(tmp_path, route):
+    # Arrange
+    origin = 1e12
+    step = np.spacing(origin)
+    x = origin + step * np.array([1, 3, 4, 3, 5, 7])
+    y = origin + step * np.array([0, 2, 3, 4, 6, 6])
+    ref = stats.wilcoxon(x - y)
+    fields = ("statistic", "pvalue", "effect_size")
+    # Act
+    results = [
+        _wilcoxon_result(tmp_path, route, x - shift, y - shift) for shift in (0, origin)
+    ]
+    # Assert
+    assert [tuple(result[key] for key in fields) for result in results] == [
+        pytest.approx((ref.statistic, ref.pvalue, 1 / 3))
+    ] * 2
 
 
 def test_mannwhitney_rejects_a_sample_with_only_missing_values():

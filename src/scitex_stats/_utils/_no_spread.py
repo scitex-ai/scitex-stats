@@ -88,13 +88,15 @@ def common_offset(*samples: np.ndarray) -> float:
 
 
 def paired_differences(x, y) -> np.ndarray:
-    """Subtract the shortest round-trip decimal values before ranking.
+    """Subtract pairs while preserving ties before ranking.
 
-    This keeps literal decimal ties such as ``0.2 - 0.1`` and ``0.3 - 0.2``
-    without rounding real differences to a grid based on the input offset.
+    At a shared offset near float resolution, shortest decimal representations
+    can split a tie between exact binary differences. Use those differences
+    directly. Otherwise decimal subtraction keeps literal ties such as
+    ``0.2 - 0.1`` and ``0.3 - 0.2``.
     """
     x, y = np.broadcast_arrays(np.asarray(x, dtype=float), np.asarray(y, dtype=float))
-    if not (np.isfinite(x).all() and np.isfinite(y).all()):
+    if not (np.isfinite(x).all() and np.isfinite(y).all()) or common_offset(x, y):
         return x - y
 
     # Twice the significant digits of a float preserve the result before the
