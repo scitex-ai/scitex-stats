@@ -157,6 +157,23 @@ def test_sensitivity_keeps_the_primary_alternative_for_automatic_and_manual_runs
     ) == (["less", "less"], pytest.approx(shown_p), pytest.approx(shown_p))
 
 
+@pytest.mark.parametrize("alternative", ["less", "greater"])
+def test_methods_describe_the_one_sided_primary(calculator, tmp_path, alternative):
+    # Arrange
+    page, _, _ = calculator
+    page.locator("#statsAlt").select_option(alternative)
+    # Act
+    page.locator("#statsSample").click()
+    methods = page.locator("#statsMethods")
+    methods.wait_for(state="visible")
+    methods.screenshot(path=tmp_path / "one-sided-methods.png")
+    # Assert
+    assert (
+        f"one-sided ({alternative})"
+        in methods.locator("#statsMethodsText").inner_text()
+    )
+
+
 def test_clearing_data_discards_a_pending_automatic_sensitivity_result(calculator):
     # Arrange
     page, _, held = calculator

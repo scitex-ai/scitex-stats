@@ -290,7 +290,7 @@
       var r = await API.runTest(payload);
       if (!requestCurrent(request)) return;
       if (!r.ok) return showError((r.body && r.body.error) || fmt(_("Request failed (HTTP %s)."), [r.status]));
-      RESULTS.render(test, r.body, request);
+      RESULTS.render(test, r.body, request, payload.alternative);
       document.dispatchEvent(new CustomEvent("stats:test-result", {
         detail: {
           owner: request, test: test.name, alternative: payload.alternative,

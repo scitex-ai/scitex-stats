@@ -84,6 +84,14 @@ def marked(text: str) -> List[Segment]:
     return out
 
 
+def _alternative_sentence(ctx: Dict[str, Any], two_sided: str) -> str:
+    alpha = format_alpha(ctx["alpha"])
+    alternative = ctx.get("alternative", "two-sided")
+    if alternative != "two-sided":
+        return f"The primary test used a one-sided ({alternative}) alternative with α = {alpha}."
+    return two_sided.format(alpha=alpha)
+
+
 def _table_segments(ctx: Dict[str, Any]) -> List[Segment]:
     """The paragraph for a table of counts: no means, no normality, no groups."""
     what, test, effect = _TABLE[ctx["primary"]]
@@ -96,7 +104,8 @@ def _table_segments(ctx: Dict[str, Any]) -> List[Segment]:
     if others:
         names = ", ".join(_TABLE[t][1] for t in others)
         parts.append(f"As sensitivity analyses, {names} {'was' if len(others) == 1 else 'were'} also run; these do not replace the primary test.")
-    parts.append(f"The significance level was α = {format_alpha(ctx['alpha'])}. Analyses were run in scitex-stats {ctx['version']} "
+    parts.append(_alternative_sentence(ctx, "The significance level was α = {alpha}."))
+    parts.append(f"Analyses were run in scitex-stats {ctx['version']} "
                  f"(Python {ctx['python']}, SciPy {ctx['scipy']}; Virtanen et al., 2020).")
     return marked(" ".join(parts))
 
@@ -133,7 +142,8 @@ def methods_segments(ctx: Dict[str, Any]) -> List[Segment]:
     if others:
         names = ", ".join(_PROSE[t] for t in others)
         parts.append(f"As sensitivity analyses, {names} {'was' if len(others) == 1 else 'were'} also run; these do not replace the primary test.")
-    parts.append(f"All tests were two-sided with α = {alpha}. Analyses were run in scitex-stats {ctx['version']} "
+    parts.append(_alternative_sentence(ctx, "All tests were two-sided with α = {alpha}."))
+    parts.append(f"Analyses were run in scitex-stats {ctx['version']} "
                  f"(Python {ctx['python']}, SciPy {ctx['scipy']}; Virtanen et al., 2020) with random seed {ctx['seed']}.")
     return marked(" ".join(parts))
 
@@ -165,6 +175,7 @@ def methods_text(
     posthoc: Dict[str, Any] | None = None,
     sensitivity: List[str] | None = None,
     seed: int = 42,
+    alternative: str = "two-sided",
 ) -> Dict[str, Any]:
     """Paste-ready methods paragraph: segments + plain + HTML.
 
@@ -172,6 +183,8 @@ def methods_text(
     the page and the PDF cannot drift). ``primary`` is one of the
     :data:`_PROSE` or :data:`_TABLE` test ids, ``design`` is ``between`` or ``within``.
     """
+    import scitex_stats.tests as _tests
+    from scitex_stats._dispatch import _ALIASES, check_alternative
     from scitex_stats._provenance import library_versions
     from scitex_stats._utils._apa._segments import plain, to_html
     from scitex_stats import __version__
@@ -180,6 +193,8 @@ def methods_text(
         raise ValueError(f"unknown primary test for methods text: {primary!r}")
     if design not in ("between", "within"):
         raise ValueError(f"design must be between or within, not {design!r}")
+    if alternative != "two-sided":
+        check_alternative(getattr(_tests, _ALIASES[primary]), primary, alternative)
     if not isinstance(alpha, (int, float)) or not 0 < alpha < 1:
         raise ValueError(f"alpha must lie in (0, 1), not {alpha!r}")
     if not isinstance(k, int) or k < 2:
@@ -194,6 +209,7 @@ def methods_text(
             "primary": primary,
             "design": design,
             "alpha": alpha,
+            "alternative": alternative,
             "k": k,
             "rationale_short": rationale_short,
             "version": __version__,

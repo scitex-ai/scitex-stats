@@ -193,7 +193,7 @@ def methods_text(request):
     """Paste-ready methods paragraph for the current analysis (page text).
 
     Body: primary (test id), design (between|within), alpha, k (groups or
-    conditions), rationale_short, optional posthoc {method, forced} and
+    conditions), rationale_short, optional alternative, posthoc {method, forced} and
     sensitivity [test ids]. Same text ``build_report`` prints, served so the
     page and the PDF cannot drift.
     """
@@ -225,6 +225,7 @@ def methods_text(request):
             rationale_short=body.get("rationale_short", ""),
             posthoc=posthoc,
             sensitivity=sensitivity,
+            alternative=body.get("alternative", "two-sided"),
         )
     except (TypeError, ValueError) as e:
         return JsonResponse({"error": str(e)}, status=400)

@@ -53,4 +53,15 @@ def test_a_test_of_another_kind_is_refused_as_sensitivity_analysis():
         _text("chi2", sensitivity=others)
 
 
+@pytest.mark.parametrize("primary", ["anova", "chi2", "mcnemar"])
+def test_one_sided_methods_reject_a_test_without_a_direction(primary):
+    # Arrange
+    error = "has no one-sided form"
+    # Act
+    rejection = pytest.raises(ValueError, match=error)
+    # Assert
+    with rejection:
+        _text(primary, alternative="less")
+
+
 # EOF
