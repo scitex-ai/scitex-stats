@@ -287,9 +287,11 @@
     var btn = $("statsCalculate");
     if (btn) btn.disabled = true;
     try {
-      var r = await API.runTest(payload);
+      var r = await API.runTest(payload, projectId());
       if (!requestCurrent(request)) return;
       if (!r.ok) return showError((r.body && r.body.error) || fmt(_("Request failed (HTTP %s)."), [r.status]));
+      SAVES.rememberCalculation(request, r.body.calculation_proof);
+      delete r.body.calculation_proof;
       RESULTS.render(test, r.body, request, payload.alternative, manualSelection);
       document.dispatchEvent(new CustomEvent("stats:test-result", {
         detail: {

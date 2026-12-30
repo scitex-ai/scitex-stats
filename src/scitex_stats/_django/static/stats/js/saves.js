@@ -18,6 +18,11 @@
     var currentConfig = ctx['currentConfig'];
     var savedPlot = null;
     var savedReport = null;
+    var calculation = null;
+
+    function rememberCalculation(owner, proof) {
+      calculation = typeof proof === "string" ? {owner: owner, proof: proof} : null;
+    }
 
     function rememberReport(project, owner, reference) {
       if (project === projectId() && owner && ctx.resultOwner() === owner &&
@@ -76,6 +81,9 @@
       });
       result.posthoc_results = ctx.lastPosthoc();
       var owner = ctx.resultOwner();
+      if (calculation && calculation.owner === owner) {
+        result.calculation_proof = calculation.proof;
+      }
       var plot = window.stxStatsPlot;
       if (savedPlot && savedPlot.owner === owner && savedPlot.project === projectId() && plot.owner() === owner) {
         result.plot_path = savedPlot.path;
@@ -136,6 +144,6 @@
       }
     }
 
-    return { saveArtifact: saveArtifact, saveAnalysis: saveAnalysis, saveResults: saveResults, saveProvenance: saveProvenance, saveConfig: saveConfig, savePlot: savePlot, rememberReport: rememberReport };
+    return { saveArtifact: saveArtifact, saveAnalysis: saveAnalysis, saveResults: saveResults, saveProvenance: saveProvenance, saveConfig: saveConfig, savePlot: savePlot, rememberReport: rememberReport, rememberCalculation: rememberCalculation };
   };
 })();

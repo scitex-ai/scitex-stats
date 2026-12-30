@@ -1,6 +1,7 @@
 """Project-mode saving of a primary analysis record."""
 
 import base64
+import json
 
 import pytest
 
@@ -103,6 +104,55 @@ def test_analysis_save_requires_an_active_project(tmp_path, client):
         )
     # Assert
     assert response.status_code == 403
+
+
+def test_server_calculation_proof_rejects_an_edited_primary(tmp_path, client):
+    # Arrange
+    from django.test import override_settings
+
+    from scitex_stats._django._calculation_proof import verify_saved_primary
+
+    project = tmp_path / "cohort"
+    project.mkdir()
+    (tmp_path / "other").mkdir()
+    with (
+        _projects_root(tmp_path),
+        override_settings(
+            ROOT_URLCONF="scitex_stats._django._standalone_urls",
+            SCITEX_API_CALLER="scitex_stats._django._api_host.local_caller",
+        ),
+    ):
+        result = client.post(
+            "/api/v1/stats/tests/ttest_welch/run",
+            {"data": [1, 2, 4, 7, 8], "data2": [2, 4, 5, 6, 9, 12]},
+            content_type="application/json",
+            HTTP_X_SCITEX_STATS_PROJECT="co%68ort",
+        ).json()["data"]
+        body = {"project": "cohort", "kind": "analysis"}
+        # Act
+        edited = {**result, "p_value": 0.125, "pvalue": 0.125}
+        changed = client.post(
+            SAVE, {**body, "payload": edited}, content_type="application/json"
+        )
+        original = client.post(
+            SAVE, {**body, "payload": result}, content_type="application/json"
+        )
+        foreign = client.post(
+            "/api/project-save?project=other",
+            {**body, "project": "other", "payload": result},
+            content_type="application/json",
+        )
+    [primary] = json.loads((project / original.json()["path"]).read_text())["analyses"]
+    changed_row = {**primary, "results": {**primary["results"], "p_value": 0.125}}
+    # Assert
+    assert (
+        changed.status_code,
+        original.status_code,
+        foreign.status_code,
+        verify_saved_primary("cohort", primary),
+        verify_saved_primary("cohort", changed_row),
+        verify_saved_primary("other", primary),
+    ) == (400, 201, 400, True, False, False)
 
 
 def test_analysis_save_rejects_malformed_result_fields(tmp_path, client):

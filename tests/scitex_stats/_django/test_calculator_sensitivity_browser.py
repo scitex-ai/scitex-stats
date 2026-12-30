@@ -26,7 +26,7 @@ RUN_ALL = "/api/run-all"
 
 
 @pytest.fixture
-def calculator(client):
+def calculator(client):  # noqa: F811
     from django.contrib.staticfiles import finders
     from django.test import override_settings
 
@@ -68,6 +68,11 @@ def calculator(client):
                     )
                     return
                 target = url.path + ("?" + url.query if url.query else "")
+                headers = {
+                    key: request.headers[key]
+                    for key in ("x-scitex-stats-project",)
+                    if key in request.headers
+                }
                 response = client.generic(
                     request.method,
                     target,
@@ -76,6 +81,7 @@ def calculator(client):
                         "content-type", "application/json"
                     ),
                     HTTP_HOST=HOST,
+                    headers=headers,
                 )
                 if request.method == "POST":
                     events.append((url.path, request.post_data_json))

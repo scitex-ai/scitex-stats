@@ -314,7 +314,7 @@ def project_save(request):
 
 def _save_project_analysis(project, result, request):
     from .._bundle_io import _result_to_stats
-    from . import _projects, _report_reference
+    from . import _calculation_proof, _projects, _report_reference
 
     if not isinstance(result, dict) or not isinstance(result.get("test_method"), str):
         return JsonResponse({"error": "a calculator result is required"}, status=400)
@@ -326,6 +326,13 @@ def _save_project_analysis(project, result, request):
     try:
         stats = _result_to_stats(flat)
         primary = stats.analyses[0]
+        has_proof = "calculation_proof" in flat
+        if has_proof and not _calculation_proof.matches_calculation(
+            project, primary, flat.pop("calculation_proof")
+        ):
+            return JsonResponse(
+                {"error": "calculation proof does not match this result"}, status=400
+            )
         primary.inputs["role"] = "primary"
         plot_path = _projects.saved_plot_path(project, result.get("plot_path"), request)
         if plot_path:
@@ -333,6 +340,8 @@ def _save_project_analysis(project, result, request):
         report = _report_reference.verified_report(project, flat, request)
         if report:
             primary.inputs.update(report)
+        if has_proof:
+            _calculation_proof.attest_saved_primary(project, primary)
         rows = result.get("sensitivity_results", [])
         stats.analyses.extend(
             _project_sensitivity(rows, result.get("alternative") or "two-sided")

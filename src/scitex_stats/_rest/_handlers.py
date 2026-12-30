@@ -235,7 +235,16 @@ def run_test(call) -> Dict:
         )
     except INPUT_ERRORS as exc:
         raise input_error(exc) from None
-    return finite_json(result)
+    result = finite_json(result)
+    request = getattr(call, "request", None)
+    project = getattr(request, "headers", {}).get("X-SciTeX-Stats-Project")
+    if project:
+        from .._django._calculation_proof import issue_for_request
+
+        proof = issue_for_request(request, project, result)
+        if proof is not None:
+            result["calculation_proof"] = proof
+    return result
 
 
 # ------------------------------------------------------------------ recommend

@@ -1,10 +1,12 @@
 """Offline browser coverage for generated project reports."""
 
+import json
 from hashlib import sha256
 
 import pytest
 
 from scitex_stats._dataclasses import Stats
+from scitex_stats._django._calculation_proof import verify_saved_primary
 from scitex_stats.reporting._pdf import pdf_renderer
 
 from .test_calculator_sensitivity_browser import (
@@ -52,7 +54,8 @@ def test_project_report_button_saves_a_pdf_and_stays_hidden_in_quick_mode(
         ) as analysis_saved:
             page.locator("#statsSaveAnalysis").click()
         analysis_path = analysis_saved.value.json()["path"]
-        analysis = Stats.from_json((project / analysis_path).read_text()).analyses[0]
+        raw_analysis = (project / analysis_path).read_text()
+        analysis = Stats.from_json(raw_analysis).analyses[0]
         page.locator(".stats-report").screenshot(path=tmp_path / "project-report.png")
         page.goto(f"http://{HOST}/?quick=1")
         browser_api.expect(button).to_be_hidden()
@@ -64,12 +67,14 @@ def test_project_report_button_saves_a_pdf_and_stays_hidden_in_quick_mode(
         report_bytes[:5],
         analysis.inputs.get("report_path"),
         analysis.inputs.get("report_sha256"),
+        verify_saved_primary("cohort", json.loads(raw_analysis)["analyses"][0]),
     ) == (
         201,
         "stats/reports/report.pdf",
         b"%PDF-",
         path,
         sha256(report_bytes).hexdigest(),
+        True,
     )
 
 
