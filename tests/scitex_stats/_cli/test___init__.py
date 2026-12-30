@@ -133,6 +133,22 @@ def test_mcp_verbose_signatures_show_optional_array_type():
     assert "sample_sizes: array[integer] | null = None" in result.stdout
 
 
+def test_mcp_unknown_module_has_json_diagnostics():
+    # Arrange
+    args = ("mcp", "list-tools", "--module", "unknown-module", "--json")
+    available = json.loads(_invoke("mcp", "list-tools", "--json").stdout)["modules"]
+    # Act
+    result = _invoke(*args)
+    # Assert
+    assert (result.exit_code, json.loads(result.stdout)) == (
+        1,
+        {
+            "error": "Unknown module 'unknown-module'",
+            "available_modules": sorted(available),
+        },
+    )
+
+
 # ----- tests group ----------------------------------------------------- #
 
 

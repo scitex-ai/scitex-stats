@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+import json
 import shutil
 import sys
 
@@ -215,15 +216,18 @@ def cmd_list_tools(
     if module_filter:
         module_filter = module_filter.lower()
         if module_filter not in modules:
-            click.echo(f"ERROR: Unknown module '{module_filter}'")
-            click.echo(f"Available modules: {', '.join(sorted(modules.keys()))}")
+            error = f"Unknown module '{module_filter}'"
+            available = sorted(modules)
+            if as_json:
+                click.echo(json.dumps({"error": error, "available_modules": available}))
+            else:
+                click.echo(f"ERROR: {error}")
+                click.echo(f"Available modules: {', '.join(available)}")
             return 1
         modules = {module_filter: modules[module_filter]}
 
     total = sum(len(tool_names) for tool_names in modules.values())
     if as_json:
-        import json
-
         output = {
             "name": "scitex-stats",
             "total": total,
