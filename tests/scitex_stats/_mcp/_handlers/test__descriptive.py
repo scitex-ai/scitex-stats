@@ -1,9 +1,12 @@
 """Failure responses for unusable descriptive-statistics input."""
 
 import asyncio
+import json
 
 import pytest
+from fastmcp import Client
 
+from scitex_stats._mcp import mcp
 from scitex_stats._mcp.handlers import describe_handler
 
 
@@ -32,3 +35,28 @@ def test_describe_refuses_infinite_values_and_counts_them():
     result = asyncio.run(describe_handler(data=data))
     # Assert
     assert result == {"success": False, "error": "1 of 3 values are infinite"}
+
+
+def test_describe_mcp_preserves_distinct_fractional_percentiles():
+    # Arrange
+    # For [0, 100], linear interpolation at percentile p gives p itself.
+    expected = {
+        "0": 0,
+        "25": 25,
+        "25.000001": 25.000001,
+        "25.000002": 25.000002,
+        "100": 100,
+    }
+
+    async def describe():
+        async with Client(mcp) as client:
+            result = await client.call_tool(
+                "describe_data",
+                {"data": [0, 100], "percentiles": list(expected.values())},
+            )
+        return json.loads(result.content[0].text)
+
+    # Act
+    payload = asyncio.run(describe())
+    # Assert
+    assert payload["percentiles"] == pytest.approx(expected, rel=1e-12)

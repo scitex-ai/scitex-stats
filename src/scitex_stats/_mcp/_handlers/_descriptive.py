@@ -49,8 +49,10 @@ async def describe_handler(
                 "max": float(np.max(arr)),
                 "range": float(np.max(arr) - np.min(arr)),
                 "median": float(np.median(arr)),
+                # Use round-trip float text and retain integer keys such as "25".
                 "percentiles": {
-                    f"{p:g}": float(v) for p, v in zip(percs, percentile_values)
+                    repr(float(p)).removesuffix(".0"): float(v)
+                    for p, v in zip(percs, percentile_values)
                 },
                 "iqr": float(np.percentile(arr, 75) - np.percentile(arr, 25)),
             }
