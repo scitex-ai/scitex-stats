@@ -25,13 +25,23 @@ result = ss.run_test(rec["primary"]["test_id"], group1, group2)
 
 ## "Compare multiple groups"
 
+For independent groups with potentially unequal variances, pair Welch ANOVA
+with Games–Howell.
+
 ```python
 groups = [group1, group2, group3]
-result = ss.test_anova(groups)
-# If significant, follow up with post-hoc (adjusted p-values: "p_adj", "p_adjusted"):
-posthoc = ss.posthoc_test(groups, method="tukey")
-posthoc = ss.run_posthoc(groups)   # Games-Howell; does not assume equal variances
+result = ss.test_welch_anova(groups)
+# By default, a defined, nonsignificant Welch ANOVA p-value skips Games–Howell.
+posthoc = ss.run_posthoc(groups, omnibus="welch_anova", omnibus_pvalue=result["pvalue"])
+adjusted_pvalues = [row["pvalue_adjusted"] for row in posthoc["comparisons"]]
 ```
+
+When equal variances are assumed in advance, use `ss.test_anova(groups)` and
+`ss.run_posthoc(groups, equal_variances=True, omnibus_pvalue=result["pvalue"])`
+for Tukey's HSD. Set `result` to the result of that ANOVA.
+To run a specific comparison method directly, use
+`ss.posthoc_test(groups, method="tukey")`. It uses the same
+`comparisons` and `pvalue_adjusted` fields.
 
 ## "Check correlation"
 
