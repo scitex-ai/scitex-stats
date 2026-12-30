@@ -161,7 +161,7 @@ def correct_holm(
         logger.info("Applying Holm-Bonferroni correction")
 
     # Convert to list of dicts if needed
-    return_as_dataframe = isinstance(results, pd.DataFrame)
+    index = results.index if isinstance(results, pd.DataFrame) else None
 
     if isinstance(results, dict):
         results = [results]
@@ -233,8 +233,8 @@ def correct_holm(
         _plot_holm(corrected_results, alpha, m, ax)
 
     # Convert to DataFrame if input was DataFrame
-    if return_as_dataframe:
-        return force_dataframe(corrected_results)
+    if index is not None:
+        return force_dataframe(corrected_results).set_axis(index)
 
     return corrected_results
 

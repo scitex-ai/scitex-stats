@@ -120,19 +120,17 @@ def correct_sidak(
 
     # Determine input format
     single_result = False
+    index = results.index if isinstance(results, pd.DataFrame) else None
     if isinstance(results, dict):
         results = [results]
         single_result = True
     elif isinstance(results, pd.DataFrame):
         results_list = results.to_dict("records")
-        input_was_df = True
     else:
         results_list = results
-        input_was_df = False
 
     if isinstance(results, list):
         results_list = results
-        input_was_df = False
 
     # Number of tests
     adjusted = adjust_pvalues([r["pvalue"] for r in results_list], "sidak")
@@ -199,8 +197,8 @@ def correct_sidak(
     if single_result:
         return corrected_results[0]
 
-    if return_as == "dataframe" or (return_as is None and input_was_df):
-        return pd.DataFrame(corrected_results)
+    if return_as == "dataframe" or (return_as is None and index is not None):
+        return pd.DataFrame(corrected_results, index=index)
 
     return corrected_results
 

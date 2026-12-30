@@ -55,6 +55,23 @@ def _by_auto(method, pvalues, alpha=0.05):
 ROUTES = [_by_records, _by_list, _by_auto]
 
 
+@pytest.mark.parametrize(
+    "correct, method", [(correct_holm, "holm"), (correct_sidak, "sidak")]
+)
+def test_corrected_dataframe_assigns_back_by_original_index(correct, method):
+    # Arrange
+    index = pd.Index(
+        ["comparison-c", "comparison-a", "comparison-b"], name="comparison"
+    )
+    table = pd.DataFrame({"pvalue": [0.03, NAN, 0.01]}, index=index)
+    _, adjusted, _, _ = multipletests([0.03, 0.01], method=method)
+    expected = pytest.approx([adjusted[0], NAN, adjusted[1]], nan_ok=True)
+    # Act
+    table["adjusted"] = correct(table, verbose=False)["pvalue_adjusted"]
+    # Assert
+    assert table["adjusted"].tolist() == expected
+
+
 @pytest.mark.parametrize("route", ROUTES)
 @pytest.mark.parametrize("method", METHODS)
 @pytest.mark.parametrize("alpha", [0.01, 0.05, 0.1])
