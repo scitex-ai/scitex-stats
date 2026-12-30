@@ -3,6 +3,7 @@
 import json
 
 import numpy as np
+import pandas as pd
 import pytest
 from statsmodels.stats.multitest import multipletests
 
@@ -38,6 +39,41 @@ def test_counts_significant_after_bonferroni():
     result = correct_pvalues(pvalues, method="bonferroni", alpha=0.05)
     # Assert
     assert (result["n_tests"], result["n_significant"]) == (3, 1)
+
+
+@pytest.mark.parametrize("method", ["bonferroni", "holm", "sidak", "fdr_bh", "fdr_by"])
+def test_nullable_pandas_pvalues_keep_missing_positions(method):
+    # Arrange
+    pvalues = pd.Series([0.01, pd.NA, 0.03], dtype="Float64", index=["a", "b", "c"])
+    reject, adjusted, _, _ = multipletests([0.01, 0.03], method=method)
+    # Act
+    result = correct_pvalues(pvalues, method=method)
+    # Assert
+    assert (
+        result["original_pvalues"],
+        result["corrected_pvalues"],
+        result["reject_null"],
+        result["n_tests"],
+    ) == (
+        [0.01, None, 0.03],
+        pytest.approx([adjusted[0], np.nan, adjusted[1]], nan_ok=True),
+        [bool(reject[0]), False, bool(reject[1])],
+        2,
+    )
+
+
+def test_all_missing_nullable_pvalues():
+    # Arrange
+    pvalues = pd.array([pd.NA, pd.NA], dtype="Float64")
+    # Act
+    result = correct_pvalues(pvalues)
+    # Assert
+    assert (
+        result["original_pvalues"],
+        result["corrected_pvalues"],
+        result["reject_null"],
+        result["n_tests"],
+    ) == ([None, None], pytest.approx([np.nan, np.nan], nan_ok=True), [False, False], 0)
 
 
 @pytest.mark.parametrize("dtype", [np.float32, np.longdouble, np.int64, np.bool_])

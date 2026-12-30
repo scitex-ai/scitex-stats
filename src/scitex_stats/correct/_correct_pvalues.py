@@ -8,6 +8,7 @@ from __future__ import annotations
 from typing import Sequence
 
 import numpy as np
+from pandas import NA
 
 from scitex_stats._schema import _to_native
 
@@ -27,7 +28,7 @@ def correct_pvalues(
     Parameters
     ----------
     pvalues
-        Raw p-values, one per test. A missing value (None or NaN) returns
+        Raw p-values, one per test. A missing value (None, NaN or pandas.NA) returns
         an adjusted NaN, is not rejected and does not count as a test.
         One outside 0 to 1 raises
         ``ValueError``.
@@ -43,11 +44,12 @@ def correct_pvalues(
         Python values: ``method`` (the canonical name), ``alpha``,
         ``original_pvalues``, ``corrected_pvalues``, ``reject_null``,
         ``n_significant``, ``n_tests`` (the p-values corrected for).
-        Missing corrected p-values remain NaN.
+        pandas.NA appears as None in the original values. Missing corrected
+        p-values remain NaN.
     """
     method = resolve_method(method)
     check_alpha(alpha)
-    pvalues = list(pvalues)
+    pvalues = [None if p is NA else p for p in pvalues]
     corrected = adjust_pvalues(pvalues, method)
     # Strict, as everywhere in the package: significant means p < alpha.
     reject = np.array([is_below(p, alpha) for p in corrected], dtype=bool)
