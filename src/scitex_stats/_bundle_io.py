@@ -175,7 +175,8 @@ def test_result_to_stats(result: Dict[str, Any]):
     Stats
         Stats object suitable for bundle storage.
         A value the result does not have stays ``None``. ``significant`` follows
-        the corrected p-value when there is one.
+        the corrected p-value when there is one. A supplied comparison ID is
+        preserved when re-exporting a loaded result.
 
     Raises
     ------
@@ -263,8 +264,11 @@ def test_result_to_stats(result: Dict[str, Any]):
     analysis_name = analysis_name or ("analysis" if nested else "comparison")
 
     inputs["comparison_name"] = analysis_name
+    result_id = result.get("result_id")
+    if not isinstance(result_id, str) or not result_id:
+        result_id = str(uuid.uuid4())
     analysis = Analysis(
-        result_id=str(uuid.uuid4()),
+        result_id=result_id,
         method=method,
         results=stat_result,
         inputs=inputs,
@@ -345,7 +349,8 @@ def load_stats(path: Union[str, Path]) -> Dict[str, Any]:
     -------
     dict
         ``{"comparisons": [...], "metadata": {...}}`` where each comparison
-        is a flat dict (name, method, statistic, statistic_name, df, df1, df2,
+        is a flat dict (result_id, name, method, alternative, statistic,
+        statistic_name, df, df1, df2,
         groups, p_value, pvalue_adjusted, correction_method, difference,
         mean_diff, mean_rank_diff, significant, effect_size, ci95, formatted).
         ``formatted`` holds the stars of the corrected p-value when there is one.
@@ -375,6 +380,8 @@ def load_stats(path: Union[str, Path]) -> Dict[str, Any]:
         for analysis in analyses:
             ad = analysis.to_dict()
             results = ad.get("results", {})
+            method = ad.get("method", {})
+            parameters = method.get("parameters")
             p_val = results.get("p_value")
             adjusted = results.get("pvalue_adjusted")
             es_data = results.get("effect_size") or {}
@@ -386,8 +393,12 @@ def load_stats(path: Union[str, Path]) -> Dict[str, Any]:
 
             comparisons.append(
                 {
+                    "result_id": ad.get("result_id") or None,
                     "name": ad.get("inputs", {}).get("comparison_name", "comparison"),
-                    "method": ad.get("method", {}).get("name", "unknown"),
+                    "method": method.get("name", "unknown"),
+                    "alternative": parameters.get("alternative")
+                    if isinstance(parameters, dict)
+                    else None,
                     "statistic": results.get("statistic"),
                     "statistic_name": results.get("statistic_name") or None,
                     "df": results.get("df"),

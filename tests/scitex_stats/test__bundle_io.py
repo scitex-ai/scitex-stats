@@ -540,6 +540,47 @@ def test_round_trip_recovers_method(round_tripped):
     assert method == "t-test"
 
 
+def test_round_trip_recovers_the_test_alternative(tmp_path):
+    # Arrange
+    result = scitex_stats.run_test(
+        "ttest_welch", [1, 2, 3, 4], [2, 3, 4, 5], alternative="less"
+    )
+    out = _bundle_io.save_stats([result], tmp_path / "direction.stats")
+    # Act
+    loaded = _bundle_io.load_stats(out)["comparisons"][0]
+    # Assert
+    assert loaded["alternative"] == "less"
+
+
+def test_reexport_preserves_the_canonical_comparison_id(tmp_path):
+    # Arrange
+    stats = _bundle_io.test_result_to_stats(_flat_result())
+    expected_id = stats.analyses[0].result_id
+    path = _bundle_io.save_stats(stats, tmp_path / "first.stats")
+    # Act
+    comparisons = _bundle_io.load_stats(path)["comparisons"]
+    copy = _bundle_io.save_stats(comparisons, tmp_path / "second.stats", as_zip=True)
+    identity = _bundle_io.load_stats(copy)["comparisons"][0]
+    # Assert
+    assert identity["result_id"] == expected_id
+
+
+@pytest.mark.parametrize("parameters", [{}, ["legacy"]])
+def test_loading_older_bundles_keeps_unrecorded_identity_and_direction_unknown(
+    tmp_path,
+    parameters,
+):
+    # Arrange
+    stats = _bundle_io.test_result_to_stats(_flat_result())
+    stats.analyses[0].result_id = ""
+    stats.analyses[0].method.parameters = parameters
+    out = _bundle_io.save_stats(stats, tmp_path / "legacy.stats")
+    # Act
+    [loaded] = _bundle_io.load_stats(out)["comparisons"]
+    # Assert
+    assert (loaded["result_id"], loaded["alternative"]) == (None, None)
+
+
 def test_round_trip_recovers_p_value(round_tripped):
     # Arrange
     _, loaded = round_tripped
