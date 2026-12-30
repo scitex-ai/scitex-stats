@@ -11,7 +11,7 @@ Parametric Effect Sizes:
 
 Non-parametric Effect Sizes:
 - Cliff's delta (δ): Ordinal effect size
-- Probability of superiority P(X>Y): Common language effect size
+- Probability of superiority P(X > Y) + P(X = Y) / 2: Common language effect size
 - Epsilon-squared (ε²): Non-parametric analog of eta-squared
 
 Each effect size comes with an interpretation function following standard

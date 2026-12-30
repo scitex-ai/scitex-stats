@@ -63,15 +63,21 @@ class TestBasicComputation:
         # Assert
         assert delta < 0
 
-    def test_known_value_delta_2(self):
-        """Test with manually calculated known value."""
+    @pytest.mark.parametrize(
+        ("x", "y", "expected"),
+        [
+            ([1, 2, 3, 4, 5], [2, 3, 4, 5, 6], -0.36),
+            ([1, 1, 2, 6, np.nan], [1, 3, 4, 5, 5], -0.30),
+        ],
+    )
+    def test_cliffs_delta_matches_pair_counts(self, x, y, expected):
+        """The fixtures have (6 wins, 4 ties, 15 losses) and (6, 2, 12)."""
         # Arrange
-        x = np.array([1, 2, 3, 4, 5])
-        y = np.array([2, 3, 4, 5, 6])
+        first, second = np.asarray(x), np.asarray(y)
         # Act
-        delta = cliffs_delta(x, y)
+        delta = cliffs_delta(first, second)
         # Assert
-        assert -0.6 < delta < 0  # Should be negative but reasonable
+        assert delta == pytest.approx(expected, abs=1e-15, rel=0)
 
     def test_pandas_series_input_delta_float(self):
         """Test that pandas Series work as input."""

@@ -18,7 +18,7 @@ The `effect_sizes` submodule provides measures of practical significance.
 | Cliff's delta | `cliffs_delta(x, y)` | Non-overlapping proportion (nonparametric) |
 | Eta squared | `eta_squared([g1, g2, g3])` | ANOVA effect size |
 | Rank eta squared based on H | `epsilon_squared([g1, g2, g3])` (historical name) | Kruskal-Wallis effect size |
-| Probability of superiority | `prob_superiority(x, y)` | P(X > Y) for two groups |
+| Probability of superiority | `prob_superiority(x, y)` | P(X > Y) + P(X = Y) / 2 for two groups |
 
 ## Usage
 

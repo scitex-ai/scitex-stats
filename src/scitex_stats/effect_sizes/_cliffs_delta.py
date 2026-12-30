@@ -105,7 +105,7 @@ def cliffs_delta(
     >>> x = np.array([1, 2, 3, 4, 5])
     >>> y = np.array([2, 3, 4, 5, 6])
     >>> cliffs_delta(x, y)
-    -0.6
+    -0.36
 
     >>> # No difference
     >>> x = np.array([1, 2, 3, 4, 5])
