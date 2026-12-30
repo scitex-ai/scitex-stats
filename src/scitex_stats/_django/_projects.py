@@ -261,6 +261,7 @@ def _saved(
     length: int,
     *,
     filename: Optional[str] = None,
+    size_limit: Optional[int] = None,
 ) -> List[tuple]:
     """``[(name, first bytes)]`` of what the page saved, the newest first.
 
@@ -276,7 +277,7 @@ def _saved(
             if child is None:
                 return []
             fds.append(child)
-        cap = KIND_POLICY[kind][extension]
+        cap = KIND_POLICY[kind][extension] if size_limit is None else size_limit
         files = []
         names = os.listdir(fds[-1]) if filename is None else (filename,)
         for name in names:
@@ -322,6 +323,23 @@ def saved_plot_path(project_id: str, path: Any, request: Any) -> Optional[str]:
     name = path[len(prefix) :]
     plots = _saved(project_id, request, "plots", ".png", 8, filename=name)
     return path if plots and not _content_is_wrong(".png", plots[0][1]) else None
+
+
+def saved_report_bytes(project_id: str, path: str, request: Any) -> Optional[bytes]:
+    """Read a single generated report through the active project capability."""
+    prefix = f"{ARTIFACT_DIR}/reports/"
+    if not path.startswith(prefix):
+        return None
+    reports = _saved(
+        project_id,
+        request,
+        "reports",
+        ".pdf",
+        MAX_REPORT_BYTES + 1,
+        filename=path[len(prefix) :],
+        size_limit=MAX_REPORT_BYTES,
+    )
+    return reports[0][1] if reports else None
 
 
 # Temp names must be unique per WRITER, not per process: two threads saving the

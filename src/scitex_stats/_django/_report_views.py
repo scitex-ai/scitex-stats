@@ -164,7 +164,7 @@ def report_save(request):
 @require_POST
 def report_project_save(request):
     """Build and save the report in the active writable project."""
-    from . import _projects
+    from . import _projects, _report_reference
 
     project = _projects.current_project_id(request)
     if not _projects.can_write(project, request):
@@ -188,6 +188,7 @@ def report_project_save(request):
             **saved,
             "primary_test": summary["primary_test"],
             "primary_provenance": summary["primary_provenance"],
+            "report_ref": _report_reference.issue(project, saved["path"], data, summary),
         },
         status=201,
     )

@@ -179,6 +179,8 @@
     var request = begin();
     if (!request) return;
     busy(button, true);
+    var app = window.stxStatsApp;
+    var owner = toProject ? app.resultOwner() : null;
     status(toProject ? _("Saving report to project…") : _("Saving report to Files…"));
     var controller = window.AbortController ? new AbortController() : null;
     var timer = controller ? setTimeout(function () { controller.abort(); }, REPORT_TIMEOUT_MS) : null;
@@ -193,6 +195,7 @@
       var out = await res.json();
       if (!current(request)) return;
       if (toProject) {
+        app.rememberReport(project, owner, out.report_ref);
         status(_("Saved report to project") + " " + out.path);
         return;
       }

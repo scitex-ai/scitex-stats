@@ -14,6 +14,7 @@ from typing import Any, Dict, Optional, Sequence
 from scitex_stats._utils._apa._segments import plain
 
 from . import _analysis, _figure, _methods, _sections
+from ._identity import primary_digest
 from ._inputs import Prepared, prepare
 from ._render import pdf_renderer
 
@@ -124,6 +125,7 @@ def build_report(
             "design": prep.design, "groups": prep.names, "n": [int(g.size) for g in prep.groups],
             "input_sha256": prep.input_sha256, "primary_test": primary_test,
             "primary_pvalue": primary_p,
+            "primary_digest": primary_digest(primary),
             "primary_provenance": {
                 key: primary_receipt[key] for key in ("input_sha256", "result_sha256")
             },

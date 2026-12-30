@@ -4,6 +4,7 @@ import pytest
 from django.test import Client, override_settings
 
 from scitex_stats import run_test
+from scitex_stats._dataclasses import Stats
 from scitex_stats._django import _projects
 from scitex_stats.reporting._pdf import pdf_renderer
 
@@ -53,6 +54,82 @@ def test_project_report_saves_a_pdf_under_the_active_project(tmp_path, client):
         True,
         test,
         {key: receipt[key] for key in ("input_sha256", "result_sha256")},
+    )
+
+
+@pytest.mark.skipif(pdf_renderer() is None, reason="PDF renderer unavailable")
+def test_analysis_reopens_with_only_the_verified_project_report(tmp_path, client):
+    # Arrange
+    project = tmp_path / "cohort"
+    project.mkdir()
+    other = tmp_path / "other"
+    other.mkdir()
+    body = {
+        "project": "cohort",
+        "groups": SAMPLE["groups"][:2],
+        "group_names": SAMPLE["group_names"][:2],
+    }
+    samples = body["groups"]
+    names = body["group_names"]
+    result = run_test("ttest_welch", *samples, group_names=names)
+    one_sided = run_test("ttest_welch", *samples, group_names=names, alternative="less")
+
+    def save_analysis(project, result, proof):
+        response = client.post(
+            f"/api/project-save?project={project.name}",
+            {
+                "project": project.name,
+                "kind": "analysis",
+                "payload": {**result, "report_ref": proof},
+            },
+            content_type="application/json",
+        )
+        [analysis] = Stats.from_json(
+            (project / response.json()["path"]).read_text()
+        ).analyses
+        return response.status_code, analysis.inputs.get("report_path")
+
+    # Act
+    with _projects_root(tmp_path):
+        saved = client.post(
+            f"{SAVE}?project=cohort", body, content_type="application/json"
+        )
+        path = saved.json()["path"]
+        proof = saved.json()["report_ref"]
+        observed = {
+            "match": save_analysis(project, result, proof),
+            "alternative": save_analysis(project, one_sided, proof),
+            "test": save_analysis(
+                project,
+                {
+                    **result,
+                    "provenance": {
+                        **result["provenance"],
+                        "test": {"name": "ttest_ind"},
+                    },
+                },
+                proof,
+            ),
+            "edited p-value": save_analysis(project, {**result, "pvalue": 0.9}, proof),
+            "tampered reference": save_analysis(project, result, proof + "x"),
+        }
+        (other / path).parent.mkdir(parents=True)
+        (other / path).write_bytes((project / path).read_bytes())
+        observed["other project"] = save_analysis(other, result, proof)
+        (project / path).write_bytes(b"%PDF- changed")
+        observed["replaced file"] = save_analysis(project, result, proof)
+    # Assert
+    assert (saved.status_code, observed) == (
+        201,
+        {
+            "match": (201, path),
+            "alternative": (201, None),
+            "test": (201, None),
+            "edited p-value": (201, None),
+            "tampered reference": (201, None),
+            "other project": (201, None),
+            "replaced file": (201, None),
+        },
     )
 
 

@@ -17,6 +17,14 @@
     var projectId = ctx['projectId'];
     var currentConfig = ctx['currentConfig'];
     var savedPlot = null;
+    var savedReport = null;
+
+    function rememberReport(project, owner, reference) {
+      if (project === projectId() && owner && ctx.resultOwner() === owner &&
+          requestCurrent(owner) && typeof reference === "string") {
+        savedReport = { owner: owner, project: project, reference: reference };
+      }
+    }
 
     async function saveArtifact(kind, name, payload, payloadBase64, owner, statusOwner) {
       if (owner && !requestCurrent(owner)) return;
@@ -72,6 +80,9 @@
       if (savedPlot && savedPlot.owner === owner && savedPlot.project === projectId() && plot.owner() === owner) {
         result.plot_path = savedPlot.path;
       }
+      if (savedReport && savedReport.owner === owner && savedReport.project === projectId()) {
+        result.report_ref = savedReport.reference;
+      }
       await saveArtifact("analysis", "analysis.json", result, null, owner);
     }
 
@@ -125,6 +136,6 @@
       }
     }
 
-    return { saveArtifact: saveArtifact, saveAnalysis: saveAnalysis, saveResults: saveResults, saveProvenance: saveProvenance, saveConfig: saveConfig, savePlot: savePlot };
+    return { saveArtifact: saveArtifact, saveAnalysis: saveAnalysis, saveResults: saveResults, saveProvenance: saveProvenance, saveConfig: saveConfig, savePlot: savePlot, rememberReport: rememberReport };
   };
 })();

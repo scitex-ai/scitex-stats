@@ -314,7 +314,7 @@ def project_save(request):
 
 def _save_project_analysis(project, result, request):
     from .._bundle_io import _result_to_stats
-    from . import _projects
+    from . import _projects, _report_reference
 
     if not isinstance(result, dict) or not isinstance(result.get("test_method"), str):
         return JsonResponse({"error": "a calculator result is required"}, status=400)
@@ -330,6 +330,9 @@ def _save_project_analysis(project, result, request):
         plot_path = _projects.saved_plot_path(project, result.get("plot_path"), request)
         if plot_path:
             primary.inputs["plot_path"] = plot_path
+        report = _report_reference.verified_report(project, flat, request)
+        if report:
+            primary.inputs.update(report)
         rows = result.get("sensitivity_results", [])
         stats.analyses.extend(
             _project_sensitivity(rows, result.get("alternative") or "two-sided")
