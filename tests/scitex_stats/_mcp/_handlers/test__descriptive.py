@@ -125,3 +125,15 @@ def test_describe_mcp_preserves_representable_spread(data):
         key: None if math.isinf(value) else pytest.approx(value, rel=1e-15, abs=0)
         for key, value in expected.items()
     }
+
+
+def test_describe_rounds_subnormal_sem_to_even_at_the_midpoint():
+    # Arrange
+    unit = math.ulp(0.0)
+    data = [0.0, 3 * unit]
+
+    # Act
+    payload = asyncio.run(describe_handler(data=data))
+
+    # Assert: the SEM of two observations is half their distance.
+    assert payload["sem"] == 2 * unit

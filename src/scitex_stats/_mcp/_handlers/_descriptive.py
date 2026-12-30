@@ -34,7 +34,7 @@ def _sample_spread(arr: np.ndarray) -> tuple[float | None, ...]:
         return (
             float(np.ldexp(scaled_std, exponent)),
             float(np.ldexp(scaled_variance, 2 * exponent)),
-            float(np.ldexp(scaled_std / np.sqrt(len(arr)), exponent)),
+            float(np.ldexp(np.sqrt(scaled_variance / len(arr)), exponent)),
         )
 
 
