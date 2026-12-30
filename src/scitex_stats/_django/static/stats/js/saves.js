@@ -41,6 +41,12 @@
       await saveArtifact("results", "result.json", result, null, ctx.resultOwner());
     }
 
+    async function saveAnalysis() {
+      var result = lastResult();
+      if (!result) { setSaveStatus(_("Run a test first.")); return; }
+      await saveArtifact("analysis", "analysis.json", result, null, ctx.resultOwner());
+    }
+
     async function saveProvenance() {
       var result = lastResult();
       if (!result || !result.provenance) { setSaveStatus(_("No provenance in the current result.")); return; }
@@ -87,6 +93,6 @@
       }
     }
 
-    return { saveArtifact: saveArtifact, saveResults: saveResults, saveProvenance: saveProvenance, saveConfig: saveConfig, savePlot: savePlot };
+    return { saveArtifact: saveArtifact, saveAnalysis: saveAnalysis, saveResults: saveResults, saveProvenance: saveProvenance, saveConfig: saveConfig, savePlot: savePlot };
   };
 })();

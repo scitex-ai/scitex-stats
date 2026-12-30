@@ -280,7 +280,7 @@ def project_import(request):
 
 @require_POST  # CSRF enforced: the page carries the token and the client sends it
 def project_save(request):
-    """Write a config / results / plot / provenance artifact into the project."""
+    """Write an analysis, result, plot, config, or provenance file into the project."""
     import json
 
     from . import _projects
@@ -293,8 +293,12 @@ def project_save(request):
     # resolves, never in an id the client names. An absent active project is the
     # stateless Quick-analysis state, so every persistence attempt is refused —
     # Quick mode cannot write even if a caller forges the body.
+    if not isinstance(body, dict):
+        return JsonResponse({"error": "expected a JSON object"}, status=400)
     if not active or str(body.get("project") or "") != active:
         return JsonResponse({"error": "no active project"}, status=403)
+    if body.get("kind") == "analysis":
+        return _save_project_analysis(active, body.get("payload"), request)
     saved = _projects.save_artifact(
         active,
         body.get("kind"),
@@ -306,6 +310,31 @@ def project_save(request):
     if saved is None:
         return JsonResponse({"error": "not saved"}, status=403)
     return JsonResponse(saved, status=201)
+
+
+def _save_project_analysis(project, result, request):
+    from .._bundle_io import _result_to_stats
+    from . import _projects
+
+    if not isinstance(result, dict) or not isinstance(result.get("test_method"), str):
+        return JsonResponse({"error": "a calculator result is required"}, status=400)
+    flat = {
+        key: value
+        for key, value in result.items()
+        if key not in ("inputs", "method", "results")
+    }
+    try:
+        stats = _result_to_stats(flat)
+    except (TypeError, ValueError, OverflowError):
+        return JsonResponse({"error": "invalid calculator result"}, status=400)
+    saved = _projects.save_artifact(
+        project, "results", "analysis.json", stats.to_dict(), request=request
+    )
+    if saved is None:
+        return JsonResponse({"error": "not saved"}, status=403)
+    return JsonResponse(
+        {**saved, "analysis_id": stats.analyses[0].result_id}, status=201
+    )
 
 
 # EOF

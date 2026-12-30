@@ -8,6 +8,7 @@ from urllib.parse import urlsplit
 
 import pytest
 
+from .test__projects import _projects_root
 from .test_views import client  # noqa: F401
 
 browser_api = pytest.importorskip("playwright.sync_api")
@@ -204,6 +205,33 @@ def test_manual_sensitivity_can_retry_a_failed_methods_refresh(calculator):
     browser_api.expect(methods).to_contain_text("As sensitivity analyses,")
     # Assert
     assert "Mann–Whitney" in methods.inner_text()
+
+
+def test_project_page_saves_a_primary_analysis(calculator, tmp_path):
+    # Arrange
+    page, _, _ = calculator
+    project = tmp_path / "cohort"
+    project.mkdir()
+    # Act
+    with _projects_root(tmp_path):
+        page.goto(f"http://{HOST}/?project=cohort")
+        page.locator("#statsSample").click()
+        with page.expect_response(
+            lambda reply: _at_path(reply, "/api/project-save")
+        ) as save:
+            page.get_by_role("button", name="Save analysis").click()
+        browser_api.expect(page.locator("#statsSaveStatus")).to_contain_text(
+            "analysis.json"
+        )
+        page.locator("#statsSaveRow").screenshot(
+            path=tmp_path / "project-analysis-save.png"
+        )
+    result = save.value.json()
+    # Assert
+    assert (bool(result["analysis_id"]), (project / result["path"]).is_file()) == (
+        True,
+        True,
+    )
 
 
 def test_sensitivity_keeps_the_primary_alternative_for_automatic_and_manual_runs(

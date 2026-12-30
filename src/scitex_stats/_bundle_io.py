@@ -198,7 +198,11 @@ def test_result_to_stats(result: Dict[str, Any]):
         If scitex-io is not installed.
     """
     _require_bundle()
+    return _result_to_stats(result)
 
+
+def _result_to_stats(result: Dict[str, Any]):
+    """Convert a result without opening a bundle or requiring scitex-io."""
     from scitex_stats._dataclasses import (
         Analysis,
         EffectSize,

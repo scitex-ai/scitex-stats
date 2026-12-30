@@ -462,6 +462,7 @@
       });
     }
     $("statsSaveResults").addEventListener("click", saveResults);
+    $("statsSaveAnalysis").addEventListener("click", SAVES.saveAnalysis);
     $("statsSaveProvenance").addEventListener("click", saveProvenance);
     $("statsSaveConfig").addEventListener("click", saveConfig);
     $("statsSavePlot").addEventListener("click", savePlot);
