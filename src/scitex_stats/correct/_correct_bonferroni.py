@@ -183,13 +183,11 @@ def correct_bonferroni(
         df = results.copy()
     before = results.to_dict("records") if results_list is None else results_list
 
-    # Number of tests
-    m = int(df["pvalue"].notna().sum())
+    # Count the p-values included by the correction.
+    df["pvalue_adjusted"] = adjust_pvalues(df["pvalue"], "bonferroni")
+    m = int(df["pvalue_adjusted"].notna().sum())
     if verbose:
         logger.info(f"Number of tests: {m}, alpha: {alpha}")
-
-    # Compute adjusted p-values (Bonferroni)
-    df["pvalue_adjusted"] = adjust_pvalues(df["pvalue"], "bonferroni")
 
     # The alpha asked for, never one that a row (or a filled-in default) brings.
     df["alpha"] = alpha
@@ -213,7 +211,8 @@ def correct_bonferroni(
         logger.info(
             f"Bonferroni correction complete: {rejections}/{m} hypotheses rejected"
         )
-        logger.info(f"Adjusted alpha threshold: {alpha / max(m, 1):.6f}")
+        if m:
+            logger.info(f"Adjusted alpha threshold: {alpha / m:.6f}")
 
         # Log detailed results if not too many tests
         if m <= 10:
@@ -243,7 +242,7 @@ def correct_bonferroni(
             import matplotlib.pyplot as plt
 
             fig, ax = plt.subplots(figsize=(10, 6))
-        _plot_bonferroni(df, alpha, ax)
+        _plot_bonferroni(df, alpha, m, ax)
 
     # Determine return format
     if return_as == "dataframe":
@@ -263,17 +262,18 @@ def correct_bonferroni(
             return df
 
 
-def _plot_bonferroni(df, alpha, ax):
+def _plot_bonferroni(df, alpha, n_tests, ax):
     """Create visualization for Bonferroni correction on given axes."""
-    m = len(df)
-    n_tests = max(int(df['pvalue'].notna().sum()), 1)
-    x = np.arange(m)
+    row_count = len(df)
+    x = np.arange(row_count)
+    pvalues = df["pvalue"].to_numpy(dtype=float, na_value=np.nan)
+    pvalues_adj = df["pvalue_adjusted"].to_numpy()
 
     # Plot original and adjusted p-values
-    ax.scatter(x, df["pvalue"], label="Original p-values", alpha=0.7, s=100, color="C0")
+    ax.scatter(x, pvalues, label="Original p-values", alpha=0.7, s=100, color="C0")
     ax.scatter(
         x,
-        df["pvalue_adjusted"],
+        pvalues_adj,
         label="Adjusted p-values",
         alpha=0.7,
         s=100,
@@ -282,10 +282,10 @@ def _plot_bonferroni(df, alpha, ax):
     )
 
     # Connect original to adjusted with lines
-    for i in range(m):
+    for i in x:
         ax.plot(
             [i, i],
-            [df["pvalue"].iloc[i], df["pvalue_adjusted"].iloc[i]],
+            [pvalues[i], pvalues_adj[i]],
             "k-",
             alpha=0.3,
             linewidth=0.5,
@@ -300,14 +300,16 @@ def _plot_bonferroni(df, alpha, ax):
         alpha=0.5,
         label=f"α = {alpha}",
     )
-    ax.axhline(
-        alpha / n_tests,
-        color="orange",
-        linestyle="--",
-        linewidth=2,
-        alpha=0.5,
-        label=f"α_adj = {format_alpha(alpha / n_tests)}",
-    )
+    if n_tests:
+        alpha_adj = alpha / n_tests
+        ax.axhline(
+            alpha_adj,
+            color="orange",
+            linestyle="--",
+            linewidth=2,
+            alpha=0.5,
+            label=f"α_adj = {format_alpha(alpha_adj)}",
+        )
 
     # Formatting
     ax.set_xlabel("Test Index")
@@ -316,14 +318,14 @@ def _plot_bonferroni(df, alpha, ax):
         f"Bonferroni Correction (m={n_tests} tests)\n"
         f"{df['rejected'].sum()}/{n_tests} hypotheses rejected"
     )
-    ax.set_yscale("log")
+    ax.set_yscale("log" if alpha > 0 or np.any(pvalues > 0) else "linear")
     ax.grid(True, alpha=0.3)
     ax.legend()
 
     # Set x-axis labels if there are comparison names
-    if m <= 20:
+    if row_count <= 20:
         labels = []
-        for idx, row in df.iterrows():
+        for row_number, (_, row) in enumerate(df.iterrows(), start=1):
             if "var_x" in row and "var_y" in row:
                 labels.append(f"{row['var_x']}\nvs\n{row['var_y']}")
             elif "test_method" in row:
@@ -331,11 +333,13 @@ def _plot_bonferroni(df, alpha, ax):
             elif "comparison" in row:
                 labels.append(row["comparison"])
             else:
-                labels.append(f"Test {idx + 1}")
+                labels.append(f"Test {row_number}")
         ax.set_xticks(x)
         ax.set_xticklabels(labels, rotation=45, ha="right", fontsize=8)
     else:
-        ax.set_xlabel(f"Test Index (1-{m})")
+        ax.set_xlim(-0.5, row_count - 0.5)
+        ax.xaxis.set_major_locator(matplotlib.ticker.MaxNLocator(integer=True))
+        ax.set_xlabel(f"Test Index (0-{row_count - 1})")
 
 
 # Demo lives in _demo_correct_bonferroni.py.
