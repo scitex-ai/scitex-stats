@@ -56,8 +56,8 @@ sst.test_anova_2way(df, factor_a="a", factor_b="b", value="y")
 sst.test_anova_rm(df, subject_col="s", condition_col="c", value_col="y")
 # Always pass all three column arguments for long data. Without them, the test
 # expects a wide table and can only refuse long layouts it recognizes.
-# The same applies to test_friedman and to test_icc and test_kendalls_w
-# (subj_col, rater_col, score_col).
+# Use the same column arguments for test_friedman and test_cochran_q.
+# For test_icc and test_kendalls_w use subj_col, rater_col and score_col.
 
 sst.test_mannwhitneyu(a, b)
 sst.test_wilcoxon(a, b)              # paired non-parametric

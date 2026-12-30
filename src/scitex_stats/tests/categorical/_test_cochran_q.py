@@ -26,7 +26,7 @@ from scipy import stats
 
 from scitex_stats._logging import getLogger
 from scitex_stats._provenance import as_float
-from scitex_stats._utils._long_table import names_given
+from scitex_stats._utils._long_table import names_given, refuse_long_table
 from scitex_stats._utils._formatters import p2stars
 from scitex_stats._utils._no_spread import without_spread
 from scitex_stats._utils._apa._numbers import format_p, format_p_text  # noqa: E402
@@ -301,6 +301,7 @@ def test_cochran_q(  # noqa: C901
                 condition_names = list(data_wide.columns)
         else:
             # Already wide format
+            refuse_long_table(data)
             data_array = data.values
             if condition_names is None:
                 condition_names = list(data.columns)
