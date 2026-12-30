@@ -54,6 +54,33 @@ def test_mcp_can_run_its_default_recommendation():
     assert (name, result["p_value"]) == ("ttest_welch", pytest.approx(expected.pvalue))
 
 
+@pytest.mark.parametrize(
+    ("tool", "arguments"),
+    [
+        ("normality_test", {"data": [1, 1, 1]}),
+        ("run_test", {"test_name": "shapiro", "data": [[1, 1, 1]]}),
+    ],
+)
+def test_mcp_shapiro_serializes_undefined_statistics_as_json_null(tool, arguments):
+    # Arrange
+    def reject_non_json_number(number):
+        raise ValueError(number)
+
+    async def run():
+        async with Client(mcp) as client:
+            result = await client.call_tool(tool, arguments)
+        return json.loads(result.content[0].text, parse_constant=reject_non_json_number)
+
+    # Act
+    payload = asyncio.run(run())
+    # Assert
+    assert (payload["success"], payload["statistic"], payload["p_value"]) == (
+        True,
+        None,
+        None,
+    )
+
+
 def test_mcp_preserves_a_stated_mixed_design():
     # Arrange
     design = "mixed"

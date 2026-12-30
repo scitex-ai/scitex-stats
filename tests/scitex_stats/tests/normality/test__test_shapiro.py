@@ -4,8 +4,35 @@ from __future__ import annotations
 
 import numpy as np
 import pandas as pd
+import pytest
 
+from scitex_stats.tests.normality._test_shapiro import test_normality as check_samples
 from scitex_stats.tests.normality._test_shapiro import test_shapiro as _sw
+
+
+@pytest.mark.parametrize("sample", [[2, 2, 2, 2], [1, 2, np.inf, 4]])
+def test_undefined_shapiro_result_does_not_claim_normality(sample):
+    # Arrange
+    # Act
+    result = _sw(sample)
+    # Assert
+    assert (
+        result["normal"],
+        result["significant"],
+        "cannot be assessed" in result["recommendation"],
+    ) == (False, False, True)
+
+
+def test_sample_summary_identifies_undefined_normality():
+    # Arrange
+    samples = ([2, 2, 2, 2], [1, 2, 3, 4])
+    # Act
+    result = check_samples(*samples, warn=False)
+    # Assert
+    assert (result["all_normal"], "cannot be assessed" in result["recommendation"]) == (
+        False,
+        True,
+    )
 
 
 def test_returns_dict_case():
@@ -61,6 +88,7 @@ def test_normal_true_for_gaussian_sample_case_1():
     # Assert
     assert out["normal"] is True
 
+
 def test_normal_true_for_gaussian_sample_significant():
     # Arrange
     rng = np.random.default_rng(seed=42)
@@ -77,6 +105,7 @@ def test_normal_false_for_uniform_sample_case_1():
     out = _sw(x=rng.uniform(low=-1, high=1, size=200), alpha=0.05)
     # Assert
     assert out["normal"] is False
+
 
 def test_normal_false_for_uniform_sample_significant():
     # Arrange

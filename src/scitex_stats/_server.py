@@ -28,7 +28,9 @@ mcp = FastMCP(
 
 
 def _json(data: dict) -> str:
-    return json.dumps(data, indent=2, default=str)
+    from scitex_stats._utils._serialize import finite_json_values
+
+    return json.dumps(finite_json_values(data), indent=2, default=str, allow_nan=False)
 
 
 @mcp.tool()

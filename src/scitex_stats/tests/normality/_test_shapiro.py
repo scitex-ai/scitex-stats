@@ -45,6 +45,14 @@ logger = getLogger(__name__)
 """Functions"""
 
 
+def _shapiro_statistic(sample: np.ndarray) -> tuple[float, float]:
+    """Compute Shapiro-Wilk when the sample can have a defined result."""
+    if not np.isfinite(sample).all() or np.all(sample == sample[0]):
+        return float("nan"), float("nan")
+    result = stats.shapiro(sample)
+    return float(result.statistic), float(result.pvalue)
+
+
 def test_shapiro(  # noqa: C901
     x: Union[np.ndarray, pd.Series, str],
     var_x: str = "x",
@@ -173,17 +181,15 @@ def test_shapiro(  # noqa: C901
             "Consider visual inspection (Q-Q plot) instead."
         )
 
-    # Perform Shapiro-Wilk test
-    sw_result = stats.shapiro(x)
-    w_stat = float(sw_result.statistic)
-    pvalue = float(sw_result.pvalue)
-
-    # Determine if data appear normal
-    rejected = pvalue < alpha
-    normal = not rejected
+    w_stat, pvalue = _shapiro_statistic(x)
+    assessable = bool(np.isfinite(w_stat) and np.isfinite(pvalue))
+    rejected = assessable and pvalue < alpha
+    normal = assessable and not rejected
 
     # Generate recommendation
-    if normal:
+    if not assessable:
+        recommendation = "Normality cannot be assessed for this sample."
+    elif normal:
         recommendation = "Data appear normal. Parametric tests (t-test, ANOVA, Pearson) are appropriate."
     else:
         recommendation = "Data deviate from normality. Consider non-parametric tests (Brunner-Munzel, Wilcoxon, Spearman)."
@@ -343,7 +349,8 @@ def test_normality(
     -------
     dict
         Dictionary with results for each sample:
-        - 'all_normal': bool, True if all samples are normal
+        - 'all_normal': bool, True if every sample could be assessed and none
+          was rejected
         - 'results': list of individual test results
         - 'recommendation': str, overall recommendation
 
@@ -372,22 +379,34 @@ def test_normality(
         result = test_shapiro(sample, var_x=var_name, alpha=alpha, return_as="dict")
         results.append(result)
 
-        if warn and not result["normal"]:
+        if warn and result["significant"]:
             logger.warning(
                 f"{var_name}: Data deviate from normality "
                 f"(W={result['statistic']:.4f}, {format_p_text(result['pvalue'])})"
             )
+        elif warn and not result["normal"]:
+            logger.warning(f"{var_name}: Normality cannot be assessed.")
 
     all_normal = all(r["normal"] for r in results)
 
     if all_normal:
         recommendation = "All samples appear normal. Parametric tests are appropriate."
     else:
-        non_normal = [r["var_x"] for r in results if not r["normal"]]
-        recommendation = (
-            f"Samples {', '.join(non_normal)} deviate from normality. "
-            "Consider non-parametric tests (Brunner-Munzel, Wilcoxon, Kruskal-Wallis)."
-        )
+        rejected = [r["var_x"] for r in results if r["significant"]]
+        unassessable = [
+            r["var_x"] for r in results if not r["normal"] and not r["significant"]
+        ]
+        messages = []
+        if rejected:
+            messages.append(
+                f"Samples {', '.join(rejected)} deviate from normality. "
+                "Consider non-parametric tests (Brunner-Munzel, Wilcoxon, Kruskal-Wallis)."
+            )
+        if unassessable:
+            messages.append(
+                f"Normality cannot be assessed for samples {', '.join(unassessable)}."
+            )
+        recommendation = " ".join(messages)
 
     return {
         "all_normal": all_normal,

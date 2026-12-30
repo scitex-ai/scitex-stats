@@ -21,6 +21,18 @@ def test_shapiro_matches_scipy():
     assert result["p_value"] == pytest.approx(expected_p)
 
 
+@pytest.mark.parametrize("data", [[2, 2, 2, 2], [1, 2, np.inf, 4]])
+def test_shapiro_does_not_interpret_an_undefined_result_as_rejection(data):
+    # Arrange
+    # Act
+    result = normality_test(data, method="shapiro")
+    # Assert
+    assert (result["is_normal"], "cannot be assessed" in result["interpretation"]) == (
+        False,
+        True,
+    )
+
+
 def test_anderson_reports_five_percent_decision():
     # Arrange
     method = "anderson"

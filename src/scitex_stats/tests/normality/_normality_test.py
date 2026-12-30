@@ -49,7 +49,9 @@ def normality_test(data: Sequence[float], method: str = "shapiro") -> dict:
         raise ValueError("Need at least 3 data points")
 
     if method == "shapiro":
-        stat, p_value = scipy_stats.shapiro(arr)
+        from ._test_shapiro import _shapiro_statistic
+
+        stat, p_value = _shapiro_statistic(arr)
         result = {
             "test": "Shapiro-Wilk",
             "statistic": float(stat),
@@ -100,11 +102,18 @@ def normality_test(data: Sequence[float], method: str = "shapiro") -> dict:
 
     if "p_value" in result:
         result["is_normal"] = result["p_value"] >= 0.05
-        result["interpretation"] = (
-            "Data appears normally distributed (p >= 0.05)"
-            if result["is_normal"]
-            else "Data deviates from normal distribution (p < 0.05)"
-        )
+        if (
+            method == "shapiro"
+            and not np.isfinite([result["statistic"], result["p_value"]]).all()
+        ):
+            result["is_normal"] = False
+            result["interpretation"] = "Normality cannot be assessed for this sample."
+        else:
+            result["interpretation"] = (
+                "Data appears normally distributed (p >= 0.05)"
+                if result["is_normal"]
+                else "Data deviates from normal distribution (p < 0.05)"
+            )
     return {"method": method, "n": len(data), **result}
 
 
