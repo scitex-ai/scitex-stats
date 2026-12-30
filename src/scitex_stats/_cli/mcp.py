@@ -103,6 +103,22 @@ def _style(text: str, fg: str = None, bold: bool = False) -> str:
     return f"{prefix}{text}{codes['reset']}" if prefix else text
 
 
+def _format_schema_type(schema: dict) -> str:
+    """Show the argument type and, when supplied, its alternatives and item type."""
+    alternatives = schema.get("anyOf")
+    if alternatives:
+        return " | ".join(_format_schema_type(option) for option in alternatives)
+
+    schema_type = schema.get("type", "any")
+    if isinstance(schema_type, list):
+        return " | ".join(schema_type)
+
+    items = schema.get("items")
+    if schema_type == "array" and isinstance(items, dict):
+        return f"array[{_format_schema_type(items)}]"
+    return schema_type
+
+
 def _format_tool_signature(tool, compact: bool = False, indent: str = "  ") -> str:
     """Format tool as Python-like function signature with colors."""
     import inspect
@@ -121,7 +137,7 @@ def _format_tool_signature(tool, compact: bool = False, indent: str = "  ") -> s
         props = schema.get("properties", {})
         required = schema.get("required", [])
         for name, info in props.items():
-            ptype = info.get("type", "any")
+            ptype = _format_schema_type(info)
             default = info.get("default")
             name_s = _style(name, "white", bold=True)
             type_s = _style(ptype, "cyan")

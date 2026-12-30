@@ -115,6 +115,24 @@ def test_mcp_module_filter_reports_same_total_in_text_and_json():
     )
 
 
+def test_mcp_verbose_signatures_show_nullable_array_items():
+    # Arrange
+    args = ("mcp", "list-tools", "--module", "correct", "-v")
+    # Act
+    result = _invoke(*args)
+    # Assert
+    assert "pvalues: array[number | null]" in result.stdout
+
+
+def test_mcp_verbose_signatures_show_optional_array_type():
+    # Arrange
+    args = ("mcp", "list-tools", "--module", "auto", "-v")
+    # Act
+    result = _invoke(*args)
+    # Assert
+    assert "sample_sizes: array[integer] | null = None" in result.stdout
+
+
 # ----- tests group ----------------------------------------------------- #
 
 
