@@ -1,6 +1,7 @@
 """Project-mode saving of a primary analysis record."""
 
 import base64
+import hashlib
 import json
 
 import pytest
@@ -166,6 +167,103 @@ def test_analysis_save_rejects_malformed_result_fields(tmp_path, client):
         response = client.post(SAVE, body, content_type="application/json")
     # Assert
     assert (response.status_code, (project / "stats").exists()) == (400, False)
+
+
+def test_claim_source_checks_the_exact_saved_primary(tmp_path, client):
+    # Arrange
+    from django.test import RequestFactory, override_settings
+
+    from scitex_stats._django._claim_source import saved_primary_p_value
+
+    project = tmp_path / "cohort"
+    project.mkdir()
+    (tmp_path / "other").mkdir()
+    with (
+        _projects_root(tmp_path),
+        override_settings(
+            ROOT_URLCONF="scitex_stats._django._standalone_urls",
+            SCITEX_API_CALLER="scitex_stats._django._api_host.local_caller",
+        ),
+    ):
+        saves = []
+        for second_group in ([2, 3, 4, 5], [6, 7, 8, 9]):
+            result = client.post(
+                "/api/v1/stats/tests/ttest_welch/run",
+                {"data": [1, 2, 3, 4], "data2": second_group},
+                content_type="application/json",
+                HTTP_X_SCITEX_STATS_PROJECT="cohort",
+            ).json()["data"]
+            body = {"project": "cohort", "kind": "analysis", "payload": result}
+            response = client.post(SAVE, body, content_type="application/json")
+            saves.append((response.json(), result["p_value"]))
+        unsigned = {**body, "payload": run_test("ttest_welch", [1, 2, 3], [2, 3, 4])}
+        manual = client.post(SAVE, unsigned, content_type="application/json").json()
+        (first, first_p), (second, second_p) = saves
+        request = RequestFactory().get(SAVE)
+
+        def read(saved, **overrides):
+            args = {
+                "request": request,
+                "project": "cohort",
+                "path": saved["path"],
+                "analysis_id": saved["analysis_id"],
+            }
+            return saved_primary_p_value(**{**args, **overrides})
+
+        first_bytes = (project / first["path"]).read_bytes()
+        alias = "stats/results/analysis.v4.json"
+        (project / alias).symlink_to(project / first["path"])
+        altered = json.loads(first_bytes)
+        altered["analyses"][0]["results"]["p_value"] = 0.125
+        edited = "stats/results/analysis.v5.json"
+        (project / edited).write_text(json.dumps(altered))
+        duplicate = "stats/results/analysis.v6.json"
+        (project / duplicate).write_bytes(
+            first_bytes.replace(b'"p_value":', b'"p_value": 0.125, "p_value":', 1)
+        )
+        malformed = "stats/results/analysis.v7.json"
+        (project / malformed).write_text('{"analyses": [null]}')
+        nonfinite = "stats/results/analysis.v8.json"
+        altered["analyses"][0]["results"]["p_value"] = float("nan")
+        (project / nonfinite).write_text(json.dumps(altered))
+        (tmp_path / "other/stats/results").mkdir(parents=True)
+        (tmp_path / "other" / first["path"]).write_bytes(first_bytes)
+
+        # Act
+        observed = {
+            "first": read(first),
+            "second": read(second)["value"],
+            "wrong_id": read(first, path=second["path"]),
+            "wrong_project": read(first, project="other"),
+            "missing_request": read(first, request=None),
+            "traversal": read(first, path="stats/results/../results/analysis.json"),
+            "symlink": read(first, path=alias),
+            "edited": read(first, path=edited),
+            "duplicate": read(first, path=duplicate),
+            "malformed": read(first, path=malformed),
+            "nonfinite": read(first, path=nonfinite),
+            "unsigned": read(manual),
+        }
+    # Assert
+    assert observed == {
+        "first": {
+            "path": first["path"],
+            "sha256": hashlib.sha256(first_bytes).hexdigest(),
+            "locator": {"pointer": "/analyses/0/results/p_value"},
+            "value": first_p,
+        },
+        "second": second_p,
+        "wrong_id": None,
+        "wrong_project": None,
+        "missing_request": None,
+        "traversal": None,
+        "symlink": None,
+        "edited": None,
+        "duplicate": None,
+        "malformed": None,
+        "nonfinite": None,
+        "unsigned": None,
+    }
 
 
 @pytest.mark.parametrize(
