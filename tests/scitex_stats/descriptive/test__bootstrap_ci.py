@@ -7,12 +7,15 @@ seeds, so they are deterministic.
 
 from __future__ import annotations
 
+import asyncio
 import json
 
 import numpy as np
 import pytest
+from fastmcp import Client
 
 import scitex_stats
+from scitex_stats._mcp import mcp
 from scitex_stats.descriptive import bootstrap_ci as bootstrap_ci_descriptive
 from scitex_stats.descriptive._bootstrap_ci import bootstrap_ci
 
@@ -460,3 +463,30 @@ def test_invalid_input_raises_explicitly(data, kwargs, error, match):
     # Assert
     with pytest.raises(error, match=match):
         call()
+
+
+def test_mcp_bootstrap_applies_missing_policy_to_json_null():
+    # Arrange
+    args = {"data": [1, None, 3, 7], "n_resamples": 200, "seed": 42}
+
+    async def call():
+        async with Client(mcp) as client:
+            omitted = await client.call_tool(
+                "bootstrap_ci", {**args, "nan_policy": "omit"}
+            )
+            refused = await client.call_tool("bootstrap_ci", args)
+        return json.loads(omitted.content[0].text), json.loads(refused.content[0].text)
+
+    # Act
+    omitted, refused = asyncio.run(call())
+    # Assert
+    assert (
+        omitted["success"],
+        omitted["n"],
+        omitted["n_nan_omitted"],
+        omitted["estimate"],
+        omitted["ci_lower"],
+        omitted["ci_upper"],
+        refused["success"],
+        "nan_policy='omit'" in refused["error"],
+    ) == (True, 3, 1, 3.0, 1.0, 7.0, False, True)

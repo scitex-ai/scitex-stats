@@ -325,7 +325,7 @@ async def describe_data(
 
 @mcp.tool()
 async def bootstrap_ci(
-    data: List[float],
+    data: List[Optional[float]],
     statistic: str = "median",
     confidence: float = 0.95,
     n_resamples: int = 10_000,
@@ -333,7 +333,10 @@ async def bootstrap_ci(
     seed: int = 42,
     nan_policy: str = "raise",
 ) -> str:
-    """Seeded bootstrap confidence interval of a sample's median or mean."""
+    """Seeded bootstrap confidence interval of a sample's median or mean.
+
+    Use null for missing observations and nan_policy="omit" to exclude them.
+    """
     import asyncio
 
     from scitex_stats.descriptive import bootstrap_ci as _bootstrap_ci
