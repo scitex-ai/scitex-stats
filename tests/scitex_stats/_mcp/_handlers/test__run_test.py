@@ -323,7 +323,9 @@ def test_a_long_file_without_group_col_says_what_to_pass(tmp_path, columns):
     assert "pass group_col='group' and value_col='response_ms'" in out["error"]
 
 
-@pytest.mark.parametrize("name", ["ttest_paired", "wilcoxon", "pearson", "chi2"])
+@pytest.mark.parametrize(
+    "name", ["ttest_paired", "wilcoxon", "pearson", "pearsonr", "chi2"]
+)
 def test_group_col_is_refused_where_rows_would_have_to_match(tmp_path, name):
     # Arrange
     source = _long_file(tmp_path)

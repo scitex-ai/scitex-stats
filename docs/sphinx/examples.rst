@@ -93,7 +93,7 @@ Example 3 — Multiple comparison correction
 
 
 Example 4 — Make a group comparison report
------------------------------------------
+------------------------------------------
 
 This example writes the test choice, assumption checks, and effect size to
 ``report.md`` and saves the figure as ``report-figure-1.svg``.

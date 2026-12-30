@@ -156,14 +156,22 @@ async def run_test_handler(  # noqa: C901
         without a one-sided form returns an error for the last two.
     """
     try:
+        test_name = tool_name(test_name)
         source = None
         # Resolve data from CSV if needed
         if group_col or value_col:
-            if data is not None or columns or not data_file or not (group_col and value_col):
+            if (
+                data is not None
+                or columns
+                or not data_file
+                or not (group_col and value_col)
+            ):
                 raise ValueError(
                     "Pass group_col and value_col together with data_file, without data or columns."
                 )
-            data, source = _split_by_group(test_name, data_file, group_col, value_col, sep)
+            data, source = _split_by_group(
+                test_name, data_file, group_col, value_col, sep
+            )
         elif data_file and columns:
             from scitex_stats._utils._csv_support import _load_file
 
@@ -179,20 +187,27 @@ async def run_test_handler(  # noqa: C901
             source = {"data_file": str(data_file), "columns": list(columns)}
             if test_name == "anova_2way":
                 df, source["factor_levels"] = _code_factor_levels(df, columns[1:])
-                source["rows_without_group"] = int(df[columns[1:]].isna().any(axis=1).sum())
+                source["rows_without_group"] = int(
+                    df[columns[1:]].isna().any(axis=1).sum()
+                )
             data = [df[col].tolist() for col in columns]
         elif data is None:
             if data_file:
                 from scitex_stats._utils._csv_support import _load_file
 
-                _refuse_one_row_per_value(test_name, _load_file(data_file, sep=sep), None)
+                _refuse_one_row_per_value(
+                    test_name, _load_file(data_file, sep=sep), None
+                )
             raise ValueError("Provide 'data' or 'data_file'+'columns'")
 
         loop = asyncio.get_event_loop()
         result = await loop.run_in_executor(
             None,
             lambda: run_test_sync(
-                test_name, data=data, alternative=alternative, source=source,
+                test_name,
+                data=data,
+                alternative=alternative,
+                source=source,
                 rows_without_group=(source or {}).get("rows_without_group") or None,
             ),
         )
@@ -246,7 +261,9 @@ def _split_by_group(test_name, data_file, group_col, value_col, sep):
     named, left = leave_out_unnamed(df, [group_col])
     groups = _columns(named, {"group_col": group_col, "value_col": value_col})
     if left and len(groups) < 2 and test_name not in _ONE_SAMPLE:
-        raise ValueError(f"Fewer than two groups remain: {left_out_sentence(left, len(df))}.")
+        raise ValueError(
+            f"Fewer than two groups remain: {left_out_sentence(left, len(df))}."
+        )
     source = {
         "data_file": str(data_file),
         "group_col": group_col,
@@ -276,7 +293,14 @@ def _check_samples(name, samples):
     if name in {"shapiro", "normality"}:
         minimum = 3
     elif name in {
-        "ttest_ind", "mannwhitneyu", "kruskal", "ks_1samp", "ks_2samp", "wilcoxon", "anova", "levene",
+        "ttest_ind",
+        "mannwhitneyu",
+        "kruskal",
+        "ks_1samp",
+        "ks_2samp",
+        "wilcoxon",
+        "anova",
+        "levene",
     }:
         minimum = 1
     else:
@@ -391,7 +415,12 @@ def _check_outcome(name, report, undefined_odds=False):
                 row["effect_size"] = "Infinity"
             row["warning"] = INFINITE_ODDS
             continue
-        if name == "fisher_exact" and undefined_odds and statistic is not None and np.isnan(statistic):
+        if (
+            name == "fisher_exact"
+            and undefined_odds
+            and statistic is not None
+            and np.isnan(statistic)
+        ):
             continue
         if statistic is None or not np.isfinite(statistic):
             raise ValueError(
@@ -511,7 +540,9 @@ def run_test_sync(
     parameters = {"alternative": alternative, "nan_policy": nan_policy}
     if rows_without_group:
         # A parameter too, so that verify() recomputes the same answer.
-        parameters["rows_without_group"] = out["rows_without_group"] = rows_without_group
+        parameters["rows_without_group"] = out["rows_without_group"] = (
+            rows_without_group
+        )
     # Include the version before hashing the result so verification sees the same data.
     out["version"] = __version__
     return _provenance.attach(
