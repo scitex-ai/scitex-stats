@@ -15,6 +15,7 @@ from statsmodels.stats.nonparametric import rank_compare_2indep
 
 import scitex_stats as ss
 from scitex_stats._cli import main
+from scitex_stats._utils._apa import apa_render
 
 X, Y = [1, 1, 2, 6], [1, 3, 4, 5, 5]
 FIELDS = ("pvalue", "effect_size")
@@ -86,6 +87,46 @@ def test_brunner_munzel_matches_directional_p_and_superiority(tmp_path, alternat
     assert [tuple(row[key] for key in fields) for row in [direct, cli]] == [
         expected
     ] * 2
+
+
+def test_brunner_munzel_reports_half_credit_for_ties_in_apa(tmp_path):
+    # Arrange
+    strict = sum(x > y for x in X for y in Y)
+    ties = sum(x == y for x in X for y in Y)
+    expected = (strict + 0.5 * ties) / (len(X) * len(Y))
+    # Act
+    result = _run_cli(
+        tmp_path, "brunner_munzel", {"x": X, "y": Y}, "--x", "x", "--y", "y"
+    )
+    # Assert
+    summary = result["apa"]["plain"]
+    effect_row = next(
+        row for row in result["apa"]["table"] if row["key"] == "effect_size"
+    )
+    assert (
+        result["effect_size"],
+        result["effect_size_metric"],
+        "P(X > Y) + 0.5 P(X = Y) = .35" in summary,
+        effect_row["label_plain"],
+    ) == (
+        pytest.approx(expected),
+        "P(X>Y)",
+        True,
+        "Effect size (P(X > Y) + 0.5 P(X = Y))",
+    )
+
+
+def test_brunner_munzel_apa_keeps_legacy_strict_probability_label():
+    # Arrange
+    strict = sum(x > y for x in X for y in Y) / (len(X) * len(Y))
+    legacy = ss.test_brunner_munzel(X, Y) | {
+        "effect_size": strict,
+        "H0": "P(x > y) = 0.5",
+    }
+    # Act
+    summary = apa_render(legacy)["plain"]
+    # Assert
+    assert "P(X > Y) = .30" in summary
 
 
 def test_mann_whitney_matches_pingouin_on_tied_ranks(tmp_path):
