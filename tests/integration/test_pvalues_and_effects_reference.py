@@ -3,6 +3,7 @@
 import json
 
 import numpy as np
+import pandas as pd
 import pingouin
 import pytest
 import statsmodels.api as sm
@@ -11,9 +12,77 @@ from scipy import stats
 
 import scitex_stats as ss
 from scitex_stats._cli import main
+from scitex_stats._provenance import InputIntegrityError, as_float
 
 X = [0, 0, 1, 3, 4]
 Y = [2, 3, 5, 4, 7]
+
+
+@pytest.mark.parametrize(
+    "convert",
+    [
+        np.asarray,
+        list,
+        lambda x: [*x, None],
+        lambda x: [*x, np.nan],
+        lambda x: pd.Series([*x, None], dtype="Int64"),
+    ],
+)
+def test_kendall_rejects_integer_conversion_that_would_create_ties(convert):
+    # Arrange
+    x = convert([2**53 + offset for offset in range(6)])
+    y = [2, 1, 4, 3, 6, 5, 0][: len(x)]
+
+    # Act
+    def compare():
+        return ss.run_test("kendall", x, y)
+
+    # Assert
+    with pytest.raises(
+        InputIntegrityError, match="cannot be represented exactly as float64"
+    ):
+        compare()
+
+
+def test_kendall_accepts_exactly_representable_large_integers():
+    # Arrange
+    x = 2 * np.arange(6)
+    y = [2, 1, 4, 3, 6, 5]
+    expected = stats.kendalltau(x, y)
+    # Act
+    result = ss.run_test("kendall", 2**53 + x, y)
+    # Assert
+    assert (result["statistic"], result["pvalue"]) == pytest.approx(expected)
+
+
+def test_integer_outside_float_range_raises_input_integrity_error():
+    # Arrange
+    x = [1, 2, 10**400]
+
+    # Act
+    def compare():
+        return ss.run_test("kendall", x, [1, 2, 3])
+
+    # Assert
+    with pytest.raises(
+        InputIntegrityError, match="cannot be represented exactly as float64"
+    ):
+        compare()
+
+
+def test_mixed_data_frame_rejects_integer_precision_loss():
+    # Arrange
+    data = pd.DataFrame({"integer": [2**53 + 1, 2], "float": [1.0, 3.0]})
+
+    # Act
+    def convert():
+        return as_float(data)
+
+    # Assert
+    with pytest.raises(
+        InputIntegrityError, match="cannot be represented exactly as float64"
+    ):
+        convert()
 
 
 @pytest.mark.parametrize("method", ["pearson", "spearman", "kendall"])

@@ -132,23 +132,49 @@ def combine_hashes(hashes: Dict[str, str]) -> str:
 def _to_float_array(name: str, values: Any) -> Tuple[np.ndarray, Optional[str], int]:
     """Coerce to float64, returning (array, coercion note, count of None values)."""
     source = type(values).__name__
-    if hasattr(values, "to_numpy") and not isinstance(values, np.ndarray):
+    original_values = values
+    from_tabular = hasattr(values, "to_numpy") and not isinstance(values, np.ndarray)
+    if from_tabular:
         values = values.to_numpy()
     arr = np.asarray(values)
     kind = arr.dtype.kind
     n_none = 0
+    exact_integers = None
+    precision_limit = 2**53
     if kind == "f":
         out = arr.astype(float, copy=False)
+        # NumPy may coerce a mixed sequence to float before we see its dtype.
+        if (from_tabular or isinstance(values, (list, tuple))) and np.any(
+            (arr >= precision_limit) | (arr <= -precision_limit)
+        ):
+            if from_tabular:
+                # Ask the table for its original values before columns are
+                # combined into a common floating dtype.
+                exact_integers = original_values.to_numpy(dtype=object)
+            else:
+                exact_integers = np.asarray(original_values, dtype=object)
     elif kind in "iub":
         out = arr.astype(float)
+        if (
+            arr.dtype.itemsize >= 8
+            and arr.size
+            and (int(arr.min()) < -precision_limit or int(arr.max()) > precision_limit)
+        ):
+            exact_integers = arr
     elif kind == "O":
+        exact_integers = arr
         flat = []
         for v in arr.ravel().tolist():
             if v is None:
                 n_none += 1
                 flat.append(np.nan)
             elif isinstance(v, (bool, int, float, np.number, np.bool_)):
-                flat.append(float(v))
+                try:
+                    flat.append(float(v))
+                except OverflowError as exc:
+                    raise InputIntegrityError(
+                        f"'{name}' contains a value that cannot be represented exactly as float64"
+                    ) from exc
             else:
                 raise InputIntegrityError(
                     f"'{name}' contains a non-numeric value {v!r} ({type(v).__name__}); "
@@ -160,7 +186,19 @@ def _to_float_array(name: str, values: Any) -> Tuple[np.ndarray, Optional[str], 
             f"'{name}' has non-numeric dtype {arr.dtype} ({source}); "
             "strings are never coerced implicitly"
         )
-    coercion = None if kind == "f" and source == "ndarray" else f"{source}[{arr.dtype}] -> ndarray[float64]"
+    if exact_integers is not None:
+        for original, converted in zip(exact_integers.flat, out.flat):
+            if isinstance(original, (int, np.integer)) and int(original) != float(
+                converted
+            ):
+                raise InputIntegrityError(
+                    f"'{name}' contains an integer that cannot be represented exactly as float64: {original}"
+                )
+    coercion = (
+        None
+        if kind == "f" and source == "ndarray"
+        else f"{source}[{arr.dtype}] -> ndarray[float64]"
+    )
     return out, coercion, n_none
 
 
@@ -169,7 +207,8 @@ def as_float(values: Any, name: str = "data") -> np.ndarray:
 
     NumPy calculates in the type of its input. In uint8 10 - 12 is 254, and SciPy hands
     the type on, so a test of small integers has to start with this conversion. None
-    becomes NaN; text raises ``InputIntegrityError`` and is never read as a number.
+    becomes NaN. Text and integers that would lose precision raise
+    ``InputIntegrityError``.
     """
     return _to_float_array(name, values)[0]
 
