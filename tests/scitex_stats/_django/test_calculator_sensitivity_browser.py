@@ -315,6 +315,74 @@ def test_methods_describe_recommended_fallback_after_manual_test_is_disabled(
     assert "selected manually" not in methods.inner_text()
 
 
+def _enter_three_groups(page, groups):
+    page.locator("#statsAddGroup").click()
+    page.locator(".stats-group__input").evaluate_all(
+        """(groups, data) => {
+            data.forEach((values, i) => {
+                groups[i].value = values;
+            });
+            groups[2].dispatchEvent(new Event('input', { bubbles: true }));
+        }""",
+        groups,
+    )
+
+
+def test_methods_include_automatic_posthoc_and_sensitivity(calculator, tmp_path):
+    # Arrange
+    page, _, held = calculator
+    posthoc_path = "/api/v1/stats/tests/posthoc_auto/run"
+    held[posthoc_path] = []
+    _enter_three_groups(page, ["1 2 3 4 5", "11 12 13 14 15", "21 22 23 24 25"])
+    pending, reply = _held_response(page, held[posthoc_path])
+    held.pop(posthoc_path)
+    methods = page.locator("#statsMethodsText")
+    browser_api.expect(methods).to_contain_text("As sensitivity analyses,")
+    # Act
+    pending.fulfill(**reply)
+    browser_api.expect(page.locator("#statsPhOut tr")).to_have_count(3)
+    browser_api.expect(methods).to_contain_text("Pairwise comparisons used")
+    page.locator("#statsMethods").screenshot(path=tmp_path / "methods-posthoc.png")
+    # Assert
+    assert (
+        "Games–Howell procedure" in methods.inner_text(),
+        "As sensitivity analyses," in methods.inner_text(),
+    ) == (True, True)
+
+
+def test_sensitivity_refresh_keeps_already_published_posthoc_methods(calculator):
+    # Arrange
+    page, _, held = calculator
+    held[RUN_ALL] = []
+    _enter_three_groups(page, ["1 2 3 4 5", "11 12 13 14 15", "21 22 23 24 25"])
+    pending, reply = _held_response(page, held[RUN_ALL])
+    held.pop(RUN_ALL)
+    methods = page.locator("#statsMethodsText")
+    browser_api.expect(methods).to_contain_text("Games–Howell procedure")
+    # Act
+    pending.fulfill(**reply)
+    browser_api.expect(methods).to_contain_text("As sensitivity analyses,")
+    # Assert
+    assert "Games–Howell procedure" in methods.inner_text()
+
+
+def test_methods_omit_posthoc_when_the_omnibus_is_not_significant(calculator):
+    # Arrange
+    page, _, _ = calculator
+    path = "/api/v1/stats/tests/posthoc_auto/run"
+    # Act
+    with page.expect_response(lambda response: _at_path(response, path)) as comparison:
+        _enter_three_groups(page, ["1 2 3 4 5", "1 2 3 4 5.1", "1 2 3 4 6"])
+    methods = page.locator("#statsMethodsText")
+    browser_api.expect(methods).to_contain_text("As sensitivity analyses,")
+    browser_api.expect(page.locator("#statsPhInfo")).to_contain_text("not significant")
+    # Assert
+    assert (
+        comparison.value.json()["data"]["ran"],
+        "Pairwise comparisons used" in methods.inner_text(),
+    ) == (False, False)
+
+
 def test_failed_primary_does_not_start_sensitivity(calculator):
     # Arrange
     page, events, _ = calculator

@@ -16,6 +16,7 @@
       resultOwner = null;
       methodsBody = null;
       initialMethodsBody = null;
+      pendingMethodsBody = null;
       publishedMethodsBody = null;
       lastMethodsPlain = "";
       $("statsMethods").hidden = true;
@@ -41,6 +42,7 @@
     var lastMethodsPlain = "";
     var methodsBody = null;
     var initialMethodsBody = null;
+    var pendingMethodsBody = null;
     var publishedMethodsBody = null;
     document.addEventListener("stats:recommendation", function (e) {
       lastRecommendation = e.detail && e.detail.recommendation;
@@ -98,6 +100,7 @@
     }
 
     async function publishMethods(body, owner) {
+      pendingMethodsBody = body;
       try {
         var r = await api("/api/methods-text", body);
         var initialFallback = body === initialMethodsBody && !publishedMethodsBody;
@@ -109,19 +112,31 @@
         }
       } catch (e) { /* the result stands without the methods paragraph */ }
       finally {
-        if (body === methodsBody && body !== publishedMethodsBody) {
-          methodsBody = publishedMethodsBody || initialMethodsBody;
-        }
+        if (body === pendingMethodsBody) pendingMethodsBody = null;
+      }
+    }
+
+    function updateMethods(result, field, value) {
+      if (!methodsBody || !resultOwner || result.owner !== resultOwner || !requestCurrent(resultOwner) ||
+          methodsBody.primary !== result.primary) return;
+      if (JSON.stringify(methodsBody[field]) !== JSON.stringify(value)) {
+        methodsBody = Object.assign({}, methodsBody, { [field]: value });
+      }
+      if (methodsBody !== pendingMethodsBody && methodsBody !== publishedMethodsBody) {
+        publishMethods(methodsBody, resultOwner);
       }
     }
 
     document.addEventListener("stats:sensitivity-result", function (event) {
       var result = event.detail;
-      if (!methodsBody || !resultOwner || result.owner !== resultOwner || !requestCurrent(resultOwner) ||
-          methodsBody.primary !== result.primary || methodsBody.alternative !== result.alternative) return;
-      if (JSON.stringify(methodsBody.sensitivity) === JSON.stringify(result.tests)) return;
-      methodsBody = Object.assign({}, methodsBody, { sensitivity: result.tests });
-      publishMethods(methodsBody, resultOwner);
+      if (methodsBody && methodsBody.alternative === result.alternative) {
+        updateMethods(result, "sensitivity", result.tests);
+      }
+    });
+
+    document.addEventListener("stats:posthoc-result", function (event) {
+      var result = event.detail;
+      updateMethods(result, "posthoc", { method: result.method, forced: false });
     });
 
     return {

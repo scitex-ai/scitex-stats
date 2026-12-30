@@ -60,6 +60,7 @@
       var method = $("statsPhMethod").value;
       var test = selectedTest();
       var omnibus = test && OMNIBUS[test.name];
+      var owner = ctx.resultOwner();
       out.textContent = "";
       if (method === "auto" && (!omnibus || groups.length < 3)) {
         return setInfo(_("Runs after a test of three or more groups (ANOVA, Kruskal–Wallis, Friedman)."));
@@ -91,6 +92,13 @@
         rows(out, (res.comparisons || []).map(function (c) {
           return [pairLabel(c), [S("p"), T(" " + c.p_apa + " " + (c.pstars || (c.significant ? "*" : "")))]];
         }));
+        if (method === "auto" && res.ran && res.comparisons.some(function (c) {
+          return Number.isFinite(c.p_adjusted);
+        })) {
+          document.dispatchEvent(new CustomEvent("stats:posthoc-result", {
+            detail: { owner: owner, primary: omnibus, method: res.method },
+          }));
+        }
       } catch (e) {
         if (requestCurrent(request)) rows(out, [[_("Error"), _("Could not reach the Statistics service.")]]);
       }
