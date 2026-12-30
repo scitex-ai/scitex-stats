@@ -98,12 +98,23 @@ def test_describe_mcp_accepts_json_null_as_missing(data, expected):
         [-8e153, -8e153, 8e153, 8e153],
         [-1e-160, 1e-160],
         [1e200, math.nextafter(1e200, math.inf)],
+        pytest.param([1e150, math.nextafter(1e150, math.inf)], id="nearby-pair"),
+        pytest.param(
+            [1e150, 1e150, math.nextafter(1e150, math.inf)],
+            id="nearby-repeated",
+        ),
+        pytest.param(
+            [math.nextafter(1e150, math.inf), 1e150, 1e150],
+            id="nearby-permuted",
+        ),
+        pytest.param([-1e150, math.nextafter(-1e150, -math.inf)], id="nearby-negative"),
+        pytest.param([1e150] * 7, id="nearby-constant"),
     ],
 )
 def test_describe_mcp_preserves_representable_spread(data):
     # Arrange
     with localcontext() as context:
-        context.prec = 80
+        context.prec = 400
         values = [Decimal.from_float(value) for value in data]
         mean = sum(values) / len(values)
         variance = sum((value - mean) ** 2 for value in values) / (len(values) - 1)

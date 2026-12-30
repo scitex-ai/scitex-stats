@@ -19,17 +19,16 @@ def _sample_spread(arr: np.ndarray) -> tuple[float | None, ...]:
     if len(arr) < 2:
         return None, None, None
 
-    with np.errstate(over="ignore", under="ignore", invalid="ignore"):
-        variance = np.var(arr, ddof=1)
-        if np.isfinite(variance) and variance >= np.finfo(arr.dtype).tiny:
-            std = np.sqrt(variance)
-            return float(std), float(variance), float(std / np.sqrt(len(arr)))
-
-        # Keep squared deviations at a safe scale. Shifting before computing
-        # their mean also preserves small differences at a large common offset.
-        _, exponent = np.frexp(np.max(np.abs(arr)))
+    low, high = np.min(arr), np.max(arr)
+    _, exponent = np.frexp(max(abs(low), abs(high)))
+    with np.errstate(over="ignore", under="ignore"):
+        # Scale before squaring and subtract any common offset before averaging.
         scaled = np.ldexp(arr, -exponent)
-        scaled_variance = np.var(scaled - scaled[0], ddof=1)
+        if low > 0:
+            scaled -= np.ldexp(low, -exponent)
+        elif high < 0:
+            scaled -= np.ldexp(high, -exponent)
+        scaled_variance = np.var(scaled, ddof=1)
         scaled_std = np.sqrt(scaled_variance)
         return (
             float(np.ldexp(scaled_std, exponent)),
