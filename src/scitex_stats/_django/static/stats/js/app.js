@@ -7,7 +7,7 @@
   // Helpers split into text.js, tests-data.js, csv.js and api.js (loaded first).
   var TXT = window.stxStatsText;
   var _ = TXT._, fmt = TXT.fmt, setSegments = TXT.setSegments, T = TXT.T, S = TXT.S;
-  var withSymbol = TXT.withSymbol, translated = TXT.translated;
+  var withSymbol = TXT.withSymbol;
   var DATA = window.stxStatsData;
   var TESTS = DATA.TESTS, CATEGORY_LABELS = DATA.CATEGORY_LABELS;
   var SAMPLE = DATA.SAMPLE, SAMPLE_COUNTS = DATA.SAMPLE_COUNTS;
@@ -16,7 +16,7 @@
   var API = window.stxStatsApi;
   var api = API.api, apiV1 = API.apiV1;
   var TABLES = window.stxStatsTables;
-  var rows = TABLES.rows, descriptives = TABLES.descriptives;
+  var rows = TABLES.rows;
 
   var $ = function (id) { return document.getElementById(id); };
 
@@ -156,26 +156,10 @@
   var analysisGeneration = 0;
   var analysisKey = null;
   var requestSequences = Object.create(null);
-  var resultOwner = null;
-
-  function clearResult() {
-    resultOwner = null;
-    lastPlain = "";
-    lastApaHtml = "";
-    ["statsJson", "statsFormatted", "statsResultTitle", "statsResultRows", "statsDescHead", "statsDescRows"].forEach(function (id) {
-      $(id).textContent = "";
-    });
-    $("statsResult").hidden = true;
-    $("statsCopy").hidden = true;
-    $("statsDescTable").hidden = true;
-    $("statsEmpty").hidden = $("statsSummary") && !$("statsSummary").hidden;
-    showCopyState("idle");
-  }
-
   function invalidateAnalysis() {
     analysisGeneration += 1;
     analysisKey = null;
-    clearResult();
+    RESULTS.clear();
     ["statsRunAllOut", "statsCorrOut", "statsPhOut"].forEach(function (id) { $(id).textContent = ""; });
     $("statsRunAllOut").hidden = true;
     showError("");
@@ -215,7 +199,7 @@
   }
 
   function lastResult() {
-    if (!requestCurrent(resultOwner)) return null;
+    if (!requestCurrent(RESULTS.owner())) return null;
     var pre = $("statsJson");
     if (!pre || !pre.textContent.trim()) return null;
     try { return JSON.parse(pre.textContent); } catch (e) { return null; }
@@ -297,7 +281,7 @@
     var payload = buildPayload(test, readGroups());
     if (typeof payload === "string") return showError(payload);
     var request = beginRequest("calculate");
-    clearResult();
+    RESULTS.clear();
     if (window.stxStatsPlot && window.stxStatsPlot.invalidate) window.stxStatsPlot.invalidate();
     showError("");
     var btn = $("statsCalculate");
@@ -306,9 +290,13 @@
       var r = await API.runTest(payload);
       if (!requestCurrent(request)) return;
       if (!r.ok) return showError((r.body && r.body.error) || fmt(_("Request failed (HTTP %s)."), [r.status]));
-      renderResult(test, r.body, request);
-      // tools.js runs the post-hoc that fits this result (automatic mode).
-      document.dispatchEvent(new CustomEvent("stats:test-result"));
+      RESULTS.render(test, r.body, request);
+      document.dispatchEvent(new CustomEvent("stats:test-result", {
+        detail: {
+          owner: request, test: test.name, alternative: payload.alternative,
+          pvalue: r.body.pvalue === undefined ? r.body.p_value : r.body.pvalue,
+        },
+      }));
       if (window.stxStatsPlot) window.stxStatsPlot.draw(payload, request);
       if (window.stxPanes) window.stxPanes.show("results", "stats");
     } catch (e) {
@@ -318,78 +306,8 @@
     }
   }
 
-  // ---- Results ----------------------------------------------------------
-  // All formatting (rounding, symbols, labels) comes from the library's result["apa"].
-
-  var lastPlain = "";
-  var lastApaHtml = "";
-  var lastRecommendation = null;
-  var lastMethodsPlain = "";
-  document.addEventListener("stats:recommendation", function (e) {
-    lastRecommendation = e.detail && e.detail.recommendation;
-  });
-
-  function renderResult(test, res, owner) {
-    resultOwner = owner;
-    var apa = res.apa || null;
-    $("statsEmpty").hidden = true;
-    $("statsResult").hidden = false;
-    $("statsCopy").hidden = false;
-    $("statsResultTitle").textContent = res.test_method || test.label;
-    if (apa) setSegments($("statsFormatted"), apa.segments);
-    else $("statsFormatted").textContent = res.formatted || "";
-    descriptives(apa && apa.descriptives);
-    lastPlain = apa ? apa.plain + (apa.descriptives ? "\n" + apa.descriptives.plain : "") : res.formatted || "";
-    lastApaHtml = apa ? apa.html + (apa.descriptives ? "<br>" + apa.descriptives.html : "") : "";
-    rows($("statsResultRows"), apa ? apa.table.map(function (r) { return [translated(r.label), r.value]; }) : []);
-    $("statsJson").textContent = JSON.stringify(res, null, 2);
-    renderMethods(test, res, owner);
-  }
-
-  // ---- Methods ----------------------------------------------------------
-  // Paste-ready methods paragraph: the same text build_report prints,
-  // served by the page backend (/api/methods-text) so the two cannot drift.
-
-  function designForMethods() {
-    var raw = $("statsDesign").value;
-    return raw === "paired" ? "within" : "between";
-  }
-
-  function rationaleForMethods() {
-    if (lastRecommendation && lastRecommendation.summary) {
-      return lastRecommendation.summary;
-    }
-    return "";
-  }
-
-  async function renderMethods(test, res, owner) {
-    var section = $("statsMethods");
-    var text = $("statsMethodsText");
-    section.hidden = true;
-    text.textContent = "";
-    lastMethodsPlain = "";
-    if (!test || !res) return;
-    var groups = readGroups().filter(function (g) { return g.length; });
-    var body = {
-      primary: test.name,
-      design: designForMethods(),
-      alpha: typeof res.alpha === "number" ? res.alpha : 0.05,
-      k: groups.length,
-      rationale_short: rationaleForMethods(),
-      posthoc: null,
-      sensitivity: [],
-    };
-    try {
-      var r = await api("/api/methods-text", body);
-      if (!requestCurrent(owner) || !r.ok || !r.body || !r.body.plain) return;
-      text.textContent = r.body.plain;
-      lastMethodsPlain = r.body.plain;
-      section.hidden = false;
-    } catch (e) { /* the result stands without the methods paragraph */ }
-  }
-
   // Sections split into their own files take the functions and state they use
-  // from this context; app.js keeps the data, test and result logic.
+  // from this context; app.js keeps the data and calculation logic.
   var ctx = {
     $: $, _: _, fmt: fmt, T: T, S: S, setSegments: setSegments, withSymbol: withSymbol,
     showError: showError, setGroups: setGroups, selectedTest: selectedTest,
@@ -398,10 +316,6 @@
     rows: rows, api: api, apiV1: apiV1, parseNumbers: parseNumbers, csvLines: CSV.csvLines,
     inspectFileSep: CSV.inspectFileSep, splitLine: CSV.splitLine,
     isHeaderRow: CSV.isHeaderRow, csvRowIntegrity: CSV.csvRowIntegrity,
-    resultOwner: function () { return resultOwner; },
-    lastPlain: function () { return lastPlain; },
-    lastApaHtml: function () { return lastApaHtml; },
-    lastMethodsPlain: function () { return lastMethodsPlain; },
   };
   var MODULES = window.stxStatsModules;
   Object.assign(ctx, MODULES.longTable(ctx));
@@ -412,7 +326,13 @@
   var SAVES = MODULES.saves(ctx);
   var AGAIN = MODULES.computeAgain(ctx);
   var TOOLS = MODULES.tools(ctx);
+  var RESULTS = MODULES.results(ctx);
+  ctx.resultOwner = RESULTS.owner;
+  ctx.lastPlain = RESULTS.lastPlain;
+  ctx.lastApaHtml = RESULTS.lastApaHtml;
+  ctx.lastMethodsPlain = RESULTS.lastMethodsPlain;
   var COPY = MODULES.copy(ctx);
+  ctx.showCopyState = COPY.showCopyState;
   var manualSep = IMPORT.manualSep, updateSepState = IMPORT.updateSepState;
   var openImportDialog = IMPORT.openImportDialog, closeImportDialog = IMPORT.closeImportDialog;
   var loadCsvText = IMPORT.loadCsvText, hidePreview = IMPORT.hidePreview;
@@ -424,7 +344,7 @@
   var saveResults = SAVES.saveResults, saveProvenance = SAVES.saveProvenance;
   var saveConfig = SAVES.saveConfig, savePlot = SAVES.savePlot;
   var correct = TOOLS.correct, posthoc = TOOLS.posthoc;
-  var showCopyState = COPY.showCopyState, copyResult = COPY.copyResult;
+  var copyResult = COPY.copyResult;
 
   // Shared with recommend.js (loaded next).
   window.stxStatsApp = { _: _, fmt: fmt, api: api, apiV1: apiV1, readGroups: readGroups, groupName: groupName, valueName: valueName, setSegments: setSegments,

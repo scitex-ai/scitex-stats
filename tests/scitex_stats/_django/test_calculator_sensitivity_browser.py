@@ -1,0 +1,229 @@
+"""Browser coverage with the real Django and static-file handlers in process."""
+
+import mimetypes
+import os
+from pathlib import Path
+from time import monotonic
+from urllib.parse import urlsplit
+
+import pytest
+
+from .test_views import client  # noqa: F401
+
+browser_api = pytest.importorskip("playwright.sync_api")
+pytestmark = [
+    pytest.mark.e2e,
+    pytest.mark.skipif(
+        os.environ.get("RUN_E2E") != "1", reason="browser tests are opt-in"
+    ),
+]
+
+HOST = "stats.test"
+RUN_ALL = "/api/run-all"
+
+
+@pytest.fixture
+def calculator(client):
+    from django.contrib.staticfiles import finders
+    from django.test import override_settings
+
+    with (
+        override_settings(
+            ROOT_URLCONF="scitex_stats._django._standalone_urls",
+            ALLOWED_HOSTS=[HOST],
+            SCITEX_API_CALLER="scitex_stats._django._api_host.local_caller",
+        ),
+        browser_api.sync_playwright() as playwright,
+    ):
+        executable = os.environ.get("SCITEX_STATS_TEST_CHROMIUM")
+        launch_options = {"executable_path": executable} if executable else {}
+        browser = playwright.chromium.launch(
+            args=["--disable-background-networking"], **launch_options
+        )
+        try:
+            page = browser.new_page(viewport={"width": 1_440, "height": 1_000})
+            page.set_default_timeout(8_000)
+            events = []
+            held = {}
+
+            def handle(route):
+                request = route.request
+                url = urlsplit(request.url)
+                if url.netloc != HOST:
+                    route.abort()
+                    return
+                if url.path.startswith("/static/"):
+                    asset = finders.find(url.path.removeprefix("/static/"))
+                    if asset is None:
+                        route.fulfill(status=404, body="")
+                        return
+                    content_type = (
+                        mimetypes.guess_type(asset)[0] or "application/octet-stream"
+                    )
+                    route.fulfill(
+                        body=Path(asset).read_bytes(), content_type=content_type
+                    )
+                    return
+                target = url.path + ("?" + url.query if url.query else "")
+                response = client.generic(
+                    request.method,
+                    target,
+                    data=request.post_data or "",
+                    content_type=request.headers.get(
+                        "content-type", "application/json"
+                    ),
+                    HTTP_HOST=HOST,
+                )
+                if request.method == "POST":
+                    events.append((url.path, request.post_data_json))
+                reply = {
+                    "status": response.status_code,
+                    "body": response.content,
+                    "content_type": response.headers.get(
+                        "Content-Type", "application/octet-stream"
+                    ),
+                }
+                for suffix, queued in held.items():
+                    if url.path.endswith(suffix):
+                        queued.append((route, reply))
+                        return
+                route.fulfill(**reply)
+
+            page.route("**/*", handle)
+            page.goto(f"http://{HOST}/")
+            page.locator('[data-stats-ready="1"]').wait_for()
+            yield page, events, held
+        finally:
+            browser.close()
+
+
+def _held_response(page, queue):
+    deadline = monotonic() + 5
+    while not queue and monotonic() < deadline:
+        page.wait_for_timeout(25)
+    if not queue:
+        pytest.fail("Expected request did not reach the local Django handler.")
+    return queue.pop(0)
+
+
+def _at_path(request_or_response, path):
+    return urlsplit(request_or_response.url).path == path
+
+
+def test_completed_primary_automatically_runs_sensitivity(calculator, tmp_path):
+    # Arrange
+    page, events, held = calculator
+    primary_path = "/api/v1/stats/tests/ttest_welch/run"
+    held[primary_path] = []
+    # Act
+    page.locator("#statsSample").click()
+    route, reply = _held_response(page, held[primary_path])
+    held.pop(primary_path)
+    before_primary = [event for event in events if event[0] == RUN_ALL]
+    route.fulfill(**reply)
+    browser_api.expect(page.locator("#statsResult")).to_be_visible()
+    browser_api.expect(page.locator("#statsRunAllOut")).to_contain_text(
+        "Sensitivity analyses"
+    )
+    page.locator("#statsRunAllOut").screenshot(
+        path=tmp_path / "automatic-sensitivity.png"
+    )
+    # Assert
+    assert (
+        before_primary,
+        [payload["primary"] for path, payload in events if path == RUN_ALL],
+    ) == ([], ["ttest_welch"])
+
+
+def test_sensitivity_keeps_the_primary_alternative_for_automatic_and_manual_runs(
+    calculator,
+):
+    # Arrange
+    page, events, _ = calculator
+    page.locator("#statsAlt").select_option("less")
+    # Act
+    with page.expect_response(lambda reply: _at_path(reply, RUN_ALL)) as automatic:
+        page.locator("#statsSample").click()
+    shown_p = page.locator("#statsJson").evaluate(
+        "(node) => JSON.parse(node.textContent).pvalue"
+    )
+    with page.expect_response(lambda reply: _at_path(reply, RUN_ALL)) as manual:
+        page.locator("#statsRunAll").click()
+    # Assert
+    assert (
+        [payload["alternative"] for path, payload in events if path == RUN_ALL],
+        automatic.value.json()["results"][0]["pvalue"],
+        manual.value.json()["results"][0]["pvalue"],
+    ) == (["less", "less"], pytest.approx(shown_p), pytest.approx(shown_p))
+
+
+def test_clearing_data_discards_a_pending_automatic_sensitivity_result(calculator):
+    # Arrange
+    page, _, held = calculator
+    held[RUN_ALL] = []
+    page.locator("#statsSample").click()
+    route, reply = _held_response(page, held[RUN_ALL])
+    held.pop(RUN_ALL)
+    # Act
+    page.locator("#statsClear").click()
+    with page.expect_request_finished(lambda request: _at_path(request, RUN_ALL)):
+        route.fulfill(**reply)
+    browser_api.expect(page.locator("#statsRunAll")).to_be_enabled()
+    # Assert
+    assert page.locator("#statsRunAllOut").text_content() == ""
+
+
+def test_calculating_a_manual_non_primary_does_not_run_sensitivity(calculator):
+    # Arrange
+    page, events, _ = calculator
+    page.locator("#statsSample").click()
+    browser_api.expect(page.locator("#statsRunAllOut")).to_be_visible()
+    # Act
+    page.get_by_role("radio", name="Mann–Whitney U").check()
+    browser_api.expect(page.locator("#statsResultTitle")).to_contain_text("Mann")
+    # Assert
+    assert [payload["primary"] for path, payload in events if path == RUN_ALL] == [
+        "ttest_welch"
+    ]
+
+
+def test_failed_primary_does_not_start_sensitivity(calculator):
+    # Arrange
+    page, events, _ = calculator
+    page.locator("#statsAlt").select_option("less")
+    page.locator("#statsAddGroup").click()
+    # Act
+    page.locator(".stats-group__input").evaluate_all(
+        """(groups) => {
+            ['1 2 3 4', '2 4 5 7', '7 8 10 11'].forEach((values, i) => {
+                groups[i].value = values;
+            });
+            groups[2].dispatchEvent(new Event('input', { bubbles: true }));
+        }"""
+    )
+    browser_api.expect(page.locator("#statsError")).to_contain_text("alternative")
+    # Assert
+    assert [payload for path, payload in events if path == RUN_ALL] == []
+
+
+def test_same_inputs_recalculated_discard_the_previous_sensitivity_response(calculator):
+    # Arrange
+    page, _, held = calculator
+    held[RUN_ALL] = []
+    page.locator("#statsSample").click()
+    old_run, old_reply = _held_response(page, held[RUN_ALL])
+    held.pop(RUN_ALL)
+    primary_path = "/api/v1/stats/tests/ttest_welch/run"
+    held[primary_path] = []
+    # Act
+    page.evaluate("document.dispatchEvent(new CustomEvent('stats:auto-calculate'))")
+    primary_run, primary_reply = _held_response(page, held[primary_path])
+    held.pop(primary_path)
+    with page.expect_request_finished(lambda request: _at_path(request, RUN_ALL)):
+        old_run.fulfill(**old_reply)
+    browser_api.expect(page.locator("#statsRunAll")).to_be_enabled()
+    old_text = page.locator("#statsRunAllOut").text_content()
+    primary_run.fulfill(**primary_reply)
+    browser_api.expect(page.locator("#statsRunAllOut")).to_be_visible()
+    # Assert
+    assert old_text == ""
