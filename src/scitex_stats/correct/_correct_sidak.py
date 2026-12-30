@@ -207,8 +207,9 @@ def correct_sidak(
 
 def _plot_sidak(corrected_results, alpha, alpha_adj, m, ax):
     """Create visualization for Šidák correction on given axes."""
-    x = np.arange(m)
-    pvalues = [r["pvalue"] for r in corrected_results]
+    row_count = len(corrected_results)
+    x = np.arange(row_count)
+    pvalues = np.asarray([r["pvalue"] for r in corrected_results], dtype=float)
     pvalues_adj = [r["pvalue_adjusted"] for r in corrected_results]
 
     ax.scatter(x, pvalues, label="Original p-values", alpha=0.7, s=100, color="C0")
@@ -222,7 +223,7 @@ def _plot_sidak(corrected_results, alpha, alpha_adj, m, ax):
         marker="s",
     )
 
-    for i in range(m):
+    for i in x:
         ax.plot(
             [i, i],
             [pvalues[i], pvalues_adj[i]],
@@ -254,11 +255,11 @@ def _plot_sidak(corrected_results, alpha, alpha_adj, m, ax):
     ax.set_title(
         f"Šidák Correction (m={m} tests)\n{rejections}/{m} hypotheses rejected"
     )
-    ax.set_yscale("log")
+    ax.set_yscale("log" if alpha > 0 or np.any(pvalues > 0) else "linear")
     ax.grid(True, alpha=0.3)
     ax.legend()
 
-    if m <= 20:
+    if row_count <= 20:
         labels = []
         for r in corrected_results:
             if "var_x" in r and "var_y" in r:
@@ -272,7 +273,9 @@ def _plot_sidak(corrected_results, alpha, alpha_adj, m, ax):
         ax.set_xticks(x)
         ax.set_xticklabels(labels, rotation=45, ha="right", fontsize=8)
     else:
-        ax.set_xlabel(f"Test Index (1-{m})")
+        ax.set_xlim(-0.5, row_count - 0.5)
+        ax.xaxis.set_major_locator(matplotlib.ticker.MaxNLocator(integer=True))
+        ax.set_xlabel(f"Test Index (0-{row_count - 1})")
 
 
 # Demo lives in _demo_correct_sidak.py.
