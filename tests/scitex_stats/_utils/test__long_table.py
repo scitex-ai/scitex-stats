@@ -70,6 +70,43 @@ _BY_NAME = {
 
 
 @pytest.mark.parametrize("test", [anova_rm, friedman, icc, kendalls_w])
+def test_small_shuffled_long_table_with_role_names_is_refused(test):
+    # Arrange
+    names = [name.removesuffix("_col") for name in _BY_NAME[test]]
+    values = np.array([[4, 5, 8], [6, 8, 9], [7, 8, 12]])
+    table = pd.DataFrame(
+        {
+            names[0]: np.repeat([1, 2, 3], 3),
+            names[1]: np.tile([1, 2, 3], 3),
+            names[2]: values.ravel(),
+        }
+    ).iloc[[0, 4, 8, 3, 7, 2, 6, 1, 5]]
+    # Act
+    # Assert
+    with pytest.raises(ValueError, match="looks like a long table"):
+        test(table)
+
+
+def test_small_wide_table_can_have_columns_with_role_names():
+    # Arrange
+    values = np.array(
+        [
+            [1, 3, 5, 2, 4, 3, 4],
+            [2, 3, 2, 4, 1, 3, 5],
+            [1, 4, 4, 2, 3, 5, 2],
+            [2, 4, 2, 5, 3, 1, 4],
+        ]
+    )
+    table = pd.DataFrame(
+        values, columns=["subject", "condition", "value", "d", "e", "f", "g"]
+    )
+    # Act
+    result = friedman(table)
+    # Assert
+    assert result["pvalue"] == pytest.approx(friedman(values)["pvalue"])
+
+
+@pytest.mark.parametrize("test", [anova_rm, friedman, icc, kendalls_w])
 @pytest.mark.parametrize(
     "table",
     [

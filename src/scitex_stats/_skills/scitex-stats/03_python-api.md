@@ -54,10 +54,10 @@ sst.test_anova([g1, g2, g3])         # 1-way, equal variances
 sst.test_welch_anova([g1, g2, g3])   # 1-way, variances may differ (the default recommendation)
 sst.test_anova_2way(df, factor_a="a", factor_b="b", value="y")
 sst.test_anova_rm(df, subject_col="s", condition_col="c", value_col="y")
-# Name all three columns. A DataFrame without them is read as a wide subjects x
-# conditions table. A long one is refused from 10 rows on; below that only when it
-# is sorted, so a small shuffled one still gives a wrong p-value. Same for
-# test_friedman, test_icc and test_kendalls_w (subj_col, rater_col, score_col).
+# Always pass all three column arguments for long data. Without them, the test
+# expects a wide table and can only refuse long layouts it recognizes.
+# The same applies to test_friedman and to test_icc and test_kendalls_w
+# (subj_col, rater_col, score_col).
 
 sst.test_mannwhitneyu(a, b)
 sst.test_wilcoxon(a, b)              # paired non-parametric
