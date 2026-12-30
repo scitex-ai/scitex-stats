@@ -31,6 +31,23 @@ The command compares the two named columns and writes the result as JSON.
 Read the full p-value from ``pvalue`` and the APA report text from
 ``apa.plain``.
 
+Run the standalone calculator
+-----------------------------
+
+With ``scitex-stats[server]`` installed, run the calculator locally:
+
+.. code-block:: bash
+
+   scitex-stats gui serve
+
+Open the URL printed by the command. To verify server-signed project results
+across restarts, generate a private random key and supply it as
+``SCITEX_STATS_DJANGO_SECRET`` in the environment for every launch. Set it
+before calculating and saving results.
+Without it, the standalone server uses a fresh signing key at each start.
+Saved JSON remains readable after a key change, but the new server cannot
+verify the old signatures.
+
 MCP Subcommands
 ---------------
 
