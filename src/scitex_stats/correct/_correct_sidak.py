@@ -140,8 +140,11 @@ def correct_sidak(
     if verbose:
         logger.info(f"Number of tests: {m}, alpha: {alpha}")
 
-    # Šidák-adjusted alpha: α_adj = 1 - (1 - α)^(1/m)
-    alpha_adj = 1.0 - (1.0 - alpha) ** (1.0 / max(m, 1))
+    # Widen low-precision inputs without narrowing long doubles.
+    threshold = np.float64(0) + alpha
+    if m > 1 and threshold < 1:
+        threshold = -np.expm1(np.log1p(-threshold) / m)
+    alpha_adj = threshold.item()
 
     # Apply correction to each result
     corrected_results = []
@@ -162,7 +165,7 @@ def correct_sidak(
     if verbose:
         rejections = sum(r["rejected"] for r in corrected_results)
         logger.info(f"Šidák correction complete: {rejections}/{m} hypotheses rejected")
-        logger.info(f"Adjusted alpha threshold: {alpha_adj:.6f}")
+        logger.info(f"Adjusted alpha threshold: {alpha_adj:.6g}")
 
         if m <= 10:
             logger.info("\nDetailed results:")
