@@ -92,9 +92,12 @@ def _checkout_version():
 
 
 try:
-    __version__ = _checkout_version() or _version("scitex-stats")
+    __version__ = _version("scitex-stats")
 except _PackageNotFoundError:
     __version__ = "0.0.0+local"
+
+# A checkout can be imported with metadata from a different installed build.
+__version__ = _checkout_version() or __version__
 
 # ---------------------------------------------------------------------------
 # PEP 562 lazy public API. Was eager-importing tests/auto/correct/...

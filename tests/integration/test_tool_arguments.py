@@ -1,7 +1,6 @@
 """Tool names, version provenance and bounded default responses."""
 
 import asyncio
-import importlib.metadata
 import json
 
 import pytest
@@ -32,7 +31,7 @@ def test_test_ids_and_distribution(kind, equal, word):
     ) == (
         pytest.approx(want.pvalue),
         True,
-        importlib.metadata.version("scitex-stats"),
+        st.__version__,
         True,
         True,
     )
