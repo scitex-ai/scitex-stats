@@ -243,6 +243,48 @@ def test_a_large_constant_does_not_change_the_result():
     )
 
 
+def test_type_ii_inference_is_unchanged_by_a_large_offset_with_unequal_cells():
+    # Arrange
+    cells = {"ax": [0, 0, 1], "ay": [1, 1], "bx": [2, 2, 4, 4], "by": [2, 3, 3]}
+    rows = [(a, b, value) for (a, b), values in cells.items() for value in values]
+    data = pd.DataFrame([*rows, ("a", "y", np.nan)], columns=["a", "b", "y"])
+    reference = _statsmodels(data.dropna())
+    effects = reference.iloc[:3]
+    eta_squared = effects["sum_sq"] / (effects["sum_sq"] + reference.iloc[-1]["sum_sq"])
+    # Act
+    results = _run(data.assign(y=data["y"] + 2**50), check_assumptions=False)
+    # Assert
+    assert [
+        (row["statistic"], row["pvalue"], row["effect_size"]) for row in results
+    ] == [
+        pytest.approx(expected, rel=1e-12)
+        for expected in zip(effects["F"], effects["PR(>F)"], eta_squared)
+    ]
+
+
+@pytest.mark.parametrize("shift", [0, -3])
+def test_type_ii_keeps_residual_spread_when_cell_means_are_far_apart(shift):
+    # Arrange
+    a = np.repeat([0, 0, 1, 1], 3)
+    b = np.repeat([0, 1, 0, 1], 3)
+    y = np.array([1e17] * 3 + [1, 2, 3, 2, 3, 4, 3, 4, 5])
+    # Each nonconstant cell contributes SSE=2. All three effect sums of
+    # squares round to 3*(1e17 / 2)**2, with 1 effect and 8 residual df.
+    expected_f = 3 * (1e17 / 2) ** 2 / (6 / 8)
+    expected_p = stats.f.sf(expected_f, 1, 8)
+    # Act
+    result = anova_2way(
+        np.roll(y, shift),
+        factor_a=np.roll(a, shift),
+        factor_b=np.roll(b, shift),
+        check_assumptions=False,
+    )
+    # Assert
+    assert [(row["statistic"], row["pvalue"]) for row in result] == [
+        pytest.approx((expected_f, expected_p), rel=1e-12, abs=0)
+    ] * 3
+
+
 @pytest.mark.parametrize(
     "y, a, b, message",
     [
