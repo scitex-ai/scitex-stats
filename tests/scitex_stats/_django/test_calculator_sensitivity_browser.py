@@ -417,6 +417,67 @@ def _enter_three_groups(page, groups):
     )
 
 
+def test_saved_project_analysis_includes_completed_posthoc(calculator, tmp_path):
+    # Arrange
+    page, _, held = calculator
+    project = tmp_path / "cohort"
+    project.mkdir()
+    posthoc_path = "/api/v1/stats/tests/posthoc_auto/run"
+    held[posthoc_path] = []
+    save_path = "/api/project-save"
+    with _projects_root(tmp_path):
+        page.goto(f"http://{HOST}/?project=cohort")
+        _enter_three_groups(page, ["1 2 3 4 5", "11 12 13 14 15", "21 22 23 24 25"])
+        pending, reply = _held_response(page, held[posthoc_path])
+        held.pop(posthoc_path)
+        button = page.get_by_role("button", name="Save analysis")
+        browser_api.expect(page.locator("#statsRunAllOut")).to_be_visible()
+        # Act
+        with page.expect_response(
+            lambda response: _at_path(response, save_path)
+        ) as first:
+            button.click()
+        with page.expect_response(
+            lambda response: _at_path(response, posthoc_path)
+        ) as completed:
+            pending.fulfill(**reply)
+        browser_api.expect(page.locator("#statsPhOut tr")).to_have_count(3)
+        with page.expect_response(
+            lambda response: _at_path(response, save_path)
+        ) as second:
+            button.click()
+    before, after = (
+        Stats.from_json((project / saved.value.json()["path"]).read_text()).analyses
+        for saved in (first, second)
+    )
+    expected = {
+        (row["group_i"], row["group_j"]): (
+            row["p_unadjusted"],
+            row["p_adjusted"],
+            False,
+        )
+        for row in completed.value.json()["data"]["comparisons"]
+    }
+    # Assert
+    assert (
+        [row.inputs["role"] for row in before],
+        [row.inputs["role"] for row in after if row.inputs["role"] != "posthoc"],
+        {
+            tuple(row.inputs["groups"]): (
+                row.results.p_value,
+                row.results.pvalue_adjusted,
+                row.inputs["exploratory"],
+            )
+            for row in after
+            if row.inputs["role"] == "posthoc"
+        },
+    ) == (
+        ["primary", "sensitivity", "sensitivity"],
+        ["primary", "sensitivity", "sensitivity"],
+        expected,
+    )
+
+
 def test_methods_include_automatic_posthoc_and_sensitivity(calculator, tmp_path):
     # Arrange
     page, _, held = calculator

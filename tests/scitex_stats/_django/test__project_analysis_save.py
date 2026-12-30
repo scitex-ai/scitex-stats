@@ -89,3 +89,62 @@ def test_analysis_save_rejects_invalid_sensitivity_fields(tmp_path, client, inva
         response = client.post(SAVE, body, content_type="application/json")
     # Assert
     assert (response.status_code, (project / "stats").exists()) == (400, False)
+
+
+@pytest.mark.parametrize(
+    "invalid",
+    [{"p_adjusted": None}, {"group_i": ["Group 1"]}, {"df": {"values": [1]}}],
+)
+def test_analysis_save_rejects_invalid_posthoc_fields(tmp_path, client, invalid):
+    # Arrange
+    project = tmp_path / "cohort"
+    project.mkdir()
+    result = run_test("ttest_welch", [1, 2, 3, 4], [2, 3, 4, 5])
+    comparison = {
+        "group_i": "Group 1",
+        "group_j": "Group 2",
+        "p_adjusted": 0.04,
+        **invalid,
+    }
+    result["posthoc_results"] = {
+        "method": "games_howell",
+        "alpha": 0.05,
+        "comparisons": [comparison],
+    }
+    body = {"project": "cohort", "kind": "analysis", "payload": result}
+    # Act
+    with _projects_root(tmp_path):
+        response = client.post(SAVE, body, content_type="application/json")
+    # Assert
+    assert (response.status_code, (project / "stats").exists()) == (400, False)
+
+
+def test_saved_exploratory_posthoc_keeps_raw_and_adjusted_p_values_separate(
+    tmp_path, client
+):
+    # Arrange
+    project = tmp_path / "cohort"
+    project.mkdir()
+    result = run_test("ttest_welch", [1, 2, 3, 4], [2, 3, 4, 5])
+    result["posthoc_results"] = {
+        "method": "games_howell",
+        "alpha": 0.05,
+        "exploratory": True,
+        "comparisons": [{"group_i": "A", "group_j": "B", "p_adjusted": 0.04}],
+    }
+    # Act
+    with _projects_root(tmp_path):
+        response = client.post(
+            SAVE,
+            {"project": "cohort", "kind": "analysis", "payload": result},
+            content_type="application/json",
+        )
+    [_, pair] = Stats.from_json(
+        (project / response.json()["path"]).read_text()
+    ).analyses
+    # Assert
+    assert (
+        pair.inputs["exploratory"],
+        pair.results.p_value,
+        pair.results.pvalue_adjusted,
+    ) == (True, None, 0.04)

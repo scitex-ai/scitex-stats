@@ -92,11 +92,16 @@
         rows(out, (res.comparisons || []).map(function (c) {
           return [pairLabel(c), [S("p"), T(" " + c.p_apa + " " + (c.pstars || (c.significant ? "*" : "")))]];
         }));
-        if (method === "auto" && res.ran && res.comparisons.some(function (c) {
+        var completed = method === "auto" && res.ran ? res.comparisons.filter(function (c) {
           return Number.isFinite(c.p_adjusted);
-        })) {
+        }) : [];
+        if (completed.length) {
           document.dispatchEvent(new CustomEvent("stats:posthoc-result", {
-            detail: { owner: owner, primary: omnibus, method: res.method },
+            detail: {
+              owner: owner, primary: omnibus, method: res.method, alpha: res.alpha,
+              exploratory: !res.omnibus || !res.omnibus.significant,
+              comparisons: completed,
+            },
           }));
         }
       } catch (e) {

@@ -15,6 +15,7 @@
     function clearResult() {
       resultOwner = null;
       lastSensitivity = [];
+      lastPosthoc = null;
       methodsBody = null;
       initialMethodsBody = null;
       pendingMethodsBody = null;
@@ -42,6 +43,7 @@
     var lastRecommendation = null;
     var lastMethodsPlain = "";
     var lastSensitivity = [];
+    var lastPosthoc = null;
     var methodsBody = null;
     var initialMethodsBody = null;
     var pendingMethodsBody = null;
@@ -142,7 +144,12 @@
 
     document.addEventListener("stats:posthoc-result", function (event) {
       var result = event.detail;
-      if (ownsResult(result)) updateMethods("posthoc", { method: result.method, forced: false });
+      if (!ownsResult(result)) return;
+      lastPosthoc = {
+        method: result.method, alpha: result.alpha, exploratory: result.exploratory,
+        comparisons: result.comparisons,
+      };
+      updateMethods("posthoc", { method: result.method, forced: result.exploratory });
     });
 
     return {
@@ -152,6 +159,7 @@
       lastApaHtml: function () { return lastApaHtml; },
       lastMethodsPlain: function () { return lastMethodsPlain; },
       lastSensitivity: function () { return lastSensitivity; },
+      lastPosthoc: function () { return lastPosthoc; },
     };
   };
 })();

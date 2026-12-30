@@ -330,6 +330,7 @@ def _save_project_analysis(project, result, request):
         stats.analyses.extend(
             _project_sensitivity(rows, result.get("alternative") or "two-sided")
         )
+        stats.analyses.extend(_project_posthoc(result.get("posthoc_results")))
     except (TypeError, ValueError, OverflowError):
         return JsonResponse({"error": "invalid calculator result"}, status=400)
     saved = _projects.save_artifact(
@@ -342,10 +343,23 @@ def _save_project_analysis(project, result, request):
     )
 
 
-def _project_sensitivity(rows, alternative):
-    """Convert the completed comparison rows submitted with a primary result."""
+def _validate_comparison_summary(row):
     from math import isfinite
 
+    for key in ("stat_symbol", "effect_size_metric"):
+        if row.get(key) is not None and not isinstance(row[key], str):
+            raise ValueError("invalid comparison label")
+    df = row.get("df")
+    values = df if isinstance(df, list) else [df]
+    if any(
+        value is not None and (type(value) not in (int, float) or not isfinite(value))
+        for value in values
+    ):
+        raise ValueError("invalid comparison degrees of freedom")
+
+
+def _project_sensitivity(rows, alternative):
+    """Convert the completed comparison rows submitted with a primary result."""
     from .._bundle_io import _result_to_stats
     from .._recommend._applicability import SPECS
 
@@ -369,22 +383,79 @@ def _project_sensitivity(rows, alternative):
         pvalue = row.get("pvalue")
         if type(pvalue) not in (int, float) or not 0 <= pvalue <= 1:
             raise ValueError("invalid sensitivity p-value")
-        for key in ("stat_symbol", "effect_size_metric"):
-            if row.get(key) is not None and not isinstance(row[key], str):
-                raise ValueError("invalid sensitivity label")
-        df = row.get("df")
-        values = df if isinstance(df, list) else [df]
-        if any(
-            value is not None
-            and (type(value) not in (int, float) or not isfinite(value))
-            for value in values
-        ):
-            raise ValueError("invalid sensitivity degrees of freedom")
+        _validate_comparison_summary(row)
         seen.add(test_id)
         comparison = {key: row[key] for key in fields if key in row}
         comparison.update(test_method=SPECS[test_id].label, alternative=alternative)
         analysis = _result_to_stats(comparison).analyses[0]
         analysis.inputs.update(role="sensitivity", test_id=test_id)
+        yield analysis
+
+
+def _project_posthoc(snapshot):
+    """Convert the automatic comparison summaries in a project snapshot."""
+    from .._bundle_io import _result_to_stats
+    from .._rest._catalog import MAX_AUTO_GROUPS
+    from ..posthoc._auto import _CORRECTIONS, _LABELS
+
+    if snapshot is None:
+        return
+    if not isinstance(snapshot, dict):
+        raise ValueError("invalid post-hoc results")
+    method, alpha, rows = (
+        snapshot.get(key) for key in ("method", "alpha", "comparisons")
+    )
+    if not isinstance(method, str) or method not in _LABELS:
+        raise ValueError("invalid post-hoc procedure")
+    if type(alpha) not in (int, float) or not 0 < alpha < 1:
+        raise ValueError("invalid post-hoc alpha")
+    exploratory = snapshot.get("exploratory", False)
+    if not isinstance(exploratory, bool):
+        raise ValueError("invalid post-hoc inference status")
+    max_pairs = MAX_AUTO_GROUPS * (MAX_AUTO_GROUPS - 1) // 2
+    if not isinstance(rows, list) or len(rows) > max_pairs:
+        raise ValueError("invalid post-hoc comparisons")
+    seen = set()
+    fields = (
+        "statistic",
+        "stat_symbol",
+        "df",
+        "effect_size",
+        "effect_size_metric",
+        "mean_diff",
+        "mean_rank_diff",
+    )
+    for row in rows:
+        if not isinstance(row, dict):
+            raise ValueError("invalid post-hoc comparison")
+        groups = (row.get("group_i"), row.get("group_j"))
+        if (
+            any(not isinstance(name, str) or not name for name in groups)
+            or groups[0] == groups[1]
+        ):
+            raise ValueError("invalid post-hoc comparison groups")
+        pair = frozenset(groups)
+        if pair in seen:
+            raise ValueError("duplicate post-hoc group pair")
+        seen.add(pair)
+        adjusted, raw = row.get("p_adjusted"), row.get("p_unadjusted")
+        for pvalue in (adjusted, raw) if raw is not None else (adjusted,):
+            if type(pvalue) not in (int, float) or not 0 <= pvalue <= 1:
+                raise ValueError("invalid post-hoc p-value")
+        _validate_comparison_summary(row)
+        comparison = {key: row[key] for key in fields if key in row}
+        comparison.update(
+            test_method=_LABELS[method],
+            alternative="two-sided",
+            group_i=groups[0],
+            group_j=groups[1],
+            alpha=alpha,
+            p_value=raw,
+            pvalue_adjusted=adjusted,
+            correction_method=_CORRECTIONS[method],
+        )
+        analysis = _result_to_stats(comparison).analyses[0]
+        analysis.inputs.update(role="posthoc", test_id=method, exploratory=exploratory)
         yield analysis
 
 

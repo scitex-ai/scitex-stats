@@ -57,6 +57,7 @@
           },
         };
       });
+      result.posthoc_results = ctx.lastPosthoc();
       await saveArtifact("analysis", "analysis.json", result, null, ctx.resultOwner());
     }
 
