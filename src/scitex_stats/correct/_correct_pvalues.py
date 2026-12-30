@@ -9,6 +9,8 @@ from typing import Sequence
 
 import numpy as np
 
+from scitex_stats._schema import _to_native
+
 from ._adjust import METHODS as _METHODS  # noqa: F401 - earlier name
 from ._adjust import adjust_pvalues, check_alpha, is_below, resolve_method
 
@@ -37,9 +39,10 @@ def correct_pvalues(
     Returns
     -------
     dict
-        JSON-native: ``method`` (the canonical name), ``alpha``,
+        Python values: ``method`` (the canonical name), ``alpha``,
         ``original_pvalues``, ``corrected_pvalues``, ``reject_null``,
         ``n_significant``, ``n_tests`` (the p-values corrected for).
+        Missing corrected p-values remain NaN.
     """
     method = resolve_method(method)
     check_alpha(alpha)
@@ -49,8 +52,8 @@ def correct_pvalues(
     reject = np.array([is_below(p, alpha) for p in corrected], dtype=bool)
     return {
         "method": method,
-        "alpha": alpha,
-        "original_pvalues": pvalues,
+        "alpha": _to_native(alpha),
+        "original_pvalues": _to_native(pvalues),
         "corrected_pvalues": corrected.tolist(),
         "reject_null": reject.tolist(),
         "n_significant": int(reject.sum()),

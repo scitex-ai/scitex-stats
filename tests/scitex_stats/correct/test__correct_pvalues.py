@@ -1,5 +1,7 @@
 """Tests for `scitex_stats.correct_pvalues` (method-dispatched correction)."""
 
+import json
+
 import numpy as np
 import pytest
 from statsmodels.stats.multitest import multipletests
@@ -36,6 +38,29 @@ def test_counts_significant_after_bonferroni():
     result = correct_pvalues(pvalues, method="bonferroni", alpha=0.05)
     # Assert
     assert (result["n_tests"], result["n_significant"]) == (3, 1)
+
+
+@pytest.mark.parametrize("dtype", [np.float32, np.longdouble, np.int64, np.bool_])
+def test_numpy_probabilities_serialize_as_native_numbers(dtype):
+    # Arrange
+    pvalues = np.asarray([0.01, 0.04, 0.1], dtype=dtype)
+    alpha = dtype(0.05)
+    expected = multipletests(pvalues.astype(float), alpha=float(alpha), method="holm")[
+        1
+    ]
+    # Act
+    result = correct_pvalues(pvalues, method="holm", alpha=alpha)
+    payload = json.loads(json.dumps(result, allow_nan=False))
+    # Assert
+    assert (
+        payload["original_pvalues"],
+        payload["alpha"],
+        payload["corrected_pvalues"],
+    ) == (
+        pvalues.tolist() if dtype != np.longdouble else pvalues.astype(float).tolist(),
+        float(alpha),
+        pytest.approx(expected.tolist(), rel=1e-12),
+    )
 
 
 def test_is_exported_at_top_level():
