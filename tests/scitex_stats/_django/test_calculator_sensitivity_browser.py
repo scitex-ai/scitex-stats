@@ -8,6 +8,8 @@ from urllib.parse import urlsplit
 
 import pytest
 
+from scitex_stats import Stats
+
 from .test__projects import _projects_root
 from .test_views import client  # noqa: F401
 
@@ -231,6 +233,65 @@ def test_project_page_saves_a_primary_analysis(calculator, tmp_path):
     assert (bool(result["analysis_id"]), (project / result["path"]).is_file()) == (
         True,
         True,
+    )
+
+
+def test_project_analysis_includes_only_completed_sensitivity(calculator, tmp_path):
+    # Arrange
+    page, _, held = calculator
+    project = tmp_path / "cohort"
+    project.mkdir()
+    held[RUN_ALL] = []
+    save_path = "/api/project-save"
+    # Act
+    with _projects_root(tmp_path):
+        page.goto(f"http://{HOST}/?project=cohort")
+        page.locator("#statsSample").click()
+        pending, reply = _held_response(page, held[RUN_ALL])
+        held.pop(RUN_ALL)
+        button = page.get_by_role("button", name="Save analysis")
+        with page.expect_response(
+            lambda response: _at_path(response, save_path)
+        ) as first:
+            button.click()
+        with page.expect_response(
+            lambda response: _at_path(response, RUN_ALL)
+        ) as completed:
+            pending.fulfill(**reply)
+        browser_api.expect(page.locator("#statsRunAllOut")).to_be_visible()
+        with page.expect_response(
+            lambda response: _at_path(response, save_path)
+        ) as second:
+            button.click()
+        browser_api.expect(page.locator("#statsSaveStatus")).to_contain_text(
+            "analysis.v"
+        )
+        page.locator("#statsSaveRow").screenshot(
+            path=tmp_path / "analysis-with-sensitivity.png"
+        )
+    before, after = (
+        Stats.from_json((project / saved.value.json()["path"]).read_text()).analyses
+        for saved in (first, second)
+    )
+    expected = {
+        row["test_id"]: row["pvalue"]
+        for row in completed.value.json()["results"]
+        if row["role"] == "sensitivity" and row["pvalue"] is not None
+    }
+    # Assert
+    assert (
+        len(before),
+        after[0].inputs["role"],
+        after[0].results.p_value,
+        {
+            row.inputs["test_id"]: (row.inputs["role"], row.results.p_value)
+            for row in after[1:]
+        },
+    ) == (
+        1,
+        "primary",
+        before[0].results.p_value,
+        {test_id: ("sensitivity", pvalue) for test_id, pvalue in expected.items()},
     )
 
 

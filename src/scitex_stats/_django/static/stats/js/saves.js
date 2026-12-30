@@ -44,6 +44,19 @@
     async function saveAnalysis() {
       var result = lastResult();
       if (!result) { setSaveStatus(_("Run a test first.")); return; }
+      result.sensitivity_results = ctx.lastSensitivity().map(function (row) {
+        var receipt = row.provenance || {};
+        return {
+          test_id: row.test_id, pvalue: row.pvalue,
+          statistic: row.statistic, stat_symbol: row.stat_symbol, df: row.df,
+          significant: row.significant, effect_size: row.effect_size,
+          effect_size_metric: row.effect_size_metric,
+          provenance_ref: {
+            input_sha256: receipt.input_sha256, receipt_sha256: receipt.receipt_sha256,
+            result_sha256: receipt.result_sha256,
+          },
+        };
+      });
       await saveArtifact("analysis", "analysis.json", result, null, ctx.resultOwner());
     }
 

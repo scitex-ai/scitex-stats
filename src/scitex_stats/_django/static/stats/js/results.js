@@ -14,6 +14,7 @@
 
     function clearResult() {
       resultOwner = null;
+      lastSensitivity = [];
       methodsBody = null;
       initialMethodsBody = null;
       pendingMethodsBody = null;
@@ -40,6 +41,7 @@
     var lastApaHtml = "";
     var lastRecommendation = null;
     var lastMethodsPlain = "";
+    var lastSensitivity = [];
     var methodsBody = null;
     var initialMethodsBody = null;
     var pendingMethodsBody = null;
@@ -116,9 +118,12 @@
       }
     }
 
-    function updateMethods(result, field, value) {
-      if (!methodsBody || !resultOwner || result.owner !== resultOwner || !requestCurrent(resultOwner) ||
-          methodsBody.primary !== result.primary) return;
+    function ownsResult(result) {
+      return methodsBody && resultOwner && result.owner === resultOwner &&
+        requestCurrent(resultOwner) && methodsBody.primary === result.primary;
+    }
+
+    function updateMethods(field, value) {
       if (JSON.stringify(methodsBody[field]) !== JSON.stringify(value)) {
         methodsBody = Object.assign({}, methodsBody, { [field]: value });
       }
@@ -129,14 +134,15 @@
 
     document.addEventListener("stats:sensitivity-result", function (event) {
       var result = event.detail;
-      if (methodsBody && methodsBody.alternative === result.alternative) {
-        updateMethods(result, "sensitivity", result.tests);
+      if (ownsResult(result) && methodsBody.alternative === result.alternative) {
+        lastSensitivity = result.comparisons;
+        updateMethods("sensitivity", lastSensitivity.map(function (row) { return row.test_id; }));
       }
     });
 
     document.addEventListener("stats:posthoc-result", function (event) {
       var result = event.detail;
-      updateMethods(result, "posthoc", { method: result.method, forced: false });
+      if (ownsResult(result)) updateMethods("posthoc", { method: result.method, forced: false });
     });
 
     return {
@@ -145,6 +151,7 @@
       lastPlain: function () { return lastPlain; },
       lastApaHtml: function () { return lastApaHtml; },
       lastMethodsPlain: function () { return lastMethodsPlain; },
+      lastSensitivity: function () { return lastSensitivity; },
     };
   };
 })();

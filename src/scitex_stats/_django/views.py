@@ -325,6 +325,11 @@ def _save_project_analysis(project, result, request):
     }
     try:
         stats = _result_to_stats(flat)
+        stats.analyses[0].inputs["role"] = "primary"
+        rows = result.get("sensitivity_results", [])
+        stats.analyses.extend(
+            _project_sensitivity(rows, result.get("alternative") or "two-sided")
+        )
     except (TypeError, ValueError, OverflowError):
         return JsonResponse({"error": "invalid calculator result"}, status=400)
     saved = _projects.save_artifact(
@@ -335,6 +340,52 @@ def _save_project_analysis(project, result, request):
     return JsonResponse(
         {**saved, "analysis_id": stats.analyses[0].result_id}, status=201
     )
+
+
+def _project_sensitivity(rows, alternative):
+    """Convert the completed comparison rows submitted with a primary result."""
+    from math import isfinite
+
+    from .._bundle_io import _result_to_stats
+    from .._recommend._applicability import SPECS
+
+    if not isinstance(rows, list) or len(rows) > len(SPECS):
+        raise ValueError("invalid sensitivity results")
+    seen = set()
+    fields = (
+        "pvalue",
+        "statistic",
+        "stat_symbol",
+        "df",
+        "significant",
+        "effect_size",
+        "effect_size_metric",
+        "provenance_ref",
+    )
+    for row in rows:
+        test_id = row.get("test_id") if isinstance(row, dict) else None
+        if not isinstance(test_id, str) or test_id not in SPECS or test_id in seen:
+            raise ValueError("invalid sensitivity test")
+        pvalue = row.get("pvalue")
+        if type(pvalue) not in (int, float) or not 0 <= pvalue <= 1:
+            raise ValueError("invalid sensitivity p-value")
+        for key in ("stat_symbol", "effect_size_metric"):
+            if row.get(key) is not None and not isinstance(row[key], str):
+                raise ValueError("invalid sensitivity label")
+        df = row.get("df")
+        values = df if isinstance(df, list) else [df]
+        if any(
+            value is not None
+            and (type(value) not in (int, float) or not isfinite(value))
+            for value in values
+        ):
+            raise ValueError("invalid sensitivity degrees of freedom")
+        seen.add(test_id)
+        comparison = {key: row[key] for key in fields if key in row}
+        comparison.update(test_method=SPECS[test_id].label, alternative=alternative)
+        analysis = _result_to_stats(comparison).analyses[0]
+        analysis.inputs.update(role="sensitivity", test_id=test_id)
+        yield analysis
 
 
 # EOF

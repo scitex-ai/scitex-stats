@@ -64,3 +64,28 @@ def test_analysis_save_rejects_malformed_result_fields(tmp_path, client):
         response = client.post(SAVE, body, content_type="application/json")
     # Assert
     assert (response.status_code, (project / "stats").exists()) == (400, False)
+
+
+@pytest.mark.parametrize(
+    "invalid",
+    [
+        {"pvalue": None},
+        {"df": {"values": [1, 2]}},
+        {"stat_symbol": {"values": [3]}},
+        {"effect_size_metric": {"values": [4]}},
+    ],
+)
+def test_analysis_save_rejects_invalid_sensitivity_fields(tmp_path, client, invalid):
+    # Arrange
+    project = tmp_path / "cohort"
+    project.mkdir()
+    result = run_test("ttest_welch", [1, 2, 3, 4], [2, 3, 4, 5])
+    result["sensitivity_results"] = [
+        {"test_id": "mannwhitneyu", "pvalue": 0.04, **invalid}
+    ]
+    body = {"project": "cohort", "kind": "analysis", "payload": result}
+    # Act
+    with _projects_root(tmp_path):
+        response = client.post(SAVE, body, content_type="application/json")
+    # Assert
+    assert (response.status_code, (project / "stats").exists()) == (400, False)

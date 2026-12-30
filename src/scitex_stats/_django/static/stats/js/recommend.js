@@ -436,9 +436,9 @@
       document.dispatchEvent(new CustomEvent("stats:sensitivity-result", {
         detail: {
           owner: resultOwner, primary: res.primary_test, alternative: res.alternative,
-          tests: res.results.filter(function (row) {
+          comparisons: res.results.filter(function (row) {
             return row.role === "sensitivity" && Number.isFinite(row.pvalue);
-          }).map(function (row) { return row.test_id; }),
+          }),
         },
       }));
     } catch (e) {

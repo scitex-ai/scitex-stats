@@ -331,6 +331,7 @@
   ctx.lastPlain = RESULTS.lastPlain;
   ctx.lastApaHtml = RESULTS.lastApaHtml;
   ctx.lastMethodsPlain = RESULTS.lastMethodsPlain;
+  ctx.lastSensitivity = RESULTS.lastSensitivity;
   var COPY = MODULES.copy(ctx);
   ctx.showCopyState = COPY.showCopyState;
   var manualSep = IMPORT.manualSep, updateSepState = IMPORT.updateSepState;
