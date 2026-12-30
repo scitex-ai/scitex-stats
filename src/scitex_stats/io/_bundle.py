@@ -25,6 +25,9 @@ Public API::
     save_stats_bundle(data, path)   # path is a dir-like target or a .stats.zip
     load_stats_bundle(path)         # reads either a dir or a .stats.zip
     validate_stats_spec(spec)       # pure validation, no I/O
+
+The loader also adapts canonical stats bundles written by
+``scitex_stats.save_stats`` to the same ``{"spec": ...}`` shape.
 """
 
 from __future__ import annotations
@@ -65,8 +68,8 @@ def validate_stats_spec(spec: Dict[str, Any]) -> List[str]:
                     errors.append(f"comparisons[{i}] must be a dictionary")
                     continue
 
-                if "p_value" in comp:
-                    p = comp["p_value"]
+                p = comp.get("p_value")
+                if p is not None:
                     if not isinstance(p, (int, float)):
                         errors.append(f"comparisons[{i}].p_value must be numeric")
                     elif not (0 <= p <= 1):
@@ -74,8 +77,8 @@ def validate_stats_spec(spec: Dict[str, Any]) -> List[str]:
                             f"comparisons[{i}].p_value must be between 0 and 1"
                         )
 
-                if "effect_size" in comp:
-                    es = comp["effect_size"]
+                es = comp.get("effect_size")
+                if es is not None:
                     if isinstance(es, dict):
                         if "value" in es and not isinstance(es["value"], (int, float)):
                             errors.append(
@@ -133,6 +136,15 @@ def _read_dir_bundle(dir_path: Path) -> Dict[str, Any]:
     if spec_file.exists():
         with open(spec_file) as f:
             result["spec"] = json.load(f)
+    elif (dir_path / "canonical" / "spec.json").is_file():
+        from .._bundle_io import load_stats
+
+        loaded = load_stats(dir_path)
+        result["spec"] = (
+            {"schema": STATS_SCHEMA_SPEC["name"], **loaded}
+            if loaded["metadata"].get("kind") == "stats"
+            else None
+        )
     else:
         result["spec"] = None
 
@@ -193,10 +205,14 @@ def load_stats_bundle(path: Union[str, Path]) -> Dict[str, Any]:
             staging.mkdir()
             with zipfile.ZipFile(p, "r") as zf:
                 zf.extractall(staging)
-            # Bundle root is the first child directory (matches save layout).
+            # The spec can be at the archive root or under a named directory.
             children = [c for c in staging.iterdir() if c.is_dir()]
-            root = children[0] if children else staging
-            return _read_dir_bundle(root)
+            for root in [staging, *children]:
+                if (root / "stats.json").is_file() or (
+                    root / "canonical" / "spec.json"
+                ).is_file():
+                    return _read_dir_bundle(root)
+            return _read_dir_bundle(children[0] if children else staging)
 
     return _read_dir_bundle(p)
 
