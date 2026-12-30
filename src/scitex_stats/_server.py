@@ -307,12 +307,12 @@ async def correct_pvalues(
 
 @mcp.tool()
 async def describe_data(
-    data: List[float],
+    data: List[Optional[float]],
     percentiles: Optional[List[float]] = None,
 ) -> str:
     """Calculate descriptive statistics for data (renamed from ``describe`` in 1.1.0).
 
-    Empty or all-NaN input returns a failed result with an error message.
+    Use null for a missing observation. Empty or all-missing input returns an error.
     """
     from scitex_stats._mcp.handlers import describe_handler
 

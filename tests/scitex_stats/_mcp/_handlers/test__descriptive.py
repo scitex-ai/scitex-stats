@@ -60,3 +60,28 @@ def test_describe_mcp_preserves_distinct_fractional_percentiles():
     payload = asyncio.run(describe())
     # Assert
     assert payload["percentiles"] == pytest.approx(expected, rel=1e-12)
+
+
+@pytest.mark.parametrize(
+    ("data", "expected"),
+    [
+        ([1, None, 3], (True, 2, 2.0, None)),
+        ([None, None], (False, None, None, "No valid data points")),
+    ],
+)
+def test_describe_mcp_accepts_json_null_as_missing(data, expected):
+    # Arrange
+    async def describe():
+        async with Client(mcp) as client:
+            return await client.call_tool("describe_data", {"data": data})
+
+    # Act
+    result = asyncio.run(describe())
+    payload = json.loads(result.content[0].text)
+    # Assert
+    assert (
+        payload["success"],
+        payload.get("n"),
+        payload.get("mean"),
+        payload.get("error"),
+    ) == expected

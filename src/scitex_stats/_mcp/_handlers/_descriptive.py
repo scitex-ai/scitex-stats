@@ -15,7 +15,7 @@ __all__ = ["describe_handler"]
 
 
 async def describe_handler(
-    data: list[float],
+    data: list[float | None],
     percentiles: list[float] | None = None,
 ) -> dict:
     """Calculate descriptive statistics for data."""
@@ -24,7 +24,7 @@ async def describe_handler(
 
         def do_describe():
             arr = np.array(data, dtype=float)
-            arr = arr[~np.isnan(arr)]  # Remove NaN
+            arr = arr[~np.isnan(arr)]  # Float conversion maps None to NaN.
 
             if len(arr) == 0:
                 raise ValueError("No valid data points")

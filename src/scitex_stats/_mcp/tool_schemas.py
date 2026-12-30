@@ -242,8 +242,8 @@ def get_tool_schemas() -> list[types.Tool]:
                 "properties": {
                     "data": {
                         "type": "array",
-                        "items": {"type": "number"},
-                        "description": "Data array to describe",
+                        "items": {"anyOf": [{"type": "number"}, {"type": "null"}]},
+                        "description": "Data array to describe; use null for a missing observation",
                     },
                     "percentiles": {
                         "type": "array",
