@@ -72,7 +72,7 @@ def ascending_ranks(pvalues: Sequence[float]) -> np.ndarray:
     return ranks
 
 
-def adjust_pvalues(pvalues: Sequence[float], method: str) -> np.ndarray:
+def adjust_pvalues(pvalues: Sequence[Optional[float]], method: str) -> np.ndarray:
     """Adjusted p-values in the order given; ``ValueError`` for one outside 0 to 1."""
     method = resolve_method(method)
     p = np.asarray(pvalues, dtype=float)

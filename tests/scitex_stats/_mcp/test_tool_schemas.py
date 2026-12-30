@@ -91,3 +91,12 @@ def test_run_test_schema_lists_welch_and_paired_recommendation_ids():
     enum_vals = (schema or {})["properties"]["test_name"]["enum"]
     # Assert
     assert len(enum_vals) == 26 and {"ttest_welch", "ttest_rel"} <= set(enum_vals)
+
+
+def test_correction_schema_accepts_null_for_a_missing_pvalue():
+    # Arrange
+    tool = next(t for t in get_tool_schemas() if t.name == "correct_pvalues")
+    # Act
+    items = _schema_of(tool)["properties"]["pvalues"]["items"]
+    # Assert
+    assert items == {"anyOf": [{"type": "number"}, {"type": "null"}]}

@@ -13,7 +13,7 @@ __all__ = ["correct_pvalues_handler"]
 
 
 async def correct_pvalues_handler(
-    pvalues: list[float],
+    pvalues: list[float | None],
     method: str = "fdr_bh",
     alpha: float = 0.05,
 ) -> dict:

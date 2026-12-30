@@ -286,11 +286,15 @@ async def power_analysis(
 
 @mcp.tool()
 async def correct_pvalues(
-    pvalues: List[float],
+    pvalues: List[Optional[float]],
     method: str = "fdr_bh",
     alpha: float = 0.05,
 ) -> str:
-    """Apply multiple comparison correction to p-values."""
+    """Apply multiple comparison correction to p-values.
+
+    Use null for missing p-values. They are omitted from the correction
+    and returned as null at their original positions.
+    """
     from scitex_stats._mcp.handlers import correct_pvalues_handler
 
     result = await correct_pvalues_handler(

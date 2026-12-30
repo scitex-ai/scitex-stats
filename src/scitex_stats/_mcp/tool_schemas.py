@@ -207,8 +207,8 @@ def get_tool_schemas() -> list[types.Tool]:
                 "properties": {
                     "pvalues": {
                         "type": "array",
-                        "items": {"type": "number"},
-                        "description": "Array of p-values to correct",
+                        "items": {"anyOf": [{"type": "number"}, {"type": "null"}]},
+                        "description": "Array of p-values to correct; use null for a missing p-value",
                     },
                     "method": {
                         "type": "string",

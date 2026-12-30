@@ -18,7 +18,7 @@ __all__ = ["correct_pvalues"]
 
 
 def correct_pvalues(
-    pvalues: Sequence[float],
+    pvalues: Sequence[float | None],
     method: str = "fdr_bh",
     alpha: float = 0.05,
 ) -> dict:
@@ -27,8 +27,9 @@ def correct_pvalues(
     Parameters
     ----------
     pvalues
-        Raw p-values, one per test. A missing one (NaN) stays NaN, is not
-        rejected and does not count as a test. One outside 0 to 1 raises
+        Raw p-values, one per test. A missing value (None or NaN) returns
+        an adjusted NaN, is not rejected and does not count as a test.
+        One outside 0 to 1 raises
         ``ValueError``.
     method
         ``"bonferroni"``, ``"holm"``, ``"sidak"``, ``"fdr_bh"`` (or ``"bh"``)
