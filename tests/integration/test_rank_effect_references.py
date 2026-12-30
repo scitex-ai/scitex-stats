@@ -103,9 +103,16 @@ def test_mann_whitney_matches_pingouin_on_tied_ranks(tmp_path):
     ] * 2
 
 
-@pytest.mark.parametrize("alternative", ["two-sided", "greater", "less"])
+@pytest.mark.parametrize(
+    ("alternative", "center"),
+    [
+        ("two-sided", "about zero"),
+        ("greater", "with center ≤ 0"),
+        ("less", "with center ≥ 0"),
+    ],
+)
 def test_wilcoxon_matches_p_and_signed_effect_with_ties_and_zeros(
-    tmp_path, alternative
+    tmp_path, alternative, center
 ):
     # Arrange
     differences = [-2, -2, 0, 1, 2, 4]
@@ -114,6 +121,7 @@ def test_wilcoxon_matches_p_and_signed_effect_with_ties_and_zeros(
     # The package reports the sign of x − y regardless of the alternative.
     effect = pg.wilcoxon(differences)["RBC"].iloc[0]
     expected = pytest.approx((pvalue, effect))
+    null_description = f"The distribution of before - after is symmetric {center}"
     # Act
     direct = ss.test_wilcoxon(differences, zeros, alternative=alternative)
     cli = _run_cli(
@@ -128,9 +136,9 @@ def test_wilcoxon_matches_p_and_signed_effect_with_ties_and_zeros(
         alternative,
     )
     # Assert
-    assert [tuple(row[key] for key in FIELDS) for row in [direct, cli]] == [
-        expected
-    ] * 2
+    assert [
+        (row["H0"], tuple(row[key] for key in FIELDS)) for row in [direct, cli]
+    ] == [(null_description, expected)] * 2
 
 
 def test_wilcoxon_with_no_nonzero_differences_has_no_rank_effect(tmp_path):

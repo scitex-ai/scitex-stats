@@ -106,7 +106,7 @@ Every test now includes ``H0``, the null hypothesis in plain language:
    * - Mann-Whitney U
      - x and y follow the same distribution
    * - Wilcoxon signed-rank
-     - median(before - after) = 0
+     - The distribution of before - after is symmetric about zero (two-sided)
    * - Brunner-Munzel
      - P(x > y) + ½ P(x = y) = 0.5 for a two-sided test
    * - ANOVA

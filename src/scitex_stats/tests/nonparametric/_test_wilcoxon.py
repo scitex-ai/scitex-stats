@@ -72,9 +72,9 @@ def test_wilcoxon(  # noqa: C901
     alternative : {'two-sided', 'greater', 'less'}, default 'two-sided'
         Alternative hypothesis:
 
-        - 'two-sided': distributions differ
-        - 'greater': x tends to be greater than y
-        - 'less': x tends to be less than y
+        - 'two-sided': paired differences are not symmetric about zero
+        - 'greater': the center of the symmetric paired differences is positive
+        - 'less': the center of the symmetric paired differences is negative
     alpha : float, default 0.05
         Significance level
     plot : bool, default False
@@ -110,7 +110,8 @@ def test_wilcoxon(  # noqa: C901
     See [#wilcoxon-ref1]_, [#wilcoxon-ref2]_.
 
     The Wilcoxon signed-rank test is the non-parametric alternative to
-    the paired t-test. It tests whether the median of differences is zero.
+    the paired t-test. The two-sided null is that the distribution of paired
+    differences is symmetric about zero.
 
     **When to use:**
     - Paired samples (before-after, matched pairs)
@@ -129,7 +130,7 @@ def test_wilcoxon(  # noqa: C901
     3. Rank absolute differences
     4. Sum ranks of positive differences (W+)
     5. Sum ranks of negative differences (W-)
-    6. Test statistic: W = min(W+, W-)
+    6. Use min(W+, W-) for the two-sided statistic and W+ for one-sided tests
 
     **Effect size** (rank-biserial correlation):
 
@@ -241,12 +242,13 @@ def test_wilcoxon(  # noqa: C901
         effect_size_interpretation = "large"
 
     # Create null hypothesis description
+    symmetry = f"The distribution of {var_x} - {var_y} is symmetric"
     if alternative == "two-sided":
-        H0 = f"median({var_x} - {var_y}) = 0"
+        H0 = f"{symmetry} about zero"
     elif alternative == "greater":
-        H0 = f"median({var_x} - {var_y}) ≤ 0"
+        H0 = f"{symmetry} with center ≤ 0"
     else:  # less
-        H0 = f"median({var_x} - {var_y}) ≥ 0"
+        H0 = f"{symmetry} with center ≥ 0"
 
     # Compile results
     result = {
