@@ -1,5 +1,7 @@
 """Project-mode saving of a primary analysis record."""
 
+import base64
+
 import pytest
 
 pytest.importorskip("django")
@@ -7,10 +9,58 @@ pytest.importorskip("scitex_sdk")
 
 from scitex_stats import Stats, run_test  # noqa: E402
 
-from .test__projects import _projects_root  # noqa: E402
-from .test_views import client  # noqa: E402,F401
+from .test__projects import PNG_BYTES, _projects_root  # noqa: E402
+from .test_views import client as client  # noqa: E402
 
 SAVE = "/api/project-save?project=cohort"
+
+
+@pytest.mark.parametrize(
+    "ref", ["saved", "missing", "other_project", "symlink", "spec", "traversal"]
+)
+def test_saved_analysis_preserves_only_its_project_plot_reference(
+    tmp_path, client, ref
+):
+    # Arrange
+    project = tmp_path / "cohort"
+    project.mkdir()
+    (tmp_path / "other").mkdir()
+    plot_project = "other" if ref == "other_project" else "cohort"
+    plot_body = {
+        "project": plot_project,
+        "kind": "plots",
+        "name": "plot.png",
+        "payload_base64": base64.b64encode(PNG_BYTES).decode(),
+    }
+    with _projects_root(tmp_path):
+        plot_url = f"/api/project-save?project={plot_project}"
+        plot = client.post(plot_url, plot_body, content_type="application/json")
+        second = client.post(plot_url, plot_body, content_type="application/json")
+        path = second.json()["path"]
+        if ref == "symlink":
+            (project / "stats/plots/alias.png").symlink_to(project / path)
+        if ref == "spec":
+            (project / "stats/plots/plot-spec.json").write_text("{}")
+        paths = {
+            "symlink": "stats/plots/alias.png",
+            "spec": "stats/plots/plot-spec.json",
+            "missing": "stats/plots/missing.png",
+            "traversal": "stats/plots/../../plot.png",
+        }
+        result = run_test("ttest_welch", [1, 2, 3, 4], [2, 3, 4, 5])
+        result["plot_path"] = paths.get(ref, path)
+        body = {"project": "cohort", "kind": "analysis", "payload": result}
+        # Act
+        response = client.post(SAVE, body, content_type="application/json")
+    [analysis] = Stats.from_json(
+        (project / response.json()["path"]).read_text()
+    ).analyses
+    # Assert
+    assert (
+        response.status_code,
+        path != plot.json()["path"],
+        analysis.inputs.get("plot_path"),
+    ) == (201, True, path if ref == "saved" else None)
 
 
 def test_saved_primary_analysis_reopens_with_the_returned_reference(tmp_path, client):

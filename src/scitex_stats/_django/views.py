@@ -325,7 +325,11 @@ def _save_project_analysis(project, result, request):
     }
     try:
         stats = _result_to_stats(flat)
-        stats.analyses[0].inputs["role"] = "primary"
+        primary = stats.analyses[0]
+        primary.inputs["role"] = "primary"
+        plot_path = _projects.saved_plot_path(project, result.get("plot_path"), request)
+        if plot_path:
+            primary.inputs["plot_path"] = plot_path
         rows = result.get("sensitivity_results", [])
         stats.analyses.extend(
             _project_sensitivity(rows, result.get("alternative") or "two-sided")
@@ -338,9 +342,7 @@ def _save_project_analysis(project, result, request):
     )
     if saved is None:
         return JsonResponse({"error": "not saved"}, status=403)
-    return JsonResponse(
-        {**saved, "analysis_id": stats.analyses[0].result_id}, status=201
-    )
+    return JsonResponse({**saved, "analysis_id": primary.result_id}, status=201)
 
 
 def _validate_comparison_summary(row):

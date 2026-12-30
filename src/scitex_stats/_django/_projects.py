@@ -253,7 +253,13 @@ MAX_SAVED_READ = 50
 
 
 def _saved(
-    project_id: Optional[str], request: Any, kind: str, extension: str, length: int
+    project_id: Optional[str],
+    request: Any,
+    kind: str,
+    extension: str,
+    length: int,
+    *,
+    filename: Optional[str] = None,
 ) -> List[tuple]:
     """``[(name, first bytes)]`` of what the page saved, the newest first.
 
@@ -271,7 +277,8 @@ def _saved(
             fds.append(child)
         cap = KIND_POLICY[kind][extension]
         files = []
-        for name in os.listdir(fds[-1]):
+        names = os.listdir(fds[-1]) if filename is None else (filename,)
+        for name in names:
             if not is_safe_name(name) or not name.lower().endswith(extension):
                 continue
             info = os.stat(name, dir_fd=fds[-1], follow_symlinks=False)
@@ -279,9 +286,13 @@ def _saved(
                 files.append((info.st_mtime, name))
         found = []
         for _modified, name in sorted(files, reverse=True)[:MAX_SAVED_READ]:
-            fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW, dir_fd=fds[-1])
+            fd = os.open(
+                name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=fds[-1]
+            )
             with os.fdopen(fd, "rb") as handle:
-                found.append((name, handle.read(length)))
+                info = os.fstat(handle.fileno())
+                if stat.S_ISREG(info.st_mode) and info.st_size <= cap:
+                    found.append((name, handle.read(length)))
         return found
     except OSError:
         return []
@@ -300,6 +311,16 @@ def saved_results(project_id: Optional[str], request: Any = None) -> List[tuple]
 def saved_figures(project_id: Optional[str], request: Any = None) -> List[tuple]:
     """``[(name, start of the file)]`` of the figures the page saved, the newest first."""
     return _saved(project_id, request, "plots", ".png", FIGURE_START)
+
+
+def saved_plot_path(project_id: str, path: Any, request: Any) -> Optional[str]:
+    """Verify a project-relative reference to a saved PNG within this project."""
+    prefix = f"{ARTIFACT_DIR}/plots/"
+    if not isinstance(path, str) or not path.startswith(prefix):
+        return None
+    name = path[len(prefix) :]
+    plots = _saved(project_id, request, "plots", ".png", 8, filename=name)
+    return path if plots and not _content_is_wrong(".png", plots[0][1]) else None
 
 
 # Temp names must be unique per WRITER, not per process: two threads saving the

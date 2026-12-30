@@ -16,22 +16,31 @@
     var setSaveStatus = ctx['setSaveStatus'];
     var projectId = ctx['projectId'];
     var currentConfig = ctx['currentConfig'];
+    var savedPlot = null;
 
-    async function saveArtifact(kind, name, payload, payloadBase64, owner) {
+    async function saveArtifact(kind, name, payload, payloadBase64, owner, statusOwner) {
       if (owner && !requestCurrent(owner)) return;
-      if (!projectId()) { setSaveStatus(_("No project is active.")); return; }
+      var project = projectId();
+      if (!project) { setSaveStatus(_("No project is active.")); return; }
       var request = beginRequest("save");
-      var body = { project: projectId(), kind: kind, name: name, payload: payload };
+      function ownsStatus() {
+        return requestCurrent(request) && (!owner || requestCurrent(owner)) &&
+          (!statusOwner || requestCurrent(statusOwner));
+      }
+      var body = { project: project, kind: kind, name: name, payload: payload };
       if (payloadBase64) body.payload_base64 = payloadBase64;
       // State the project in the URL as well as the body: the server binds the
       // write to the project the REQUEST resolves, so the request must be the
       // project's own URL rather than relying on ambient stored state.
       try {
-        var res = await api("/api/project-save?project=" + encodeURIComponent(projectId()), body);
-        if (!requestCurrent(request) || (owner && !requestCurrent(owner))) return;
-        setSaveStatus(res.ok ? fmt(_("Saved %s to the project"), [res.body.path || name]) : _("Save failed."));
+        var res = await api("/api/project-save?project=" + encodeURIComponent(project), body);
+        if (project !== projectId() || (owner && !requestCurrent(owner))) return;
+        if (ownsStatus()) {
+          setSaveStatus(res.ok ? fmt(_("Saved %s to the project"), [res.body.path || name]) : _("Save failed."));
+        }
+        if (res.ok) return res.body;
       } catch (e) {
-        if (requestCurrent(request) && (!owner || requestCurrent(owner))) setSaveStatus(_("Save failed."));
+        if (ownsStatus()) setSaveStatus(_("Save failed."));
       }
     }
 
@@ -58,7 +67,12 @@
         };
       });
       result.posthoc_results = ctx.lastPosthoc();
-      await saveArtifact("analysis", "analysis.json", result, null, ctx.resultOwner());
+      var owner = ctx.resultOwner();
+      var plot = window.stxStatsPlot;
+      if (savedPlot && savedPlot.owner === owner && savedPlot.project === projectId() && plot.owner() === owner) {
+        result.plot_path = savedPlot.path;
+      }
+      await saveArtifact("analysis", "analysis.json", result, null, owner);
     }
 
     async function saveProvenance() {
@@ -73,7 +87,8 @@
 
     async function saveRenderedPlot(owner, request) {
       var plot = window.stxStatsPlot;
-      function current() { return requestCurrent(request) && requestCurrent(owner) && plot.owner() === owner; }
+      function ownsPlot() { return requestCurrent(owner) && plot.owner() === owner; }
+      function current() { return requestCurrent(request) && ownsPlot(); }
       if (!current()) return false;
       var link = $("statsPlotPng");
       var href = link && !link.hidden ? link.getAttribute("href") : "";
@@ -85,7 +100,10 @@
       if (!current()) return false;
       var binary = "";
       for (var i = 0; i < view.length; i++) binary += String.fromCharCode(view[i]);
-      await saveArtifact("plots", "plot.png", null, window.btoa(binary), owner);
+      var saved = await saveArtifact("plots", "plot.png", null, window.btoa(binary), owner, request);
+      if (saved && saved.path && ownsPlot() && (!savedPlot || request.sequence > savedPlot.sequence)) {
+        savedPlot = { owner: owner, project: saved.project, path: saved.path, sequence: request.sequence };
+      }
       return true;
     }
 
@@ -101,7 +119,7 @@
         if (!requestCurrent(request) || !requestCurrent(owner) || plot.owner() !== owner) return;
         var spec = plot.spec ? plot.spec() : null;
         if (!spec) { setSaveStatus(_("Draw a plot first.")); return; }
-        await saveArtifact("plots", "plot-spec.json", spec, null, owner);
+        await saveArtifact("plots", "plot-spec.json", spec, null, owner, request);
       } catch (e) {
         if (requestCurrent(request) && requestCurrent(owner)) setSaveStatus(_("Save failed."));
       }
