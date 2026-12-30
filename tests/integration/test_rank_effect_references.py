@@ -20,6 +20,34 @@ X, Y = [1, 1, 2, 6], [1, 3, 4, 5, 5]
 FIELDS = ("pvalue", "effect_size")
 
 
+def test_rank_results_do_not_claim_a_median_difference(tmp_path):
+    # Arrange
+    x = [-8] * 7 + [0] * 8
+    y = [0] * 8 + [8] * 7
+    z = [0] * 15
+    # Act
+    mann_whitney = _run_cli(
+        tmp_path, "mannwhitneyu", {"x": x, "y": y}, "--x", "x", "--y", "y"
+    )
+    kruskal = ss.run_test("kruskal", groups=[x, y, z])
+    # Assert
+    assert (
+        np.median(x),
+        np.median(y),
+        mann_whitney["significant"],
+        mann_whitney["H0"],
+        mann_whitney["recommendation"],
+        kruskal["H0"],
+    ) == (
+        0,
+        0,
+        True,
+        "x and y follow the same distribution",
+        "The test detected a significant rank difference between x and y.",
+        "All groups follow the same distribution",
+    )
+
+
 def _run_cli(tmp_path, name, columns, *options):
     path = tmp_path / "observations.csv"
     with path.open("w", newline="") as stream:

@@ -111,13 +111,13 @@ def test_kruskal(  # noqa: C901
     It tests whether samples originate from the same distribution by comparing
     the ranks of observations across groups.
 
-    **Null Hypothesis (H0)**: All groups have the same population median
-    (more precisely: all groups have identical distribution functions)
+    **Null Hypothesis (H0)**: All groups follow the same distribution.
+    A median interpretation requires distributions that differ only by
+    location shifts.
 
     **Assumptions**:
     - Independent observations within and between groups
     - Ordinal or continuous data
-    - Similar distribution shapes across groups (for median interpretation)
 
     **Advantages over ANOVA**:
     - No normality assumption required
@@ -272,7 +272,7 @@ def test_kruskal(  # noqa: C901
         "effect_size": float(effect_size),
         "effect_size_metric": "eta-squared",
         "effect_size_interpretation": effect_size_interp,
-        "H0": "All groups have the same population median",
+        "H0": "All groups follow the same distribution",
     }
 
     # Add post-hoc recommendation if significant

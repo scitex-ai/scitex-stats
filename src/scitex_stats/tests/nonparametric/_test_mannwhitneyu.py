@@ -110,8 +110,9 @@ def test_mannwhitneyu(  # noqa: C901
     The Mann-Whitney U test (also known as Wilcoxon rank-sum test) is a
     non-parametric test for comparing two independent samples.
 
-    **Null Hypothesis (H0)**: The two samples come from distributions with
-    equal medians (more precisely: P(X > Y) = 0.5)
+    **Null Hypothesis (H0)**: The two samples come from the same distribution.
+    A location or median interpretation requires distributions that differ
+    only by a location shift.
 
     **Test Statistic U**:
 
@@ -158,13 +159,10 @@ def test_mannwhitneyu(  # noqa: C901
     **Comparison with other tests**:
 
     - vs t-test: More robust, less powerful when assumptions met
-    - vs Brunner-Munzel: MWU assumes identical shape, BM does not
-    - vs KS test: MWU tests location, KS tests entire distribution
-
-    **Note on relationship to Brunner-Munzel**:
-    Mann-Whitney U assumes samples have the same distribution shape
-    (differing only in location). For more robust analysis without this
-    assumption, use test_brunner_munzel() instead.
+    - Brunner-Munzel tests whether either group tends to give larger values,
+      allowing unequal distribution shapes and counting ties as half.
+    - Kolmogorov-Smirnov uses the largest gap between empirical distribution
+      functions. Mann-Whitney U compares relative ranks.
 
     References
     ----------
@@ -261,16 +259,19 @@ def test_mannwhitneyu(  # noqa: C901
         "effect_size": float(r),
         "effect_size_metric": "rank-biserial correlation",
         "effect_size_interpretation": effect_interp,
-        "H0": f"Distributions of {var_x} and {var_y} have equal medians",
+        "H0": f"{var_x} and {var_y} follow the same distribution",
     }
 
     # Add recommendation
     if rejected:
         result["recommendation"] = (
-            f"{var_x} and {var_y} have significantly different medians."
+            f"The test detected a significant rank difference between "
+            f"{var_x} and {var_y}."
         )
     else:
-        result["recommendation"] = "No significant difference in medians detected."
+        result["recommendation"] = (
+            "The test did not detect a significant rank difference."
+        )
 
     # Log results if verbose
     if verbose:

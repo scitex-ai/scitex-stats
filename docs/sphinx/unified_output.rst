@@ -104,15 +104,15 @@ Every test now includes ``H0``, the null hypothesis in plain language:
    * - t-test (1-sample)
      - μ(sample) = 0
    * - Mann-Whitney U
-     - Distributions of x and y have equal medians
+     - x and y follow the same distribution
    * - Wilcoxon signed-rank
      - median(before - after) = 0
    * - Brunner-Munzel
-     - P(x > y) = 0.5
+     - P(x > y) + ½ P(x = y) = 0.5 for a two-sided test
    * - ANOVA
      - All groups have equal population means
    * - Kruskal-Wallis
-     - All groups have the same population median
+     - All groups follow the same distribution
    * - Friedman
      - All conditions have the same distribution
    * - Pearson
@@ -129,6 +129,9 @@ Every test now includes ``H0``, the null hypothesis in plain language:
      - Two variables are independent (OR = 1)
    * - McNemar
      - Marginal proportions are equal (no change)
+
+For Mann-Whitney U and Kruskal-Wallis, interpreting a rank difference as a
+median difference requires distributions that differ only by a location shift.
 
 Significance Stars
 ------------------
