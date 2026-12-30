@@ -11,7 +11,7 @@ from .test_calculator_sensitivity_browser import (
 )
 from .test_calculator_sensitivity_browser import calculator as calculator
 from .test_calculator_sensitivity_browser import pytestmark as pytestmark
-from .test_views import client as client
+from tests.scitex_stats._django.test_views import client as client
 
 
 def _save(page, button):

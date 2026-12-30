@@ -443,6 +443,7 @@ def run_test_sync(
     """
     from scitex_stats import _provenance, tests
     from scitex_stats._dispatch import check_alternative, check_count
+    from scitex_stats._utils._serialize import finite_json_values
 
     test_name = tool_name(test_name)
     if test_name not in _TEST_DISPATCH:
@@ -546,7 +547,7 @@ def run_test_sync(
     # Include the version before hashing the result so verification sees the same data.
     out["version"] = __version__
     return _provenance.attach(
-        out,
+        out if undefined_odds else finite_json_values(out),
         api="mcp.run_test",
         test_name=test_name,
         function=func_name,
@@ -665,7 +666,6 @@ def _convert_to_mcp_format(test_result: dict) -> dict:
         "alpha": test_result.get("alpha", 0.05),
     }
 
-    # Optional fields
     text = p_value_text(test_result["pvalue"])
     if text is not None:
         mcp_result["p_value_text"] = text

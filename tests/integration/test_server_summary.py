@@ -65,7 +65,7 @@ def test_explanation_uses_deciding_checks(groups, test_id, cause):
 
 def test_all_reasons_survive_and_success_needs_no_filler():
     # Arrange
-    from scitex_stats._server import _brief_results
+    from scitex_stats._mcp._handlers._recommend import _brief_results
 
     def synthetic(passes, *statuses):
         items = [{"status": status, "text": text} for status, text in statuses]
@@ -136,9 +136,7 @@ def test_primary_effect_lies_inside_its_interval():
     _, row, _ = _primary_reports()
     # Assert
     assert (
-        row["effect_size_ci_lower"]
-        < row["effect_size"]
-        < row["effect_size_ci_upper"],
+        row["effect_size_ci_lower"] < row["effect_size"] < row["effect_size_ci_upper"],
         row["ci_level"],
     ) == (True, level)
 

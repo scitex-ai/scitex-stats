@@ -1,5 +1,6 @@
 """Run the public Sphinx Python examples in fresh namespaces."""
 
+import os
 import re
 from pathlib import Path
 from textwrap import dedent
@@ -19,10 +20,15 @@ def _python_examples():
 
 
 @pytest.mark.parametrize(("example", "page"), list(_python_examples()))
-def test_sphinx_python_example_runs_on_its_own(example, page):
+def test_sphinx_python_example_runs_on_its_own(example, page, tmp_path):
     # Arrange
     namespace = {}
+    original_dir = Path.cwd()
     # Act
-    exec(compile(example, str(page), "exec"), namespace)  # noqa: S102
+    os.chdir(tmp_path)
+    try:
+        exec(compile(example, str(page), "exec"), namespace)  # noqa: S102
+    finally:
+        os.chdir(original_dir)
     # Assert
     assert namespace.keys() - {"__builtins__"}

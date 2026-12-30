@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 
 import pytest
+
 import scitex_stats as stats
 
 BUNDLES = json.loads(
@@ -16,6 +17,7 @@ CHANGED = [
     ("py_ttest_ind", "power"),
     ("py_ttest_welch", "pvalue"),
     ("mcp_pearson", "statistic"),
+    ("mcp_anova_rm", "statistic"),
 ]
 
 

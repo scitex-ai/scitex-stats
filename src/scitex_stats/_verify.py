@@ -256,10 +256,18 @@ def _explanation(stored, fresh, delta):
     return None
 
 
-def _comparison(stored, fresh):
+def _comparison(stored, fresh, inputs=None):
+    from ._utils._verify_legacy import historical_fields
+
+    historical = historical_fields(stored["provenance"], fresh, inputs)
     changes, notes = [], []
     for delta in _diff(stored, fresh):
         reason = _explanation(stored, fresh, delta)
+        field = delta["field"]
+        if not reason and field in historical and hash_result(
+            {"v": delta["stored"]}
+        ) == hash_result({"v": historical[field]}):
+            reason = "Matches the calculation or wording used by scitex-stats 1.7.1."
         if reason:
             notes.append({**delta, "reason": reason})
         else:
@@ -354,10 +362,11 @@ def verify(
                 prov, inputs, source_result, with_plot="plot_spec" in res,
                 undefined_odds=_spelled_number(res.get("statistic")) == "nan",
             )
+            comparison = _comparison(res, fresh, inputs)
         except Exception as exc:  # the failure itself is the finding
             checks.append(_check("recompute", False, f"recompute raised {type(exc).__name__}: {exc}"))
         else:
-            checks.append(_comparison(res, fresh))
+            checks.append(comparison)
 
     now = library_versions()
     drift = {

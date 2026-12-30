@@ -192,15 +192,15 @@ def _power_correlation(
         """Power of the two-sided test at this n: both tails (Fisher z)."""
         shift = np.arctanh(effect_size) * np.sqrt(size - 3)
         cutoff_alpha = float(alpha)
-        if cutoff_alpha >= 2 * np.finfo(float).tiny:
-            z_crit = scipy_stats.norm.isf(cutoff_alpha / 2)
-        else:
+        if cutoff_alpha < 2 * np.finfo(float).tiny:
             # A subnormal alpha / 2 can lose precision or round to zero.
             log_tail = np.log(cutoff_alpha) - np.log(2)
             lower = scipy_stats.norm.isf(cutoff_alpha)
             z_crit = optimize.brentq(
                 lambda z: scipy_stats.norm.logsf(z) - log_tail, lower, lower + 1
             )
+        else:
+            z_crit = scipy_stats.norm.isf(cutoff_alpha / 2)
         log_right = scipy_stats.norm.logsf(z_crit - shift)
         log_left = scipy_stats.norm.logsf(z_crit + shift)
         return float(np.exp(np.logaddexp(log_right, log_left)))

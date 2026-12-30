@@ -2,7 +2,12 @@
 
 from hashlib import sha256
 
-from django.core import signing
+try:
+    from django.core import signing
+except ImportError as exc:
+    raise ImportError(
+        "Project report references require scitex-stats[server]."
+    ) from exc
 
 from ..reporting._pdf._identity import primary_digest
 from ._projects import saved_report_bytes

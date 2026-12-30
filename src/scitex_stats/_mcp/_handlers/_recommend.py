@@ -12,7 +12,7 @@ from datetime import datetime
 __all__ = ["recommend_tests_handler"]
 
 
-def _get_test_rationale(test_name: str) -> str:
+def _get_test_rationale(test_name: str, description: str) -> str:
     """Get rationale for recommending a specific test."""
     rationales = {
         "brunner_munzel": "Robust nonparametric test - no normality/equal variance assumptions",
@@ -24,14 +24,16 @@ def _get_test_rationale(test_name: str) -> str:
         "anova": "Parametric test for comparing 3+ groups",
         "welch_anova": "Parametric test for comparing 3+ groups whose variances may differ",
         "anova_rm": "Parametric test for 3+ conditions measured on the same subjects",
+        "friedman": "Compares ranks across three or more conditions measured on the same subjects",
         "kruskal": "Nonparametric alternative to one-way ANOVA",
         "chi2": "Test for independence in contingency tables",
         "fisher_exact": "Exact test for small sample contingency tables",
+        "mcnemar": "Compares paired binary outcomes using pairs whose outcomes differ",
         "pearson": "Parametric correlation coefficient",
         "spearman": "Nonparametric rank correlation",
         "kendall": "Robust nonparametric correlation for ordinal data",
     }
-    return rationales.get(test_name, "Applicable to the given context")
+    return rationales.get(test_name, description)
 
 
 async def recommend_tests_handler(
@@ -78,16 +80,15 @@ async def recommend_tests_handler(
                     else TEST_RULES.get(test_name)
                 )
                 if rule:
+                    name = tool_name(test_name)
                     recommendations.append(
                         {
-                            "name": tool_name(
-                                test_name
-                            ),  # as the run_test tool takes it
+                            "name": name,
                             "family": rule.family,
                             "priority": rule.priority,
                             "needs_normality": rule.needs_normality,
                             "needs_equal_variance": rule.needs_equal_variance,
-                            "rationale": _get_test_rationale(tool_name(test_name)),
+                            "rationale": _get_test_rationale(name, rule.description),
                         }
                     )
 

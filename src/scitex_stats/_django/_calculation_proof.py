@@ -2,7 +2,10 @@
 
 from urllib.parse import unquote
 
-from django.core import signing
+try:
+    from django.core import signing
+except ImportError as exc:
+    raise ImportError("Calculator proofs require scitex-stats[server].") from exc
 
 from .._bundle_io import _result_to_stats
 from ..reporting._pdf._identity import primary_digest

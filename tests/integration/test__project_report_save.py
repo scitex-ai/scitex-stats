@@ -9,15 +9,15 @@ from scitex_stats import load_stats, run_test
 from scitex_stats._django import _projects
 from scitex_stats.reporting._pdf import pdf_renderer
 
-from .test__projects import (
+from tests.scitex_stats._django.test__projects import (
     HOST_PROVIDER_PATH,
     HOST_STORAGE_PATH,
     _host_root,
     _projects_root,
     _write_capability,
 )
-from .test__report_views import SAMPLE
-from .test_views import client as client
+from tests.scitex_stats._django.test__report_views import SAMPLE
+from tests.scitex_stats._django.test_views import client as client
 
 SAVE = "/api/report/project-save"
 

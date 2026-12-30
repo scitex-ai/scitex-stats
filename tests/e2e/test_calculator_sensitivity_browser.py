@@ -10,8 +10,8 @@ import pytest
 
 from scitex_stats import Stats
 
-from .test__projects import _projects_root
-from .test_views import client  # noqa: F401
+from tests.scitex_stats._django.test__projects import _projects_root
+from tests.scitex_stats._django.test_views import client  # noqa: F401
 
 browser_api = pytest.importorskip("playwright.sync_api")
 pytestmark = [

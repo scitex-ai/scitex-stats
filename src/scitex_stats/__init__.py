@@ -78,17 +78,23 @@ from ._runtime_paths import runtime_path as _runtime_path  # re-export
 
 _migrate_runtime_dirs()
 
+
+def _checkout_version():
+    source = _Path(__file__).resolve().parent.parent
+    project = source.parent / "pyproject.toml"
+    if source.name == "src" and project.is_file():
+        with project.open(encoding="utf-8") as config:
+            for line in config:
+                key, _, value = line.partition("=")
+                if key.strip() == "version":
+                    return value.strip().strip('"')
+    return None
+
+
 try:
-    __version__ = _version("scitex-stats")
+    __version__ = _checkout_version() or _version("scitex-stats")
 except _PackageNotFoundError:
-    _pyproject = _Path(__file__).parent.parent.parent / "pyproject.toml"
     __version__ = "0.0.0+local"
-    if _pyproject.exists():
-        with open(_pyproject) as _f:
-            for _line in _f:
-                if _line.startswith("version"):
-                    __version__ = _line.split("=")[1].strip().strip('"')
-                    break
 
 # ---------------------------------------------------------------------------
 # PEP 562 lazy public API. Was eager-importing tests/auto/correct/...

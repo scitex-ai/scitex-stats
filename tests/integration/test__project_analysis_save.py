@@ -11,8 +11,8 @@ pytest.importorskip("scitex_sdk")
 
 from scitex_stats import Stats, load_stats, run_test  # noqa: E402
 
-from .test__projects import PNG_BYTES, _projects_root  # noqa: E402
-from .test_views import client as client  # noqa: E402
+from tests.scitex_stats._django.test__projects import PNG_BYTES, _projects_root  # noqa: E402
+from tests.scitex_stats._django.test_views import client as client  # noqa: E402
 
 SAVE = "/api/project-save?project=cohort"
 

@@ -60,15 +60,17 @@ def test_plot_label_uses_the_shared_formatter():
     assert "$p$ < .001" in labels and "0.0000" not in labels
 
 
-@pytest.mark.parametrize("full", [False, True])
-def test_plot_labels_odds_as_undefined_without_discordance(full):
+@pytest.mark.parametrize(
+    "options_factory",
+    [
+        pytest.param(lambda: {"ax": plt.subplots()[1]}, id="provided-axes"),
+        pytest.param(lambda: {"plot": True}, id="full-plot"),
+    ],
+)
+def test_plot_labels_odds_as_undefined_without_discordance(options_factory):
     # Arrange
     figures_before = set(plt.get_fignums())
-    if full:
-        options = {"plot": True}
-    else:
-        _, ax = plt.subplots()
-        options = {"ax": ax}
+    options = options_factory()
     # Act
     mcnemar([[10, 0], [0, 20]], **options)
     figures = [plt.figure(n) for n in set(plt.get_fignums()) - figures_before]

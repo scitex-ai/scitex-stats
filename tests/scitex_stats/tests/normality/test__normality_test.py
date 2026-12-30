@@ -42,6 +42,15 @@ def test_anderson_reports_five_percent_decision():
     assert set(result) >= {"critical_value_5pct", "normal"}
 
 
+def _anderson_reference(data, critical_value):
+    clean = np.asarray(data)[~np.isnan(data)]
+    if "method" in signature(scipy_stats.anderson).parameters:
+        result = scipy_stats.anderson(clean, method="interpolate")
+        return result.statistic, critical_value
+    result = scipy_stats.anderson(clean)
+    return result.statistic, result.critical_values[2]
+
+
 @pytest.mark.parametrize(
     ("data", "expected_critical", "expected_normal"),
     [
@@ -54,19 +63,14 @@ def test_anderson_matches_existing_threshold_contract_without_future_warning(
     data, expected_critical, expected_normal
 ):
     # Arrange
-    clean = np.asarray(data)[~np.isnan(data)]
-    if "method" in signature(scipy_stats.anderson).parameters:
-        expected = scipy_stats.anderson(clean, method="interpolate")
-    else:
-        expected = scipy_stats.anderson(clean)
-        expected_critical = expected.critical_values[2]
+    expected_statistic, expected_critical = _anderson_reference(data, expected_critical)
     # Act
     with warnings.catch_warnings():
         warnings.simplefilter("error", FutureWarning)
         result = normality_test(data, method="anderson")
     # Assert
     assert (result["statistic"], result["critical_value_5pct"], result["normal"]) == (
-        pytest.approx(expected.statistic),
+        pytest.approx(expected_statistic),
         expected_critical,
         expected_normal,
     )

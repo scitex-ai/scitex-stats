@@ -2,12 +2,13 @@
 
 import copy
 import json
+import math
 import re
 from pathlib import Path
 
 import pytest
-import scitex_stats as ss
 
+import scitex_stats as ss
 from scitex_stats._provenance import hash_result, receipt_hash
 
 
@@ -168,5 +169,36 @@ def test_existing_method_note_must_match():
     answer["method_note"] = "Significant at p = .001"
     # Act
     verdict = _verdict(answer, "method_note")
+    # Assert
+    assert verdict == REFUSED
+
+
+@pytest.mark.parametrize(
+    ("case", "field", "value"),
+    [
+        ("mcp_fisher_undefined", "ci_lower", 0.5),
+        ("mcp_brunner_munzel", "H0", "p = .001"),
+    ],
+)
+def test_historical_fields_still_require_the_original_value(saved, case, field, value):
+    # Arrange
+    record = copy.deepcopy(saved[case])
+    record[field] = value
+
+    # Act
+    verdict = _verdict(record, field)
+
+    # Assert
+    assert verdict == REFUSED
+
+
+def test_historical_anova_requires_an_exact_match(saved):
+    # Arrange
+    record = copy.deepcopy(saved["mcp_anova_rm"])
+    record["statistic"] = math.nextafter(record["statistic"], -math.inf)
+
+    # Act
+    verdict = _verdict(record, "statistic")
+
     # Assert
     assert verdict == REFUSED
