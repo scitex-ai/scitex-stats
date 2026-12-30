@@ -92,12 +92,18 @@ def _alternative_sentence(ctx: Dict[str, Any], two_sided: str) -> str:
     return two_sided.format(alpha=alpha)
 
 
+def _selection_description(ctx: Dict[str, Any]) -> str:
+    if ctx.get("manual_selection", False):
+        return "selected manually"
+    return f"chosen by a rule fixed before inspecting test results ({ctx['rationale_short']})"
+
+
 def _table_segments(ctx: Dict[str, Any]) -> List[Segment]:
     """The paragraph for a table of counts: no means, no normality, no groups."""
     what, test, effect = _TABLE[ctx["primary"]]
     parts = [
         "The data are counts in a contingency table.",
-        f"{what} was assessed with {test}, chosen by a rule fixed before inspecting test results ({ctx['rationale_short']}).",
+        f"{what} was assessed with {test}, {_selection_description(ctx)}.",
         f"The effect size is {effect}.",
     ]
     others = ctx.get("sensitivity") or []
@@ -128,8 +134,8 @@ def methods_segments(ctx: Dict[str, Any]) -> List[Segment]:
         parts.append("Normality within each group was assessed with the Shapiro–Wilk test (Shapiro & Wilk, 1965) and "
                      f"homogeneity of variance with the Brown–Forsythe test (Brown & Forsythe, 1974), each at α = {alpha}.")
     verb = "Differences between conditions" if within else "Group differences"
-    parts.append(f"{verb} were assessed with {_PROSE[primary]}, chosen by a rule fixed before inspecting test results "
-                 f"({ctx['rationale_short']}). Effect sizes are reported as {_EFFECT[primary]} with 95% confidence intervals where computable.")
+    parts.append(f"{verb} were assessed with {_PROSE[primary]}, {_selection_description(ctx)}. "
+                 f"Effect sizes are reported as {_EFFECT[primary]} with 95% confidence intervals where computable.")
     ph = ctx.get("posthoc")
     if ph and ph.get("method"):
         what = {"tukey": "Tukey's honestly significant difference test", "games_howell": "the Games–Howell procedure",
@@ -176,6 +182,7 @@ def methods_text(
     sensitivity: List[str] | None = None,
     seed: int = 42,
     alternative: str = "two-sided",
+    manual_selection: bool = False,
 ) -> Dict[str, Any]:
     """Paste-ready methods paragraph: segments + plain + HTML.
 
@@ -195,6 +202,8 @@ def methods_text(
         raise ValueError(f"design must be between or within, not {design!r}")
     if alternative != "two-sided":
         check_alternative(getattr(_tests, _ALIASES[primary]), primary, alternative)
+    if not isinstance(manual_selection, bool):
+        raise ValueError("manual_selection must be a boolean")
     if not isinstance(alpha, (int, float)) or not 0 < alpha < 1:
         raise ValueError(f"alpha must lie in (0, 1), not {alpha!r}")
     if not isinstance(k, int) or k < 2:
@@ -210,6 +219,7 @@ def methods_text(
             "design": design,
             "alpha": alpha,
             "alternative": alternative,
+            "manual_selection": manual_selection,
             "k": k,
             "rationale_short": rationale_short,
             "version": __version__,

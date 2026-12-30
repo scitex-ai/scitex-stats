@@ -37,7 +37,7 @@
       lastRecommendation = e.detail && e.detail.recommendation;
     });
 
-    function renderResult(test, res, owner, alternative) {
+    function renderResult(test, res, owner, alternative, manualSelection) {
       resultOwner = owner;
       var apa = res.apa || null;
       $("statsEmpty").hidden = true;
@@ -51,7 +51,7 @@
       lastApaHtml = apa ? apa.html + (apa.descriptives ? "<br>" + apa.descriptives.html : "") : "";
       rows($("statsResultRows"), apa ? apa.table.map(function (r) { return [translated(r.label), r.value]; }) : []);
       $("statsJson").textContent = JSON.stringify(res, null, 2);
-      renderMethods(test, res, owner, alternative);
+      renderMethods(test, res, owner, alternative, manualSelection);
     }
 
     // ---- Methods ----------------------------------------------------------
@@ -70,7 +70,7 @@
       return "";
     }
 
-    async function renderMethods(test, res, owner, alternative) {
+    async function renderMethods(test, res, owner, alternative, manualSelection) {
       var section = $("statsMethods");
       var text = $("statsMethodsText");
       section.hidden = true;
@@ -84,7 +84,8 @@
         alpha: typeof res.alpha === "number" ? res.alpha : 0.05,
         alternative: alternative,
         k: groups.length,
-        rationale_short: rationaleForMethods(),
+        rationale_short: manualSelection ? "" : rationaleForMethods(),
+        manual_selection: manualSelection,
         posthoc: null,
         sensitivity: [],
       };

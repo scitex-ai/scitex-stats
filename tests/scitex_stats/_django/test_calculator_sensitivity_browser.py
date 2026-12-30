@@ -204,6 +204,46 @@ def test_calculating_a_manual_non_primary_does_not_run_sensitivity(calculator):
     ]
 
 
+def test_methods_describe_manual_selection_without_the_recommendation(
+    calculator, tmp_path
+):
+    # Arrange
+    page, _, _ = calculator
+    page.locator("#statsSample").click()
+    methods = page.locator("#statsMethodsText")
+    browser_api.expect(methods).to_contain_text("chosen by a rule")
+    # Act
+    page.get_by_role("radio", name="Mann–Whitney U").check()
+    browser_api.expect(methods).to_contain_text("Mann–Whitney")
+    text = methods.inner_text()
+    page.locator("#statsMethods").screenshot(path=tmp_path / "manual-methods.png")
+    # Assert
+    assert (
+        "selected manually" in text,
+        "chosen by a rule" in text,
+        "Welch" in text,
+    ) == (True, False, False)
+
+
+def test_methods_describe_recommended_fallback_after_manual_test_is_disabled(
+    calculator,
+):
+    # Arrange
+    page, _, _ = calculator
+    page.locator("#statsSample").click()
+    browser_api.expect(page.locator("#statsMethods")).to_be_visible()
+    manual = page.get_by_role("radio", name="Mann–Whitney U")
+    manual.check()
+    methods = page.locator("#statsMethodsText")
+    browser_api.expect(methods).to_contain_text("selected manually")
+    # Act
+    page.locator("#statsDesign").select_option("paired")
+    browser_api.expect(manual).to_be_disabled()
+    browser_api.expect(methods).to_contain_text("chosen by a rule")
+    # Assert
+    assert "selected manually" not in methods.inner_text()
+
+
 def test_failed_primary_does_not_start_sensitivity(calculator):
     # Arrange
     page, events, _ = calculator

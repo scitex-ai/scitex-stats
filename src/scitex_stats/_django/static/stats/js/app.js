@@ -275,7 +275,7 @@
     return payload;
   }
 
-  async function calculate() {
+  async function calculate(manualSelection) {
     var test = selectedTest();
     if (!test) return showError(_("Pick a test."));
     var payload = buildPayload(test, readGroups());
@@ -290,7 +290,7 @@
       var r = await API.runTest(payload);
       if (!requestCurrent(request)) return;
       if (!r.ok) return showError((r.body && r.body.error) || fmt(_("Request failed (HTTP %s)."), [r.status]));
-      RESULTS.render(test, r.body, request, payload.alternative);
+      RESULTS.render(test, r.body, request, payload.alternative, manualSelection);
       document.dispatchEvent(new CustomEvent("stats:test-result", {
         detail: {
           owner: request, test: test.name, alternative: payload.alternative,
@@ -355,7 +355,7 @@
   // test to run (primary, or the user's still-applicable manual pick).
   document.addEventListener("stats:auto-calculate", function () {
     syncOptions();
-    calculate();
+    calculate(window.stxStatsApp.manualTestPick);
   });
 
   async function init() {
@@ -377,7 +377,7 @@
         syncOptions();
         invalidateAnalysis();
         window.stxStatsApp.manualTestPick = true;
-        calculate();
+        calculate(true);
         return;
       }
       if (["statsDesign", "statsScale", "statsAlt", "statsPopmean", "statsCorrP", "statsCorrMethod", "statsPhMethod"].indexOf(event.target.id) !== -1) document.dispatchEvent(new CustomEvent("stats:data-change"));

@@ -306,7 +306,8 @@
     var checked = document.querySelector('input[name="statsTest"]:checked');
     var primaryId = rec.primary && rec.primary.test_id;
     var primaryRadio = primaryId && document.querySelector('input[name="statsTest"][value="' + primaryId + '"]');
-    if ((!app.manualTestPick || !checked || checked.disabled) && primaryRadio && !primaryRadio.disabled) primaryRadio.checked = true;
+    app.manualTestPick = !!(app.manualTestPick && checked && !checked.disabled);
+    if (!app.manualTestPick && primaryRadio && !primaryRadio.disabled) primaryRadio.checked = true;
     var sel = document.querySelector('input[name="statsTest"]:checked');
     if (sel && !sel.disabled) document.dispatchEvent(new CustomEvent("stats:auto-calculate"));
   }
