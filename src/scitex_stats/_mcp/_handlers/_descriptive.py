@@ -14,6 +14,30 @@ import numpy as np
 __all__ = ["describe_handler"]
 
 
+def _sample_spread(arr: np.ndarray) -> tuple[float | None, ...]:
+    """Return sample standard deviation, variance, and standard error."""
+    if len(arr) < 2:
+        return None, None, None
+
+    with np.errstate(over="ignore", under="ignore", invalid="ignore"):
+        variance = np.var(arr, ddof=1)
+        if np.isfinite(variance) and variance >= np.finfo(arr.dtype).tiny:
+            std = np.sqrt(variance)
+            return float(std), float(variance), float(std / np.sqrt(len(arr)))
+
+        # Keep squared deviations at a safe scale. Shifting before computing
+        # their mean also preserves small differences at a large common offset.
+        _, exponent = np.frexp(np.max(np.abs(arr)))
+        scaled = np.ldexp(arr, -exponent)
+        scaled_variance = np.var(scaled - scaled[0], ddof=1)
+        scaled_std = np.sqrt(scaled_variance)
+        return (
+            float(np.ldexp(scaled_std, exponent)),
+            float(np.ldexp(scaled_variance, 2 * exponent)),
+            float(np.ldexp(scaled_std / np.sqrt(len(arr)), exponent)),
+        )
+
+
 async def describe_handler(
     data: list[float | None],
     percentiles: list[float] | None = None,
@@ -34,17 +58,14 @@ async def describe_handler(
 
             percs = percentiles or [25, 50, 75]
             percentile_values = np.percentile(arr, percs)
+            std, variance, sem = _sample_spread(arr)
 
             result = {
                 "n": int(len(arr)),
                 "mean": float(np.mean(arr)),
-                "std": float(np.std(arr, ddof=1)) if len(arr) > 1 else None,
-                "var": float(np.var(arr, ddof=1)) if len(arr) > 1 else None,
-                "sem": (
-                    float(np.std(arr, ddof=1) / np.sqrt(len(arr)))
-                    if len(arr) > 1
-                    else None
-                ),
+                "std": std,
+                "var": variance,
+                "sem": sem,
                 "min": float(np.min(arr)),
                 "max": float(np.max(arr)),
                 "range": float(np.max(arr) - np.min(arr)),

@@ -2,6 +2,8 @@
 
 import asyncio
 import json
+import math
+from decimal import Decimal, localcontext
 
 import pytest
 from fastmcp import Client
@@ -85,3 +87,41 @@ def test_describe_mcp_accepts_json_null_as_missing(data, expected):
         payload.get("mean"),
         payload.get("error"),
     ) == expected
+
+
+@pytest.mark.parametrize(
+    "data",
+    [
+        [-1e200, 1e200],
+        [-1e-200, 1e-200],
+        [-1.5e308, 1.5e308],
+        [-8e153, -8e153, 8e153, 8e153],
+        [-1e-160, 1e-160],
+        [1e200, math.nextafter(1e200, math.inf)],
+    ],
+)
+def test_describe_mcp_preserves_representable_spread(data):
+    # Arrange
+    with localcontext() as context:
+        context.prec = 80
+        values = [Decimal.from_float(value) for value in data]
+        mean = sum(values) / len(values)
+        variance = sum((value - mean) ** 2 for value in values) / (len(values) - 1)
+        expected = {
+            "std": float(variance.sqrt()),
+            "var": float(variance),
+            "sem": float((variance / len(values)).sqrt()),
+        }
+
+    async def describe():
+        async with Client(mcp) as client:
+            result = await client.call_tool("describe_data", {"data": data})
+        return json.loads(result.content[0].text)
+
+    # Act
+    payload = asyncio.run(describe())
+    # Assert
+    assert {key: payload[key] for key in expected} == {
+        key: None if math.isinf(value) else pytest.approx(value, rel=1e-15, abs=0)
+        for key, value in expected.items()
+    }
