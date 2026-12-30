@@ -3,6 +3,7 @@
 import pytest
 from django.test import Client, override_settings
 
+from scitex_stats import run_test
 from scitex_stats._django import _projects
 from scitex_stats.reporting._pdf import pdf_renderer
 
@@ -25,6 +26,13 @@ def test_project_report_saves_a_pdf_under_the_active_project(tmp_path, client):
     project = tmp_path / "cohort"
     project.mkdir()
     body = {**SAMPLE, "project": "cohort"}
+    test = "welch_anova"
+    receipt = run_test(
+        test,
+        groups=SAMPLE["groups"],
+        group_names=SAMPLE["group_names"],
+        embed_inputs=False,
+    )["provenance"]
     # Act
     with _projects_root(tmp_path):
         response = client.post(
@@ -37,7 +45,15 @@ def test_project_report_saves_a_pdf_under_the_active_project(tmp_path, client):
         response.status_code,
         pdf.parent,
         pdf.is_file() and pdf.read_bytes().startswith(b"%PDF-"),
-    ) == (201, project / "stats/reports", True)
+        saved.get("primary_test"),
+        saved.get("primary_provenance"),
+    ) == (
+        201,
+        project / "stats/reports",
+        True,
+        test,
+        {key: receipt[key] for key in ("input_sha256", "result_sha256")},
+    )
 
 
 @pytest.mark.parametrize(

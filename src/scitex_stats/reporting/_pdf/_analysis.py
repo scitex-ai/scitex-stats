@@ -50,25 +50,28 @@ def _f_apa(raw: Dict[str, Any]) -> Dict[str, Any]:
                        "effect_size_metric": raw.get("effect_size_metric")}) or {}
 
 
-def _full_primary(test_id: str, prep: Prepared) -> Dict[str, Any]:
+def _full_primary(test_id: str, prep: Prepared, alpha: float) -> Dict[str, Any]:
     """The primary test's complete result dict (with ``apa`` table where renderable)."""
     from scitex_stats import run_test
-    from scitex_stats._recommend._run_all import _run_one
-    from scitex_stats._utils._serialize import to_json_safe
 
+    groups = [g.tolist() for g in prep.groups]
+    options = {"group_names": prep.names, "embed_inputs": False, "alpha": alpha}
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        if test_id in _F_TESTS:
-            raw = to_json_safe(_run_one(test_id, prep.groups, None, "two-sided"))
-            raw["apa"] = _f_apa(raw)
-            return raw
-        if test_id in ("anova", "kruskal", "friedman"):
-            return run_test(test_id, groups=[g.tolist() for g in prep.groups], group_names=prep.names)
-        return run_test(test_id, data=prep.groups[0].tolist(), data2=prep.groups[1].tolist(), group_names=prep.names)
+        if test_id in (*_F_TESTS, "anova", "kruskal", "friedman"):
+            result = run_test(test_id, groups=groups, **options)
+        else:
+            result = run_test(test_id, data=groups[0], data2=groups[1], **options)
+    if test_id in _F_TESTS and not result.get("apa"):
+        return {**result, "apa": _f_apa(result)}
+    return result
 
 
 def analyse(prep: Prepared, alpha: float) -> Dict[str, Any]:
     from scitex_stats._recommend import run_all_applicable
+    from scitex_stats._recommend._applicability import SPECS
+    from scitex_stats._recommend._result import as_result
+    from scitex_stats._recommend._run_all import agreement
 
     data = {n: g.tolist() for n, g in zip(prep.names, prep.groups)}
     th = {"alpha": alpha, "normality_alpha": alpha, "variance_alpha": alpha}
@@ -79,11 +82,20 @@ def analyse(prep: Prepared, alpha: float) -> Dict[str, Any]:
     th = rec["thresholds"]
     primary_id = out["primary_test"]
     results = out["results"]
-    primary_res = results[0]
-    for r in results:
-        if r["test_id"] in _F_TESTS and not r.get("apa_segments") and r.get("pvalue") is not None:
+    primary = _full_primary(primary_id, prep, alpha)
+    primary_res = as_result(primary, SPECS[primary_id], "primary", alpha)
+    sensitivity = results[1:]
+    for r in sensitivity:
+        if (
+            r["test_id"] in _F_TESTS
+            and not r.get("apa_segments")
+            and r.get("pvalue") is not None
+        ):
             r["apa_segments"] = _f_apa(r).get("segments")
-    others = [{"test": r["test_id"], "label": r["label"], "result": r} for r in results[1:]]
+    others = [
+        {"test": r["test_id"], "label": r["label"], "result": r} for r in sensitivity
+    ]
+    status = agreement([primary_res, *sensitivity], alpha)
     primary_sig = primary_res.get("significant")
     ran = [o for o in others if o["result"].get("pvalue") is not None]
     agree = [o for o in ran if o["result"]["significant"] == primary_sig]
@@ -93,17 +105,36 @@ def analyse(prep: Prepared, alpha: float) -> Dict[str, Any]:
         "checks": rec["checks"],
         "assumption_rows": _assumption_rows(rec["checks"], th),
         "normal": rec["checks"]["normality"]["status"] == "met",
-        "equal_variances": {"met": True, "violated": False}.get(rec["checks"]["equal_variance"]["status"]),
-        "applicability": [{"test": r["test_id"], "label": r["label"], "applicable": r["applicable"], "reasons": r["reasons"]}
-                          for r in rec["applicability"] if r["test_id"] in relevant],
-        "primary": {"test": primary_id, "label": rec["primary"]["label"], "rationale": rec["primary"]["reason"],
-                    "path": rec["summary"]},
-        "primary_result": _full_primary(primary_id, prep),
+        "equal_variances": {"met": True, "violated": False}.get(
+            rec["checks"]["equal_variance"]["status"]
+        ),
+        "applicability": [
+            {
+                "test": r["test_id"],
+                "label": r["label"],
+                "applicable": r["applicable"],
+                "reasons": r["reasons"],
+            }
+            for r in rec["applicability"]
+            if r["test_id"] in relevant
+        ],
+        "primary": {
+            "test": primary_id,
+            "label": rec["primary"]["label"],
+            "rationale": rec["primary"]["reason"],
+            "path": rec["summary"],
+        },
+        "primary_result": primary,
         "primary_summary": primary_res,
         "sensitivity": others,
-        "agreement": {"primary_significant": bool(primary_sig), "n_agree": len(agree), "n_total": len(ran),
-                      "all_agree": len(agree) == len(ran), "status": out["agreement"]["status"],
-                      "summary": out["agreement"]["summary"]},
+        "agreement": {
+            "primary_significant": bool(primary_sig),
+            "n_agree": len(agree),
+            "n_total": len(ran),
+            "all_agree": len(agree) == len(ran),
+            "status": status["status"],
+            "summary": status["summary"],
+        },
         "warning": out["warning"],
         "notes": [n["text"] for n in rec.get("notes", [])],
     }

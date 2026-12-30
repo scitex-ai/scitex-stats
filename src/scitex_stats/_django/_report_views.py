@@ -173,7 +173,7 @@ def report_project_save(request):
     if error:
         return error
     try:
-        data, _summary = _build_pdf(body)
+        data, summary = _build_pdf(body)
     except (ValueError, TypeError) as exc:
         return JsonResponse({"error": str(exc)}, status=400)
     except RuntimeError as exc:
@@ -183,7 +183,14 @@ def report_project_save(request):
         return JsonResponse(
             {"error": _("Could not save the project report.")}, status=403
         )
-    return JsonResponse(saved, status=201)
+    return JsonResponse(
+        {
+            **saved,
+            "primary_test": summary["primary_test"],
+            "primary_provenance": summary["primary_provenance"],
+        },
+        status=201,
+    )
 
 
 def _save_to_files(user, save: Callable, filename: str, data: bytes) -> JsonResponse:
