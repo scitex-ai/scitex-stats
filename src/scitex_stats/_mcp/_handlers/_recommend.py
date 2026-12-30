@@ -22,6 +22,8 @@ def _get_test_rationale(test_name: str) -> str:
         "mannwhitneyu": "Nonparametric alternative to independent t-test",
         "wilcoxon": "Nonparametric alternative to paired t-test",
         "anova": "Parametric test for comparing 3+ groups",
+        "welch_anova": "Parametric test for comparing 3+ groups whose variances may differ",
+        "anova_rm": "Parametric test for 3+ conditions measured on the same subjects",
         "kruskal": "Nonparametric alternative to one-way ANOVA",
         "chi2": "Test for independence in contingency tables",
         "fisher_exact": "Exact test for small sample contingency tables",
@@ -66,6 +68,8 @@ async def recommend_tests_handler(
             from scitex_stats.auto._recommendation import WELCH_RULE
             from scitex_stats.auto._rules import TEST_RULES
 
+            from ._run_test import tool_name
+
             recommendations = []
             for test_name in tests:
                 rule = (
@@ -76,12 +80,12 @@ async def recommend_tests_handler(
                 if rule:
                     recommendations.append(
                         {
-                            "name": test_name,
+                            "name": tool_name(test_name),  # as the run_test tool takes it
                             "family": rule.family,
                             "priority": rule.priority,
                             "needs_normality": rule.needs_normality,
                             "needs_equal_variance": rule.needs_equal_variance,
-                            "rationale": _get_test_rationale(test_name),
+                            "rationale": _get_test_rationale(tool_name(test_name)),
                         }
                     )
 

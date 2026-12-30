@@ -7,6 +7,10 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.10.0] — not released yet
+
+1.8.0 and 1.9.0 were tagged but never published; their changes come with this version.
+
 ### Added
 
 - `test_mcnemar(table, exact=True)`, also through `run_test`: the exact binomial p value, for few changed pairs.
@@ -16,6 +20,14 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- Every test that `recommend_tests` names can be run by that name: `run_test` refused `pearsonr`, `spearmanr`, `anova_oneway`, `anova_rm_oneway`, `chi2_independence` and `fisher_exact`. The MCP tool for recommendations now gives the names the MCP tool `run_test` takes, with their reason. For a test that is called directly, the refusal of `run_test` names the function.
+- `recommend_tests` no longer names the mixed-design ANOVA for two factors that are both measured on the same subjects: it is the wrong test there. For a mixed design it is still named, and `run_test` says that scitex-stats does not have it.
+- `save_stats` keeps the sample sizes, and `load_stats` gives them as `sample_sizes` and names the effect size (`effect_size_name`). The sizes were lost, and the effect size was a bare number.
+- `save_stats` keeps the confidence interval of a mean difference (Tukey, Dunnett, Games-Howell, `run_posthoc`) and its level; `load_stats` gives them as `mean_diff_ci` and `mean_diff_ci_level`. They were lost.
+- `save_stats` saves one result given without a list around it. It wrote an empty bundle without a word, and the result was lost. Anything that is no result is refused before a file is written.
+- The count beside a box says when a comma takes numbers apart: a column copied from a spreadsheet with `1,234` and `1,250` gives four values, and now reads `n = 4 · 1,234 counted as 2 values`. Nothing pointed it out before.
+- Save plot says "Drawing plot…" while the plot is being drawn. It asked to draw one first.
+- The browser test of the project mode opens the import dialog and confirms the columns, as a person does. It had failed since the dialog came in, unseen, because it runs only with `RUN_E2E=1`. The checks run it now, with three more: numbers typed without a project, an own CSV file, the report as PDF.
 - `annotate` says what it needs when it is given the axes of plain matplotlib. It stopped with "no attribute 'add_stat_annotation'", although its description promised any axes.
 - `run_test("chi2", data=table, plot_spec=True)`, also for `fisher`, draws the table. It stopped with an error unless the table was given as `groups` or as two rows.
 - **McNemar's test gave a p value below 1 when equally many pairs had changed in both directions** (3 and 3: .68; it is 1). The continuity correction went past zero. The p value was never below .47 there, so no result became significant by it.
@@ -24,11 +36,12 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ### Documentation
 
+- One guide page each for the quick start and the commands; there were two of both. `run_test` reaches 20 of the 26 tests by 25 names: three pages and the package text gave older numbers.
 - The catalog of tests said that the MCP names `theilsen` and `anova_2way` always fail and that `normality` always gives p = 1.0. All three work.
 
 ## [1.9.0] — 2026-12-25
 
-1.8.0 was tagged but not published; its changes come with this version.
+Never published; its changes, and those of 1.8.0, come with 1.10.0.
 
 ### Fixed
 

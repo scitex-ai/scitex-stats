@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # File: src/scitex_stats/_cli/direct.py
 
-"""CLI workers for the eight direct-call tests (the six ``_direct`` operations).
+"""CLI workers for the eight tests with a JSON body (the six ``_direct`` operations).
 
 Each worker takes the same JSON body the REST operation takes — as a
 ``--body`` string, a ``--body-file`` path, or ``-`` for stdin — and calls the

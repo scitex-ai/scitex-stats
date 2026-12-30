@@ -787,6 +787,9 @@ msgstr "この解析は、値を組ごとに比べます。入力欄に、空い
 msgid "Not a number: %s. The correction needs every p-value as a number, for example 0.0004."
 msgstr "数でないもの：%s。補正には、すべての p 値を数で入れてください（例：0.0004）。"
 
+msgid "%s counted as %s values"
+msgstr "%s は %s 個の値として数えています"
+
 msgid "not a number: %s"
 msgstr "数でないもの：%s"
 

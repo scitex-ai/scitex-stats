@@ -109,6 +109,20 @@ _STATISTICS = (("t_statistic", "t"), ("q_statistic", "q"), ("z_statistic", "z"))
 _DF_PAIRS = (("df1", "df2"), ("df_between", "df_within"), ("df_effect", "df_error"))
 # What a pair of a post-hoc test was subtracted from, and the result of it.
 _DIFFERENCES = ("difference", "mean_diff", "mean_rank_diff")
+_DIFFERENCE_INTERVAL = ("mean_diff_ci", "mean_diff_ci_level")
+# The names under which the tests give their sample sizes.
+_SAMPLE_SIZES = (
+    "n",
+    "n_x",
+    "n_y",
+    "n_pairs",
+    "n_samples",
+    "n_total",
+    "n_i",
+    "n_j",
+    "n_treatment",
+    "n_control",
+)
 _GROUP_PAIRS = (
     ("group_i", "group_j"),
     ("treatment", "control"),
@@ -134,6 +148,37 @@ def _pair(values: Dict[str, Any], names) -> Optional[list]:
         if values.get(first) is not None and values.get(second) is not None:
             return [values[first], values[second]]
     return None
+
+
+def _sample_sizes(values: Dict[str, Any]) -> Dict[str, Any]:
+    """The sample sizes of a result under the names the test gave them."""
+    sizes = {}
+    for key in _SAMPLE_SIZES:
+        size = values.get(key)
+        if isinstance(size, (list, tuple)):
+            sizes[key] = [int(one) for one in size]
+        elif _number(size) is not None:
+            sizes[key] = int(size)
+    return sizes
+
+
+def _difference_interval(values: Dict[str, Any]) -> Dict[str, Any]:
+    """The interval of a mean difference and its level; empty when there is none."""
+    if values.get("mean_diff") is None:
+        return {}
+    interval = _pair(
+        values, (("mean_diff_ci_lower", "mean_diff_ci_upper"), ("ci_lower", "ci_upper"))
+    )
+    if interval is None or not all(
+        # a one-sided test has one open end, "-inf" or "inf"
+        end in ("-inf", "inf") or _number(end) is not None
+        for end in interval
+    ):
+        return {}
+    level = values.get("ci_level")
+    if level is None:
+        level = round(1 - values.get("alpha", 0.05), 10)
+    return {"mean_diff_ci": interval, "mean_diff_ci_level": level}
 
 
 def _flat_effect_size(result: Dict[str, Any]) -> Optional[Dict[str, Any]]:
@@ -284,6 +329,10 @@ def _result_to_stats(result: Dict[str, Any]):
         value = value if isinstance(value, str) else _number(value)
         if value is not None:
             inputs.setdefault(key, value)
+    if sizes := _sample_sizes(values):
+        inputs.setdefault("sample_sizes", sizes)
+    for key, value in _difference_interval(values).items():
+        inputs.setdefault(key, value)
     # Under these names it is always the first minus the second (posthoc_tukey, posthoc_dunnett ...).
     ordered = _pair(result, _GROUP_PAIRS[:2])
     if ordered and "mean_diff" in inputs:
@@ -304,8 +353,30 @@ def _result_to_stats(result: Dict[str, Any]):
     return Stats(analyses=[analysis])
 
 
+def _as_stats(comparisons: Any):
+    """*comparisons* as a ``Stats`` object; what cannot be stored is refused."""
+    from scitex_stats._dataclasses import Stats
+
+    if isinstance(comparisons, Stats):
+        return comparisons
+    if isinstance(comparisons, dict) and "comparisons" not in comparisons:
+        comparisons = [comparisons]
+    if not isinstance(comparisons, (list, tuple)) or not all(
+        isinstance(comparison, dict) for comparison in comparisons
+    ):
+        raise TypeError(
+            "save_stats takes one result (a dict), a list of results, or a Stats object, "
+            f"not {type(comparisons).__name__}. A table of results: "
+            "table.to_dict('records'). What load_stats returned: its 'comparisons'."
+        )
+    stats = Stats(analyses=[])
+    for comparison in comparisons:
+        stats.analyses.extend(test_result_to_stats(comparison).analyses)
+    return stats
+
+
 def save_stats(
-    comparisons: Union[List[Dict[str, Any]], Any],
+    comparisons: Union[Dict[str, Any], List[Dict[str, Any]], Any],
     path: Union[str, Path],
     metadata: Optional[Dict[str, Any]] = None,
     as_zip: bool = False,
@@ -314,8 +385,8 @@ def save_stats(
 
     Parameters
     ----------
-    comparisons : list of dict, or Stats
-        List of comparison-result dicts (each converted via
+    comparisons : dict, list of dict, or Stats
+        One result, or a list of results (each converted via
         :func:`test_result_to_stats`), or an already-built ``Stats`` object.
     path : str or Path
         Output bundle path (directory, or ``.zip`` when ``as_zip``).
@@ -333,10 +404,12 @@ def save_stats(
     ------
     ImportError
         If scitex-io is not installed.
+    TypeError
+        If *comparisons* is something else. Nothing is written then.
     """
     _require_bundle()
 
-    from scitex_stats._dataclasses import Stats
+    stats = None if comparisons is None else _as_stats(comparisons)
 
     p = Path(path)
     if as_zip and p.suffix != ".zip":
@@ -344,15 +417,8 @@ def save_stats(
 
     bundle = _Bundle(p, create=True, kind="stats")
 
-    if comparisons:
-        if isinstance(comparisons, list) and isinstance(comparisons[0], dict):
-            stats = Stats(analyses=[])
-            for comp in comparisons:
-                analysis_stats = test_result_to_stats(comp)
-                stats.analyses.extend(analysis_stats.analyses)
-            bundle.stats = stats
-        else:
-            bundle.stats = comparisons
+    if stats is not None and stats.analyses:
+        bundle.stats = stats
 
     # Stats bundles carry no renderable figure; validation reads payload from
     # disk before save writes it, so skip both render and validate here.
@@ -399,8 +465,11 @@ def load_stats(path: Union[str, Path]) -> Dict[str, Any]:
         ``{"comparisons": [...], "metadata": {...}}`` where each comparison
         is a flat dict (result_id, provenance_ref, name, method, alternative, statistic,
         statistic_name, df, df1, df2,
-        groups, p_value, pvalue_adjusted, correction_method, difference,
-        mean_diff, mean_rank_diff, significant, effect_size, ci95, formatted).
+        groups, sample_sizes, p_value, pvalue_adjusted, correction_method, difference,
+        mean_diff, mean_diff_ci, mean_diff_ci_level, mean_rank_diff, significant,
+        effect_size, effect_size_name, ci95, formatted). ``sample_sizes`` holds
+        them under the names of the test (``{"n_x": 16, "n_y": 14}``). ``ci95`` is the interval of the effect size,
+        ``mean_diff_ci`` the one of the mean difference, at the level beside it.
         ``formatted`` holds the stars of the corrected p-value when there is one.
         ``difference`` says what was subtracted from what, e.g. ``"B - A"``. ``df1`` and ``df2`` belong to an F test, ``groups`` to a
         pair of a post-hoc test. What was not stored is ``None``.
@@ -460,10 +529,14 @@ def load_stats(path: Union[str, Path]) -> Dict[str, Any]:
                     "df1": results.get("df1"),
                     "df2": results.get("df2"),
                     "groups": ad.get("inputs", {}).get("groups"),
+                    "sample_sizes": ad.get("inputs", {}).get("sample_sizes"),
                     "p_value": p_val,
                     "pvalue_adjusted": adjusted,
                     "correction_method": results.get("correction_method"),
-                    **{key: ad.get("inputs", {}).get(key) for key in _DIFFERENCES},
+                    **{
+                        key: inputs.get(key)
+                        for key in (*_DIFFERENCES, *_DIFFERENCE_INTERVAL)
+                    },
                     **{
                         key: inputs[key]
                         for key in ("role", "plot_path", "report_path", "report_sha256")
@@ -471,6 +544,7 @@ def load_stats(path: Union[str, Path]) -> Dict[str, Any]:
                     },
                     "significant": results.get("significant"),
                     "effect_size": es_data.get("value"),
+                    "effect_size_name": es_data.get("name") or None,
                     "ci95": ci,
                     "formatted": formatted,
                 }

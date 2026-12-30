@@ -70,7 +70,16 @@ echo "py=$("$VENV/bin/python" -V) target=$TMPDIR/site"
 # Install scitex-stats + its [all,dev] extras WITH deps into the writable target.
 # A failed dependency resolution must stop the release test job. Reducing the
 # extras would test a different installation profile and can hide regressions.
-uv pip install --python "$VENV/bin/python" --target="$TMPDIR/site" -e ".[all,dev]"
+# Every dependency comes from the list of this Python version: exact versions,
+# checksums required, wheels only. The package itself is then installed without
+# looking for anything new. A missing list or a wrong checksum stops the job.
+LOCK=".github/ci/locks/test-py${V//./}.txt"
+test -s "$LOCK" || { echo "::error::missing dependency list $LOCK"; exit 1; }
+uv pip install --python "$VENV/bin/python" --target="$TMPDIR/site" \
+    --require-hashes --only-binary :all: -r "$LOCK"
+# The build backend (hatchling) stands in the list too.
+PYTHONPATH="$TMPDIR/site" uv pip install --python "$VENV/bin/python" --target="$TMPDIR/site" \
+    --no-deps --no-build-isolation -e .
 
 export PYTHONPATH="$TMPDIR/site:$PWD/src${PYTHONPATH:+:$PYTHONPATH}"
 

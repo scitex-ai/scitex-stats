@@ -166,3 +166,25 @@ for (const [name, text, words, gap] of [
     assert.deepEqual({ words: [...found.words], gap: found.gap }, expected);
   });
 }
+
+// A column copied from a spreadsheet keeps its thousands commas: 1,234 is then
+// two values, and nothing but the count could show it.
+for (const [name, text, count] of [
+  ["a column with thousands commas", "1,234\n1,250\n1,301", "n = 6 · 1,234 counted as 2 values"],
+  ["thousands commas beside small numbers", "980 1,234 1,250", "n = 5 · 1,234 counted as 2 values"],
+  ["millions", "1,234,567 2,345,678", "n = 6 · 1,234,567 counted as 3 values"],
+  ["decimal commas", "1,5\n2,3\n-0,7", "n = 6 · 1,5 counted as 2 values"],
+  ["a list by commas", "1,2,3", "n = 3"],
+  ["a list by commas and spaces", "1200, 1300, 1400", "n = 3"],
+  ["rows of a list", "1,2,3,4\n5,6,7,8", "n = 8"],
+  ["points", "1.5 2.3", "n = 2"],
+]) {
+  test(`the count beside a box: ${name}`, async (t) => {
+    // Arrange
+    const texts = [text];
+    // Act
+    const ui = await page(t, texts, { testName: "ttest_ind" });
+    // Assert
+    assert.equal(ui.counts()[0], count);
+  });
+}

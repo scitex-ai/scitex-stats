@@ -10,10 +10,11 @@ have configuration / results / plot / provenance land back INSIDE that project.
 Gated like every slow layer here: it needs `RUN_E2E=1` (so the default suite
 stays fast and hermetic) and playwright's Chromium. It starts the real
 standalone server in a subprocess over a temporary projects root, drives the
-page once, and then checks the FILESYSTEM — the point of the feature is where
+page, and then checks the FILESYSTEM — the point of the feature is where
 the bytes land, not what the DOM says.
 
-The journey runs ONCE, in a function-scoped fixture, and the assertions are
+Every test walks the journey for itself, on its own server and folder; run them
+side by side (`-n auto`) to save time. The assertions are
 split one-per-test (STX-TQ007): a fixture that both writes the project and
 starts the server may not be session/module scoped (STX-TQ004), and a single
 fat assertion would hide which part of the journey broke.
@@ -26,6 +27,7 @@ import pathlib
 import socket
 import subprocess
 import sys
+import tempfile
 import time
 import urllib.error
 import urllib.request
@@ -72,9 +74,13 @@ def _start_server(root: pathlib.Path) -> tuple[subprocess.Popen, str]:
     port = _free_port()
     env = dict(os.environ)
     env["SCITEX_STATS_PROJECTS_ROOT"] = str(root)
+    # `--force` stops the server on record: without an own record that is the
+    # one of another test, or the one a person has open.
+    env["SCITEX_DIR"] = str(root.parent / "scitex-state")
     proc = subprocess.Popen(  # noqa: S603
         [_console_script(), "gui", "serve", "--port", str(port), "--force"],
-        stdout=subprocess.PIPE,
+        # a file, not a pipe: nobody reads it, and a full pipe stops the server
+        stdout=tempfile.TemporaryFile(),
         stderr=subprocess.STDOUT,
         env=env,
     )
@@ -82,25 +88,21 @@ def _start_server(root: pathlib.Path) -> tuple[subprocess.Popen, str]:
 
 
 def _save_and_wait(page, button, expected):
-    """Click a save control and wait for ITS OWN artifact to be reported.
+    """Click a save control once and wait for ITS OWN artifact to be reported.
 
-    One retry, because a dropped click is a browser-test hazard rather than a
-    product defect; a deterministic failure still fails on the second attempt,
-    and then the message carries the status line so the cause is legible.
+    There was a retry here for "a dropped click". It hid that the plot was
+    saved before it was drawn; one click has to be enough.
     """
-    for attempt in (1, 2):
-        page.locator(button).click()
-        try:
-            page.wait_for_function(
-                "(want) => document.getElementById('statsSaveStatus').textContent.includes(want)",
-                arg=expected,
-                timeout=10_000,
-            )
-            return
-        except Exception:
-            if attempt == 2:
-                status = page.locator("#statsSaveStatus").inner_text()
-                raise AssertionError(f"{button} never reported {expected!r}; status line was {status!r}")
+    page.locator(button).click()
+    try:
+        page.wait_for_function(
+            "(want) => document.getElementById('statsSaveStatus').textContent.includes(want)",
+            arg=expected,
+            timeout=30_000,
+        )
+    except Exception:
+        status = page.locator("#statsSaveStatus").inner_text()
+        raise AssertionError(f"{button} never reported {expected!r}; status line was {status!r}")
 
 
 def _drive_browser(base: str) -> dict:
@@ -122,12 +124,15 @@ def _drive_browser(base: str) -> dict:
         # land in the gap between DOM-ready and the listeners being attached
         page.wait_for_selector('[data-stats-app][data-stats-ready="1"]', timeout=30_000)
 
-        # the active project's authorized file must be listed before we touch it
+        # the files of the project are listed in the import dialog
+        page.locator("#statsOpenImport").click()
         page.wait_for_selector(".stats-project__import", timeout=30_000)
         observed["listed"] = page.locator(".stats-project__import").all_inner_texts()
         observed["pickers"] = page.locator("[data-stx-project-picker]").count()
 
         page.locator(".stats-project__import").first.click()
+        # the person sees the columns first and confirms them
+        page.locator("#statsColPickImport").click()
         page.wait_for_function(
             "() => Array.from(document.querySelectorAll('.stats-group__input'))"
             ".some(area => area.value.trim().length > 0)",
@@ -135,6 +140,9 @@ def _drive_browser(base: str) -> dict:
         )
         # No Calculate button: importing data auto-runs the recommended test.
         page.wait_for_selector("#statsResult:not([hidden])", timeout=60_000)
+
+        # the plot is drawn after the numbers are there
+        page.wait_for_selector("#statsPlotImg:not([hidden])", timeout=60_000)
 
         for button, expected in (
             ("#statsSaveResults", "stats/results/"),
@@ -150,6 +158,7 @@ def _drive_browser(base: str) -> dict:
         # journey ends by measuring them.
         page.goto(f"{base}/?quick=1", wait_until="load")
         page.wait_for_selector('[data-stats-app][data-stats-ready="1"]', timeout=30_000)
+        page.locator("#statsOpenImport").click()
         observed["quick_panel_visible"] = page.locator("#statsProjectFiles").is_visible()
         observed["quick_manual_visible"] = page.locator("#statsManualData").is_visible()
         observed["quick_save_status"] = page.evaluate(

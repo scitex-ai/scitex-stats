@@ -458,6 +458,101 @@ def test_a_pair_of_run_posthoc_comes_back_with_its_p_value_and_interval(tmp_path
     )
 
 
+@pytest.mark.parametrize(
+    "pair",
+    [
+        lambda: posthoc.posthoc_tukey(_GROUPS, _NAMES, alpha=0.01, return_as="dict"),
+        lambda: posthoc.posthoc_games_howell(
+            _GROUPS, _NAMES, alpha=0.01, return_as="dict"
+        ),
+        lambda: posthoc.posthoc_dunnett(
+            _GROUPS[0], _GROUPS[1:], ["B", "C"], alpha=0.01, return_as="dict"
+        ),
+    ],
+    ids=["tukey", "games-howell", "dunnett"],
+)
+def test_the_interval_of_a_difference_comes_back_with_its_level(tmp_path, pair):
+    # Arrange
+    first = pair()[0]
+    # Act
+    loaded = _loaded(tmp_path, first)
+    # Assert
+    assert (loaded["mean_diff_ci"], loaded["mean_diff_ci_level"]) == (
+        [first["ci_lower"], first["ci_upper"]],
+        0.99,
+    )
+
+
+def test_the_interval_of_a_difference_of_run_posthoc_comes_back(tmp_path):
+    # Arrange
+    first = posthoc.run_posthoc(_GROUPS, "anova", group_names=_NAMES)["comparisons"][0]
+    # Act
+    loaded = _loaded(tmp_path, first)
+    # Assert
+    assert (loaded["mean_diff_ci"], loaded["mean_diff_ci_level"]) == (
+        [first["mean_diff_ci_lower"], first["mean_diff_ci_upper"]],
+        first["ci_level"],
+    )
+
+
+def test_an_open_end_of_a_one_sided_interval_comes_back(tmp_path):
+    # Arrange
+    first = posthoc.posthoc_dunnett(
+        _GROUPS[0], _GROUPS[1:], ["B", "C"], alternative="greater", return_as="dict"
+    )[0]
+    # Act
+    loaded = _loaded(tmp_path, first)
+    # Assert
+    assert loaded["mean_diff_ci"] == [first["ci_lower"], "inf"]
+
+
+def test_the_interval_of_a_correlation_is_not_given_to_a_difference(tmp_path):
+    # Arrange
+    result = {**_own_result(), "ci_lower": 0.1, "ci_upper": 0.9}
+    # Act
+    loaded = _loaded(tmp_path, result)
+    # Assert
+    assert loaded["mean_diff_ci"] is None
+
+
+def test_the_sample_sizes_come_back_under_their_names(tmp_path):
+    # Arrange
+    result = scitex_stats.run_test("ttest_ind", data=[1, 2, 3, 5], data2=[4, 6, 7])
+    # Act
+    loaded = _loaded(tmp_path, result)
+    # Assert
+    assert loaded["sample_sizes"] == {"n_x": 4, "n_y": 3}
+
+
+def test_the_sample_sizes_of_several_groups_come_back(tmp_path):
+    # Arrange
+    result = scitex_stats.run_test(
+        "anova", groups=[[1, 2, 3, 5], [4, 6, 7], [5, 9, 8, 7, 6]]
+    )
+    # Act
+    loaded = _loaded(tmp_path, result)
+    # Assert
+    assert loaded["sample_sizes"] == {"n_samples": [4, 3, 5], "n_total": 12}
+
+
+def test_a_result_without_sample_sizes_has_none(tmp_path):
+    # Arrange
+    result = {"name": "A vs B", "method": "t-test", "p_value": 0.02}
+    # Act
+    loaded = _loaded(tmp_path, result)
+    # Assert
+    assert loaded["sample_sizes"] is None
+
+
+def test_the_effect_size_comes_back_with_its_name(tmp_path):
+    # Arrange
+    result = _own_result()
+    # Act
+    loaded = _loaded(tmp_path, result)
+    # Assert
+    assert loaded["effect_size_name"] == result["effect_size_metric"]
+
+
 def test_a_missing_verdict_is_not_read_as_significant():
     # Arrange
     result = {**_flat_result(), "p_value": None, "rejected": float("nan")}
@@ -494,6 +589,41 @@ def round_tripped(tmp_path):
     out = _bundle_io.save_stats([_flat_result()], tmp_path / "mystats")
     loaded = _bundle_io.load_stats(out)
     return out, loaded
+
+
+def test_one_result_is_saved_without_a_list_around_it(tmp_path):
+    # Arrange
+    path = tmp_path / "one.zip"
+    # Act
+    _bundle_io.save_stats(_own_result(), path)
+    # Assert
+    assert len(_bundle_io.load_stats(path)["comparisons"]) == 1
+
+
+@pytest.mark.parametrize(
+    "not_results",
+    ["t = 2.5, p = 0.01", ["t = 2.5"], {"comparisons": [], "metadata": {}}],
+    ids=["text", "list of text", "what load_stats returned"],
+)
+def test_what_is_no_result_is_refused(tmp_path, not_results):
+    # Arrange
+    path = tmp_path / "refused.zip"
+    # Act
+    # Assert
+    with pytest.raises(TypeError, match="a list of results"):
+        _bundle_io.save_stats(not_results, path)
+
+
+def test_a_refused_save_writes_nothing(tmp_path):
+    # Arrange
+    path = tmp_path / "refused.zip"
+    # Act
+    try:
+        _bundle_io.save_stats("t = 2.5", path)
+    except TypeError:
+        pass
+    # Assert
+    assert not path.exists()
 
 
 def test_save_stats_creates_bundle_on_disk(round_tripped):

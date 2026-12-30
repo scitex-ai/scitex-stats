@@ -106,6 +106,8 @@
       var words = CSV.leftOut(area.value).words;
       // Say what is not counted; a long list is cut after three words.
       if (words.length) segments.push(T(" · " + fmt(_("not a number: %s"), [words.slice(0, 3).map(function (word) { return word.slice(0, 20); }).join(", ") + (words.length > 3 ? " …" : "")])));
+      var apart = CSV.takenApart(area.value);
+      if (apart) segments.push(T(" · " + fmt(_("%s counted as %s values"), [apart.word.slice(0, 20), apart.values])));
       setSegments(count, segments);
     }
     area.addEventListener("input", function () {

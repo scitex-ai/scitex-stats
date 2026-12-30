@@ -523,6 +523,15 @@ test("old image save cannot fall back to a newer plot after data/context replace
   pending.resolve(response({})); await tick(); assert.equal(ui.sent("/api/project-save?").length, 0);
 });
 
+test("Save plot says that the plot is still being drawn, and asks for one after a failure", async (t) => {
+  const ui = await page(t), pending = deferred();
+  ui.routes.set("/api/run", () => response(result("CURRENT_RESULT"))); ui.routes.set("/api/plot", () => pending.promise);
+  ui.recalc(); await tick(); ui.click("statsSavePlot"); await tick();
+  assert.equal(ui.el("statsSaveStatus").textContent, "Drawing plot…");
+  pending.reject(new Error("synthetic plot failure")); await tick(); ui.click("statsSavePlot"); await tick();
+  assert.equal(ui.el("statsSaveStatus").textContent, "Draw a plot first.");
+});
+
 test("newer Save plot request prevents older image await dispatch", async (t) => {
   const ui = await page(t), first = deferred(), second = deferred(); let count = 0;
   ui.routes.set("/api/run", () => response(result("CURRENT_RESULT"))); ui.routes.set("/api/plot", () => response(plotResult("CURRENT_PLOT")));
