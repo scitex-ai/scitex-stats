@@ -22,6 +22,7 @@ bundle round-trip, not for the conversion itself.
 from __future__ import annotations
 
 import math
+import re
 import uuid
 import warnings
 from pathlib import Path
@@ -47,6 +48,18 @@ _MISSING_MSG = (
 def _require_bundle() -> None:
     if not BUNDLE_AVAILABLE:
         raise ImportError(_MISSING_MSG)
+
+
+def _receipt_fingerprints(receipt: Any) -> Dict[str, str]:
+    """Copy only the identifiers used to link a saved result to its receipt."""
+    if not isinstance(receipt, dict):
+        return {}
+    fingerprints = {}
+    for key in ("input_sha256", "receipt_sha256", "result_sha256"):
+        digest = receipt.get(key)
+        if isinstance(digest, str) and re.fullmatch(r"[0-9a-f]{64}", digest):
+            fingerprints[key] = digest
+    return fingerprints
 
 
 def _number(value: Any) -> Optional[float]:
@@ -177,6 +190,7 @@ def test_result_to_stats(result: Dict[str, Any]):
         A value the result does not have stays ``None``. ``significant`` follows
         the corrected p-value when there is one. A supplied comparison ID is
         preserved when re-exporting a loaded result.
+        Receipt fingerprints are kept as a reference to the original result.
 
     Raises
     ------
@@ -248,6 +262,14 @@ def test_result_to_stats(result: Dict[str, Any]):
     )
     groups = _pair(result, _GROUP_PAIRS)
     inputs = dict(result.get("inputs", {}))
+    nested_fingerprints = _receipt_fingerprints(inputs.pop("provenance_ref", None))
+    fingerprints = (
+        _receipt_fingerprints(result.get("provenance"))
+        or _receipt_fingerprints(result.get("provenance_ref"))
+        or nested_fingerprints
+    )
+    if fingerprints:
+        inputs["provenance_ref"] = fingerprints
     analysis_name = result.get("name")
     if groups:
         inputs.setdefault("groups", [str(group) for group in groups])
@@ -349,13 +371,14 @@ def load_stats(path: Union[str, Path]) -> Dict[str, Any]:
     -------
     dict
         ``{"comparisons": [...], "metadata": {...}}`` where each comparison
-        is a flat dict (result_id, name, method, alternative, statistic,
+        is a flat dict (result_id, provenance_ref, name, method, alternative, statistic,
         statistic_name, df, df1, df2,
         groups, p_value, pvalue_adjusted, correction_method, difference,
         mean_diff, mean_rank_diff, significant, effect_size, ci95, formatted).
         ``formatted`` holds the stars of the corrected p-value when there is one.
         ``difference`` says what was subtracted from what, e.g. ``"B - A"``. ``df1`` and ``df2`` belong to an F test, ``groups`` to a
         pair of a post-hoc test. What was not stored is ``None``.
+        ``provenance_ref`` holds only fingerprints of the source result and receipt.
 
     Warns
     -----
@@ -394,6 +417,10 @@ def load_stats(path: Union[str, Path]) -> Dict[str, Any]:
             comparisons.append(
                 {
                     "result_id": ad.get("result_id") or None,
+                    "provenance_ref": _receipt_fingerprints(
+                        ad.get("inputs", {}).get("provenance_ref")
+                    )
+                    or None,
                     "name": ad.get("inputs", {}).get("comparison_name", "comparison"),
                     "method": method.get("name", "unknown"),
                     "alternative": parameters.get("alternative")

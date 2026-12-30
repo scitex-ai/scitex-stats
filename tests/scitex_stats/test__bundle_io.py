@@ -581,6 +581,56 @@ def test_loading_older_bundles_keeps_unrecorded_identity_and_direction_unknown(
     assert (loaded["result_id"], loaded["alternative"]) == (None, None)
 
 
+def test_bundle_reexport_preserves_only_the_provenance_fingerprints(tmp_path):
+    # Arrange
+    result = scitex_stats.run_test(
+        "ttest_welch", [1, 2, 3, 4], [2, 3, 4, 5], embed_inputs=True
+    )
+    receipt = result["provenance"]
+    embedded = any("values" in item for item in receipt["inputs"].values())
+    expected = {
+        key: receipt[key] for key in ("input_sha256", "receipt_sha256", "result_sha256")
+    }
+    canonical = _bundle_io.test_result_to_stats(result)
+    path = _bundle_io.save_stats(canonical, tmp_path / "source.stats")
+    # Act
+    first = _bundle_io.load_stats(path)["comparisons"]
+    exported = _bundle_io.save_stats(
+        first, tmp_path / "reexport.stats.zip", as_zip=True
+    )
+    [loaded] = _bundle_io.load_stats(exported)["comparisons"]
+    # Assert
+    assert (embedded, canonical.analyses[0].inputs, loaded["provenance_ref"]) == (
+        True,
+        {"comparison_name": "comparison", "provenance_ref": expected},
+        expected,
+    )
+
+
+def test_bundle_does_not_copy_invalid_receipt_fingerprints(tmp_path):
+    # Arrange
+    result = {**_flat_result(), "provenance": {"input_sha256": [1, 2, 3]}}
+    path = _bundle_io.save_stats([result], tmp_path / "invalid.stats")
+    # Act
+    [loaded] = _bundle_io.load_stats(path)["comparisons"]
+    # Assert
+    assert loaded["provenance_ref"] is None
+
+
+def test_bundle_filters_nested_fingerprints_when_the_full_receipt_is_invalid():
+    # Arrange
+    digest = "a" * 64
+    result = {
+        **_flat_result(),
+        "provenance": {"input_sha256": "invalid"},
+        "inputs": {"provenance_ref": {"input_sha256": digest, "values": [1, 2, 3]}},
+    }
+    # Act
+    inputs = _bundle_io.test_result_to_stats(result).analyses[0].inputs
+    # Assert
+    assert inputs["provenance_ref"] == {"input_sha256": digest}
+
+
 def test_round_trip_recovers_p_value(round_tripped):
     # Arrange
     _, loaded = round_tripped
