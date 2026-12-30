@@ -132,7 +132,7 @@ def test_kendall(  # noqa: C901
         - test_method: Name of test
         - statistic: Kendall's tau coefficient
         - pvalue: p-value
-        - tau_squared: tau²  (proportion of variance explained)
+        - tau_squared: Kendall's tau squared (squared rank association)
         - effect_size: tau (same as statistic)
         - effect_size_interpretation: interpretation
         - n: Sample size
@@ -267,7 +267,7 @@ def test_kendall(  # noqa: C901
     else:
         raise ValueError(f"Unknown variant: {variant}. Use 'b' or 'c'.")
 
-    # Compute tau-squared (proportion of variance explained)
+    # Square the rank-association coefficient.
     tau_squared = tau**2
 
     # Count concordant, discordant, and tied pairs
@@ -327,7 +327,9 @@ def test_kendall(  # noqa: C901
 
     # Log results if verbose
     if verbose:
-        logger.info(f"Kendall: τ = {tau:.3f}, {format_p_text(pvalue)} {p2stars(pvalue)}")
+        logger.info(
+            f"Kendall: τ = {tau:.3f}, {format_p_text(pvalue)} {p2stars(pvalue)}"
+        )
         logger.info(f"τ² = {tau_squared:.3f} ({tau_interpretation})")
         logger.info(
             f"Concordant: {n_concordant}, Discordant: {n_discordant}, Ties: {n_ties}"

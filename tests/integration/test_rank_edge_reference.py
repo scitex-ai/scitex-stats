@@ -75,6 +75,21 @@ def test_mannwhitney_rejects_a_sample_with_only_missing_values():
         ss.test_mannwhitneyu(x, y, return_as="dict", verbose=False)
 
 
+@pytest.mark.parametrize("alternative", ["two-sided", "less", "greater"])
+def test_mannwhitney_identical_pooled_values_match_exact_permutation(alternative):
+    # Arrange
+    x, y = [3.0] * 4, [3.0] * 6
+    # Every allocation has U = n_x * n_y / 2, so each inclusive tail is 1.
+    expected = (12.0, 1.0)
+    # Act
+    direct = ss.test_mannwhitneyu(x, y, alternative=alternative, verbose=False)
+    dispatched = ss.run_test("mannwhitneyu", x, y, alternative=alternative)
+    # Assert
+    assert [
+        (result["statistic"], result["pvalue"]) for result in (direct, dispatched)
+    ] == [expected] * 2
+
+
 def test_wilcoxon_rejects_unmatched_shapes_before_omitting_pairs():
     # Arrange
     x, y = [None], [1, 2]

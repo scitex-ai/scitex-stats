@@ -218,3 +218,18 @@ def test_mismatched_lengths_raises():
     # Assert
     with pytest.raises((ValueError, AssertionError)):
         _pearson(x=rng.normal(size=10), y=rng.normal(size=11))
+
+
+@pytest.mark.parametrize(
+    ("x", "y"),
+    [
+        ([1, 2, 3, 4, 5], [4]),
+        ([[1, 2], [3, 4]], [[1, 2], [4, 3]]),
+    ],
+)
+def test_pearson_rejects_invalid_pair_shapes_before_masking(x, y):
+    # Arrange
+    # Act
+    # Assert
+    with pytest.raises(ValueError, match="one-dimensional samples of equal length"):
+        _pearson(x, y, verbose=False)

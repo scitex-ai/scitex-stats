@@ -98,8 +98,8 @@ def test_brunner_munzel(
         - stars: Significance stars
         - rejected: Whether null hypothesis is rejected
         - effect_size: P(X > Y) + P(X = Y)/2 (primary effect size)
-        - effect_size_metric: 'P(X>Y)'
-        - effect_size_interpretation: Interpretation of P(X>Y)
+        - effect_size_metric: 'P(X>Y)' (legacy label for the tie-adjusted effect)
+        - effect_size_interpretation: Interpretation of the tie-adjusted probability
         - effect_size_secondary: Cliff's delta (secondary effect size)
         - effect_size_secondary_metric: "Cliff's delta"
         - effect_size_secondary_interpretation: Interpretation of delta
@@ -218,13 +218,9 @@ def test_brunner_munzel(
     prob_interp = interpret_prob_superiority(prob_xy)
     delta_interp = interpret_cliffs_delta(delta)
 
-    # Create null hypothesis description
-    if alternative == "two-sided":
-        H0 = f"P({var_x} > {var_y}) = 0.5"
-    elif alternative == "greater":
-        H0 = f"P({var_x} > {var_y}) ≤ 0.5"
-    else:  # less
-        H0 = f"P({var_x} > {var_y}) ≥ 0.5"
+    relation = {"two-sided": "=", "greater": "≤", "less": "≥"}[alternative]
+    probability = f"P({var_x} > {var_y}) + ½ P({var_x} = {var_y})"
+    H0 = f"{probability} {relation} 0.5"
 
     # Compile results
     result = {
@@ -256,7 +252,7 @@ def test_brunner_munzel(
             f"Brunner-Munzel: W = {w_stat:.3f}, {format_p_text(pvalue)} {p2stars(pvalue)}"
         )
         logger.info(
-            f"P(X>Y) = {prob_xy:.3f} ({prob_interp}), Cliff's δ = {delta:.3f} ({delta_interp})"
+            f"{probability} = {prob_xy:.3f} ({prob_interp}), Cliff's δ = {delta:.3f} ({delta_interp})"
         )
 
     # Auto-enable plotting if ax is provided

@@ -198,6 +198,10 @@ def test_pearson(  # noqa: C901
     # Convert to numpy arrays
     x = as_float(x, "x")
     y = as_float(y, "y")
+    if x.ndim != 1 or x.shape != y.shape:
+        raise ValueError(
+            "Pearson correlation requires one-dimensional samples of equal length"
+        )
 
     # Remove NaN pairs (pairwise deletion)
     valid_mask = ~(np.isnan(x) | np.isnan(y))

@@ -221,6 +221,9 @@ def test_mannwhitneyu(  # noqa: C901
     u_result = stats.mannwhitneyu(x, y, alternative=alternative)
     u_stat = float(u_result.statistic)
     pvalue = float(u_result.pvalue)
+    if np.isfinite(x[0]) and np.all(x == x[0]) and np.all(y == x[0]):
+        # Every allocation has the same U. The inclusive permutation tail is 1.
+        pvalue = 1.0
 
     # Determine rejection
     rejected = pvalue < alpha
