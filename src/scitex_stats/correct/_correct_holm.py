@@ -199,7 +199,8 @@ def correct_holm(
     if verbose:
         rejections = sum(r["rejected"] for r in corrected_results)
         logger.info(f"Holm correction complete: {rejections}/{m} hypotheses rejected")
-        logger.info(f"Adjusted alpha range: {alpha / max(m, 1):.6f} to {alpha:.6f}")
+        if m:
+            logger.info(f"Adjusted alpha range: {alpha / m:.6f} to {alpha:.6f}")
 
         # Log detailed results if not too many tests
         if m <= 10:
@@ -229,7 +230,7 @@ def correct_holm(
             import matplotlib.pyplot as plt
 
             fig, ax = plt.subplots(figsize=(10, 6))
-        _plot_holm(corrected_results, alpha, max(m, 1), ax)
+        _plot_holm(corrected_results, alpha, m, ax)
 
     # Convert to DataFrame if input was DataFrame
     if return_as_dataframe:
@@ -240,8 +241,9 @@ def correct_holm(
 
 def _plot_holm(corrected_results, alpha, m, ax):
     """Create visualization for Holm correction on given axes."""
-    x = np.arange(len(corrected_results))
-    pvalues = [r["pvalue"] for r in corrected_results]
+    row_count = len(corrected_results)
+    x = np.arange(row_count)
+    pvalues = np.asarray([r["pvalue"] for r in corrected_results], dtype=float)
     pvalues_adj = [r["pvalue_adjusted"] for r in corrected_results]
 
     # Plot original and adjusted p-values
@@ -275,26 +277,28 @@ def _plot_holm(corrected_results, alpha, m, ax):
         alpha=0.5,
         label=f"α = {alpha}",
     )
-    ax.axhline(
-        alpha / m,
-        color="orange",
-        linestyle="--",
-        linewidth=2,
-        alpha=0.5,
-        label=f"α_min = {format_alpha(alpha / m)}",
-    )
+    if m:
+        alpha_min = alpha / m
+        ax.axhline(
+            alpha_min,
+            color="orange",
+            linestyle="--",
+            linewidth=2,
+            alpha=0.5,
+            label=f"α_min = {format_alpha(alpha_min)}",
+        )
 
     # Formatting
     ax.set_xlabel("Test Index")
     ax.set_ylabel("P-value")
     rejections = sum(r["rejected"] for r in corrected_results)
     ax.set_title(f"Holm Correction (m={m} tests)\n{rejections}/{m} hypotheses rejected")
-    ax.set_yscale("log")
+    ax.set_yscale("log" if alpha > 0 or np.any(pvalues > 0) else "linear")
     ax.grid(True, alpha=0.3)
     ax.legend()
 
     # Set x-axis labels if there are comparison names
-    if m <= 20:
+    if row_count <= 20:
         labels = []
         for r in corrected_results:
             if "var_x" in r and "var_y" in r:
@@ -308,8 +312,9 @@ def _plot_holm(corrected_results, alpha, m, ax):
         ax.set_xticks(x)
         ax.set_xticklabels(labels, rotation=45, ha="right", fontsize=8)
     else:
-        ax.set_xlabel(f"Test Index (1-{m})")
-
+        ax.set_xlim(-0.5, row_count - 0.5)
+        ax.xaxis.set_major_locator(matplotlib.ticker.MaxNLocator(integer=True))
+        ax.set_xlabel(f"Test Index (0-{row_count - 1})")
 
 
 # Demo lives in _demo_correct_holm.py.
