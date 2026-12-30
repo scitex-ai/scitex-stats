@@ -189,7 +189,6 @@ def cmd_list_tools(
     tool_objects = _list_tool_objects()
     tools_by_name = {t.name: t for t in tool_objects}
     tools = list(tools_by_name.keys())
-    total = len(tools)
 
     # Group by logical module
     modules: dict[str, list[str]] = {}
@@ -205,12 +204,13 @@ def cmd_list_tools(
             return 1
         modules = {module_filter: modules[module_filter]}
 
+    total = sum(len(tool_names) for tool_names in modules.values())
     if as_json:
         import json
 
         output = {
             "name": "scitex-stats",
-            "total": sum(len(t) for t in modules.values()),
+            "total": total,
             "modules": {},
         }
         for mod, tool_list in modules.items():

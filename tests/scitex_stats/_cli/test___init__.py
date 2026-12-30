@@ -102,6 +102,19 @@ def test_mcp_list_tools_runs_via_cli_run_test_stdout():
     assert "run_test" in result.stdout
 
 
+def test_mcp_module_filter_reports_same_total_in_text_and_json():
+    # Arrange
+    args = ("mcp", "list-tools", "--module", "correct")
+    # Act
+    text = _invoke(*args)
+    payload = json.loads(_invoke(*args, "--json").stdout)
+    # Assert
+    assert (payload["total"], text.stdout.splitlines()[1]) == (
+        len(payload["modules"]["correct"]["tools"]),
+        f"Tools: {payload['total']} (1 modules)",
+    )
+
+
 # ----- tests group ----------------------------------------------------- #
 
 
