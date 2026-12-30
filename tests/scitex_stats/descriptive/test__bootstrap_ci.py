@@ -383,6 +383,31 @@ def test_nan_omit_paired_counts_dropped_pairs(paired_nan_res):
 # --- explicit errors ----------------------------------------------------------
 
 
+@pytest.mark.filterwarnings("error")
+def test_finite_interval_cannot_hide_nonfinite_resampled_statistics():
+    # Arrange
+    data = [0.0, 1.0, 1.0, 1.0]
+
+    def inverse_mean(sample):
+        mean = float(np.mean(sample))
+        return np.inf if mean == 0 else 1 / mean
+
+    # Act
+    # Assert
+    with pytest.raises(ValueError, match="non-finite.*resample"):
+        bootstrap_ci(data, inverse_mean, n_resamples=1000, seed=42)
+
+
+@pytest.mark.filterwarnings("error")
+def test_named_mean_reports_overflow_on_resamples():
+    # Arrange
+    data = [9e307, 2e307, 1e307]
+    # Act
+    # Assert
+    with pytest.raises(ValueError, match="non-finite.*resample"):
+        bootstrap_ci(data, "mean", n_resamples=1000, seed=42)
+
+
 @pytest.mark.parametrize(
     "data, kwargs, error, match",
     [

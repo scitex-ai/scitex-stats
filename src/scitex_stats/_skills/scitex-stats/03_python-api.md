@@ -105,9 +105,10 @@ res["ci_apa"]                                       # "95% CI [0.80, 1.76]"
 - `method`: `"percentile"` (default), `"basic"`, `"bca"`.
 - Deterministic: a fresh `numpy.random.default_rng(seed)` per call; global
   NumPy state is untouched. Same seed, same interval.
-- Explicit errors, never a silent fallback: fewer than 2 observations,
-  constant input, infinite values, and NaNs unless `nan_policy="omit"` (the
-  count dropped is returned as `n_nan_omitted`).
+- Raises an error for fewer than 2 observations, constant input, infinite
+  values, or a statistic that is non-finite on the input or any resample.
+  NaNs raise an error by default. With `nan_policy="omit"`, the count of
+  dropped observations is returned as `n_nan_omitted`.
 - Returns a JSON-native dict (`statistic`, `estimate`, `ci_lower`,
   `ci_upper`, `ci_level`, `method`, `ci_method`, `n`, `n_resamples`, `seed`,
   `nan_policy`, `n_nan_omitted`, `ci_apa`; plus `n2`, `paired` for two

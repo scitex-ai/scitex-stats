@@ -130,8 +130,8 @@ def bootstrap_ci(
     ValueError
         Fewer than two observations (per sample), NaNs under
         ``nan_policy="raise"``, infinite values, constant input (zero-width
-        resampling distribution), invalid parameters, or a non-finite
-        interval from the resampler.
+        resampling distribution), invalid parameters, a non-finite statistic on
+        the input or any resample, or an unusable interval from the resampler.
     TypeError
         Non-numeric data or an unsupported ``statistic`` type.
 
@@ -187,7 +187,9 @@ def bootstrap_ci(
         vectorized = True
 
         def stat_fn(a, axis=-1):
-            return fn(a, axis=axis)
+            # Validate the reducer's result even when NumPy overflows.
+            with np.errstate(over="ignore", invalid="ignore"):
+                return fn(a, axis=axis)
 
     elif callable(statistic):
         stat_name = getattr(statistic, "__name__", type(statistic).__name__)
@@ -224,9 +226,19 @@ def bootstrap_ci(
         raise ValueError(
             f"statistic {stat_name!r} is not finite on the input ({estimate})."
         )
+
+    def checked_stat(*args, **kwargs):
+        values = stat_fn(*args, **kwargs)
+        if not np.isfinite(values).all():
+            raise ValueError(
+                f"statistic {stat_name!r} is non-finite on a bootstrap resample; "
+                "a bootstrap CI is undefined."
+            )
+        return values
+
     res = scipy_stats.bootstrap(
         clean,
-        stat_fn,
+        checked_stat,
         n_resamples=int(n_resamples),
         confidence_level=float(confidence),
         method=method,
