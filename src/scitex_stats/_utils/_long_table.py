@@ -47,6 +47,20 @@ def _crossed(a: np.ndarray, b: np.ndarray) -> bool:
     )
 
 
+def one_text_one_number(table: pd.DataFrame):
+    """(text column, number column) of a table of just these two, else None."""
+    if table.shape[1] != 2:
+        return None
+    text, number = [], []
+    for name in table.columns:
+        cells = table[name]
+        if pd.to_numeric(cells, errors="coerce").notna().any():
+            number.append(name)
+        elif (cells.notna() & (cells.astype(str).str.strip() != "")).any():
+            text.append(name)
+    return (str(text[0]), str(number[0])) if len(text) == len(number) == 1 else None
+
+
 def looks_long(table: pd.DataFrame) -> bool:
     """Whether two columns of ``table`` name a subject and a condition, one row for each value."""
     n_rows, n_columns = table.shape

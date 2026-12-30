@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import asyncio
+import math
 from datetime import datetime
 
 __all__ = ["correct_pvalues_handler"]
@@ -16,6 +17,7 @@ async def correct_pvalues_handler(
     pvalues: list[float | None],
     method: str = "fdr_bh",
     alpha: float = 0.05,
+    n_tests: int | None = None,
 ) -> dict:
     """MCP shape over :func:`scitex_stats.correct_pvalues`; never raises."""
     try:
@@ -23,8 +25,14 @@ async def correct_pvalues_handler(
 
         loop = asyncio.get_event_loop()
         result = await loop.run_in_executor(
-            None, lambda: correct_pvalues(pvalues, method=method, alpha=alpha)
+            None,
+            lambda: correct_pvalues(pvalues, method=method, alpha=alpha, n_tests=n_tests),
         )
+        for key in ("original_pvalues", "corrected_pvalues"):
+            result[key] = [
+                None if value is None or math.isnan(value) else value
+                for value in result[key]
+            ]
         return {
             "success": True,
             **result,

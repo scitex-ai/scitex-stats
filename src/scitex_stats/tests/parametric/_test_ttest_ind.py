@@ -107,7 +107,10 @@ def test_ttest_ind(
         - stars: Significance stars
         - significant: Whether null hypothesis is rejected
         - effect_size: Cohen's d
-        - power: Statistical power
+        - power: Model-based power for Student's test only. Welch's test
+          returns None because the calculation assumes equal variances.
+        - effect_size_ci_method: Approximation used for the effect interval,
+          when available. The interval for d is separate from the test of means.
         - n_x, n_y: Sample sizes
         - var_x, var_y: Variable labels
         - H0: Null hypothesis description
@@ -207,9 +210,9 @@ def test_ttest_ind(
     effect_size = cohens_d(x, y, paired=False)
     effect_size_interpretation = interpret_cohens_d(effect_size)
 
-    # The power helper requires at least two observations in each group.
+    # The power model assumes a pooled variance and at least two per group.
     power = None
-    if min(n_x, n_y) >= 2 and np.isfinite(effect_size):
+    if equal_var and min(n_x, n_y) >= 2 and np.isfinite(effect_size):
         power = power_ttest(
             effect_size=effect_size,  # with its sign: a one-sided test has a direction
             n1=n_x,
@@ -263,6 +266,12 @@ def test_ttest_ind(
             "both groups are constant: the t-test is undefined (zero standard "
             "error), so no t and no p exist",
         )
+
+    from scitex_stats._utils._p_value_text import p_value_text
+
+    text = p_value_text(pvalue)
+    if text is not None:
+        result["p_value_text"] = text
 
     # Log results if verbose
     if verbose and not undefined:

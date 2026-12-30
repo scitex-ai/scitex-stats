@@ -96,10 +96,17 @@ def _data(prep: Prepared, primary: str) -> List[Dict[str, Any]]:
         rows.append([_t(name), _t(g.size), _t(excluded[name]), _num(g.mean()), _num(g.std(ddof=1)),
                      _num(np.median(g)), _num(q3 - q1), _num(g.min()), _num(g.max())])
     blocks = [_table(cols, rows, "Descriptive statistics after exclusions")]
+    if prep.rows_without_group:
+        from scitex_stats._utils._no_group import left_out_sentence
+
+        text = left_out_sentence(prep.rows_without_group, prep.n_rows)
+        blocks.append(_para(_t(text + "."), "note"))
+    if prep.paired_by_position:
+        blocks.append(_para(_t(prep.paired_by_position), "note"))
     if prep.exclusions:
         ex_rows = [[_t(e["group"]), _t(e["row"]), _t(e["value"] or "(empty)"), _t(e["reason"])] for e in prep.exclusions]
         blocks.append(_table([_t("Group"), _t("Row"), _t("Value"), _t("Reason")], ex_rows, "Excluded values"))
-    else:
+    elif not prep.rows_without_group:
         blocks.append(_para(_t("No values were excluded: every cell was a finite number."), "note"))
     return blocks
 

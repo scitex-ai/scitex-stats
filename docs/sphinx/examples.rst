@@ -90,3 +90,35 @@ Example 3 — Multiple comparison correction
 
    corrected = correct.correct_fdr(results, alpha=0.05, method="bh")
    # → BH-adjusted p-values + rejection mask + α_adjusted per comparison
+
+
+Example 4 — Make a group comparison report
+-----------------------------------------
+
+This example writes the test choice, assumption checks, and effect size to
+``report.md`` and saves the figure as ``report-figure-1.svg``.
+
+.. code-block:: python
+
+   import scitex_stats as ss
+
+   groups = {
+       "A": [480, 520, 510, 495, 505],
+       "B": [465, 480, 470, 460, 475],
+   }
+   report = ss.report(
+       groups, design="between", output="report.md", formats=["md"],
+       y_label="Reaction time (ms)",
+   )
+   print(report["summary"]["primary_apa"])
+   # → t(6.01) = 4.17, p = .006, d = 2.63, 95% CI [0.94, 4.33], n₁ = 5, n₂ = 5
+
+.. figure:: ../gallery/stats-reaction-times.png
+   :alt: Reaction times in milliseconds for groups A and B
+
+   The comparison plot from the report.
+
+.. figure:: ../gallery/stats-result.png
+   :alt: Statistical result and interpretation in the report
+
+   An excerpt of the report.

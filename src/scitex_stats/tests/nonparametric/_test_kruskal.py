@@ -209,10 +209,11 @@ def test_kruskal(  # noqa: C901
     from scitex_stats._utils._normalizers import convert_results, force_dataframe
 
     # Resolve groups from DataFrame (seaborn-style data= parameter)
+    left_out = {}
     if data is not None and value_col is not None and group_col is not None:
         from scitex_stats._utils._csv_support import resolve_groups
 
-        groups, group_names = resolve_groups(data, value_col, group_col)
+        groups, group_names = resolve_groups(data, value_col, group_col, info=left_out)
         if var_names is None:
             var_names = group_names
 
@@ -302,6 +303,7 @@ def test_kruskal(  # noqa: C901
         _plot_kruskal(groups, var_names, result, ax)
 
     # Convert to requested format
+    result.update(left_out)
     if return_as == "dataframe":
         result = force_dataframe(result)
     elif return_as not in ["dict", "dataframe"]:

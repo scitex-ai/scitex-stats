@@ -17,6 +17,8 @@ X = RNG.normal(0, 1, 60)
 Y = X + 3 + RNG.normal(0, 0.3, 60)
 GROUPS = [X, X + 4, X + RNG.normal(8, 1, 60)]
 SKEWED = RNG.exponential(1, 300) ** 2
+ROW, COLUMN = np.repeat([0, 1], 30), np.tile([0, 1], 30)
+TWO_WAY = X + 4 * ROW + 4 * COLUMN + 6 * ROW * COLUMN
 CALLS = {
     "ttest_ind": lambda: ss.test_ttest_ind(X, Y, plot=True),
     "ttest_rel": lambda: ss.test_ttest_rel(X, Y, plot=True),
@@ -24,6 +26,7 @@ CALLS = {
     "anova": lambda: ss.test_anova(GROUPS, plot=True),
     "welch_anova": lambda: ss.test_welch_anova(GROUPS, plot=True),
     "anova_rm": lambda: ss.test_anova_rm(np.column_stack(GROUPS), plot=True),
+    "anova_2way": lambda: ss.test_anova_2way(TWO_WAY, factor_a=ROW, factor_b=COLUMN, plot=True),
     "kruskal": lambda: ss.test_kruskal(GROUPS, plot=True),
     "friedman": lambda: ss.test_friedman(np.column_stack(GROUPS), plot=True),
     "mannwhitneyu": lambda: ss.test_mannwhitneyu(X, Y, plot=True),

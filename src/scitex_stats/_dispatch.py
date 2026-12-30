@@ -284,6 +284,11 @@ def run_test(
     if test_name == "ttest_welch":
         kwargs.setdefault("equal_var", False)
 
+    if test_name in _NAN_PAIRWISE:
+        from scitex_stats._utils._paired import require_same_labels
+
+        require_same_labels(data, data2, *(groups or []))
+
     slots = _provenance.input_names(groups)
     raw, used, integrity = _provenance.sanitize_inputs(
         {"data": data, "data2": data2, **dict(zip(slots, groups or []))},

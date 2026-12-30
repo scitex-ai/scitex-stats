@@ -80,7 +80,9 @@ async def recommend_tests_handler(
                 if rule:
                     recommendations.append(
                         {
-                            "name": tool_name(test_name),  # as the run_test tool takes it
+                            "name": tool_name(
+                                test_name
+                            ),  # as the run_test tool takes it
                             "family": rule.family,
                             "priority": rule.priority,
                             "needs_normality": rule.needs_normality,
@@ -109,6 +111,85 @@ async def recommend_tests_handler(
 
     except Exception as e:
         return {"success": False, "error": str(e)}
+
+
+def _decision_reason(row):
+    """Keep every blocker for a rejection and every caveat for an eligible test."""
+    status = "note" if row["applicable"] else "fail"
+    messages = [
+        item["text"] for item in row["reason_items"] if item["status"] == status
+    ]
+    return " | ".join(messages) or None
+
+
+def _brief_results(out):
+    """Keep the decision evidence and one reportable primary result."""
+    if "applicability" in out:
+        return {
+            "applicability": [
+                {
+                    "test_id": row["test_id"],
+                    "applicable": row["applicable"],
+                    "reason": _decision_reason(row),
+                }
+                for row in out["applicability"]
+            ]
+        }
+    fields = (
+        "test_id",
+        "role",
+        "statistic",
+        "df",
+        "pvalue",
+        "p_value_text",
+        "significant",
+        "error",
+    )
+    reporting = (
+        "effect_size",
+        "effect_size_metric",
+        "effect_size_ci_lower",
+        "effect_size_ci_upper",
+        "ci_level",
+        "effect_size_ci_method",
+        "n_per_group",
+        "apa_plain",
+    )
+    results = []
+    for row in out["results"]:
+        keys = fields + reporting if row["role"] == "primary" else fields
+        results.append({key: row[key] for key in keys if key in row})
+    hint = 'Set detail="full" for all results, assumptions and provenance.'
+    if any(row.get("effect_size_ci_method") for row in results):
+        hint += (
+            " The normal approximation interval describes the standardized effect. "
+            "It can disagree with the small-sample t-test of the mean difference."
+        )
+    return {
+        "primary_test": out["primary_test"],
+        "primary_source": out["primary_source"],
+        "warning": out["warning"],
+        "agreement": out["agreement"],
+        "results": results,
+        "hint": hint,
+    }
+
+
+def recommend_data_handler(fn_name: str, detail: str = "full", **kwargs) -> dict:
+    """Run a data-driven recommendation and shape its requested detail."""
+    import scitex_stats._recommend as rec
+
+    if detail not in ("summary", "full"):
+        return {"success": False, "error": "Choose detail='summary' or detail='full'."}
+    try:
+        out = getattr(rec, fn_name)(**kwargs)
+    except (TypeError, ValueError) as exc:
+        return {"success": False, "error": str(exc)}
+    if isinstance(out, list):
+        out = {"applicability": out}
+    if detail == "summary":
+        return {"success": True, **_brief_results(out), "detail": "summary"}
+    return {"success": True, **out}
 
 
 # EOF

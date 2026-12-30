@@ -30,7 +30,13 @@ mcp = FastMCP(
 def _json(data: dict) -> str:
     from scitex_stats._utils._serialize import finite_json_values
 
-    return json.dumps(finite_json_values(data), indent=2, default=str, allow_nan=False)
+    return json.dumps(
+        finite_json_values(data),
+        ensure_ascii=False,
+        default=str,
+        separators=(",", ":"),
+        allow_nan=False,
+    )
 
 
 @mcp.tool()
@@ -62,17 +68,10 @@ async def recommend_tests(
     return _json(result)
 
 
-def _recommend_call(fn_name: str, **kwargs) -> str:
-    import scitex_stats._recommend as rec
+def _recommend_call(fn_name: str, detail: str = "full", **kwargs) -> str:
+    from scitex_stats._mcp._handlers._recommend import recommend_data_handler
 
-    try:
-        return _json({"success": True, **_wrap(getattr(rec, fn_name)(**kwargs))})
-    except (TypeError, ValueError) as exc:
-        return _json({"success": False, "error": str(exc)})
-
-
-def _wrap(out):
-    return {"applicability": out} if isinstance(out, list) else out
+    return _json(recommend_data_handler(fn_name, detail, **kwargs))
 
 
 @mcp.tool()
@@ -81,8 +80,10 @@ async def check_applicability(
     design: Optional[str] = None,
     scale: Optional[str] = None,
     group_names: Optional[List[str]] = None,
+    detail: str = "summary",
 ) -> str:
     """Decide for every test whether it applies to the data (✓/✗ with reasons and assumption checks).
+    Set detail="full" for every assumption, diagnostic and provenance field.
 
     groups: one list per group (with scale="categorical": a contingency table, rows of counts).
     design: "independent" or "paired" — state it; None is treated as independent and flagged.
@@ -90,6 +91,7 @@ async def check_applicability(
     """
     return _recommend_call(
         "check_applicability",
+        detail,
         data=groups,
         design=design,
         scale=scale,
@@ -124,13 +126,16 @@ async def run_all_applicable(
     group_names: Optional[List[str]] = None,
     primary: Optional[str] = None,
     alternative: str = "two-sided",
+    detail: str = "summary",
 ) -> str:
     """Run every applicable test: the pre-specified primary plus sensitivity analyses.
+    Set detail="full" for every assumption, diagnostic and provenance field.
 
     Never selects by p-value; the output carries a p-hacking warning and an agreement report.
     """
     return _recommend_call(
         "run_all_applicable",
+        detail,
         data=groups,
         design=design,
         scale=scale,
@@ -151,8 +156,15 @@ async def generate_report(
     posthoc: str = "auto",
     formats: Optional[List[str]] = None,
     title: str = "Statistical report",
+    group_col: Optional[str] = None,
+    value_col: Optional[str] = None,
+    subject_col: Optional[str] = None,
+    y_label: str = "Value",
 ) -> str:
-    """Write one bundled report (PDF, HTML, Markdown): assumptions, primary test, sensitivity, post-hoc, figure, methods."""
+    """Write one bundled report (PDF, HTML, Markdown): assumptions, primary test, sensitivity, post-hoc, figure, methods.
+
+    data_file has one column per group; for one row per value pass group_col and value_col (design within: also subject_col).
+    """
     from scitex_stats._mcp.handlers import generate_report_handler
 
     result = await generate_report_handler(
@@ -165,6 +177,10 @@ async def generate_report(
         posthoc=posthoc,
         formats=formats,
         title=title,
+        group_col=group_col,
+        value_col=value_col,
+        subject_col=subject_col,
+        y_label=y_label,
     )
     return _json(result)
 
@@ -177,10 +193,19 @@ async def run_test(
     columns: Optional[List[str]] = None,
     alternative: str = "two-sided",
     sep: Optional[str] = None,
+    group_col: Optional[str] = None,
+    value_col: Optional[str] = None,
 ) -> str:
     """Execute a statistical test on provided data.
 
-    Pass test_name="ttest_welch" for independent groups with unequal variances.
+    For a file with one row per value, pass group_col and value_col in place of
+    columns. Paired tests and count tables require their test-specific layout.
+
+    For two independent groups, ttest_welch runs Welch’s t-test without assuming
+    equal population variances. ttest_ind runs Student’s t-test and assumes equal
+    population variances. levene compares variances using median-centered Levene
+    (Brown–Forsythe).
+
     anova_2way takes [values, level of factor A, level of factor B] (levels as numeric
     codes; from a file the levels may be text). A test without a one-sided form
     refuses alternative "less" or "greater".
@@ -195,6 +220,8 @@ async def run_test(
         columns=columns,
         alternative=alternative,
         sep=sep,
+        group_col=group_col,
+        value_col=value_col,
     )
     return _json(result)
 
@@ -289,11 +316,13 @@ async def correct_pvalues(
     pvalues: List[Optional[float]],
     method: str = "fdr_bh",
     alpha: float = 0.05,
+    n_tests: Optional[int] = None,
 ) -> str:
     """Apply multiple comparison correction to p-values.
 
     Use null for missing p-values. They are omitted from the correction
-    and returned as null at their original positions.
+    and returned as null at their original positions. Set n_tests for a
+    planned family larger than the observed set.
     """
     from scitex_stats._mcp.handlers import correct_pvalues_handler
 
@@ -301,6 +330,7 @@ async def correct_pvalues(
         pvalues=pvalues,
         method=method,
         alpha=alpha,
+        n_tests=n_tests,
     )
     return _json(result)
 

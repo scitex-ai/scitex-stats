@@ -5,11 +5,13 @@ import mcp.types as types
 
 def run_test_tool_schema() -> types.Tool:
     """Describe the tests and inputs accepted by run_test."""
+    from ._handlers._run_test import _TEST_DISPATCH
+
     return types.Tool(
         name="run_test",
         description=(
-            "Run statistical tests on data — t-test (independent/Welch/"
-            "paired/one-sample), ANOVA (one-way/repeated-measures/two-way), "
+            "Run statistical tests on data — t-test (Student/Welch/"
+            "paired/one-sample), Levene, ANOVA (one-way/Welch/repeated-measures/two-way), "
             "Mann-Whitney U, Wilcoxon signed-rank, Kruskal-Wallis, Friedman, "
             "Brunner-Munzel, Pearson/Spearman/Kendall/Theil-Sen correlation, "
             "chi-square, Fisher's exact, McNemar, Cochran's Q, Shapiro-Wilk, "
@@ -18,7 +20,8 @@ def run_test_tool_schema() -> types.Tool:
             "`pearsonr`, `spearmanr`, `chi2_contingency`, `shapiro`, `kstest`, "
             "etc. Use whenever the user asks to 'run a t-test', 'compare two "
             "groups', 'test correlation', 'test normality', 'test independence', "
-            "'do an ANOVA'. Accepts raw arrays OR a CSV path + column names. "
+            "'do an ANOVA'. Accepts raw arrays or a CSV with named columns. "
+            "For one row per value, pass group_col and value_col instead of columns. "
             "Returns test statistic, p-value, effect size, and confidence "
             "intervals in one call."
         ),
@@ -28,39 +31,7 @@ def run_test_tool_schema() -> types.Tool:
                 "test_name": {
                     "type": "string",
                     "description": "Name of test to run",
-                    "enum": [
-                        # Parametric
-                        "ttest_ind",
-                        "ttest_welch",
-                        "ttest_paired",
-                        "ttest_rel",
-                        "ttest_1samp",
-                        "anova",
-                        "anova_rm",
-                        "welch_anova",
-                        "anova_2way",
-                        # Nonparametric (5)
-                        "brunner_munzel",
-                        "mannwhitneyu",
-                        "wilcoxon",
-                        "kruskal",
-                        "friedman",
-                        # Correlation (4)
-                        "pearson",
-                        "spearman",
-                        "kendall",
-                        "theilsen",
-                        # Categorical (4)
-                        "chi2",
-                        "fisher_exact",
-                        "mcnemar",
-                        "cochran_q",
-                        # Normality (4)
-                        "shapiro",
-                        "normality",
-                        "ks_1samp",
-                        "ks_2samp",
-                    ],
+                    "enum": list(_TEST_DISPATCH),
                 },
                 "data": {
                     "type": "array",
@@ -73,12 +44,24 @@ def run_test_tool_schema() -> types.Tool:
                 },
                 "data_file": {
                     "type": "string",
-                    "description": "Path to CSV file (use with columns instead of data)",
+                    "description": "Path to a CSV file instead of data",
                 },
                 "columns": {
                     "type": "array",
                     "items": {"type": "string"},
                     "description": "Column names to extract from data_file",
+                },
+                "group_col": {
+                    "type": "string",
+                    "description": "Group column in a file with one row per value",
+                },
+                "value_col": {
+                    "type": "string",
+                    "description": "Numeric column in a file with one row per value",
+                },
+                "sep": {
+                    "type": "string",
+                    "description": "File separator. Omit to estimate it.",
                 },
                 "alternative": {
                     "type": "string",

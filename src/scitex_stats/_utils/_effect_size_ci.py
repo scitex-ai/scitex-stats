@@ -30,6 +30,7 @@ def cohens_d_ci(
         "effect_size_ci_lower": float(d - z * se),
         "effect_size_ci_upper": float(d + z * se),
         "ci_level": 1 - alpha,
+        "effect_size_ci_method": "Normal approximation for Cohen’s d (Hedges & Olkin, 1985, Eq. 5.14)",
     }
 
 

@@ -84,6 +84,10 @@ def _as_matrix(
             refuse_long_table(data, names)
             mat = data.to_numpy()
     else:
+        if isinstance(data, (list, tuple)):
+            from scitex_stats._utils._paired import require_same_labels
+
+            require_same_labels(*data)
         mat = np.asarray(data)
         refuse_long_table(mat, names)
     if mat.ndim != 2:

@@ -145,6 +145,9 @@ msgstr "尺度未指定のため連続変数として扱いました。"
 msgid "%s incomplete pair(s) removed (a value was missing or not a number)."
 msgstr "不完全なペアを %s 組除外しました（欠損または数値でない値）。"
 
+msgid "The Series have no label in common, so they were paired by position, first with first; a subject column in the table, or .to_numpy() on each Series, makes the pairing explicit."
+msgstr "共通するラベルがないため、並び順で対応させました（1番目と1番目）。対応を明示するには、表に対象者の列を用意するか、各 Series に .to_numpy() を使ってください。"
+
 msgid "%s: %s missing or non-numeric value(s) removed."
 msgstr "%s：欠損または数値でない値を %s 個除外しました。"
 

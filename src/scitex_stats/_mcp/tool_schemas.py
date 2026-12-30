@@ -208,7 +208,12 @@ def get_tool_schemas() -> list[types.Tool]:
                     "pvalues": {
                         "type": "array",
                         "items": {"anyOf": [{"type": "number"}, {"type": "null"}]},
-                        "description": "Array of p-values to correct; use null for a missing p-value",
+                        "description": "Use null for missing p-values. The answer counts missing tests.",
+                    },
+                    "n_tests": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "description": "Planned family size. Omit to use the observed p-values.",
                     },
                     "method": {
                         "type": "string",

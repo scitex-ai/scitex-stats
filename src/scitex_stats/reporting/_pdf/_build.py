@@ -115,7 +115,7 @@ def build_report(
             primary_test, [o["test"] for o in others], (ph or {}).get("references", []), prep.design)]}],
     }
     sections = [{"id": sid, "title": stitle, "blocks": content[sid]} for sid, stitle in SECTIONS]
-    return {
+    model = {
         "schema": "scitex-stats/report/v1",
         "title": title,
         "subtitle": f"{an['primary']['label']} · {', '.join(prep.names)}",
@@ -140,6 +140,9 @@ def build_report(
             "seed": seed, "alpha": alpha,
         },
     }
+    if prep.rows_without_group:
+        model["summary"]["rows_without_group"] = prep.rows_without_group
+    return model
 
 
 def _mean_ci(spec: Dict[str, Any]) -> bool:

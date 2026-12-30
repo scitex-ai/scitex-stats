@@ -12,7 +12,25 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from scitex_stats._utils._formatters import _p2stars_scalar, fmt_sym_md, p2stars
+from scitex_stats._utils._formatters import _p2stars_scalar, fmt_stat, fmt_sym_md, p2stars
+
+
+@pytest.mark.parametrize(
+    "options, shown",
+    [
+        ({"fmt": ".4f"}, "= 0.0123"),
+        ({"fmt": ".3f"}, "= 0.012"),
+        ({"fmt": ".1e", "stars": "*"}, "= 1.2e\u221202 *"),
+        ({}, "= .012"),
+    ],
+)
+def test_fmt_stat_writes_p_in_the_format_asked_for(options, shown):
+    # Arrange
+    p = 0.0123
+    # Act
+    line = fmt_stat("p", p, **options)
+    # Assert
+    assert line.split("$ ")[-1] == shown
 
 
 def test_fmt_sym_md_italicizes_plain_symbol():

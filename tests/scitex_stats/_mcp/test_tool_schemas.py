@@ -81,7 +81,7 @@ def test_each_schema_has_description_and_object_input_schema_with_properties():
         assert well_formed, f"{t.name} has a malformed schema: {schema!r}"
 
 
-def test_run_test_schema_lists_welch_and_paired_recommendation_ids():
+def test_run_test_schema_lists_welch_levene_and_paired_ids():
     """The `run_test` schema's `test_name` enum is the source of truth
     for which tests the MCP surface accepts. Catch additions / removals
     early."""
@@ -90,7 +90,7 @@ def test_run_test_schema_lists_welch_and_paired_recommendation_ids():
     schema = _schema_of(next(t for t in get_tool_schemas() if t.name == "run_test"))
     enum_vals = (schema or {})["properties"]["test_name"]["enum"]
     # Assert
-    assert len(enum_vals) == 26 and {"ttest_welch", "ttest_rel"} <= set(enum_vals)
+    assert {"ttest_welch", "levene", "ttest_rel"} <= set(enum_vals)
 
 
 def test_correction_schema_accepts_null_for_a_missing_pvalue():
@@ -100,3 +100,14 @@ def test_correction_schema_accepts_null_for_a_missing_pvalue():
     items = _schema_of(tool)["properties"]["pvalues"]["items"]
     # Assert
     assert items == {"anyOf": [{"type": "number"}, {"type": "null"}]}
+
+
+def test_the_run_test_schema_names_every_test_the_tool_runs():
+    # Arrange
+    from scitex_stats._mcp._handlers._run_test import _TEST_DISPATCH
+
+    (tool,) = [t for t in get_tool_schemas() if t.name == "run_test"]
+    # Act
+    named = _schema_of(tool)["properties"]["test_name"]["enum"]
+    # Assert
+    assert sorted(named) == sorted(_TEST_DISPATCH)

@@ -732,7 +732,11 @@ def test_bundle_reexport_preserves_only_the_provenance_fingerprints(tmp_path):
     # Assert
     assert (embedded, canonical.analyses[0].inputs, loaded["provenance_ref"]) == (
         True,
-        {"comparison_name": "comparison", "provenance_ref": expected},
+        {
+            "comparison_name": "comparison",
+            "provenance_ref": expected,
+            "sample_sizes": {"n_x": 4, "n_y": 4},
+        },
         expected,
     )
 

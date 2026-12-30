@@ -70,6 +70,8 @@ def correct_holm(
     -------
     corrected_results : list of dicts or DataFrame
         Results with added fields:
+        - n_tests: number of observed tests in the correction. A single warning
+          counts any missing p-values, whose rows keep their original positions.
         - pvalue_adjusted: Adjusted p-value
         - alpha_adjusted: Adjusted alpha threshold (for reference)
         - rejected: Whether null hypothesis is rejected after correction
@@ -152,7 +154,7 @@ def correct_holm(
     from scitex_stats._utils._formatters import p2stars
     from scitex_stats._utils._normalizers import force_dataframe
 
-    from ._adjust import adjust_pvalues, ascending_ranks, check_alpha, is_below, settled
+    from ._adjust import adjust_pvalues, ascending_ranks, check_alpha, is_below, observed_family, settled
     from ._lines import refreshed_lines
 
     check_alpha(alpha)
@@ -178,13 +180,14 @@ def correct_holm(
     pvalues = [r["pvalue"] for r in results]
     adjusted = adjust_pvalues(pvalues, "holm")
     ranks = ascending_ranks(pvalues)
-    m = int(np.sum(~np.isnan(ranks)))
+    m = observed_family(ranks)
     if verbose:
         logger.info(f"Number of tests: {m}, alpha: {alpha}")
 
     corrected_results = []
     for result, p_adj, rank in zip(results, adjusted, ranks):
         corrected = result.copy()
+        corrected["n_tests"] = m
         corrected["pvalue_adjusted"] = float(p_adj)
         corrected["alpha"] = alpha
         corrected["alpha_adjusted"] = float(alpha / (m - rank + 1))  # For reference

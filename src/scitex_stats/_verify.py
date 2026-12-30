@@ -11,7 +11,8 @@ computes for this data?" with four independent checks:
 - ``inputs``    — the supplied data (or the embedded copy) hashes to the
   recorded per-input SHA-256;
 - ``recompute`` — re-running the recorded test with the recorded parameters and
-  seed on that data reproduces the stored result bit-for-bit.
+  seed on that data reproduces the stored numbers, subject to the documented
+  withdrawal of pooled Welch power. Changes in wording are listed separately.
 
 ``verified`` is True only when all four pass. Library-version drift is
 reported as a warning (it is the usual cause of a recompute mismatch).
@@ -90,7 +91,9 @@ def _resolve_inputs(prov, supplied):
     return resolved, rows
 
 
-def _recompute(prov: Dict[str, Any], inputs: Dict[str, Any], source_result, with_plot: bool = False) -> Dict[str, Any]:
+def _recompute(
+    prov: Dict[str, Any], inputs: Dict[str, Any], source_result, with_plot: bool = False, undefined_odds: bool = False
+) -> Dict[str, Any]:
     api = prov["api"]
     params = dict(prov["test"]["parameters"])
     name = prov["test"]["name"]
@@ -124,7 +127,7 @@ def _recompute(prov: Dict[str, Any], inputs: Dict[str, Any], source_result, with
         from ._mcp._handlers._run_test import run_test_sync
 
         data = [inputs[k] for k in sorted(inputs, key=_group_index)]
-        return run_test_sync(name, data=data, **params)
+        return run_test_sync(name, data=data, undefined_odds=undefined_odds, **params)
     raise LookupError(f"no recompute rule for api {api!r}")
 
 
@@ -157,6 +160,119 @@ def _diff(stored: Dict[str, Any], fresh: Dict[str, Any]) -> List[Dict[str, Any]]
     return out
 
 
+# Compatibility policy for recomputation, after the receipt and inputs have
+# been checked. A stored numeric field is strict unless a rule below names it.
+_ADDED_FIELDS = {
+    "effect_size_ci_method",
+    "method_note",
+    "ci_level",
+    "effect_size_ci_lower",
+    "effect_size_ci_upper",
+    "equal_var",
+}
+_POWER_REASON = (
+    "Welch power was withdrawn because the old estimate assumed a pooled variance."
+)
+
+
+def _old_welch_power(fresh):
+    """The single withdrawn number, derived only from the recomputation."""
+    from ._utils._power import power_ttest
+
+    return power_ttest(
+        effect_size=fresh["effect_size"],
+        n1=fresh["n_x"],
+        n2=fresh["n_y"],
+        alpha=fresh["alpha"],
+        alternative=fresh["alternative"],
+        test_type="two-sample",
+    )
+
+
+def _spelled_number(value):
+    """``inf``, ``-inf`` or ``nan`` for such a float or its name as text, else ``None``."""
+    if isinstance(value, str) and value.lower().lstrip("+-") not in {"inf", "infinity", "nan"}:
+        return None
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return None
+    return None if np.isfinite(number) else str(number)
+
+
+def _explanation(stored, fresh, delta):
+    """Accept an exact historical spelling or rendering, never a whole report."""
+    field = delta["field"]
+    before, after = delta["stored"], delta["recomputed"]
+    prov = stored["provenance"]
+    test = prov["test"]
+    if field == "version" and prov["api"] == "mcp.run_test":
+        if field not in stored or before == prov.get("versions", {}).get("scitex-stats"):
+            return "Software version changed."
+    if (
+        field in _ADDED_FIELDS
+        and field not in stored
+        and (prov["api"] == "mcp.run_test" or field == "effect_size_ci_method")
+    ):
+        return "Additional field, absent from the saved result."
+    if test["name"] == "fisher_exact" and prov["api"] == "mcp.run_test":
+        from ._mcp._handlers._run_test import INFINITE_ODDS
+
+        same = _spelled_number(before)
+        if field in {"statistic", "effect_size"} and same and same == _spelled_number(after):
+            return "The same number, now written as text."
+        if field == "warning" and field not in stored and after == INFINITE_ODDS:
+            return "Additional field, absent from the saved result."
+    if (
+        field == "test"
+        and prov["api"] == "mcp.run_test"
+        and test["name"] == "anova_rm"
+        and before == "Repeated Measures ANOVA"
+        and after == "Repeated-measures ANOVA"
+    ):
+        return "The wording of the repeated-measures ANOVA name changed."
+    if (
+        field in {"power", "apa"}
+        and prov["api"] == "run_test"
+        and test["name"] in {"ttest_welch", "ttest_ind", "ttest"}
+        and test["parameters"].get("equal_var") is False
+        and fresh.get("equal_var") is False
+        and fresh.get("power") is None
+        and stored.get("power") is not None
+    ):
+        expected = _old_welch_power(fresh)
+        if hash_result({"v": stored["power"]}) != hash_result({"v": expected}):
+            return None
+        if field == "power":
+            return _POWER_REASON
+
+        # Rebuild the whole previous APA object using the fresh result. In
+        # particular, compare the line, every table cell and each rendering.
+        from ._utils._apa._render import apa_render
+
+        prior = apa_render({**fresh, "power": expected})
+        if hash_result({"v": before}) == hash_result({"v": prior}):
+            return "The former Welch table included the withdrawn power row."
+    return None
+
+
+def _comparison(stored, fresh):
+    changes, notes = [], []
+    for delta in _diff(stored, fresh):
+        reason = _explanation(stored, fresh, delta)
+        if reason:
+            notes.append({**delta, "reason": reason})
+        else:
+            changes.append(delta)
+    if changes:
+        detail = f"{len(changes)} field(s) differ"
+    elif notes:
+        detail = "The reported changes are listed in notes. Other numbers agree."
+    else:
+        detail = "recomputed result is bit-identical"
+    return _check("recompute", not changes, detail, differences=changes, notes=notes)
+
+
 def verify(
     result: Union[Dict[str, Any], str, Path],
     data: Optional[Any] = None,
@@ -180,7 +296,9 @@ def verify(
     source_result : dict, optional
         For a ``full_report`` result: the ``run_test`` result it was built from.
     recompute : bool, default True
-        Re-run the test and compare bit-for-bit.
+        Re-run the test and compare stored numbers exactly. The recompute
+        check lists additions, description changes and withdrawn estimates
+        under notes. The original receipt must still match every saved field.
 
     Returns
     -------
@@ -232,20 +350,14 @@ def verify(
         checks.append(_check("recompute", None, "skipped: inputs not verified"))
     else:
         try:
-            fresh = _recompute(prov, inputs, source_result, with_plot="plot_spec" in res)
+            fresh = _recompute(
+                prov, inputs, source_result, with_plot="plot_spec" in res,
+                undefined_odds=_spelled_number(res.get("statistic")) == "nan",
+            )
         except Exception as exc:  # the failure itself is the finding
             checks.append(_check("recompute", False, f"recompute raised {type(exc).__name__}: {exc}"))
         else:
-            diffs = _diff(res, fresh)
-            ok = not diffs
-            checks.append(
-                _check(
-                    "recompute",
-                    ok,
-                    "recomputed result is bit-identical" if ok else f"{len(diffs)} field(s) differ",
-                    differences=diffs,
-                )
-            )
+            checks.append(_comparison(res, fresh))
 
     now = library_versions()
     drift = {
@@ -258,6 +370,14 @@ def verify(
     verified = all(c["status"] == "pass" for c in checks)
     failed = [c["name"] for c in checks if c["status"] != "pass"]
     summary = "verified" if verified else f"NOT verified ({', '.join(failed)})"
+    for change in checks[-1].get("notes", []):
+        field = change["field"]
+        if field == "power":
+            message = f"power: {change['reason']} The old value was {change['stored']}."
+            summary += f" ({message})"
+        else:
+            message = f"{field}: {change['reason']}"
+        warnings.append(message)
     return {
         "verified": verified,
         "test": prov["test"]["name"],
