@@ -53,6 +53,15 @@ def test_odds_ratios_at_the_ends_of_the_scale_are_named(table, label):
     assert result["effect_size_interpretation"] == label
 
 
+@pytest.mark.parametrize("table", [[[0, 0], [3, 4]], [[0, 3], [0, 4]]])
+def test_fisher_has_no_odds_ratio_interval_with_an_empty_margin(table):
+    # Arrange
+    # Act
+    result = fisher(table)
+    # Assert
+    assert np.isnan([result["ci_lower"], result["ci_upper"]]).all()
+
+
 @pytest.mark.parametrize("count", [-0.1, 1.9, float("inf")])
 @pytest.mark.parametrize("surface", ["direct", "dispatch"])
 def test_fisher_rejects_invalid_counts(count, surface):
