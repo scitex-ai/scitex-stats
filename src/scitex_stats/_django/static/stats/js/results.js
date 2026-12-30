@@ -14,6 +14,12 @@
 
     function clearResult() {
       resultOwner = null;
+      methodsBody = null;
+      initialMethodsBody = null;
+      publishedMethodsBody = null;
+      lastMethodsPlain = "";
+      $("statsMethods").hidden = true;
+      $("statsMethodsText").textContent = "";
       lastPlain = "";
       lastApaHtml = "";
       ["statsJson", "statsFormatted", "statsResultTitle", "statsResultRows", "statsDescHead", "statsDescRows"].forEach(function (id) {
@@ -33,6 +39,9 @@
     var lastApaHtml = "";
     var lastRecommendation = null;
     var lastMethodsPlain = "";
+    var methodsBody = null;
+    var initialMethodsBody = null;
+    var publishedMethodsBody = null;
     document.addEventListener("stats:recommendation", function (e) {
       lastRecommendation = e.detail && e.detail.recommendation;
     });
@@ -70,15 +79,10 @@
       return "";
     }
 
-    async function renderMethods(test, res, owner, alternative, manualSelection) {
-      var section = $("statsMethods");
-      var text = $("statsMethodsText");
-      section.hidden = true;
-      text.textContent = "";
-      lastMethodsPlain = "";
+    function renderMethods(test, res, owner, alternative, manualSelection) {
       if (!test || !res) return;
       var groups = readGroups().filter(function (g) { return g.length; });
-      var body = {
+      methodsBody = {
         primary: test.name,
         design: designForMethods(),
         alpha: typeof res.alpha === "number" ? res.alpha : 0.05,
@@ -89,14 +93,36 @@
         posthoc: null,
         sensitivity: [],
       };
+      initialMethodsBody = methodsBody;
+      publishMethods(methodsBody, owner);
+    }
+
+    async function publishMethods(body, owner) {
       try {
         var r = await api("/api/methods-text", body);
-        if (!requestCurrent(owner) || !r.ok || !r.body || !r.body.plain) return;
-        text.textContent = r.body.plain;
-        lastMethodsPlain = r.body.plain;
-        section.hidden = false;
+        var initialFallback = body === initialMethodsBody && !publishedMethodsBody;
+        if (requestCurrent(owner) && (body === methodsBody || initialFallback) && r.ok && r.body && r.body.plain) {
+          $("statsMethodsText").textContent = r.body.plain;
+          lastMethodsPlain = r.body.plain;
+          publishedMethodsBody = body;
+          $("statsMethods").hidden = false;
+        }
       } catch (e) { /* the result stands without the methods paragraph */ }
+      finally {
+        if (body === methodsBody && body !== publishedMethodsBody) {
+          methodsBody = publishedMethodsBody || initialMethodsBody;
+        }
+      }
     }
+
+    document.addEventListener("stats:sensitivity-result", function (event) {
+      var result = event.detail;
+      if (!methodsBody || !resultOwner || result.owner !== resultOwner || !requestCurrent(resultOwner) ||
+          methodsBody.primary !== result.primary || methodsBody.alternative !== result.alternative) return;
+      if (JSON.stringify(methodsBody.sensitivity) === JSON.stringify(result.tests)) return;
+      methodsBody = Object.assign({}, methodsBody, { sensitivity: result.tests });
+      publishMethods(methodsBody, resultOwner);
+    });
 
     return {
       clear: clearResult, render: renderResult,

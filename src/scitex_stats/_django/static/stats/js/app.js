@@ -349,7 +349,7 @@
   // Shared with recommend.js (loaded next).
   window.stxStatsApp = { _: _, fmt: fmt, api: api, apiV1: apiV1, readGroups: readGroups, groupName: groupName, valueName: valueName, setSegments: setSegments,
     rowIntegrityError: rowIntegrityError, beginRequest: beginRequest, requestCurrent: requestCurrent, requestLatest: requestLatest,
-    manualTestPick: false };
+    resultOwner: RESULTS.owner, manualTestPick: false };
 
   // Auto-calculate lane: recommend.js dispatches this once it has checked the
   // test to run (primary, or the user's still-applicable manual pick).

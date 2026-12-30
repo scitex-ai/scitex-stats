@@ -383,6 +383,7 @@
     if (JSON.stringify(payload) !== lastPayload) { invalidateRecommendation(); return; }
     if (!app.beginRequest || !app.requestCurrent || !app.requestLatest) return;
     if (primaryResult && !app.requestCurrent(primaryResult.owner)) return;
+    var resultOwner = primaryResult ? primaryResult.owner : app.resultOwner();
     var request = app.beginRequest("run-all");
     var requestGeneration = generation;
     var key = JSON.stringify(payload);
@@ -432,6 +433,14 @@
       accBody.append(wrap, itemNode("p", res.agreement.summary_item, "stats-agreement is-" + res.agreement.status));
       acc.appendChild(accBody);
       out.appendChild(acc);
+      document.dispatchEvent(new CustomEvent("stats:sensitivity-result", {
+        detail: {
+          owner: resultOwner, primary: res.primary_test, alternative: res.alternative,
+          tests: res.results.filter(function (row) {
+            return row.role === "sensitivity" && Number.isFinite(row.pvalue);
+          }).map(function (row) { return row.test_id; }),
+        },
+      }));
     } catch (e) {
       if (!current()) return;
       out.hidden = false;

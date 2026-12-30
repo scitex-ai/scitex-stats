@@ -135,6 +135,77 @@ def test_completed_primary_automatically_runs_sensitivity(calculator, tmp_path):
     ) == ([], ["ttest_welch"])
 
 
+def test_methods_include_sensitivity_only_after_it_completes(calculator, tmp_path):
+    # Arrange
+    page, events, held = calculator
+    held[RUN_ALL] = []
+    page.locator("#statsSample").click()
+    route, reply = _held_response(page, held[RUN_ALL])
+    held.pop(RUN_ALL)
+    methods = page.locator("#statsMethodsText")
+    browser_api.expect(methods).to_contain_text("chosen by a rule")
+    before = methods.inner_text()
+    # Act
+    route.fulfill(**reply)
+    browser_api.expect(methods).to_contain_text("As sensitivity analyses,")
+    page.locator("#statsMethods").screenshot(path=tmp_path / "methods-sensitivity.png")
+    requested = [
+        body["sensitivity"] for path, body in events if path == "/api/methods-text"
+    ]
+    # Assert
+    assert ("As sensitivity analyses," in before, requested) == (
+        False,
+        [[], ["ttest_ind", "mannwhitneyu"]],
+    )
+
+
+def test_late_primary_methods_do_not_replace_completed_sensitivity(calculator):
+    # Arrange
+    page, _, held = calculator
+    methods_path = "/api/methods-text"
+    held[methods_path] = []
+    held[RUN_ALL] = []
+    page.locator("#statsSample").click()
+    initial, initial_reply = _held_response(page, held[methods_path])
+    sensitivity, sensitivity_reply = _held_response(page, held[RUN_ALL])
+    held.pop(methods_path)
+    held.pop(RUN_ALL)
+    sensitivity.fulfill(**sensitivity_reply)
+    methods = page.locator("#statsMethodsText")
+    browser_api.expect(methods).to_contain_text("As sensitivity analyses,")
+    # Act
+    with page.expect_request_finished(lambda request: _at_path(request, methods_path)):
+        initial.fulfill(**initial_reply)
+    page.evaluate("() => new Promise(resolve => setTimeout(resolve, 0))")
+    # Assert
+    assert "As sensitivity analyses," in methods.inner_text()
+
+
+def test_manual_sensitivity_can_retry_a_failed_methods_refresh(calculator):
+    # Arrange
+    page, _, held = calculator
+    held[RUN_ALL] = []
+    page.locator("#statsSample").click()
+    sensitivity, sensitivity_reply = _held_response(page, held[RUN_ALL])
+    held.pop(RUN_ALL)
+    methods = page.locator("#statsMethodsText")
+    browser_api.expect(methods).to_contain_text("chosen by a rule")
+    methods_path = "/api/methods-text"
+    held[methods_path] = []
+    sensitivity.fulfill(**sensitivity_reply)
+    refresh, _ = _held_response(page, held[methods_path])
+    held.pop(methods_path)
+    with page.expect_event(
+        "requestfailed", lambda request: _at_path(request, methods_path)
+    ):
+        refresh.abort()
+    # Act
+    page.locator("#statsRunAll").click()
+    browser_api.expect(methods).to_contain_text("As sensitivity analyses,")
+    # Assert
+    assert "Mann–Whitney" in methods.inner_text()
+
+
 def test_sensitivity_keeps_the_primary_alternative_for_automatic_and_manual_runs(
     calculator,
 ):
