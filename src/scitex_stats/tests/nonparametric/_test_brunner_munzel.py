@@ -130,16 +130,16 @@ def test_brunner_munzel(
 
     **Effect Sizes:**
 
-    1. **P(X > Y)**: Probability that a random value from X exceeds a random
-       value from Y, where a tie counts one half, as in the test. Interpretation:
+    1. **P(X > Y) + ½ P(X = Y)**: Probability that a random value from X
+       exceeds one from Y, with half credit for ties. Interpretation:
 
        - 0.50: No effect (chance)
        - 0.56: Small effect
        - 0.64: Medium effect
        - 0.71: Large effect
 
-    2. **Cliff's delta (δ)**: Ranges from -1 to 1, related to P(X>Y) by:
-       δ = 2×P(X>Y) - 1. Interpretation:
+    2. **Cliff's delta (δ)**: Ranges from -1 to 1. With the tie-adjusted
+       probability above denoted by A, δ = 2A - 1. Interpretation:
 
        - :math:`|\delta|` < 0.147: Negligible
        - :math:`|\delta|` < 0.33: Small
@@ -219,7 +219,7 @@ def test_brunner_munzel(
     delta_interp = interpret_cliffs_delta(delta)
 
     relation = {"two-sided": "=", "greater": "≤", "less": "≥"}[alternative]
-    probability = f"P({var_x} > {var_y}) + ½ P({var_x} = {var_y})"
+    probability = _superiority_label(var_x, var_y)
     H0 = f"{probability} {relation} 0.5"
 
     # Compile results
@@ -272,6 +272,10 @@ def test_brunner_munzel(
     return result
 
 
+def _superiority_label(x: str, y: str, *, separator: str = " + ") -> str:
+    return f"P({x} > {y}){separator}½ P({x} = {y})"
+
+
 def _plot_brunner_munzel(x, y, var_x, var_y, result, ax):
     """Create violin+swarm visualization for Brunner-Munzel test on given axes."""
     from scitex_stats._plot_helpers import (
@@ -283,12 +287,13 @@ def _plot_brunner_munzel(x, y, var_x, var_y, result, ax):
     violin_swarm(ax, [x, y], [0, 1], [var_x, var_y])
     significance_bracket(ax, 0, 1, result["stars"], [x, y])
 
+    probability = _superiority_label(fmt_sym("X"), fmt_sym("Y"), separator="\n+ ")
     stats_text_box(
         ax,
         [
             fmt_stat("W", result["statistic"]),
             fmt_stat("p", result["pvalue"], stars=result["stars"]),
-            f"P({fmt_sym('X')}>{fmt_sym('Y')}) = {result['effect_size']:.3f}",
+            f"{probability} = {result['effect_size']:.3f}",
             fmt_stat("delta", result["effect_size_secondary"]),
         ],
     )

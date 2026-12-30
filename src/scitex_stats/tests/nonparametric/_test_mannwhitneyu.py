@@ -436,7 +436,7 @@ def main(args):  # noqa: C901
     # Example 8: Comparison with Brunner-Munzel
     logger.info("\n=== Example 8: Mann-Whitney U vs Brunner-Munzel ===")
 
-    from ._test_brunner_munzel import test_brunner_munzel
+    from ._test_brunner_munzel import _superiority_label, test_brunner_munzel
 
     # Same shape distributions
     x8 = rng.normal(5, 1, 50)
@@ -449,8 +449,9 @@ def main(args):  # noqa: C901
     logger.info(
         f"  Mann-Whitney U: {format_p_text(mwu['pvalue'])}, r = {mwu['effect_size']:.3f}"
     )
+    probability = _superiority_label("X", "Y")
     logger.info(
-        f"  Brunner-Munzel: {format_p_text(bm['pvalue'])}, P(X>Y) = {bm['effect_size']:.3f}"
+        f"  Brunner-Munzel: {format_p_text(bm['pvalue'])}, {probability} = {bm['effect_size']:.3f}"
     )
 
     # Different shapes

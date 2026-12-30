@@ -73,4 +73,26 @@ def test_every_greek_letter_is_drawn_as_a_letter(texts, name):
     assert as_word == [], shown
 
 
+def test_brunner_munzel_figure_labels_half_credit_for_ties():
+    # Arrange
+    figure, axes = plt.subplots()
+    x, y = [1, 1, 2, 6], [1, 3, 4, 5, 5]
+    # Act
+    try:
+        ss.test_brunner_munzel(x, y, ax=axes)
+        effect_lines = [
+            line
+            for artist in axes.texts
+            for line in artist.get_text().splitlines()
+            if "P(" in line
+        ]
+    finally:
+        plt.close(figure)
+    # Assert
+    assert effect_lines == [
+        r"P($\mathit{X}$ > $\mathit{Y}$)",
+        r"+ ½ P($\mathit{X}$ = $\mathit{Y}$) = 0.350",
+    ]
+
+
 # EOF
