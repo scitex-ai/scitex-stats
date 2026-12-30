@@ -69,7 +69,7 @@ def report(
         The PDF path. HTML and Markdown are written next to it with the same stem.
         ``None`` writes nothing and returns the rendered content in memory.
     formats : iterable of {"pdf", "html", "md"}, optional
-        Default: all three.
+        Defaults to all three. An explicit selection must include at least one.
     alpha, seed : float, int
         Significance level and the seed for every stochastic step (bootstrap CIs, jitter).
     posthoc : {"auto", "always", "never"}
@@ -87,8 +87,8 @@ def report(
 
     Notes
     -----
-    **Determinism contract — content, not bytes.** Same input and same timestamp
-    produce the same report *content*: identical page text, identical metadata,
+    **Content determinism.** Identical data, options (including the seed) and timestamp
+    produce identical page text, metadata,
     identical page count, identical decoded content streams, and a creation date
     taken from the report timestamp (``dcterms.created``) rather than from the
     moment of rendering. Two renders are deliberately NOT claimed to be
@@ -108,6 +108,8 @@ def report(
     'report.pdf'
     """
     wanted = tuple(formats) if formats is not None else FORMATS
+    if not wanted:
+        raise ValueError("Select at least one report format.")
     unknown = set(wanted) - set(FORMATS)
     if unknown:
         raise ValueError(f"Unknown format(s) {sorted(unknown)}; choose from {FORMATS}")

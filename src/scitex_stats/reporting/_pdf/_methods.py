@@ -164,6 +164,7 @@ def methods_text(
     rationale_short: str,
     posthoc: Dict[str, Any] | None = None,
     sensitivity: List[str] | None = None,
+    seed: int = 42,
 ) -> Dict[str, Any]:
     """Paste-ready methods paragraph: segments + plain + HTML.
 
@@ -200,7 +201,7 @@ def methods_text(
             "scipy": versions.get("scipy"),
             "posthoc": posthoc,
             "sensitivity": sensitivity or [],
-            "seed": 42,
+            "seed": seed,
         }
     )
     return {"segments": segs, "plain": plain(segs), "html": to_html(segs)}

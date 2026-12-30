@@ -281,7 +281,7 @@ def build_report(
     ``None`` ("not declared"), which keeps the post-hoc on Games-Howell. The report never infers
     it from the observed Brown-Forsythe result.
 """
-    from scitex_stats import __version__, _provenance
+    from scitex_stats import _provenance
     from scitex_stats.posthoc._shown import bracket_note, bracket_pairs, compare_pairs
 
     if posthoc not in ("auto", "always", "never"):
@@ -307,7 +307,7 @@ def build_report(
             ph["omnibus"]["name"] = an["primary"]["label"]
 
     pairs = None if k < 3 else bracket_pairs(ph) if ph else []
-    spec = _figure.plot_spec(primary, prep.names, prep.groups, pairs, y_label)
+    spec = _figure.plot_spec(primary, prep.names, prep.groups, pairs, y_label, seed=seed)
     svg = _figure.render_svg(spec)
     note = bracket_note(ph) if k >= 3 else "The bracket shows the primary test."
 
@@ -316,23 +316,17 @@ def build_report(
     ctx = {"generated_at": timestamp or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "alpha": alpha,
            "seed": seed, "versions": versions, "renderer": renderer,
            "primary_sha256": (primary.get("provenance") or {}).get("result_sha256")}
-    methods_ctx = {"primary": primary_test, "design": prep.design, "alpha": alpha, "k": k, "seed": seed,
-                   "rationale_short": _short_rationale(an, prep), "version": __version__,
-                   "python": versions.get("python"), "scipy": versions.get("scipy"),
-                   "posthoc": {"method": ph["method"], "forced": posthoc == "always"} if ph and ph.get("ran") else None,
-                   "sensitivity": [o["test"] for o in others]}
-    # Single source of truth: the page serves the same paragraph through
-    # methods_text(), so this stays byte-identical to the served text.
-    from scitex_stats.reporting._pdf._methods import methods_text as _methods_text
-    _served = _methods_text(
-        primary=methods_ctx["primary"], design=methods_ctx["design"],
-        alpha=methods_ctx["alpha"], k=methods_ctx["k"],
-        rationale_short=methods_ctx["rationale_short"],
-        posthoc=methods_ctx["posthoc"], sensitivity=methods_ctx["sensitivity"],
+    # The page and report share the same methods paragraph builder.
+    methods = _methods.methods_text(
+        primary=primary_test,
+        design=prep.design,
+        alpha=alpha,
+        k=k,
+        rationale_short=_short_rationale(an, prep),
+        posthoc={"method": ph["method"], "forced": posthoc == "always"} if ph and ph.get("ran") else None,
+        sensitivity=[o["test"] for o in others],
+        seed=seed,
     )
-    assert [s["text"] for s in _served["segments"]] == [
-        s["text"] for s in _methods.methods_segments(methods_ctx)], (
-        "served methods text drifted from the report build")
 
     content = {
         "meta": _meta(prep, ctx),
@@ -345,7 +339,7 @@ def build_report(
         "figures": [{"type": "figure", "svg": svg, "spec": spec,
                      "caption": _t(f"Figure 1. {y_label} by {'condition' if prep.design == 'within' else 'group'}: boxes show median and IQR, "
                                    f"points are observations{', dots with bars are means with 95% CIs' if _mean_ci(spec) else ''}. {note}")}],
-        "methods": [_para(_served["segments"], "methods")],
+        "methods": [_para(methods["segments"], "methods")],
         "references": [{"type": "list", "items": [_t(r) for r in _methods.references(
             primary_test, [o["test"] for o in others], (ph or {}).get("references", []), prep.design)]}],
     }

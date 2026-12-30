@@ -122,6 +122,42 @@ def test_output_none_returns_content_in_memory():
     assert result["paths"] == {} and "<h1>Statistical report</h1>" in result["html"]
 
 
+def test_report_uses_custom_seed_in_methods_and_figure():
+    # Arrange
+    options = {"output": None, "formats": ["md"], "timestamp": STAMP}
+    # Act
+    seeded = ss.report(THREE, seed=7, **options)
+    default = ss.report(THREE, **options)
+    seeded_spec, default_spec = (
+        next(
+            section
+            for section in report["model"]["sections"]
+            if section["id"] == "figures"
+        )["blocks"][0]["spec"]
+        for report in (seeded, default)
+    )
+    # Assert
+    assert (
+        seeded["summary"]["seed"],
+        "seed 7" in seeded["markdown"],
+        seeded_spec["style"]["jitter_seed"],
+        seeded_spec["groups"][0]["jitter"] != default_spec["groups"][0]["jitter"],
+    ) == (7, True, 7, True)
+
+
+def test_empty_formats_are_rejected():
+    # Arrange
+    formats = []
+
+    # Act
+    def call():
+        return ss.report(THREE, output=None, formats=formats)
+
+    # Assert
+    with pytest.raises(ValueError, match="at least one report format"):
+        call()
+
+
 def test_unknown_format_is_rejected():
     # Arrange
     formats = ["docx"]
@@ -176,8 +212,8 @@ def test_pdf_is_content_deterministic_for_the_same_input_and_timestamp(tmp_path)
     """
     # Arrange
     fitz = pytest.importorskip("fitz")
-    first = ss.report(THREE, design="between", output=tmp_path / "a.pdf", formats=["pdf"], timestamp=STAMP)
-    second = ss.report(THREE, design="between", output=tmp_path / "b.pdf", formats=["pdf"], timestamp=STAMP)
+    first = ss.report(THREE, design="between", output=tmp_path / "a.pdf", formats=["pdf"], timestamp=STAMP, seed=7)
+    second = ss.report(THREE, design="between", output=tmp_path / "b.pdf", formats=["pdf"], timestamp=STAMP, seed=7)
     # Act
     with fitz.open(first["paths"]["pdf"]) as a, fitz.open(second["paths"]["pdf"]) as b:
         texts = ["".join(page.get_text() for page in doc) for doc in (a, b)]
