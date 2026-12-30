@@ -1,10 +1,11 @@
 """PDF report saves through the active project capability."""
 
+from hashlib import sha256
+
 import pytest
 from django.test import Client, override_settings
 
-from scitex_stats import run_test
-from scitex_stats._dataclasses import Stats
+from scitex_stats import load_stats, run_test
 from scitex_stats._django import _projects
 from scitex_stats.reporting._pdf import pdf_renderer
 
@@ -84,10 +85,12 @@ def test_analysis_reopens_with_only_the_verified_project_report(tmp_path, client
             },
             content_type="application/json",
         )
-        [analysis] = Stats.from_json(
-            (project / response.json()["path"]).read_text()
-        ).analyses
-        return response.status_code, analysis.inputs.get("report_path")
+        [analysis] = load_stats(project / response.json()["path"])["comparisons"]
+        return (
+            response.status_code,
+            analysis.get("report_path"),
+            analysis.get("report_sha256"),
+        )
 
     # Act
     with _projects_root(tmp_path):
@@ -95,6 +98,7 @@ def test_analysis_reopens_with_only_the_verified_project_report(tmp_path, client
             f"{SAVE}?project=cohort", body, content_type="application/json"
         )
         path = saved.json()["path"]
+        digest = sha256((project / path).read_bytes()).hexdigest()
         proof = saved.json()["report_ref"]
         observed = {
             "match": save_analysis(project, result, proof),
@@ -122,13 +126,13 @@ def test_analysis_reopens_with_only_the_verified_project_report(tmp_path, client
     assert (saved.status_code, observed) == (
         201,
         {
-            "match": (201, path),
-            "alternative": (201, None),
-            "test": (201, None),
-            "edited p-value": (201, None),
-            "tampered reference": (201, None),
-            "other project": (201, None),
-            "replaced file": (201, None),
+            "match": (201, path, digest),
+            "alternative": (201, None, None),
+            "test": (201, None, None),
+            "edited p-value": (201, None, None),
+            "tampered reference": (201, None, None),
+            "other project": (201, None, None),
+            "replaced file": (201, None, None),
         },
     )
 

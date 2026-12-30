@@ -7,8 +7,8 @@ Convert ``run_test``-shaped result dicts into the canonical
 SciTeX bundles (``kind="stats"``) via :mod:`scitex_io.bundle`.
 
 ``scitex-io`` is an OPTIONAL dependency (extra ``[bundle]``). This module
-imports cleanly without it; the three public functions raise a clear
-``ImportError`` when called in an environment that lacks ``scitex-io``::
+imports cleanly without it, and standalone Stats JSON can be read without it.
+Bundle operations require the extra::
 
     pip install scitex-stats[bundle]   # or: uv pip install 'scitex-stats[bundle]'
 
@@ -21,6 +21,7 @@ bundle round-trip, not for the conversion itself.
 
 from __future__ import annotations
 
+import json
 import math
 import re
 import uuid
@@ -359,17 +360,38 @@ def save_stats(
     return p
 
 
-def _analyses(bundle) -> list:
-    return list(bundle.stats.analyses) if bundle.stats and bundle.stats.analyses else []
+def _stored_stats(path: Path):
+    if path.suffix.lower() == ".json" and not path.is_dir():
+        from ._dataclasses import Stats
+
+        data = json.loads(path.read_text(encoding="utf-8"))
+        rows = data.get("analyses") if isinstance(data, dict) else None
+        invalid = f"{path}: expected a Stats JSON object with valid analyses"
+        if not isinstance(rows, list) or not all(
+            isinstance(row, dict)
+            and isinstance(row.get("method"), dict)
+            and isinstance(row.get("results"), dict)
+            and isinstance(row.get("inputs", {}), dict)
+            for row in rows
+        ):
+            raise ValueError(invalid)
+        try:
+            return Stats.from_dict(data), {}
+        except (AttributeError, TypeError, ValueError) as exc:
+            raise ValueError(invalid) from exc
+
+    _require_bundle()
+    bundle = _Bundle(path)
+    return bundle.stats, bundle.spec.to_dict() if bundle.spec else {}
 
 
 def load_stats(path: Union[str, Path]) -> Dict[str, Any]:
-    """Load a stats bundle into a flat, plot-friendly dict.
+    """Load a stats bundle or standalone project Stats JSON into a flat dict.
 
     Parameters
     ----------
     path : str or Path
-        Path to the bundle.
+        Path to the bundle archive, directory, or saved Stats JSON.
 
     Returns
     -------
@@ -383,6 +405,8 @@ def load_stats(path: Union[str, Path]) -> Dict[str, Any]:
         ``difference`` says what was subtracted from what, e.g. ``"B - A"``. ``df1`` and ``df2`` belong to an F test, ``groups`` to a
         pair of a post-hoc test. What was not stored is ``None``.
         ``provenance_ref`` holds only fingerprints of the source result and receipt.
+        Saved roles and artifact references are included when present.
+        Standalone JSON has no bundle metadata, so ``metadata`` is empty.
 
     Warns
     -----
@@ -394,20 +418,20 @@ def load_stats(path: Union[str, Path]) -> Dict[str, Any]:
     Raises
     ------
     ImportError
-        If scitex-io is not installed.
+        If opening a bundle and scitex-io is not installed.
     """
     from scitex_stats._utils._formatters import p2stars
 
-    _require_bundle()
-
-    bundle = _Bundle(path)
+    stats, metadata = _stored_stats(Path(path))
+    analyses = stats.analyses if stats and stats.analyses else []
 
     comparisons: List[Dict[str, Any]] = []
-    if analyses := _analyses(bundle):
+    if analyses:
         for analysis in analyses:
             ad = analysis.to_dict()
             results = ad.get("results", {})
             method = ad.get("method", {})
+            inputs = ad.get("inputs", {})
             parameters = method.get("parameters")
             p_val = results.get("p_value")
             adjusted = results.get("pvalue_adjusted")
@@ -440,6 +464,11 @@ def load_stats(path: Union[str, Path]) -> Dict[str, Any]:
                     "pvalue_adjusted": adjusted,
                     "correction_method": results.get("correction_method"),
                     **{key: ad.get("inputs", {}).get(key) for key in _DIFFERENCES},
+                    **{
+                        key: inputs[key]
+                        for key in ("role", "plot_path", "report_path", "report_sha256")
+                        if key in inputs
+                    },
                     "significant": results.get("significant"),
                     "effect_size": es_data.get("value"),
                     "ci95": ci,
@@ -447,7 +476,7 @@ def load_stats(path: Union[str, Path]) -> Dict[str, Any]:
                 }
             )
 
-    doubtful = sum(_made_up(a.to_dict()) for a in _analyses(bundle))
+    doubtful = sum(_made_up(a.to_dict()) for a in analyses)
     if doubtful:
         warnings.warn(
             f"{path}: {doubtful} of {len(comparisons)} results have p = 1.0 beside a statistic "
@@ -460,7 +489,7 @@ def load_stats(path: Union[str, Path]) -> Dict[str, Any]:
 
     return {
         "comparisons": comparisons,
-        "metadata": bundle.spec.to_dict() if bundle.spec else {},
+        "metadata": metadata,
     }
 
 
