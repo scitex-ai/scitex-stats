@@ -244,6 +244,11 @@ def test_claim_source_checks_the_exact_saved_primary(tmp_path, client):
             "nonfinite": read(first, path=nonfinite),
             "unsigned": read(manual),
         }
+        first_file = project / first["path"]
+        replacement = first_file.with_name("next-snapshot.json")
+        replacement.write_bytes((project / second["path"]).read_bytes())
+        replacement.replace(first_file)
+        observed["after_replacement"] = read(first)
     # Assert
     assert observed == {
         "first": {
@@ -251,6 +256,7 @@ def test_claim_source_checks_the_exact_saved_primary(tmp_path, client):
             "sha256": hashlib.sha256(first_bytes).hexdigest(),
             "locator": {"pointer": "/analyses/0/results/p_value"},
             "value": first_p,
+            "snapshot_bytes": first_bytes,
         },
         "second": second_p,
         "wrong_id": None,
@@ -263,6 +269,7 @@ def test_claim_source_checks_the_exact_saved_primary(tmp_path, client):
         "malformed": None,
         "nonfinite": None,
         "unsigned": None,
+        "after_replacement": None,
     }
 
 

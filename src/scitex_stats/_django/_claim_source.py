@@ -23,12 +23,13 @@ def _unique_object(pairs):
 
 
 def saved_primary_p_value(*, request, project: str, path: str, analysis_id: str):
-    """Return a p-value, locator and byte checksum, or None on refusal.
+    """Return the signed primary p-value and its source bytes, or None on refusal.
 
     Resolve the host's explicit project through the caller's storage access.
-    Use the path and analysis ID from the project's save response. The host
-    must use a stable Django signing key and match the checksum to the exact
-    bytes used for the claim.
+    Use the path and analysis ID from the project's save response and a stable
+    Django signing key. The host can stage `snapshot_bytes` in its protected
+    project storage and use the returned locator and SHA-256 for the claim.
+    Only the primary row is attested. Keep the snapshot bytes server-side.
     """
     match = _ANALYSIS_PATH.fullmatch(path) if isinstance(path, str) else None
     if request is None or not match or not analysis_id:
@@ -60,4 +61,5 @@ def saved_primary_p_value(*, request, project: str, path: str, analysis_id: str)
         "sha256": hashlib.sha256(body).hexdigest(),
         "locator": {"pointer": "/analyses/0/results/p_value"},
         "value": value,
+        "snapshot_bytes": body,
     }
