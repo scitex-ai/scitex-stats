@@ -161,6 +161,7 @@ data/*
 **/*.ppt
 **/*.pptx
 **/*.txt
+!.github/ci/locks/*.txt
 **/*.log
 **/*.db
 **/*.xml

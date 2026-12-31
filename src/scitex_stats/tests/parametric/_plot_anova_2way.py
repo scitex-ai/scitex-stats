@@ -48,7 +48,7 @@ def _plot_anova_2way(results_dict):
     df_ab = f"{effect_ab['df_effect']}, {effect_ab['df_error']}"
     text_str = (
         f"{fmt_stat('F', effect_ab['statistic'], df=df_ab)}\n"
-        f"{fmt_stat('p', effect_ab['pvalue'], fmt='.4f', stars=effect_ab['stars'])}\n"
+        f"{fmt_stat('p', effect_ab['pvalue'], stars=effect_ab['stars'])}\n"
         f"{fmt_sym('eta_p^2')} = {effect_ab['effect_size']:.3f}"
     )
     ax.text(
@@ -108,7 +108,7 @@ def _plot_anova_2way(results_dict):
     df_a = f"{effect_a['df_effect']}, {effect_a['df_error']}"
     text_str_a = (
         f"{fmt_stat('F', effect_a['statistic'], df=df_a)}\n"
-        f"{fmt_stat('p', effect_a['pvalue'], fmt='.4f', stars=effect_a['stars'])}\n"
+        f"{fmt_stat('p', effect_a['pvalue'], stars=effect_a['stars'])}\n"
         f"{fmt_sym('eta_p^2')} = {effect_a['effect_size']:.3f}"
     )
     ax.text(
@@ -143,7 +143,7 @@ def _plot_anova_2way(results_dict):
     df_b = f"{effect_b['df_effect']}, {effect_b['df_error']}"
     text_str_b = (
         f"{fmt_stat('F', effect_b['statistic'], df=df_b)}\n"
-        f"{fmt_stat('p', effect_b['pvalue'], fmt='.4f', stars=effect_b['stars'])}\n"
+        f"{fmt_stat('p', effect_b['pvalue'], stars=effect_b['stars'])}\n"
         f"{fmt_sym('eta_p^2')} = {effect_b['effect_size']:.3f}"
     )
     ax.text(

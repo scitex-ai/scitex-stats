@@ -1,8 +1,10 @@
 Unified Output Format
 =====================
 
-Every test in SciTeX Stats returns a **unified result dictionary** with consistent
-keys. This means you can write generic code that works with any test output.
+Tests run through ``run_test`` return a **result dictionary** with shared
+fields. Use ``result["apa"]["plain"]`` for the report line. Use
+``result["formatted"]`` for a compact summary. The available effect sizes,
+confidence intervals, and power depend on the test.
 
 Result Dictionary
 -----------------
@@ -11,27 +13,30 @@ Result Dictionary
 
    {
      "test_method": "Student's t-test (independent)",
-     "statistic": -3.210,
+     "statistic": -2.923,
      "stat_symbol": "t",
      "alternative": "two-sided",
      "n_x": 30,
      "n_y": 30,
-     "pvalue": 0.0022,
+     "pvalue": 0.0049,
      "stars": "**",
      "alpha": 0.05,
      "significant": true,
-     "effect_size": -0.829,
+     "effect_size": -0.755,
      "effect_size_metric": "Cohen's d",
-     "effect_size_interpretation": "large",
-     "power": 0.884,
+     "effect_size_interpretation": "medium",
+     "power": 0.820,
      "H0": "μ(x) = μ(y)",
-     "formatted": "t = -3.210, p = .002, Cohen's d = -0.829, **"
+     "formatted": "t = -2.923, p = .005, Cohen's d = -0.755, **",
+     "apa": {
+       "plain": "t(58) = −2.92, p = .005, d = −0.75, 95% CI [−1.28, −0.23], n₁ = 30, n₂ = 30"
+     }
    }
 
 Key Fields
 ----------
 
-.. list-table:: **Table 1.** Unified result dictionary keys. All 26 tests return these fields (with test-specific additions where appropriate).
+.. list-table:: **Table 1.** Result keys for tests run through the dispatcher. Effect size and power fields appear where supported.
    :header-rows: 1
    :widths: 25 15 60
 
@@ -76,7 +81,10 @@ Key Fields
      - Null hypothesis in plain text
    * - ``formatted``
      - str
-     - APA-style formatted string, ready for publication
+     - Compact formatted summary
+   * - ``apa``
+     - dict
+     - APA output in several formats, including ``plain`` text
 
 Null Hypotheses
 ---------------
@@ -96,15 +104,15 @@ Every test now includes ``H0``, the null hypothesis in plain language:
    * - t-test (1-sample)
      - μ(sample) = 0
    * - Mann-Whitney U
-     - Distributions of x and y have equal medians
+     - x and y follow the same distribution
    * - Wilcoxon signed-rank
-     - median(before - after) = 0
+     - The distribution of before - after is symmetric about zero (two-sided)
    * - Brunner-Munzel
-     - P(x > y) = 0.5
+     - P(x > y) + ½ P(x = y) = 0.5 for a two-sided test
    * - ANOVA
      - All groups have equal population means
    * - Kruskal-Wallis
-     - All groups have the same population median
+     - All groups follow the same distribution
    * - Friedman
      - All conditions have the same distribution
    * - Pearson
@@ -121,6 +129,9 @@ Every test now includes ``H0``, the null hypothesis in plain language:
      - Two variables are independent (OR = 1)
    * - McNemar
      - Marginal proportions are equal (no change)
+
+For Mann-Whitney U and Kruskal-Wallis, interpreting a rank difference as a
+median difference requires distributions that differ only by a location shift.
 
 Significance Stars
 ------------------
@@ -154,10 +165,12 @@ Working with Results
 
    import scitex_stats as ss
 
+   group1 = [1, 2, 3, 4, 5]
+   group2 = [4, 8, 5, 10, 11]
    result = ss.run_test("ttest_ind", data=group1, data2=group2)
 
    # Quick report
-   print(result["formatted"])
+   print(result["apa"]["plain"])
 
    # Programmatic access
    if result["significant"]:

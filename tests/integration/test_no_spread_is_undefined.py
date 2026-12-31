@@ -200,6 +200,40 @@ def test_the_mcp_tool_answers_as_python_does(test, shift):
     assert (result["statistic"], result["p_value"], result["power"]) == (None, None, None)
 
 
+@pytest.mark.parametrize(
+    "name, groups",
+    [
+        ("ttest_paired", [X + 0.1, X]),
+        ("ttest_1samp", [[0.0] * 3]),
+        ("ttest_welch", WHOLE[:2]),
+        ("anova", WHOLE),
+        ("anova_rm", WHOLE),
+        ("anova_rm", [X, X + 1, X + 2]),
+        ("welch_anova", SAME),
+    ],
+)
+def test_mcp_keeps_the_reason_for_an_undefined_test(name, groups):
+    # Arrange
+    data = [list(sample) for sample in groups]
+    # Act
+    report = run_test_sync(name, data)
+    # Assert
+    assert (
+        report["statistic"],
+        report["p_value"],
+        bool(report["undefined"]),
+    ) == (None, None, True)
+
+
+def test_mcp_wilcoxon_preserves_the_all_ties_result():
+    # Arrange
+    values = X.tolist()
+    # Act
+    result = run_test_sync("wilcoxon", [values, values])
+    # Assert
+    assert (result["statistic"], result["p_value"]) == (0, 1)
+
+
 def test_a_group_of_one_value_beside_a_larger_one_is_still_tested():
     # Arrange: Student's test needs no variance of each group, only a pooled one
     x, y = [1.0], [1.0, 2.0, 3.0, 4.0, 5.0, 6.0]

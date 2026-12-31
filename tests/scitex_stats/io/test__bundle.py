@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import json
+import zipfile
 from pathlib import Path
 
 import pandas as pd
+import pytest
 
 from scitex_stats.io._bundle import (
     STATS_SCHEMA_SPEC,
@@ -68,6 +70,7 @@ def test_p_value_at_bounds_is_valid_validate_stats_spec_comparisons():
     # Act
     # Assert
     assert validate_stats_spec({"comparisons": [{"p_value": 0.0}]}) == []
+
 
 def test_p_value_at_bounds_is_valid_validate_stats_spec_comparisons_2():
     # Arrange
@@ -144,6 +147,7 @@ def test_save_writes_stats_json_is_file_tmp_path(tmp_path: Path):
     # Assert
     assert (tmp_path / "stats.json").is_file()
 
+
 def test_save_writes_stats_json_open_tmp_path_load_schema(tmp_path: Path):
     # Arrange
     # Act
@@ -170,12 +174,50 @@ def test_save_report_markdown_is_file_tmp_path_md(tmp_path: Path):
     # Assert
     assert (tmp_path / "report.md").is_file()
 
+
 def test_save_report_markdown_significant_read_text_tmp_path_md(tmp_path: Path):
     # Arrange
     # Act
     save_stats_bundle({"spec": {}, "report": "# Results\n\nSignificant."}, tmp_path)
     # Assert
     assert "Significant" in (tmp_path / "report.md").read_text()
+
+
+@pytest.mark.parametrize("as_zip", [False, True])
+def test_provider_opens_the_public_stats_savers_canonical_layout(tmp_path, as_zip):
+    # Arrange
+    pytest.importorskip("scitex_io.bundle")
+    from scitex_stats import save_stats
+
+    record = {"result_id": "comparison-1", "method": "t", "p_value": 0.04}
+    name = "canonical.stats.zip" if as_zip else "canonical.stats"
+    path = save_stats([record], tmp_path / name, as_zip=as_zip)
+    # Act
+    spec = load_stats_bundle(path)["spec"]
+    # Assert
+    assert (
+        spec["schema"],
+        spec["metadata"]["kind"],
+        spec["comparisons"][0]["result_id"],
+        spec["comparisons"][0]["p_value"],
+        validate_stats_spec(spec),
+    ) == (STATS_SCHEMA_SPEC["name"], "stats", "comparison-1", 0.04, [])
+
+
+def test_provider_loads_canonical_archives_without_a_root_directory(tmp_path):
+    # Arrange
+    pytest.importorskip("scitex_io.bundle")
+    from scitex_stats import save_stats
+
+    folder = save_stats([{"p_value": 0.04}], tmp_path / "canonical.stats")
+    path = tmp_path / "unprefixed.stats.zip"
+    with zipfile.ZipFile(path, "w") as archive:
+        for member in folder.rglob("*.json"):
+            archive.write(member, member.relative_to(folder))
+    # Act
+    spec = load_stats_bundle(path)["spec"]
+    # Assert
+    assert spec["comparisons"][0]["p_value"] == 0.04
 
 
 def test_load_missing_dir_returns_none_spec(tmp_path: Path):
@@ -204,11 +246,13 @@ def test_stats_schema_spec_has_required_metadata_name_stats_schema_spec():
     # Assert
     assert "name" in STATS_SCHEMA_SPEC
 
+
 def test_stats_schema_spec_has_required_metadata_version_stats_schema_spec():
     # Arrange
     # Act
     # Assert
     assert "version" in STATS_SCHEMA_SPEC
+
 
 def test_stats_schema_spec_has_required_metadata_fields_stats_schema_spec():
     # Arrange

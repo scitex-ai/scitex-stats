@@ -66,13 +66,11 @@ The wrapper does not register a release profile or authorize publication.
 Runner refusal controls live in `tests/integration/test_wheel_probe_runner.py`;
 real fresh-wheel execution remains a separate required qualification.
 
-This probe is a release prerequisite building block. It does not register a
-release runtime, publish artifacts or modify the existing release workflow.
-It does not replace the full retained-SIF suite with its original extras,
-worker count, coverage and deadlines. Archive/source identity, installed-file
-integrity, image/runtime qualification, publisher settings and public delivery
-remain separate checks. Hosted GUI, authentication and physical Safari are
-outside this probe's scope.
+The probe covers one part of native qualification. The full retained-SIF
+suite, archive identity checks, and image qualification still have their own
+test procedures. The hosted release workflow checks and installs its own
+artifacts. Hosted GUI, authentication and physical Safari are outside this
+probe's scope.
 
 ## Source and archive identity
 
@@ -105,9 +103,8 @@ extra archives, symlinked inputs and changed verifier bytes fail.
 
 The shared core checks archive membership and source bytes against Git,
 including the required skills, built documentation and application files.
-The proof is verification evidence; it grants no runtime, tag or publishing
-admission. The central build and the hosted publisher both run it (see
-[Central release route](#central-release-route)).
+The central native build uses this proof to verify the source and archives.
+The hosted publication workflow uses its own archive inspection and checksums.
 Archive identity and the fresh installed-wheel behavioral probe are separate
 requirements, and neither replaces the full retained-image suite.
 
@@ -128,25 +125,27 @@ retain spaces.
 Use expected digests from a reviewed runtime/image registration. Computing a
 checksum of an unknown live file does not qualify it. These byte checks grant
 no runtime or publishing admission and do not replace private state/scratch,
-capacity and source/archive verification. The release workflow takes the
+capacity and source/archive verification. The native qualification workflow takes the
 digests from the central registration, not from Actions variables.
 
-## Central release route
+## Native qualification and hosted publication
 
-The release workflow uses the registered executor in `scitex-ai/.github`
+Native qualification uses the registered executor in `scitex-ai/.github`
 (`leaf-release-sif.yml`, pinned to one commit). It fixes the image, runtime,
 compute-03 runner, the ten helpers above by SHA-256 and the shared lifecycle
 resource. Its `build` operation runs `build-in-sif.sh 3.12`, then
 `release-identity.py write-proof`, `probe-wheel-in-sif.sh 3.12` and
 `verify-proof` over the same `dist/`. It uploads `stats-dist-<commit>` only if
-all of them pass. The release tag supplies the expected version.
+all of them pass. The qualification input supplies the expected version.
 
-Publication stays in this repository's hosted `publish` job, in the workflow
-file and `pypi` environment that PyPI's trusted publisher names. The job runs
-`verify-proof` again on the downloaded bytes, refuses a tag that moved or left
-main, and uploads only the wheel and sdist. A hosted preflight refuses a tag
-that is not on protected main, a `pyproject.toml` version that differs from
-the tag, and a version already on PyPI.
+Publication runs on GitHub-hosted runners through
+`pypi-publish-and-github-release-on-tag.yml`. The tagged commit must be on the
+first-parent history of `main` and have passing required checks, a matching
+`pyproject.toml` version, and a nonempty `## [version]` entry in `CHANGELOG.md`.
+The workflow builds and inspects one wheel and one sdist, then checks that the
+wheel installs and imports. The `publish` job verifies the inspected checksums
+and the current tag target before uploading through the trusted `pypi`
+environment. The GitHub release is created after PyPI accepts the upload.
 
 To qualify the current tree without publishing, dispatch `ci.yml` with
 `native_build_profile` (and `native_test_profile` for the full matrix). The
@@ -200,9 +199,8 @@ for the installer and its CLI/MCP children. Each phase receives private state an
 settings when constructing its child environment.
 Build installation uses uv and stops on failure, with no pip fallback.
 
-The supported in-image routes are non-publishing applications; `exec-in-sif.sh`
-refuses the legacy in-image OIDC publisher. Publication happens only in the
-hosted job described in [Central release route](#central-release-route).
+The in-image routes support testing, building and probing. Publication runs
+through [the hosted workflow](#native-qualification-and-hosted-publication).
 
 The probe environment controls in `tests/integration/test_installed_wheel_probe.py`
 exercise both HOME modes with real store resolution and a missing owned Unix

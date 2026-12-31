@@ -9,6 +9,7 @@ adds key aliases and formatted summary strings.
 
 from __future__ import annotations
 
+import math
 import os
 from typing import Any, Dict, Optional
 
@@ -18,6 +19,17 @@ from scitex_stats._utils._apa._numbers import format_p_text  # noqa: E402
 
 __FILE__ = __file__
 __DIR__ = os.path.dirname(__FILE__)
+
+
+def finite_json_values(value: Any) -> Any:
+    """Replace nonfinite floats with JSON null, including in nested results."""
+    if isinstance(value, float) and not math.isfinite(value):
+        return None
+    if isinstance(value, dict):
+        return {key: finite_json_values(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [finite_json_values(item) for item in value]
+    return value
 
 
 def summary_line(result: Dict[str, Any]) -> Optional[str]:

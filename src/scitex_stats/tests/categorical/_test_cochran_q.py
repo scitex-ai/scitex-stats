@@ -26,8 +26,9 @@ from scipy import stats
 
 from scitex_stats._logging import getLogger
 from scitex_stats._provenance import as_float
-from scitex_stats._utils._long_table import names_given
+from scitex_stats._utils._long_table import names_given, refuse_long_table
 from scitex_stats._utils._formatters import p2stars
+from scitex_stats._utils._no_spread import without_spread
 from scitex_stats._utils._apa._numbers import format_p, format_p_text  # noqa: E402
 
 __FILE__ = __file__
@@ -54,7 +55,7 @@ def cochran_q_statistic(data: np.ndarray) -> Tuple[float, int]:
     Returns
     -------
     Q : float
-        Cochran's Q statistic
+        Cochran's Q statistic, or NaN if no subject's response changes
     df : int
         Degrees of freedom
 
@@ -77,10 +78,7 @@ def cochran_q_statistic(data: np.ndarray) -> Tuple[float, int]:
     numerator = (k - 1) * (k * np.sum(G**2) - N**2)
     denominator = k * N - np.sum(L**2)
 
-    if denominator == 0:
-        Q = 0.0
-    else:
-        Q = numerator / denominator
+    Q = numerator / denominator if denominator else np.nan
 
     df = k - 1
 
@@ -286,6 +284,7 @@ def test_cochran_q(  # noqa: C901
     test_mcnemar : For 2 binary conditions
     test_friedman : Non-parametric repeated measures (non-binary)
     """
+    left_out = {}
     # Convert data to wide format array
     if isinstance(data, pd.DataFrame):
         if names_given(
@@ -294,6 +293,11 @@ def test_cochran_q(  # noqa: C901
             condition_col=condition_col,
             value_col=value_col,
         ):
+            from scitex_stats._utils._no_group import leave_out_unnamed
+
+            data, left = leave_out_unnamed(data, [condition_col])
+            if left:
+                left_out["rows_without_group"] = left
             # Long format - pivot to wide
             data_wide = data.pivot(
                 index=subject_col, columns=condition_col, values=value_col
@@ -303,10 +307,15 @@ def test_cochran_q(  # noqa: C901
                 condition_names = list(data_wide.columns)
         else:
             # Already wide format
+            refuse_long_table(data)
             data_array = data.values
             if condition_names is None:
                 condition_names = list(data.columns)
     else:
+        if isinstance(data, (list, tuple)):
+            from scitex_stats._utils._paired import require_same_labels
+
+            require_same_labels(*data)
         data_array = np.asarray(data)
         if data_array.ndim != 2:
             raise ValueError("Data must be 2D (subjects × conditions)")
@@ -363,6 +372,11 @@ def test_cochran_q(  # noqa: C901
         "stars": p2stars(pvalue),
         "H0": "Proportions of successes are equal across conditions",
     }
+    if not np.isfinite(Q):
+        without_spread(
+            result,
+            "No subject changes response across conditions, so Cochran's Q is undefined.",
+        )
 
     # Generate plot if requested
     fig = None
@@ -370,6 +384,7 @@ def test_cochran_q(  # noqa: C901
         fig = _plot_cochran_q(data_array, result, condition_names)
 
     # Return based on format
+    result.update(left_out)
     if return_as == "dataframe":
         result_df = pd.DataFrame([result])
         if plot and fig is not None:
@@ -450,7 +465,7 @@ def _plot_cochran_q(data, result, condition_names):
 
     # Add stats text box
     stars_text = result["stars"].replace("ns", "$n$s")
-    text_str = (
+    text_str = result.get("undefined") or (
         f"$Q$ = {result['statistic']:.3f} {stars_text}\n"
         f"$p$ {format_p(result['pvalue'])}\n"
         f"$k$ = {result['n_conditions']}"

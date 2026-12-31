@@ -20,14 +20,13 @@ Python API
        outcome_type="continuous", design="between", paired=False,
    )
    recs = ss.recommend_tests(ctx)
-   print(recs)  # ['brunner_munzel', 'ttest_ind', 'mannwhitneyu']
+   print(recs)  # ['ttest_welch', 'brunner_munzel', 'mannwhitneyu']
 
-   # Step 2: Run a test
-   result = ss.run_test("ttest_ind", data=group1, data2=group2)
+   # Step 2: Run the top recommended test
+   result = ss.run_test(recs[0], data=group1, data2=group2)
 
    # Step 3: APA-formatted output
-   print(result["formatted"])
-   # t = -2.923, p = .005, Cohen's d = -0.755, **
+   print(result["apa"]["plain"])
 
    # Access individual fields
    print(f"H0: {result['H0']}")           # μ(x) = μ(y)
@@ -39,7 +38,10 @@ Effect Sizes
 .. code-block:: python
 
    from scitex_stats import effect_sizes
-   d = effect_sizes.cohens_d(group1, group2)
+
+   group1 = [1, 2, 3, 4, 5]
+   group2 = [4, 8, 5, 10, 11]
+   print(effect_sizes.cohens_d(group1, group2))
 
 Power Analysis
 --------------
@@ -55,14 +57,21 @@ Multiple Comparison Correction
 .. code-block:: python
 
    from scitex_stats import correct
-   corrected = correct.correct_fdr(results, alpha=0.05)
+
+   results = [{"pvalue": p} for p in (0.01, 0.04, 0.20)]
+   corrected = correct.correct_fdr(results, alpha=0.05, verbose=False)
+   print([row["pvalue_adjusted"] for row in corrected])
 
 Post-hoc Tests
 --------------
 
 .. code-block:: python
 
-   results = ss.posthoc_test(groups, method="tukey")  # adjusted p-values: "p_adj"
+   import scitex_stats as ss
+
+   groups = [[1, 2, 4, 5], [2, 4, 5, 8], [5, 6, 8, 10]]
+   results = ss.posthoc_test(groups, method="tukey")
+   print([row["pvalue_adjusted"] for row in results["comparisons"]])
 
 CLI
 ---

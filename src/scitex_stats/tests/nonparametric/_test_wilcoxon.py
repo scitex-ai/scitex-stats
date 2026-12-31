@@ -72,9 +72,9 @@ def test_wilcoxon(  # noqa: C901
     alternative : {'two-sided', 'greater', 'less'}, default 'two-sided'
         Alternative hypothesis:
 
-        - 'two-sided': distributions differ
-        - 'greater': x tends to be greater than y
-        - 'less': x tends to be less than y
+        - 'two-sided': paired differences are not symmetric about zero
+        - 'greater': the center of the symmetric paired differences is positive
+        - 'less': the center of the symmetric paired differences is negative
     alpha : float, default 0.05
         Significance level
     plot : bool, default False
@@ -100,7 +100,7 @@ def test_wilcoxon(  # noqa: C901
         - pvalue: p-value
         - stars: Significance stars
         - significant: Whether null hypothesis is rejected
-        - effect_size: rank-biserial correlation
+        - effect_size: rank-biserial correlation, or NaN if all differences are zero
         - effect_size_metric: 'rank-biserial correlation'
         - n_pairs: number of pairs (excluding zeros)
         - n_zeros: number of zero differences (ties)
@@ -110,7 +110,8 @@ def test_wilcoxon(  # noqa: C901
     See [#wilcoxon-ref1]_, [#wilcoxon-ref2]_.
 
     The Wilcoxon signed-rank test is the non-parametric alternative to
-    the paired t-test. It tests whether the median of differences is zero.
+    the paired t-test. The two-sided null is that the distribution of paired
+    differences is symmetric about zero.
 
     **When to use:**
     - Paired samples (before-after, matched pairs)
@@ -129,7 +130,7 @@ def test_wilcoxon(  # noqa: C901
     3. Rank absolute differences
     4. Sum ranks of positive differences (W+)
     5. Sum ranks of negative differences (W-)
-    6. Test statistic: W = min(W+, W-)
+    6. Use min(W+, W-) for the two-sided statistic and W+ for one-sided tests
 
     **Effect size** (rank-biserial correlation):
 
@@ -167,6 +168,10 @@ def test_wilcoxon(  # noqa: C901
     >>> # With visualization
     >>> result, fig = test_wilcoxon(before, after, plot=True)
     """
+    from scitex_stats._utils._paired import require_same_labels
+
+    require_same_labels(x, y)
+
     # Resolve column names from DataFrame (seaborn-style data= parameter)
     if data is not None:
         from scitex_stats._utils._csv_support import resolve_columns
@@ -182,14 +187,18 @@ def test_wilcoxon(  # noqa: C901
     # Convert to numpy arrays and remove NaN
     x = as_float(x, "x")
     y = as_float(y, "y")
+    if x.shape != y.shape:
+        raise ValueError(
+            f"Paired samples must have the same shape: {x.shape} vs {y.shape}"
+        )
 
     # Check for paired NaN removal
     valid_mask = ~(np.isnan(x) | np.isnan(y))
     x = x[valid_mask]
     y = y[valid_mask]
 
-    if len(x) != len(y):
-        raise ValueError(f"Paired samples must have same length: {len(x)} vs {len(y)}")
+    if not x.size:
+        raise ValueError("Wilcoxon needs at least one pair without missing values.")
 
     # Compute differences; those equal on paper are ties, not two ranks
     diff = paired_differences(x, y)
@@ -197,17 +206,16 @@ def test_wilcoxon(  # noqa: C901
     # Count zeros (ties)
     n_zeros = np.sum(diff == 0)
 
-    # Perform Wilcoxon signed-rank test
-    w_result = stats.wilcoxon(diff, alternative=alternative, zero_method="wilcox")
-    w_stat = float(w_result.statistic)
-    pvalue = float(w_result.pvalue)
-
     # Compute rank-biserial correlation (effect size)
     # Remove zeros for ranking
     diff_nonzero = diff[diff != 0]
     n_nonzero = len(diff_nonzero)
 
     if n_nonzero > 0:
+        w_result = stats.wilcoxon(diff, alternative=alternative, zero_method="wilcox")
+        w_stat = float(w_result.statistic)
+        pvalue = float(w_result.pvalue)
+
         # Rank absolute differences
         abs_diff = np.abs(diff_nonzero)
         ranks = stats.rankdata(abs_diff)
@@ -221,11 +229,14 @@ def test_wilcoxon(  # noqa: C901
         r = (w_plus - w_minus) / max_sum
         effect_size = float(r)
     else:
-        effect_size = 0.0
+        # Every sign assignment gives W = 0; the effect has no rank sum to divide by.
+        w_stat, pvalue, effect_size = 0.0, 1.0, float("nan")
 
     # Interpret effect size
     effect_size_abs = abs(effect_size)
-    if effect_size_abs < 0.1:
+    if not n_nonzero:
+        effect_size_interpretation = "undefined"
+    elif effect_size_abs < 0.1:
         effect_size_interpretation = "negligible"
     elif effect_size_abs < 0.3:
         effect_size_interpretation = "small"
@@ -235,12 +246,13 @@ def test_wilcoxon(  # noqa: C901
         effect_size_interpretation = "large"
 
     # Create null hypothesis description
+    symmetry = f"The distribution of {var_x} - {var_y} is symmetric"
     if alternative == "two-sided":
-        H0 = f"median({var_x} - {var_y}) = 0"
+        H0 = f"{symmetry} about zero"
     elif alternative == "greater":
-        H0 = f"median({var_x} - {var_y}) ≤ 0"
+        H0 = f"{symmetry} with center ≤ 0"
     else:  # less
-        H0 = f"median({var_x} - {var_y}) ≥ 0"
+        H0 = f"{symmetry} with center ≥ 0"
 
     # Compile results
     result = {

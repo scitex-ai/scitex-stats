@@ -1,6 +1,6 @@
 name: page-tests
 
-# The tests of the statistics page (node + jsdom). ci.yml is the shared
+# The tests of the statistics page (node + jsdom, and a real browser). ci.yml is the shared
 # template and runs Python only.
 
 on:
@@ -32,3 +32,34 @@ jobs:
           node-version: 22
       - run: npm ci
       - run: npm test
+
+  browser-tests:
+    # tests/e2e skips itself without RUN_E2E=1, so nothing else runs it.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          python -m pip install --quiet -e ".[dev,report,server]" playwright
+          python -m playwright install --with-deps chromium
+      - name: Walk through the page in a real browser
+        env:
+          RUN_E2E: "1"
+        run: python -m pytest -q --no-cov -n auto tests/e2e --junitxml=e2e.xml
+      - name: Refuse a run in which a test was left out
+        run: |
+          python - <<'EOF'
+          import xml.etree.ElementTree as ET
+
+          suites = list(ET.parse("e2e.xml").getroot().iter("testsuite"))
+          total = sum(int(s.get("tests")) for s in suites)
+          skipped = sum(int(s.get("skipped")) for s in suites)
+          print(f"{total} tests, {skipped} skipped")
+          raise SystemExit(0 if total and not skipped else "no browser test may be left out")
+          EOF

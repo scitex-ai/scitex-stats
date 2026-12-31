@@ -142,6 +142,10 @@ def test_ttest_rel(
     >>> result = test_ttest_rel(before, after, ax=ax)
     >>> plt.show()
     """
+    from scitex_stats._utils._paired import require_same_labels
+
+    require_same_labels(x, y)
+
     # Resolve column names from DataFrame (seaborn-style data= parameter)
     if data is not None:
         from scitex_stats._utils._csv_support import resolve_columns
@@ -160,17 +164,17 @@ def test_ttest_rel(
     x = as_float(x, "x")
     y = as_float(y, "y")
 
+    if x.shape != y.shape:
+        raise ValueError("Paired samples must have the same shape.")
+
     # Check for paired NaN removal
     valid_mask = ~(np.isnan(x) | np.isnan(y))
     x = x[valid_mask]
     y = y[valid_mask]
 
-    if len(x) != len(y):
-        raise ValueError(
-            f"Paired samples must have same length after NaN removal: {len(x)} vs {len(y)}"
-        )
-
     n_pairs = len(x)
+    if n_pairs < 2:
+        raise ValueError("Paired t-test requires at least two complete pairs.")
 
     # Perform paired t-test
     t_result = stats.ttest_rel(x, y, alternative=alternative)

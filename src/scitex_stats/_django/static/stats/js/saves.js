@@ -16,22 +16,44 @@
     var setSaveStatus = ctx['setSaveStatus'];
     var projectId = ctx['projectId'];
     var currentConfig = ctx['currentConfig'];
+    var savedPlot = null;
+    var savedReport = null;
+    var calculation = null;
 
-    async function saveArtifact(kind, name, payload, payloadBase64, owner) {
+    function rememberCalculation(owner, proof) {
+      calculation = typeof proof === "string" ? {owner: owner, proof: proof} : null;
+    }
+
+    function rememberReport(project, owner, reference) {
+      if (project === projectId() && owner && ctx.resultOwner() === owner &&
+          requestCurrent(owner) && typeof reference === "string") {
+        savedReport = { owner: owner, project: project, reference: reference };
+      }
+    }
+
+    async function saveArtifact(kind, name, payload, payloadBase64, owner, statusOwner) {
       if (owner && !requestCurrent(owner)) return;
-      if (!projectId()) { setSaveStatus(_("No project is active.")); return; }
+      var project = projectId();
+      if (!project) { setSaveStatus(_("No project is active.")); return; }
       var request = beginRequest("save");
-      var body = { project: projectId(), kind: kind, name: name, payload: payload };
+      function ownsStatus() {
+        return requestCurrent(request) && (!owner || requestCurrent(owner)) &&
+          (!statusOwner || requestCurrent(statusOwner));
+      }
+      var body = { project: project, kind: kind, name: name, payload: payload };
       if (payloadBase64) body.payload_base64 = payloadBase64;
       // State the project in the URL as well as the body: the server binds the
       // write to the project the REQUEST resolves, so the request must be the
       // project's own URL rather than relying on ambient stored state.
       try {
-        var res = await api("/api/project-save?project=" + encodeURIComponent(projectId()), body);
-        if (!requestCurrent(request) || (owner && !requestCurrent(owner))) return;
-        setSaveStatus(res.ok ? fmt(_("Saved %s to the project"), [res.body.path || name]) : _("Save failed."));
+        var res = await api("/api/project-save?project=" + encodeURIComponent(project), body);
+        if (project !== projectId() || (owner && !requestCurrent(owner))) return;
+        if (ownsStatus()) {
+          setSaveStatus(res.ok ? fmt(_("Saved %s to the project"), [res.body.path || name]) : _("Save failed."));
+        }
+        if (res.ok) return res.body;
       } catch (e) {
-        if (requestCurrent(request) && (!owner || requestCurrent(owner))) setSaveStatus(_("Save failed."));
+        if (ownsStatus()) setSaveStatus(_("Save failed."));
       }
     }
 
@@ -39,6 +61,37 @@
       var result = lastResult();
       if (!result) { setSaveStatus(_("Run a test first.")); return; }
       await saveArtifact("results", "result.json", result, null, ctx.resultOwner());
+    }
+
+    async function saveAnalysis() {
+      var result = lastResult();
+      if (!result) { setSaveStatus(_("Run a test first.")); return; }
+      result.sensitivity_results = ctx.lastSensitivity().map(function (row) {
+        var receipt = row.provenance || {};
+        return {
+          test_id: row.test_id, pvalue: row.pvalue,
+          statistic: row.statistic, stat_symbol: row.stat_symbol, df: row.df,
+          significant: row.significant, effect_size: row.effect_size,
+          effect_size_metric: row.effect_size_metric,
+          provenance_ref: {
+            input_sha256: receipt.input_sha256, receipt_sha256: receipt.receipt_sha256,
+            result_sha256: receipt.result_sha256,
+          },
+        };
+      });
+      result.posthoc_results = ctx.lastPosthoc();
+      var owner = ctx.resultOwner();
+      if (calculation && calculation.owner === owner) {
+        result.calculation_proof = calculation.proof;
+      }
+      var plot = window.stxStatsPlot;
+      if (savedPlot && savedPlot.owner === owner && savedPlot.project === projectId() && plot.owner() === owner) {
+        result.plot_path = savedPlot.path;
+      }
+      if (savedReport && savedReport.owner === owner && savedReport.project === projectId()) {
+        result.report_ref = savedReport.reference;
+      }
+      await saveArtifact("analysis", "analysis.json", result, null, owner);
     }
 
     async function saveProvenance() {
@@ -53,7 +106,8 @@
 
     async function saveRenderedPlot(owner, request) {
       var plot = window.stxStatsPlot;
-      function current() { return requestCurrent(request) && requestCurrent(owner) && plot.owner() === owner; }
+      function ownsPlot() { return requestCurrent(owner) && plot.owner() === owner; }
+      function current() { return requestCurrent(request) && ownsPlot(); }
       if (!current()) return false;
       var link = $("statsPlotPng");
       var href = link && !link.hidden ? link.getAttribute("href") : "";
@@ -65,7 +119,10 @@
       if (!current()) return false;
       var binary = "";
       for (var i = 0; i < view.length; i++) binary += String.fromCharCode(view[i]);
-      await saveArtifact("plots", "plot.png", null, window.btoa(binary), owner);
+      var saved = await saveArtifact("plots", "plot.png", null, window.btoa(binary), owner, request);
+      if (saved && saved.path && ownsPlot() && (!savedPlot || request.sequence > savedPlot.sequence)) {
+        savedPlot = { owner: owner, project: saved.project, path: saved.path, sequence: request.sequence };
+      }
       return true;
     }
 
@@ -80,13 +137,13 @@
         if (await saveRenderedPlot(owner, request)) return;
         if (!requestCurrent(request) || !requestCurrent(owner) || plot.owner() !== owner) return;
         var spec = plot.spec ? plot.spec() : null;
-        if (!spec) { setSaveStatus(_("Draw a plot first.")); return; }
-        await saveArtifact("plots", "plot-spec.json", spec, null, owner);
+        if (!spec) { setSaveStatus(plot.drawing && plot.drawing() ? _("Drawing plot…") : _("Draw a plot first.")); return; }
+        await saveArtifact("plots", "plot-spec.json", spec, null, owner, request);
       } catch (e) {
         if (requestCurrent(request) && requestCurrent(owner)) setSaveStatus(_("Save failed."));
       }
     }
 
-    return { saveArtifact: saveArtifact, saveResults: saveResults, saveProvenance: saveProvenance, saveConfig: saveConfig, savePlot: savePlot };
+    return { saveArtifact: saveArtifact, saveAnalysis: saveAnalysis, saveResults: saveResults, saveProvenance: saveProvenance, saveConfig: saveConfig, savePlot: savePlot, rememberReport: rememberReport, rememberCalculation: rememberCalculation };
   };
 })();

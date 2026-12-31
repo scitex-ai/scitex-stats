@@ -306,7 +306,8 @@
     var checked = document.querySelector('input[name="statsTest"]:checked');
     var primaryId = rec.primary && rec.primary.test_id;
     var primaryRadio = primaryId && document.querySelector('input[name="statsTest"][value="' + primaryId + '"]');
-    if ((!app.manualTestPick || !checked || checked.disabled) && primaryRadio && !primaryRadio.disabled) primaryRadio.checked = true;
+    app.manualTestPick = !!(app.manualTestPick && checked && !checked.disabled);
+    if (!app.manualTestPick && primaryRadio && !primaryRadio.disabled) primaryRadio.checked = true;
     var sel = document.querySelector('input[name="statsTest"]:checked');
     if (sel && !sel.disabled) document.dispatchEvent(new CustomEvent("stats:auto-calculate"));
   }
@@ -372,7 +373,7 @@
     return segs;
   }
 
-  async function runAll() {
+  async function runAll(primaryResult) {
     var payload = currentPayload();
     var out = $("statsRunAllOut");
     if (!payload) { invalidateRecommendation(); return; }
@@ -381,11 +382,15 @@
     if (!lastRec) return;
     if (JSON.stringify(payload) !== lastPayload) { invalidateRecommendation(); return; }
     if (!app.beginRequest || !app.requestCurrent || !app.requestLatest) return;
+    if (primaryResult && !app.requestCurrent(primaryResult.owner)) return;
+    var resultOwner = primaryResult ? primaryResult.owner : app.resultOwner();
     var request = app.beginRequest("run-all");
     var requestGeneration = generation;
     var key = JSON.stringify(payload);
     function current() {
-      return app.requestCurrent(request) && requestGeneration === generation && JSON.stringify(currentPayload()) === key;
+      return app.requestCurrent(request) && requestGeneration === generation &&
+        (!primaryResult || app.requestCurrent(primaryResult.owner)) &&
+        JSON.stringify(currentPayload()) === key;
     }
     var btn = $("statsRunAll");
     out.textContent = "";
@@ -393,6 +398,7 @@
     btn.disabled = true;
     try {
       payload.primary = lastRec.primary ? lastRec.primary.test_id : null;
+      payload.alternative = primaryResult ? primaryResult.alternative : $("statsAlt").value;
       var r = await app.api("/api/run-all", payload);
       if (!current()) return;
       out.textContent = "";
@@ -427,6 +433,14 @@
       accBody.append(wrap, itemNode("p", res.agreement.summary_item, "stats-agreement is-" + res.agreement.status));
       acc.appendChild(accBody);
       out.appendChild(acc);
+      document.dispatchEvent(new CustomEvent("stats:sensitivity-result", {
+        detail: {
+          owner: resultOwner, primary: res.primary_test, alternative: res.alternative,
+          comparisons: res.results.filter(function (row) {
+            return row.role === "sensitivity" && Number.isFinite(row.pvalue);
+          }),
+        },
+      }));
     } catch (e) {
       if (!current()) return;
       out.hidden = false;
@@ -434,6 +448,15 @@
     } finally {
       if (app.requestLatest(request)) btn.disabled = false;
     }
+  }
+
+  function runSensitivityAfterPrimary(event) {
+    var result = event.detail;
+    var primary = lastRec && lastRec.primary;
+    if (!result || !primary || result.test !== primary.test_id || !Number.isFinite(result.pvalue)) return;
+    if (lastRec.applicability.some(function (row) {
+      return row.applicable && row.test_id !== primary.test_id;
+    })) runAll(result);
   }
 
   var timer = null;
@@ -446,7 +469,8 @@
   function init() {
     // No buttons: data and option input re-derives the recommendation
     // (debounced) and the checked test calculates automatically.
-    $("statsRunAll").addEventListener("click", runAll);
+    $("statsRunAll").addEventListener("click", function () { runAll(); });
+    document.addEventListener("stats:test-result", runSensitivityAfterPrimary);
     document.addEventListener("stats:data-change", soon);
     $("statsGroups").addEventListener("input", soon);
     new MutationObserver(soon).observe($("statsGroups"), { childList: true });

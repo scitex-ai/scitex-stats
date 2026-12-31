@@ -1,5 +1,6 @@
 """Tests for `scitex_stats.power_analysis` (test-type-dispatched power)."""
 
+import numpy as np
 import pytest
 
 from scitex_stats.power import power_analysis, power_ttest
@@ -152,6 +153,51 @@ def test_possible_input_is_answered_as_before(test_type, kwargs, key, expected):
 
 
 # ----- correlation: the needed n counts both tails -------------------------- #
+
+
+@pytest.mark.parametrize("effect", [0.4, -0.4])
+def test_correlation_power_at_small_alpha_retains_both_tails(effect):
+    # Arrange
+    expected = 0.0019328757821089535
+    # Act
+    result = power_analysis("correlation", effect_size=effect, alpha=1e-18, n=200)
+    # Assert
+    assert result["power"] == pytest.approx(expected, rel=1e-12)
+
+
+@pytest.mark.parametrize(
+    "effect, expected",
+    [(0.0, float.fromhex("0x0.0000000000001p-1022")), (0.4, 1.4877251113574536e-232)],
+)
+def test_correlation_power_at_smallest_positive_alpha(effect, expected):
+    # Arrange
+    alpha = float.fromhex("0x0.0000000000001p-1022")
+    # Act
+    result = power_analysis("correlation", effect_size=effect, alpha=alpha, n=200)
+    # Assert
+    assert result["power"] == pytest.approx(expected, rel=1e-11, abs=0)
+
+
+@pytest.mark.parametrize(
+    "alpha, expected", [(1e-18, 525), (float.fromhex("0x0.0000000000001p-1022"), 8621)]
+)
+def test_correlation_sample_size_at_small_alpha_reaches_target(alpha, expected):
+    # Arrange
+    kwargs = dict(effect_size=0.4, alpha=alpha, power=0.8)
+    # Act
+    result = power_analysis("correlation", **kwargs)
+    # Assert
+    assert result["required_n"] == expected
+
+
+def test_correlation_power_accepts_smallest_positive_float32_alpha():
+    # Arrange
+    alpha = np.nextafter(np.float32(0), np.float32(1))
+    expected = 9.842173365241893e-17
+    # Act
+    result = power_analysis("correlation", effect_size=0.4, alpha=alpha, n=200)
+    # Assert
+    assert result["power"] == pytest.approx(expected, rel=1e-12, abs=0)
 
 
 @pytest.mark.parametrize(

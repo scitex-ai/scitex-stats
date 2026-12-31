@@ -147,6 +147,7 @@ base page (site header + dock), standalone uses the SDK UI shell.
         <p id="statsResultTitle" class="stats-result__title"></p>
         <p id="statsFormatted" class="stats-result__formatted"></p>
         <div class="stats-row stats-row--actions" id="statsSaveRow" data-stats-save-row hidden>
+          <button type="button" class="stats-btn" id="statsSaveAnalysis">{% translate "Save analysis" %}</button>
           <button type="button" class="stats-btn" id="statsSaveResults">{% translate "Save results" %}</button>
           <button type="button" class="stats-btn" id="statsSaveProvenance">{% translate "Save provenance" %}</button>
           <button type="button" class="stats-btn" id="statsSaveConfig">{% translate "Save config" %}</button>
@@ -187,6 +188,7 @@ base page (site header + dock), standalone uses the SDK UI shell.
         <div class="stats-row">
           <button type="button" class="stats-btn stats-btn--primary" id="statsReportPdf">{% translate "Download report (PDF)" %}</button>
           <button type="button" class="stats-btn" id="statsReportSave" hidden>{% translate "Save to Files" %}</button>
+          <button type="button" class="stats-btn" id="statsReportSaveProject" hidden>{% translate "Save report to project" %}</button>
         </div>
         <p id="statsReportStatus" class="stats-hint stats-report__status" role="status" aria-live="polite"></p>
       </section>
@@ -301,6 +303,7 @@ base page (site header + dock), standalone uses the SDK UI shell.
     <script src="{% app_static 'stats/js/compute-again.js' %}"></script>
     <script src="{% app_static 'stats/js/tools.js' %}"></script>
     <script src="{% app_static 'stats/js/copy.js' %}"></script>
+    <script src="{% app_static 'stats/js/results.js' %}"></script>
     <script src="{% app_static 'stats/js/app.js' %}"></script>
     <script src="{% app_static 'stats/js/recommend.js' %}"></script>
     <script src="{% app_static 'stats/js/report.js' %}"></script>

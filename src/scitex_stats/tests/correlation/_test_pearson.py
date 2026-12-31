@@ -184,6 +184,10 @@ def test_pearson(  # noqa: C901
     >>> # With visualization
     >>> result, fig = test_pearson(x, y, plot=True)
     """
+    from scitex_stats._utils._paired import require_same_labels
+
+    require_same_labels(x, y)
+
     # Resolve column names from DataFrame (seaborn-style data= parameter)
     if data is not None:
         from scitex_stats._utils._csv_support import resolve_columns
@@ -192,11 +196,16 @@ def test_pearson(  # noqa: C901
         x, y = resolved["x"], resolved["y"]
 
     from scitex_stats._utils._formatters import p2stars
+    from scitex_stats._utils._no_spread import common_offset
     from scitex_stats._utils._normalizers import convert_results, force_dataframe
 
     # Convert to numpy arrays
     x = as_float(x, "x")
     y = as_float(y, "y")
+    if x.ndim != 1 or x.shape != y.shape:
+        raise ValueError(
+            "Pearson correlation requires one-dimensional samples of equal length"
+        )
 
     # Remove NaN pairs (pairwise deletion)
     valid_mask = ~(np.isnan(x) | np.isnan(y))
@@ -209,7 +218,10 @@ def test_pearson(  # noqa: C901
         raise ValueError("Pearson correlation requires at least 3 valid pairs")
 
     # Perform Pearson correlation test
-    r, pvalue = stats.pearsonr(x, y)
+    origin_x, origin_y = common_offset(x), common_offset(y)
+    centered_x = x - origin_x if origin_x else x
+    centered_y = y - origin_y if origin_y else y
+    r, pvalue = stats.pearsonr(centered_x, centered_y)
     r = float(r)
     pvalue = float(pvalue)
 
@@ -228,16 +240,19 @@ def test_pearson(  # noqa: C901
     # Determine rejection
     rejected = pvalue < alpha
 
-    # Compute confidence interval using Fisher's z-transformation
-    z = np.arctanh(r)  # Fisher's z
-    se = 1 / np.sqrt(n - 3)  # Standard error of z
-    z_crit = stats.norm.ppf(1 - alpha / 2)
-
-    z_lower = z - z_crit * se
-    z_upper = z + z_crit * se
-
-    ci_lower = np.tanh(z_lower)
-    ci_upper = np.tanh(z_upper)
+    # Fisher's z interval has unbounded width when n = 3.
+    if np.isnan(r):
+        ci_lower = ci_upper = np.nan
+    elif n == 3:
+        ci_lower, ci_upper = -1.0, 1.0
+    elif abs(r) == 1:
+        ci_lower = ci_upper = r
+    else:
+        z = np.arctanh(r)
+        se = 1 / np.sqrt(n - 3)
+        margin = stats.norm.ppf(1 - alpha / 2) * se
+        ci_lower = np.tanh(z - margin)
+        ci_upper = np.tanh(z + margin)
 
     ci_text = f"{100 * (1 - alpha):g}% CI [{ci_lower:.3f}, {ci_upper:.3f}]"
 

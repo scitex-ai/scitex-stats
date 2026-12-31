@@ -269,6 +269,7 @@ def test_friedman(  # noqa: C901
     test_wilcoxon : For 2 related samples
     test_kruskal : For 3+ independent samples
     """
+    left_out = {}
     # Convert data to wide format array
     if isinstance(data, pd.DataFrame):
         if names_given(
@@ -277,6 +278,11 @@ def test_friedman(  # noqa: C901
             condition_col=condition_col,
             value_col=value_col,
         ):
+            from scitex_stats._utils._no_group import leave_out_unnamed
+
+            data, left = leave_out_unnamed(data, [condition_col])
+            if left:
+                left_out["rows_without_group"] = left
             # Long format - pivot to wide
             data_wide = data.pivot(
                 index=subject_col, columns=condition_col, values=value_col
@@ -291,6 +297,10 @@ def test_friedman(  # noqa: C901
             if condition_names is None:
                 condition_names = list(data.columns)
     else:
+        if isinstance(data, (list, tuple)):
+            from scitex_stats._utils._paired import require_same_labels
+
+            require_same_labels(*data)
         data_array = np.asarray(data)
         if data_array.ndim != 2:
             raise ValueError("Data must be 2D (subjects × conditions)")
@@ -374,6 +384,7 @@ def test_friedman(  # noqa: C901
         _plot_friedman(data_array, ranks, result, condition_names, ax)
 
     # Return based on format
+    result.update(left_out)
     if return_as == "dataframe":
         result_df = pd.DataFrame([result])
         return result_df

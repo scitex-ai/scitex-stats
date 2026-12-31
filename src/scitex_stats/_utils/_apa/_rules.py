@@ -36,6 +36,8 @@ class TestRule:
     example: str = ""
 
 
+TIE_ADJUSTED_SUPERIORITY = "P(X > Y) + 0.5 P(X = Y)"
+
 RULES: Tuple[TestRule, ...] = (
     # Before "welch": the pattern of the t-test holds this name too.
     TestRule("welch_anova", "Welch's ANOVA", r"welch.*anova", "F", "two", "N",
@@ -61,7 +63,7 @@ RULES: Tuple[TestRule, ...] = (
              example="U = 17.00, z = −1.58, p = .127, r_rb = −.47, n₁ = 8, n₂ = 8"),
     TestRule("brunner_munzel", "Brunner–Munzel test", r"brunner", "W_BM", "one", "n1n2", "median",
              reference="Brunner & Munzel (2000): W^BM ~ t(df); layout per APA 7 §6.43",
-             example="W_BM(8.06) = 1.61, p = .145, P(X > Y) = .27, n₁ = 8, n₂ = 8"),
+             example=f"W_BM(8.06) = 1.61, p = .145, {TIE_ADJUSTED_SUPERIORITY} = .27, n₁ = 8, n₂ = 8"),
     TestRule("ks_2samp", "Kolmogorov–Smirnov test (2-sample)", r"kolmogorov.*2-sample", "D", "none", "n1n2",
              "median", bounded_stat=True, effect_required=False,
              reference="APA 7 §6.36 (D ≤ 1: no leading zero), §6.43",
@@ -77,7 +79,7 @@ RULES: Tuple[TestRule, ...] = (
              example="F(2, 21) = 23.36, p < .001, η² = .69, N = 24"),
     TestRule("kruskal", "Kruskal–Wallis H test", r"kruskal", "H", "one", "N", "median",
              reference="APA 7 Table 6.5 (H); df = k − 1 as for χ² (§6.43)",
-             example="H(2) = 16.72, p < .001, ε² = .70, N = 24"),
+             example="H(2) = 16.72, p < .001, η² = .70, N = 24"),
     TestRule("friedman", "Friedman test", r"friedman", "χ²_F", "one_N", "none", "median",
              reference="APA 7 §6.43 χ² layout with N = subjects; χ²_F per Field (2018, ch. 7)",
              example="χ²_F(2, N = 8) = 14.25, p < .001, W = .89"),
@@ -132,7 +134,7 @@ EFFECT_SYMBOLS: Tuple[Tuple[str, str], ...] = (
 )
 
 # Symbols whose magnitude cannot exceed 1: no leading zero (APA 7 §6.36).
-BOUNDED_BASES = frozenset({"r", "ρ", "τ", "η", "ε", "ω", "V", "W", "D", "δ", "P(X>Y)", "power"})
+BOUNDED_BASES = frozenset({"r", "ρ", "τ", "η", "ε", "ω", "V", "W", "D", "δ", "P(X>Y)", TIE_ADJUSTED_SUPERIORITY, "power"})
 
 
 def effect_symbol(metric: Any) -> Optional[str]:

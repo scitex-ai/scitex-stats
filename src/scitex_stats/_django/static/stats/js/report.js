@@ -77,7 +77,7 @@
   function current(request) { return window.stxStatsApp.requestCurrent(request); }
 
   function busy(button, value) {
-    var buttons = [$("statsReportPdf"), $("statsReportSave")];
+    var buttons = [$("statsReportPdf"), $("statsReportSave"), $("statsReportSaveProject")];
     buttons.forEach(function (b) { if (b) { b.disabled = value; b.removeAttribute("aria-busy"); } });
     if (value) button.setAttribute("aria-busy", "true");
   }
@@ -158,15 +158,34 @@
     }
   }
 
-  async function saveToFiles() {
+  function activeProject() {
+    var root = document.querySelector("[data-stats-project]");
+    var project = root && root.getAttribute("data-stats-project");
+    return project && project !== "None" ? project : "";
+  }
+
+  async function saveReport(toProject) {
     var body = ready();
     if (!body) return;
+    var project = activeProject();
+    if (toProject && !project) return;
+    var path = "/api/report/save";
+    var button = $("statsReportSave");
+    if (toProject) {
+      body.project = project;
+      path = "/api/report/project-save?project=" + encodeURIComponent(project);
+      button = $("statsReportSaveProject");
+    }
     var request = begin();
     if (!request) return;
-    busy($("statsReportSave"), true);
-    status(_("Saving report to Files…"));
+    busy(button, true);
+    var app = window.stxStatsApp;
+    var owner = toProject ? app.resultOwner() : null;
+    status(toProject ? _("Saving report to project…") : _("Saving report to Files…"));
+    var controller = window.AbortController ? new AbortController() : null;
+    var timer = controller ? setTimeout(function () { controller.abort(); }, REPORT_TIMEOUT_MS) : null;
     try {
-      var res = await post("/api/report/save", body);
+      var res = await post(path, body, controller ? controller.signal : undefined);
       if (!current(request)) return;
       if (!res.ok) {
         var error = await errorText(res);
@@ -175,12 +194,21 @@
       }
       var out = await res.json();
       if (!current(request)) return;
+      if (toProject) {
+        app.rememberReport(project, owner, out.report_ref);
+        status(_("Saved report to project") + " " + out.path);
+        return;
+      }
       var link = out.files_url ? { href: out.files_url, text: _("Open Files") } : null;
       status(_("Saved to Files:") + " " + out.saved, false, link);
     } catch (e) {
-      if (current(request)) status(_("Could not reach the Statistics service."), true);
+      if (current(request)) {
+        status(e && e.name === "AbortError" ? _("Could not confirm the report was saved.") :
+          _("Could not reach the Statistics service."), true);
+      }
     } finally {
-      if (window.stxStatsApp.requestLatest(request)) busy($("statsReportSave"), false);
+      if (timer) clearTimeout(timer);
+      if (window.stxStatsApp.requestLatest(request)) busy(button, false);
     }
   }
 
@@ -189,11 +217,17 @@
     if (!pdfBtn) return;
     document.addEventListener("stats:analysis-change", function () { status(""); });
     pdfBtn.addEventListener("click", downloadPdf);
-    $("statsReportSave").addEventListener("click", saveToFiles);
+    $("statsReportSave").addEventListener("click", function () { saveReport(false); });
+    $("statsReportSaveProject").addEventListener("click", function () { saveReport(true); });
     try {
-      var res = await fetch(STX_MOUNT + "/api/report/capabilities", { credentials: "same-origin" });
+      var project = activeProject();
+      var scope = project ? "?project=" + encodeURIComponent(project) : "";
+      var res = await fetch(STX_MOUNT + "/api/report/capabilities" + scope, { credentials: "same-origin" });
+      if (!res.ok) return;
       var caps = await res.json();
       $("statsReportSave").hidden = !caps.save_to_files;
+      var projectButton = $("statsReportSaveProject");
+      if (projectButton) projectButton.hidden = !project || !caps.save_to_project;
       if (!caps.pdf) {
         pdfBtn.disabled = true;
         status(_("PDF reports are not available on this server."), true);

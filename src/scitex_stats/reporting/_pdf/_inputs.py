@@ -32,6 +32,9 @@ class Prepared:
     input_sha256: str = ""
     analysis_sha256: str = ""
     source: str = ""
+    rows_without_group: int = 0
+    n_rows: int = 0
+    paired_by_position: Optional[str] = None
 
 
 def _design(design: Any) -> Dict[str, Any]:
@@ -71,21 +74,59 @@ def _cell(value: Any):
 def _read_path(path: Path):
     import pandas as pd
 
-    sep = "\t" if path.suffix.lower() in (".tsv", ".tab") else ","
-    return pd.read_csv(path, sep=sep, dtype=str, keep_default_na=False)
+    from scitex_stats._utils._csv_support import detect_separator
+
+    suffix = path.suffix.lower()
+    with path.open(encoding="utf-8-sig") as stream:
+        if suffix in (".tsv", ".tab"):
+            sep = "\t"
+        else:
+            sample = stream.read(65536)
+            sep = detect_separator(
+                sample,
+                prefer="," if suffix == ".csv" else None,
+                truncated=bool(stream.read(1)),
+            )
+            stream.seek(0)
+        return pd.read_csv(
+            stream, sep=r"\s+" if sep == " " else sep, dtype=str, keep_default_na=False
+        )
 
 
 def _columns(data: Any, spec: Dict[str, Any]) -> Dict[str, List[Any]]:
     """Ordered name -> raw cells, before any cleaning."""
     import pandas as pd
 
+    group_col, value_col, subject_col = (
+        spec.get("group_col"),
+        spec.get("value_col"),
+        spec.get("subject_col"),
+    )
+    if (group_col or value_col or subject_col) and not (group_col and value_col):
+        raise ValueError("Long-format input requires both group_col and value_col.")
+    if subject_col and spec["type"] != "within":
+        raise ValueError("subject_col is only supported for within-subject reports.")
+
     if isinstance(data, (str, Path)):
         data = _read_path(Path(data))
     if isinstance(data, pd.DataFrame):
-        group_col, value_col = spec.get("group_col"), spec.get("value_col")
         if group_col and value_col:
+            missing = [
+                name
+                for name in (group_col, value_col, subject_col)
+                if name is not None and name not in data.columns
+            ]
+            if missing:
+                raise ValueError(
+                    f"Columns not found: {missing}. Available: {list(data.columns)}"
+                )
             out: Dict[str, List[Any]] = {}
-            subject_col = spec.get("subject_col")
+            from scitex_stats._utils._no_group import leave_out_unnamed
+
+            spec["n_rows"] = len(data)
+            data, spec["rows_without_group"] = leave_out_unnamed(
+                data.reset_index(drop=True), [group_col]
+            )
             if subject_col:
                 # Align BY SUBJECT ID, because the ids are the only thing that says
                 # which B value belongs to which A value. Sorting by subject and then
@@ -93,8 +134,22 @@ def _columns(data: Any, spec: Dict[str, Any]) -> Dict[str, List[Any]]:
                 # missing cell paired subject 2's A with subject 3's B - different
                 # people compared against each other.
                 per_condition: Dict[str, Dict[Any, Any]] = {}
-                for subject, key, value in zip(data[subject_col], data[group_col].astype(str), data[value_col]):
-                    per_condition.setdefault(key, {})[subject] = value
+                rows = zip(
+                    data.index,
+                    data[subject_col],
+                    data[group_col].astype(str),
+                    data[value_col],
+                )
+                for index, subject, key, value in rows:
+                    row = index + 1
+                    if pd.isna(subject) or not str(subject).strip():
+                        raise ValueError(f"Missing subject ID on data row {row}.")
+                    measurements = per_condition.setdefault(key, {})
+                    if subject in measurements:
+                        raise ValueError(
+                            f"Duplicate subject-condition measurement on data row {row}."
+                        )
+                    measurements[subject] = value
                 shared = sorted(set.intersection(*(set(v) for v in per_condition.values()))) if per_condition else []
                 spec["subject_exclusions"] = [
                     {"group": key, "subject": subject, "reason": "subject has no cell in every condition (listwise)"}
@@ -125,15 +180,38 @@ def _trim_trailing_empty(cells: List[Any]) -> List[Any]:
     return cells[:end]
 
 
+def _refuse_one_row_per_value(path: Path) -> None:
+    """Name the arguments a file of one group column and one number column needs."""
+    from scitex_stats._utils._long_table import one_text_one_number
+
+    found = one_text_one_number(_read_path(path))
+    if found:
+        group, value = found
+        raise ValueError(
+            f"This file has one row per value: pass group_col={group!r} and value_col={value!r} "
+            f"(command line: --group-col {group} --value-col {value})."
+        )
+
+
 def prepare(data: Any, design: Any = "between", group_names: Optional[Sequence[str]] = None) -> Prepared:
     from scitex_stats import _provenance
 
     spec = _design(design)
+    by_position = None
+    if spec["type"] == "within" and isinstance(data, (dict, list, tuple)):
+        from scitex_stats._utils._paired import require_same_labels
+
+        by_position = require_same_labels(*(data.values() if isinstance(data, dict) else data))
     columns = _columns(data, spec)
     if group_names:
         if len(group_names) != len(columns):
             raise ValueError(f"Expected {len(columns)} group names, got {len(group_names)}")
         columns = dict(zip((str(n) for n in group_names), columns.values()))
+    if len(columns) < 2 and spec.get("rows_without_group"):
+        from scitex_stats._utils._no_group import left_out_sentence
+
+        raise ValueError("Fewer than two groups remain: "
+                         f"{left_out_sentence(spec['rows_without_group'], spec['n_rows'])}.")
     if len(columns) < 2:
         raise ValueError("A report compares at least 2 groups; got "
                          f"{len(columns)}. Pass one column per group, or group_col + value_col.")
@@ -178,6 +256,8 @@ def prepare(data: Any, design: Any = "between", group_names: Optional[Sequence[s
 
     for name, g in zip(names, groups):
         if g.size < 2:
+            if isinstance(data, (str, Path)) and not (spec.get("group_col") or spec.get("value_col")):
+                _refuse_one_row_per_value(Path(data))
             raise ValueError(f"Group {name!r} has {g.size} usable value(s); at least 2 are needed.")
 
     # TWO digests, because they answer different questions. `input_sha256` covers the
@@ -198,7 +278,7 @@ def prepare(data: Any, design: Any = "between", group_names: Optional[Sequence[s
                                "reason": item["reason"]})
     exclusions.sort(key=lambda e: (names.index(e["group"]), e["row"]))
     source = str(data) if isinstance(data, (str, Path)) else type(data).__name__
-    return Prepared(names=names, groups=groups, design=spec["type"], exclusions=exclusions, n_raw=n_raw,
+    return Prepared(paired_by_position=by_position, rows_without_group=spec.get("rows_without_group", 0), n_rows=spec.get("n_rows", 0), names=names, groups=groups, design=spec["type"], exclusions=exclusions, n_raw=n_raw,
                     input_sha256=digest, analysis_sha256=analysis_digest,
                     source=Path(source).name if isinstance(data, (str, Path)) else source)
 

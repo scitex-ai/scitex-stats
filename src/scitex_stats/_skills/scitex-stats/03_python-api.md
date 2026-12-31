@@ -16,7 +16,7 @@ import scitex_stats as sst
 
 | Callable | Purpose |
 |---|---|
-| `sst.run_test(name, data, data2)` / `sst.run_test(name, groups=[g1, g2, g3])` | Unified entry — runs a test by name/alias; 8 tests are [direct-call only](22_test-catalog.md#dispatcher-coverage) |
+| `sst.run_test(name, data, data2)` / `sst.run_test(name, groups=[g1, g2, g3])` | Unified entry — runs a test by name/alias; 6 tests are [direct-call only](22_test-catalog.md#dispatcher-coverage) |
 | `sst.recommend_tests(sst.StatContext(n_groups, sample_sizes, outcome_type, design), top_k=3)` | Pick suitable tests for a design (never looks at data) |
 | `sst.recommend_test(groups, design)` | Recommend ONE primary test from the data, with the reason |
 | `sst.check_applicability(groups, design)` | Decide for every test whether it applies to the data |
@@ -26,7 +26,7 @@ import scitex_stats as sst
 
 `run_test` and every `test_*` function except `test_normality` accept
 `return_as="dict"` (default) or `"dataframe"`. For other values see
-[10_quick-start.md](10_quick-start.md#return_as-formats).
+[02_quick-start.md](02_quick-start.md#return_as-formats).
 
 ## Tabular file input (`data=`)
 
@@ -39,6 +39,28 @@ The file separator is estimated (tab / comma / semicolon / pipe / whitespace;
 `.tsv` keeps tab). The web UI offers the same Auto estimate plus a hard
 Separator choice and a column picker; `resolve_columns(..., sep=";")` and the
 MCP `run_test` `sep` parameter specify it programmatically.
+
+## Saving results
+
+```python
+a, b = [5.1, 4.9, 6.2, 5.6], [6.8, 7.1, 6.4, 7.9]
+result = sst.run_test("ttest_ind", data=a, data2=b)
+sst.save_stats(result, "a_vs_b.stats.zip", as_zip=True)    # one result, or a list of them
+one = sst.load_stats("a_vs_b.stats.zip")["comparisons"][0]
+one["statistic"], one["p_value"], one["effect_size_name"], one["sample_sizes"]
+# (-3.720, 0.0099, "Cohen's d", {'n_x': 4, 'n_y': 4})
+```
+
+Needs `scitex-stats[bundle]`. What a test did not give comes back as `None`:
+
+| Key | Holds |
+|---|---|
+| `statistic`, `statistic_name`, `df` | the test; an F test has `df1` and `df2` instead of `df` |
+| `p_value`, `pvalue_adjusted`, `correction_method` | the p-value as the test gave it, and the corrected one |
+| `significant`, `formatted` | verdict and stars, of the corrected p-value when there is one |
+| `effect_size`, `effect_size_name`, `ci95` | the effect size and its interval |
+| `groups`, `mean_diff`, `mean_diff_ci`, `mean_diff_ci_level` | a pair of a post-hoc test, the difference and its interval |
+| `sample_sizes` | under the names of the test: `n_x` and `n_y`, `n_pairs`, `n_samples` ... |
 
 ## Statistical tests (26 callables)
 
@@ -54,10 +76,10 @@ sst.test_anova([g1, g2, g3])         # 1-way, equal variances
 sst.test_welch_anova([g1, g2, g3])   # 1-way, variances may differ (the default recommendation)
 sst.test_anova_2way(df, factor_a="a", factor_b="b", value="y")
 sst.test_anova_rm(df, subject_col="s", condition_col="c", value_col="y")
-# Name all three columns. A DataFrame without them is read as a wide subjects x
-# conditions table. A long one is refused from 10 rows on; below that only when it
-# is sorted, so a small shuffled one still gives a wrong p-value. Same for
-# test_friedman, test_icc and test_kendalls_w (subj_col, rater_col, score_col).
+# Always pass all three column arguments for long data. Without them, the test
+# expects a wide table and can only refuse long layouts it recognizes.
+# Use the same column arguments for test_friedman and test_cochran_q.
+# For test_icc and test_kendalls_w use subj_col, rater_col and score_col.
 
 sst.test_mannwhitneyu(a, b)
 sst.test_wilcoxon(a, b)              # paired non-parametric
@@ -105,9 +127,10 @@ res["ci_apa"]                                       # "95% CI [0.80, 1.76]"
 - `method`: `"percentile"` (default), `"basic"`, `"bca"`.
 - Deterministic: a fresh `numpy.random.default_rng(seed)` per call; global
   NumPy state is untouched. Same seed, same interval.
-- Explicit errors, never a silent fallback: fewer than 2 observations,
-  constant input, infinite values, and NaNs unless `nan_policy="omit"` (the
-  count dropped is returned as `n_nan_omitted`).
+- Raises an error for fewer than 2 observations, constant input, infinite
+  values, or a statistic that is non-finite on the input or any resample.
+  NaNs raise an error by default. With `nan_policy="omit"`, the count of
+  dropped observations is returned as `n_nan_omitted`.
 - Returns a JSON-native dict (`statistic`, `estimate`, `ci_lower`,
   `ci_upper`, `ci_level`, `method`, `ci_method`, `n`, `n_resamples`, `seed`,
   `nan_policy`, `n_nan_omitted`, `ci_apa`; plus `n2`, `paired` for two
@@ -140,5 +163,5 @@ sst.posthoc_test([g1, g2, g3], method="tukey")
 sst.power_analysis(test_type="ttest", n=30, effect_size=0.5, alpha=0.05)
 ```
 
-See [10_quick-start.md](10_quick-start.md) for end-to-end usage and
+See [02_quick-start.md](02_quick-start.md) for end-to-end usage and
 [11_workflows.md](11_workflows.md) for common patterns.

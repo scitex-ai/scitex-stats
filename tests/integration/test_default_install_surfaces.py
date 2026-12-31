@@ -16,6 +16,7 @@ from __future__ import annotations
 import shutil
 import subprocess
 import sys
+from pathlib import Path
 
 import pytest
 
@@ -53,6 +54,32 @@ def test_python_api_top_level_import_version_scitex_stats():
     # Act
     # Assert
     assert scitex_stats.__version__  # non-empty
+
+
+@pytest.fixture
+def source_checkout_version():
+    import scitex_stats
+
+    package = Path(scitex_stats.__file__).resolve().parent
+    project = package.parent.parent / "pyproject.toml"
+    if package.parent.name != "src" or not project.is_file():
+        pytest.skip("The package is installed outside a source checkout")
+    version_line = next(
+        line
+        for line in project.read_text().splitlines()
+        if line.startswith("version = ")
+    )
+    return version_line.split('"')[1]
+
+
+def test_source_checkout_version_matches_project(source_checkout_version):
+    # Arrange
+    import scitex_stats
+
+    # Act
+    version = scitex_stats.__version__
+    # Assert
+    assert version == source_checkout_version
 
 
 def test_python_api_describe_runs():

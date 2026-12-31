@@ -189,3 +189,26 @@ def test_the_order_of_the_rows_of_a_long_table_is_free(long_table):
     result = _icc(shuffled, subj_col="subj", rater_col="rater", score_col="score")
     # Assert
     assert result["statistic"] == pytest.approx(_icc(wide)["statistic"])
+
+
+@pytest.mark.parametrize("origin", [0, 10**12, 2**50])
+def test_icc_preserves_mean_squares_after_common_translation(origin):
+    # Arrange
+    ratings = np.array([[0, 0, 1], [1, 1, 1], [1, 2, 2], [2, 3, 2]]) + origin
+    # Act
+    result = _icc(ratings, form="3,1")
+    # Assert: hand ANOVA gives MS(subjects) = 20/9 and MS(error) = 2/9.
+    assert (result["statistic"], result["F"]) == pytest.approx((0.75, 10))
+
+
+def test_icc_retains_small_residual_amid_large_subject_and_rater_effects():
+    # Arrange
+    scale, small = 2**20, 2.0**-10
+    subjects = scale * np.arange(4)
+    raters = scale * np.arange(3)
+    residual = small * np.array([[1, -1, 0], [-1, 1, 0], [0, 0, 0], [0, 0, 0]])
+    ratings = subjects[:, None] + raters + residual
+    # Act
+    result = _icc(ratings, form="3,1")
+    # Assert: hand ANOVA gives MS(subjects) = 5*scale² and MS(error) = 4*small²/6.
+    assert result["F"] == pytest.approx((5 * scale**2) / (4 * small**2 / 6))

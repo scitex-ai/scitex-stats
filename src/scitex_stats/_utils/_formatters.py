@@ -20,7 +20,7 @@ IO:
 """Imports"""
 import argparse  # noqa: E402
 import re  # noqa: E402
-from typing import Union  # noqa: E402
+from typing import Optional, Union  # noqa: E402
 
 import matplotlib.pyplot as _mpl_plt  # noqa: E402
 import numpy as np  # noqa: E402
@@ -191,7 +191,7 @@ def fmt_sym_md(symbol: str) -> str:
 def fmt_stat(
     symbol: str,
     value,
-    fmt: str = ".3f",
+    fmt: Optional[str] = None,
     df=None,
     stars: str = None,
 ) -> str:
@@ -203,9 +203,9 @@ def fmt_stat(
         Stat symbol name (e.g. 't', 'F', 'p').
     value : float or str
         Statistic value.
-    fmt : str
-        Format spec for the value (default '.3f'). Not used for ``p``, which is always
-        shown as :func:`format_p` shows it: a small p is ``< .001``, never ``= 0.0000``.
+    fmt : str, optional
+        Format spec for the value (default '.3f'). Without it ``p`` is shown as
+        :func:`format_p` shows it: a small p is ``< .001``, never ``= 0.0000``.
     df : str or tuple, optional
         Degrees of freedom. Shown as symbol(df) = value.
     stars : str, optional
@@ -226,14 +226,14 @@ def fmt_stat(
     '$\\\\mathit{p}$ < .001'
     """
     sym = fmt_sym(symbol)
-    if symbol == "p" and not isinstance(value, str):
+    if symbol == "p" and fmt is None and not isinstance(value, str):
         from ._apa._numbers import format_p
 
         return f"{sym} {format_p(value)}" + (f" {stars.replace('ns', '$ns$')}" if stars else "")
     if value is None:
         val = "NA"
     else:
-        val = f"{value:{fmt}}" if isinstance(value, (int, float)) else str(value)
+        val = f"{value:{fmt or '.3f'}}" if isinstance(value, (int, float)) else str(value)
     # Replace hyphen-minus with proper Unicode minus sign for display
     val = val.replace("-", "\u2212")
     if df is not None:

@@ -10,6 +10,8 @@ to leave a command out.
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 from scitex_dev.cli import docs_click_group
 
 from ._completion import register_completion_commands
@@ -31,7 +33,32 @@ def attach_scitex_dev_integrations(main) -> None:
 
     # `docs list` / `docs get`. The skills group is owned locally
     # (skills_group.py).
-    main.add_command(docs_click_group(package="scitex-stats"))
+    docs = docs_click_group(package="scitex-stats")
+    get = docs.commands["get"]
+    get.help = "Show documentation. Without PAGE_NAME, list available pages."
+    # Newer scitex-dev renders examples from its help spec instead of Click's epilog.
+    if hasattr(docs, "_help_spec"):
+        from scitex_dev.ecosystem import Example
+
+        docs._help_spec = replace(
+            docs._help_spec,
+            examples=(
+                Example("{prog} docs list"),
+                Example("{prog} docs get api/index"),
+            ),
+        )
+        get._help_spec = replace(
+            get._help_spec,
+            summary=get.help,
+            examples=(
+                Example("{prog} docs get"),
+                Example("{prog} docs get api/index --format html"),
+            ),
+        )
+    else:
+        docs.epilog = "\b\n  $ scitex-stats docs get api/index"
+        get.epilog = "\b\n  $ scitex-stats docs get api/index --format html"
+    main.add_command(docs)
 
 
 # EOF

@@ -102,6 +102,53 @@ def test_mcp_list_tools_runs_via_cli_run_test_stdout():
     assert "run_test" in result.stdout
 
 
+def test_mcp_module_filter_reports_same_total_in_text_and_json():
+    # Arrange
+    args = ("mcp", "list-tools", "--module", "correct")
+    # Act
+    text = _invoke(*args)
+    payload = json.loads(_invoke(*args, "--json").stdout)
+    # Assert
+    assert (payload["total"], text.stdout.splitlines()[1]) == (
+        len(payload["modules"]["correct"]["tools"]),
+        f"Tools: {payload['total']} (1 modules)",
+    )
+
+
+def test_mcp_verbose_signatures_show_nullable_array_items():
+    # Arrange
+    args = ("mcp", "list-tools", "--module", "correct", "-v")
+    # Act
+    result = _invoke(*args)
+    # Assert
+    assert "pvalues: array[number | null]" in result.stdout
+
+
+def test_mcp_verbose_signatures_show_optional_array_type():
+    # Arrange
+    args = ("mcp", "list-tools", "--module", "auto", "-v")
+    # Act
+    result = _invoke(*args)
+    # Assert
+    assert "sample_sizes: array[integer] | null = None" in result.stdout
+
+
+def test_mcp_unknown_module_has_json_diagnostics():
+    # Arrange
+    args = ("mcp", "list-tools", "--module", "unknown-module", "--json")
+    available = json.loads(_invoke("mcp", "list-tools", "--json").stdout)["modules"]
+    # Act
+    result = _invoke(*args)
+    # Assert
+    assert (result.exit_code, json.loads(result.stdout)) == (
+        1,
+        {
+            "error": "Unknown module 'unknown-module'",
+            "available_modules": sorted(available),
+        },
+    )
+
+
 # ----- tests group ----------------------------------------------------- #
 
 

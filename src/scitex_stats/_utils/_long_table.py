@@ -47,6 +47,20 @@ def _crossed(a: np.ndarray, b: np.ndarray) -> bool:
     )
 
 
+def one_text_one_number(table: pd.DataFrame):
+    """(text column, number column) of a table of just these two, else None."""
+    if table.shape[1] != 2:
+        return None
+    text, number = [], []
+    for name in table.columns:
+        cells = table[name]
+        if pd.to_numeric(cells, errors="coerce").notna().any():
+            number.append(name)
+        elif (cells.notna() & (cells.astype(str).str.strip() != "")).any():
+            text.append(name)
+    return (str(text[0]), str(number[0])) if len(text) == len(number) == 1 else None
+
+
 def looks_long(table: pd.DataFrame) -> bool:
     """Whether two columns of ``table`` name a subject and a condition, one row for each value."""
     n_rows, n_columns = table.shape
@@ -77,6 +91,20 @@ def names_given(data: pd.DataFrame, **names: str | None) -> bool:
     return True
 
 
+def _small_named_long_table(data: pd.DataFrame, names: tuple[str, str, str]) -> bool:
+    """Check named roles when a small numeric table is ambiguous by shape alone."""
+    if (
+        not 4 <= len(data) < ANY_ORDER_ROWS
+        or data.shape[1] > MOST_COLUMNS
+        or not data.columns.is_unique
+    ):
+        return False
+    subject, condition, value = (name.removesuffix("_col") for name in names)
+    if not {subject, condition, value}.issubset(data.columns):
+        return False
+    return _crossed(data[subject].to_numpy(), data[condition].to_numpy())
+
+
 def refuse_long_table(
     data,
     names: tuple[str, str, str] = ("subject_col", "condition_col", "value_col"),
@@ -85,13 +113,15 @@ def refuse_long_table(
 
     Read as a wide table its subject numbers would count as measurements. A long table is
     known by two columns whose labels meet each other exactly once, in any order of the
-    rows; below ten rows only when it is sorted, since a few ratings can do so by chance.
-    An array is read as it stands, which leaves a way for a wide table that looks long.
+    rows. Below ten rows this requires consecutive blocks or columns named for their
+    long-table roles, since a few ratings can otherwise match by chance. An array is read
+    as it stands, which leaves a way for a wide table that looks long.
     """
     is_table = isinstance(data, pd.DataFrame)
     if not is_table and np.ndim(data) != 2:
         return
-    if not looks_long(data if is_table else pd.DataFrame(np.asarray(data))):
+    table = data if is_table else pd.DataFrame(np.asarray(data))
+    if not (looks_long(table) or (is_table and _small_named_long_table(table, names))):
         return
     says = "This looks like a long table (one row for each value). "
     if is_table:

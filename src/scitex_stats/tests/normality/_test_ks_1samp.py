@@ -183,18 +183,17 @@ def test_ks_1samp(  # noqa: C901
     # Get reference distribution
     if isinstance(cdf, str):
         ref_dist_name = cdf
-        # Get scipy distribution
-        ref_dist = getattr(stats, cdf)
-        if args:
-
-            def cdf_func(t):  # noqa: E731
-                return ref_dist.cdf(t, *args)
-
-        else:
-            cdf_func = ref_dist.cdf
+        reference_cdf = getattr(stats, cdf).cdf
     else:
         ref_dist_name = "custom"
-        cdf_func = cdf
+        reference_cdf = cdf
+
+    if args:
+
+        def cdf_func(t):
+            return reference_cdf(t, *args)
+    else:
+        cdf_func = reference_cdf
 
     # Perform KS test
     ks_result = stats.ks_1samp(x, cdf_func, alternative=alternative)

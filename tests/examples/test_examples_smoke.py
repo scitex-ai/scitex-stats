@@ -1,48 +1,61 @@
-"""Smoke tests: every example notebook must execute end-to-end.
+"""Exercise the README's notebook runner on a disposable checkout copy."""
 
-PS-505: drive `jupyter nbconvert --execute` so cells actually run.
-"""
-
+import json
+import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
 
-import pytest
-
-NOTEBOOKS = sorted(
-    Path(__file__).resolve().parents[2].joinpath("examples").glob("*.ipynb")
-)
+EXAMPLES = Path(__file__).resolve().parents[2] / "examples"
 
 
-@pytest.mark.parametrize("nb", NOTEBOOKS, ids=lambda p: p.name)
-def test_notebook_executes_without_error(nb, tmp_path):
+def test_runner_rejects_unexpected_arguments(tmp_path):
     # Arrange
-    cmd = [
-        sys.executable,
-        "-m",
-        # `-m nbconvert` (not `-m jupyter nbconvert`): the latter goes
-        # through jupyter_core's subcommand dispatch, which resolves
-        # `jupyter-nbconvert` by searching PATH — NOT via sys.path — so
-        # on a machine with a stray global `~/.local/bin/jupyter-nbconvert`
-        # ahead of this venv on PATH, it launches that Python instead of
-        # this venv's, crashing with ModuleNotFoundError: nbconvert.
-        # `-m nbconvert` uses Python's own sys.path-based module
-        # resolution, always the interpreter actually running this test.
-        "nbconvert",
-        "--to",
-        "notebook",
-        "--execute",
-        # nbclient's kernel-handshake default (60s) is too tight for a
-        # heavy `import scitex_stats` (numpy/scipy/pandas/matplotlib
-        # font-cache build) under CI load — was intermittently raising
-        # "Kernel didn't respond in 60 seconds" unrelated to notebook
-        # content. Stay comfortably under the outer subprocess timeout.
-        "--ExecutePreprocessor.startup_timeout=120",
-        "--output",
-        str(tmp_path / nb.name),
-        str(nb),
-    ]
+    runner = tmp_path / "00_run_all.sh"
+    shutil.copyfile(EXAMPLES / runner.name, runner)
     # Act
-    result = subprocess.run(cmd, check=True, timeout=180)
+    result = subprocess.run(
+        ["bash", str(runner), "--unexpected"],
+        capture_output=True,
+        text=True,
+        timeout=15,
+    )
     # Assert
-    assert result.returncode == 0
+    assert result.returncode == 2
+
+
+def test_runner_executes_every_example_notebook(tmp_path):
+    # Arrange
+    runner = tmp_path / "00_run_all.sh"
+    shutil.copyfile(EXAMPLES / runner.name, runner)
+    notebooks = sorted(EXAMPLES.glob("[0-9][0-9]_*.ipynb"))
+    expected = {}
+    for notebook in notebooks:
+        content = json.loads(notebook.read_text(encoding="utf-8"))
+        code_cells = [cell for cell in content["cells"] if cell["cell_type"] == "code"]
+        for cell in code_cells:
+            cell.update(execution_count=None, outputs=[])
+        (tmp_path / notebook.name).write_text(json.dumps(content), encoding="utf-8")
+        expected[notebook.name] = list(range(1, len(code_cells) + 1))
+
+    env = dict(os.environ)
+    env["PATH"] = os.pathsep.join(
+        [str(Path(sys.executable).parent), env.get("PATH", os.defpath)]
+    )
+
+    # Act
+    subprocess.run(
+        ["bash", str(runner)], env=env, check=True, timeout=180 * len(notebooks)
+    )
+    actual = {}
+    for notebook in notebooks:
+        content = json.loads((tmp_path / notebook.name).read_text(encoding="utf-8"))
+        actual[notebook.name] = [
+            cell["execution_count"]
+            for cell in content["cells"]
+            if cell["cell_type"] == "code"
+        ]
+
+    # Assert
+    assert actual == expected

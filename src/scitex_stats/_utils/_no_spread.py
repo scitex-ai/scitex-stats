@@ -9,6 +9,8 @@ with p = 2.5e-59 comes out instead of "undefined".
 
 from __future__ import annotations
 
+from decimal import Context, Decimal
+
 import numpy as np
 
 from scitex_stats._logging import getLogger
@@ -61,31 +63,50 @@ def has_no_spread(spread, *values) -> bool:
 def groups_have_no_spread(groups) -> bool:
     """Tell whether every group is constant, so that no error variance exists.
 
-    Each group is compared with its own values: a large constant group does not
-    hide the spread of a small one. A group of one value has no spread to add,
-    but as long as no group has a second value the answer is False: then the
-    spread is unknown, not absent.
+    Compare the observed values directly. The computed standard deviation can
+    be nonzero even for identical values because their mean is rounded. Also,
+    a common offset does not erase differences already represented in the data.
+    A singleton contributes no spread, but spread is unknown if all groups
+    are singletons.
     """
     if not any(len(g) > 1 for g in groups) or not all(len(g) for g in groups):
         return False
-    return all(has_no_spread(np.std(g), g) for g in groups)
+    return all(np.all(values == values.flat[0]) for values in map(np.asarray, groups))
+
+
+def common_offset(*samples: np.ndarray) -> float:
+    """Return a shared origin only when spread is close to float resolution."""
+    if not samples or not samples[0].size:
+        return 0.0
+    origin = float(samples[0].flat[0])
+    if not np.isfinite(origin) or not origin:
+        return 0.0
+    tolerance = RELATIVE_TOLERANCE * abs(origin)
+    if all(np.all(np.abs(sample - origin) <= tolerance) for sample in samples):
+        return origin
+    return 0.0
 
 
 def paired_differences(x, y) -> np.ndarray:
-    """``x - y`` without the rounding noise of the subtraction, for ranking.
+    """Subtract pairs while preserving ties before ranking.
 
-    (0.2 - 0.1) and (0.3 - 0.2) are the same difference on paper but not in
-    floating point, so that they would get two ranks instead of a tie.
+    At a shared offset near float resolution, shortest decimal representations
+    can split a tie between exact binary differences. Use those differences
+    directly. Otherwise decimal subtraction keeps literal ties such as
+    ``0.2 - 0.1`` and ``0.3 - 0.2``.
     """
-    x, y = np.asarray(x, dtype=float), np.asarray(y, dtype=float)
-    difference = x - y
-    scale = max((float(np.abs(v).max()) for v in (x, y) if v.size), default=0.0)
-    if not np.isfinite(scale) or scale == 0:
-        return difference
-    digits = int(-np.log10(RELATIVE_TOLERANCE) - np.ceil(np.log10(scale)))
-    if digits > 300:  # 10**digits would overflow
-        return difference
-    return np.round(difference, digits)
+    x, y = np.broadcast_arrays(np.asarray(x, dtype=float), np.asarray(y, dtype=float))
+    if not (np.isfinite(x).all() and np.isfinite(y).all()) or common_offset(x, y):
+        return x - y
+
+    # Twice the significant digits of a float preserve the result before the
+    # conversion back to float and avoid depending on the caller's context.
+    context = Context(prec=34)
+    differences = (
+        float(context.subtract(Decimal(str(a)), Decimal(str(b))))
+        for a, b in zip(x.flat, y.flat)
+    )
+    return np.fromiter(differences, dtype=float, count=x.size).reshape(x.shape)
 
 
 def paired_reason(x, y):
@@ -93,7 +114,10 @@ def paired_reason(x, y):
     difference = np.asarray(x, dtype=float) - np.asarray(y, dtype=float)
     if difference.size < 2 or not has_no_spread(np.std(difference, ddof=1), x, y):
         return None
-    if has_no_spread(abs(np.mean(difference)), x, y):
+    difference = paired_differences(x, y)
+    if not has_no_spread(np.std(difference, ddof=1), difference):
+        return None
+    if has_no_spread(abs(np.mean(difference)), difference):
         return (
             "every paired difference is zero: the paired test is undefined "
             "(there is no variability to test)"

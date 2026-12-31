@@ -105,6 +105,10 @@ def test_theilsen(
     Robust slope: 2.000
     """
     # Resolve column names from DataFrame (seaborn-style data= parameter)
+    from scitex_stats._utils._paired import require_same_labels
+
+    require_same_labels(x, y)
+
     if data is not None:
         from scitex_stats._utils._csv_support import resolve_columns
 
@@ -115,6 +119,8 @@ def test_theilsen(
     # Convert inputs to numpy arrays
     x = as_float(x, "x").flatten()
     y = as_float(y, "y").flatten()
+    if len(x) != len(y):
+        raise ValueError("x and y must have equal length.")
 
     # Remove NaN/Inf
     mask = np.isfinite(x) & np.isfinite(y)

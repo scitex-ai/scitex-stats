@@ -101,13 +101,17 @@ def test_ttest_ind(
     -------
     results : dict or DataFrame
         Test results including:
+
         - test_method: Name of test performed
         - statistic: t-statistic value
         - pvalue: p-value
         - stars: Significance stars
         - significant: Whether null hypothesis is rejected
         - effect_size: Cohen's d
-        - power: Statistical power
+        - power: Model-based power for Student's test only. Welch's test
+          returns None because the calculation assumes equal variances.
+        - effect_size_ci_method: Approximation used for the effect interval,
+          when available. The interval for d is separate from the test of means.
         - n_x, n_y: Sample sizes
         - var_x, var_y: Variable labels
         - H0: Null hypothesis description
@@ -167,7 +171,11 @@ def test_ttest_ind(
     from scitex_stats._utils._effect_size import cohens_d
     from scitex_stats._utils._effect_size_ci import cohens_d_ci
     from scitex_stats._utils._formatters import p2stars
-    from scitex_stats._utils._no_spread import groups_have_no_spread, without_spread
+    from scitex_stats._utils._no_spread import (
+        common_offset,
+        groups_have_no_spread,
+        without_spread,
+    )
     from scitex_stats._utils._normalizers import force_dataframe
     from scitex_stats._utils._power import power_ttest
 
@@ -179,9 +187,21 @@ def test_ttest_ind(
 
     n_x = len(x)
     n_y = len(y)
+    if equal_var and (not n_x or not n_y or n_x + n_y < 3):
+        raise ValueError(
+            "Pooled t-test requires two nonempty samples with at least three observations in total."
+        )
+    if not equal_var and min(n_x, n_y) < 2:
+        raise ValueError(
+            "Welch's t-test requires at least two observations per sample."
+        )
 
     # Perform t-test
-    t_result = stats.ttest_ind(x, y, equal_var=equal_var, alternative=alternative)
+    origin = common_offset(x, y)
+    test_x, test_y = (x - origin, y - origin) if origin else (x, y)
+    t_result = stats.ttest_ind(
+        test_x, test_y, equal_var=equal_var, alternative=alternative
+    )
     t_stat = float(t_result.statistic)
     pvalue = float(t_result.pvalue)
 
@@ -191,9 +211,9 @@ def test_ttest_ind(
     effect_size = cohens_d(x, y, paired=False)
     effect_size_interpretation = interpret_cohens_d(effect_size)
 
-    # Compute statistical power; without any spread there is no effect size to use
+    # The power model assumes a pooled variance and at least two per group.
     power = None
-    if np.isfinite(effect_size):
+    if equal_var and min(n_x, n_y) >= 2 and np.isfinite(effect_size):
         power = power_ttest(
             effect_size=effect_size,  # with its sign: a one-sided test has a direction
             n1=n_x,
@@ -248,14 +268,21 @@ def test_ttest_ind(
             "error), so no t and no p exist",
         )
 
+    from scitex_stats._utils._p_value_text import p_value_text
+
+    text = p_value_text(pvalue)
+    if text is not None:
+        result["p_value_text"] = text
+
     # Log results if verbose
     if verbose and not undefined:
         logger.info(
             f"{test_method}: t = {t_stat:.3f}, {format_p_text(pvalue)} {p2stars(pvalue)}"
         )
-        logger.info(
-            f"Cohen's d = {effect_size:.3f} ({effect_size_interpretation}), power = {power:.3f}"
-        )
+        detail = f"Cohen's d = {effect_size:.3f} ({effect_size_interpretation})"
+        if power is not None:
+            detail += f", power = {power:.3f}"
+        logger.info(detail)
 
     # Auto-enable plotting if ax is provided
     if ax is not None:

@@ -22,34 +22,60 @@ logger = getLogger(__name__)
 _SEP_PRIORITY = ("\t", ",", ";", "|")
 
 
-def detect_separator(text: str, *, filename: str = "") -> str:
+def detect_separator(
+    text: str, *, filename: str = "", prefer: str | None = None, truncated: bool = False
+) -> str:
     """Estimate the delimiter of a tabular text sample.
 
     Returns one of ``"\\t"``, ``","``, ``";"``, ``"|"``, or ``" "``
     (whitespace: split on runs of whitespace). Falls back to ``","``.
     A ``.tsv`` filename keeps its tab contract without looking.
-    Equally plausible punctuation separators raise ``ValueError``; provide
+    If ``prefer`` is among the equally plausible separators, use it.
+    Otherwise, equally plausible punctuation separators raise ``ValueError``; provide
     an explicit ``sep`` to the file loader in that case.
+    Set ``truncated`` when the sample stops before EOF to exclude a partial
+    trailing record from every delimiter candidate.
     """
     if str(filename).lower().endswith(".tsv"):
         return "\t"
-    lines = [line for line in str(text).lstrip("\ufeff").splitlines() if line.strip()]
+    text = str(text).lstrip("\ufeff")
+    lines = text.splitlines()
+    if truncated and not text.endswith(("\n", "\r")):
+        lines = lines[:-1]
+    lines = [line for line in lines if line.strip()]
     if not lines:
         return ","
-    candidates = []
+    parsed = {}
+    last_complete = len(lines)
     for separator in _SEP_PRIORITY:
+        reader = csv.reader(lines, delimiter=separator, strict=True)
+        records = []
         try:
-            widths = [
-                len(row) for row in csv.reader(lines, delimiter=separator, strict=True)
-            ]
-        except csv.Error:
-            continue
-        counts = Counter(width for width in widths if width > 1)
+            for row in reader:
+                records.append((reader.line_num, len(row)))
+        except csv.Error as exc:
+            if (
+                not truncated
+                or str(exc) != "unexpected end of data"
+                or not any(width > 1 for _, width in records)
+            ):
+                continue
+            # Other dialects can mistake fragments of this record for whole
+            # rows. Compare all candidates over the same complete prefix.
+            last_complete = min(last_complete, records[-1][0])
+        parsed[separator] = records
+    candidates = []
+    for separator, records in parsed.items():
+        counts = Counter(
+            width for line, width in records if width > 1 and line <= last_complete
+        )
         if counts:
             candidates.append((max(counts.values()), separator))
     if candidates:
         score = max(count for count, _ in candidates)
         winners = [separator for count, separator in candidates if count == score]
+        if prefer is not None and prefer in winners:
+            return prefer
         # Preserve the documented structured-tab preference over punctuation.
         if "\t" in winners:
             return "\t"
@@ -60,7 +86,9 @@ def detect_separator(text: str, *, filename: str = "") -> str:
     # existing strict consistency requirement for whitespace-only detection.
     try:
         fields = list(
-            csv.reader(lines, delimiter=" ", skipinitialspace=True, strict=True)
+            csv.reader(
+                lines[:last_complete], delimiter=" ", skipinitialspace=True, strict=True
+            )
         )
     except csv.Error:
         return ","
@@ -181,6 +209,8 @@ def resolve_groups(
     group_col: str,
     *,
     sep: str | None = None,
+    info: Dict[str, int] | None = None,
+    need_two: bool = True,
 ) -> Tuple[List[np.ndarray], List[str]]:
     """Split a DataFrame into groups by a column.
 
@@ -192,7 +222,12 @@ def resolve_groups(
         Column containing measurement values.
     group_col : str
         Column containing group labels. In a file "None", "NA" and "null" are
-        names of groups; a row with an empty cell belongs to no group.
+        names of groups. A row whose cell is missing or blank belongs to no group:
+        it is left out with a warning.
+    info : dict, optional
+        Receives ``rows_without_group`` if rows were left out.
+    need_two : bool, default True
+        Raise if rows were left out and fewer than two groups remain.
     sep : str or None, default None
         Hard file separator (``" "`` = whitespace runs); None estimates.
 
@@ -228,9 +263,17 @@ def resolve_groups(
                 f"Available columns: {list(data.columns)}"
             )
 
+    from scitex_stats._utils._no_group import leave_out_unnamed, left_out_sentence
+
+    total = len(data)
+    data, left = leave_out_unnamed(data, [group_col])
+    if left and info is not None:
+        info["rows_without_group"] = left
     groups: List[np.ndarray] = []
     names: List[str] = []
     for name, group in data.groupby(group_col):
         groups.append(group[value_col].dropna().values)
         names.append(str(name))
+    if left and need_two and len(groups) < 2:
+        raise ValueError(f"Fewer than two groups remain: {left_out_sentence(left, total)}.")
     return groups, names

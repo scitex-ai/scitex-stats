@@ -41,6 +41,10 @@ through `register_fastmcp` (host-wired): `stats_factorial_anovas_run`,
 `stats_agreements_run`, `stats_robust_regressions_run`,
 `stats_normality_checks_run`.
 
+A file with one row per value (a group column and a number column): pass
+`group_col` and `value_col` to `stats_run_test` (instead of `columns`) or to
+`stats_generate_report` (also `subject_col` for a within design).
+
 Descriptive statistics require at least one non-NaN observation. Empty or
 all-NaN input returns `success: false` and `error: "No valid data points"`.
 

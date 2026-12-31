@@ -12,12 +12,92 @@ import pytest
 from click.testing import CliRunner
 
 import scitex_stats as ss
+from scitex_stats._cli import main
 from scitex_stats._cli.verify import verify as verify_cmd
 from scitex_stats._mcp.handlers import run_test_handler, verify_result_handler
 from scitex_stats._provenance import receipt_hash
 
 X = [5.1, 4.9, 6.2, 5.8, 6.0, 5.5, 5.3, 6.1]
 Y = [6.3, 6.9, 7.1, 6.5, 7.4, 6.8, 7.0, 6.6]
+
+
+def test_cli_execute_and_verify_the_same_columns(tmp_path):
+    # Arrange
+    data = tmp_path / "example-groups.csv"
+    data.write_text("a,b\n1,4\n2,8\n3,5\n4,10\n5,11\n")
+    result_file = tmp_path / "example-result.json"
+    runner = CliRunner()
+    columns = ["--x", "a", "--y", "b"]
+    result = runner.invoke(main, ["tests", "execute", "ttest_ind", str(data), *columns])
+    result_file.write_text(result.stdout)
+    # Act
+    verified = runner.invoke(main, ["verify", str(result_file), str(data), *columns])
+    # Assert
+    assert verified.exit_code == 0 and json.loads(verified.stdout)["verified"]
+
+
+@pytest.mark.parametrize(
+    ("data_args", "message"),
+    [
+        (["missing.csv"], "missing.csv"),
+        (["groups.csv", "--groups", "a,missing"], "missing"),
+        (["groups.csv", "--y", "b"], "--y requires --x"),
+        (["-", "--x", "a"], "CSV or TSV"),
+        (["--x", "a"], "require DATA"),
+    ],
+)
+def test_cli_verify_reports_invalid_data_arguments(tmp_path, data_args, message):
+    # Arrange
+    runner = CliRunner()
+    result_file = tmp_path / "result.json"
+    result_file.write_text("{}")
+    (tmp_path / "groups.csv").write_text("a,b\n1,4\n2,8\n")
+    args = [str(tmp_path / arg) if arg.endswith(".csv") else arg for arg in data_args]
+    # Act
+    result = runner.invoke(main, ["verify", str(result_file), *args], input="[1,2]")
+    # Assert
+    assert (
+        result.exit_code > 0 and "Error:" in result.output and message in result.output
+    )
+
+
+def test_cli_verify_plain_result_without_receipt(tmp_path):
+    # Arrange
+    result_file = tmp_path / "result.json"
+    result_file.write_text("{}")
+    # Act
+    result = CliRunner().invoke(main, ["verify", str(result_file), "--no-json"])
+    # Assert
+    assert (
+        result.exit_code == 1
+        and isinstance(result.exception, SystemExit)
+        and "no provenance receipt" in result.stdout
+    )
+
+
+@pytest.mark.parametrize(
+    ("content", "message"),
+    [
+        ("{", "Expecting property name"),
+        (
+            '{"provenance":{"schema":"scitex-stats/provenance@1"}}',
+            "Invalid provenance receipt",
+        ),
+    ],
+)
+def test_cli_verify_reports_malformed_result(tmp_path, content, message):
+    # Arrange
+    result_file = tmp_path / "result.json"
+    result_file.write_text(content)
+    # Act
+    result = CliRunner().invoke(main, ["verify", str(result_file)])
+    # Assert
+    assert (
+        result.exit_code == 1
+        and "Error:" in result.stderr
+        and "result.json" in result.stderr
+        and message in result.stderr
+    )
 
 
 def _status(report):

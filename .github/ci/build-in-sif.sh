@@ -52,12 +52,17 @@ echo "build: py=$("$PY" -V) target=$TMPDIR/site"
 # Install the PEP 517 build frontend into the writable target with uv,
 # then build with its uv installer. A failed installation stops the job. Clean dist/ first so only the freshly
 # built artifacts are uploaded.
-uv pip install --python "$PY" --target="$TMPDIR/site" build
+# The frontend and the build backend come from a list with exact versions and
+# checksums, wheels only.
+LOCK=".github/ci/locks/build-py${V//./}.txt"
+test -s "$LOCK" || { echo "::error::missing dependency list $LOCK"; exit 1; }
+uv pip install --python "$PY" --target="$TMPDIR/site" \
+    --require-hashes --only-binary :all: -r "$LOCK"
 
 export PYTHONPATH="$TMPDIR/site${PYTHONPATH:+:$PYTHONPATH}"
 
 rm -rf dist
-"$PY" -m build --installer uv --outdir dist
+"$PY" -m build --no-isolation --outdir dist
 
 echo "=== built artifacts ==="
 ls -l dist

@@ -251,6 +251,56 @@ def _carries(payload: str, needles) -> list[str]:
     return [needle for needle in needles if needle in payload]
 
 
+def test_saved_primary_p_value_requires_host_read_access(tmp_path):
+    # Arrange
+    from scitex_stats._django._claim_source import saved_primary_p_value
+
+    _seed_projects(tmp_path)
+    save_url = f"/api/project-save?project={ALICE_PID}"
+    with (
+        _hub(tmp_path),
+        override_settings(
+            ROOT_URLCONF="scitex_stats._django._standalone_urls",
+            SCITEX_API_CALLER="scitex_stats._django._api_host.local_caller",
+        ),
+    ):
+        alice = _client_for(ALICE)
+        result = alice.post(
+            "/api/v1/stats/tests/ttest_welch/run",
+            {"data": [1, 2, 4, 7, 8], "data2": [2, 4, 5, 6, 9, 12]},
+            content_type="application/json",
+            HTTP_X_SCITEX_STATS_PROJECT=ALICE_PID,
+        ).json()["data"]
+        saved = alice.post(
+            save_url,
+            {"project": ALICE_PID, "kind": "analysis", "payload": result},
+            content_type="application/json",
+        ).json()
+        requests = {
+            who: RequestFactory().get(f"/api/project-scope?project={ALICE_PID}")
+            for who in (ALICE, BOB, CAROL)
+        }
+        for who, request in requests.items():
+            request.user = _User(who)
+        _hub_provider.remember(requests[BOB], BOB_PID)
+        # Act
+        sources = {
+            who: saved_primary_p_value(
+                request=request,
+                project=ALICE_PID,
+                path=saved["path"],
+                analysis_id=saved["analysis_id"],
+            )
+            for who, request in requests.items()
+        }
+        remembered = _hub_provider.last_visited()
+    # Assert
+    assert (
+        {who: source["value"] if source else None for who, source in sources.items()},
+        remembered,
+    ) == ({ALICE: result["p_value"], BOB: None, CAROL: result["p_value"]}, BOB_PID)
+
+
 # ---------------------------------------------------------------------------
 # The fleet standard: another user's rows are invisible on every read path.
 # ---------------------------------------------------------------------------

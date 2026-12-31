@@ -13,7 +13,7 @@ __DIR__ = os.path.dirname(__FILE__)
 
 """
 Functionalities:
-  - Compute probability of superiority P(X > Y)
+  - Compute probability of superiority P(X > Y) + P(X = Y) / 2
   - Common language effect size
   - Related to Brunner-Munzel test and Cliff's delta
   - Provide interpretation guidelines
@@ -79,10 +79,10 @@ def prob_superiority(
     Where δ is Cliff's delta.
 
     Interpretation:
-    - P(X > Y) = 0.50: No effect (chance level)
-    - P(X > Y) = 0.56: Small effect (McGraw & Wong, 1992)
-    - P(X > Y) = 0.64: Medium effect
-    - P(X > Y) = 0.71: Large effect
+    - 0.50: No effect (chance level)
+    - 0.56: Small effect (McGraw & Wong, 1992)
+    - 0.64: Medium effect
+    - 0.71: Large effect
 
     Advantages:
     - Intuitive probabilistic interpretation
@@ -154,7 +154,7 @@ def interpret_prob_superiority(prob: float) -> str:
     Parameters
     ----------
     prob : float
-        Probability of superiority P(X > Y)
+        Probability of superiority P(X > Y) + P(X = Y) / 2
 
     Returns
     -------
@@ -193,7 +193,8 @@ def interpret_prob_superiority(prob: float) -> str:
 
 def main(args):
     """Demonstrate probability of superiority computation."""
-    logger.info("Demonstrating probability of superiority P(X > Y)")
+    probability_label = "P(X > Y) + ½ P(X = Y)"
+    logger.info(f"Demonstrating probability of superiority {probability_label}")
 
     # Set random seed
     rng = np.random.default_rng(42)
@@ -209,9 +210,13 @@ def main(args):
     prob = prob_superiority(x, y)
     delta = cliffs_delta(x, y)
 
-    logger.info(f"P(X > Y) = {prob:.3f} ({interpret_prob_superiority(prob)})")
+    logger.info(
+        f"{probability_label} = {prob:.3f} ({interpret_prob_superiority(prob)})"
+    )
     logger.info(f"Cliff's delta = {delta:.3f}")
-    logger.info(f"Relationship: P(X>Y) = (1 + δ) / 2 = {(1 + delta) / 2:.3f}")
+    logger.info(
+        f"Relationship: {probability_label} = (1 + δ) / 2 = {(1 + delta) / 2:.3f}"
+    )
 
     # Example 2: Different effect sizes
     logger.info("\n=== Example 2: Different effect sizes ===")

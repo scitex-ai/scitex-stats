@@ -3,6 +3,16 @@
 # otherwise flag as runtime artifacts.
 
 audit:
+  skip-rules:
+    PS-106: "short README, operator's wish of 28 December 2026"
+    PS-107: "short README, operator's wish of 28 December 2026"
+    PS-109: "short README, operator's wish of 28 December 2026"
+    PS-110: "short README, operator's wish of 28 December 2026"
+    PS-112: "short README, operator's wish of 28 December 2026"
+    PS-113: "short README, operator's wish of 28 December 2026"
+    PS-141: "short README, operator's wish of 28 December 2026"
+    PS-142: "short README, operator's wish of 28 December 2026"
+
   root-whitelist:
     files:
       # Codecov ALWAYS reads `codecov.yml` from repo root — non-negotiable

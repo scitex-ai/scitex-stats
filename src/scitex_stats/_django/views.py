@@ -10,7 +10,6 @@ whole point of compass §12 L451/#210: logic in the package, thin app UI).
 
 from __future__ import annotations
 
-import math
 from typing import Any, Dict, List
 
 # PS-233: `django` and `scitex-sdk` are `[server]`-only distributions. This
@@ -79,26 +78,17 @@ _refuse_unless_app_installed()
 SHELL_PANES = {"ai": "unused", "files": "unused", "viewer": "unused"}
 
 
-def _finite(value: Any) -> Any:
-    # JSON has no NaN/Infinity; the browser's JSON.parse rejects them.
-    if isinstance(value, float) and not math.isfinite(value):
-        return None
-    if isinstance(value, dict):
-        return {k: _finite(v) for k, v in value.items()}
-    if isinstance(value, (list, tuple)):
-        return [_finite(v) for v in value]
-    return value
-
-
 def _safe(payload: Any) -> Any:
     """JSON-safe conversion (numpy -> native, NaN/Inf -> null)."""
+    from scitex_stats._utils._serialize import finite_json_values
+
     try:
         from scitex_stats import to_json_safe
 
         payload = to_json_safe(payload)
     except Exception:
         pass
-    return _finite(payload)
+    return finite_json_values(payload)
 
 
 def index(request):
@@ -130,7 +120,9 @@ def index(request):
     # Project-default mode renders the active project's AUTHORIZED files. An
     # unauthorized/absent project yields [] here and the panel stays hidden,
     # so the page never hints at data the caller cannot read.
-    context["project_files"] = _projects.list_data_files(context["stats_current_project_id"], request) or []
+    context["project_files"] = (
+        _projects.list_data_files(context["stats_current_project_id"], request) or []
+    )
     html = render_to_string("stats/stats.html", context, request=request)
     return HttpResponse(html)
 
@@ -201,7 +193,8 @@ def methods_text(request):
     """Paste-ready methods paragraph for the current analysis (page text).
 
     Body: primary (test id), design (between|within), alpha, k (groups or
-    conditions), rationale_short, optional posthoc {method, forced} and
+    conditions), rationale_short, optional alternative, manual_selection,
+    posthoc {method, forced} and
     sensitivity [test ids]. Same text ``build_report`` prints, served so the
     page and the PDF cannot drift.
     """
@@ -233,6 +226,8 @@ def methods_text(request):
             rationale_short=body.get("rationale_short", ""),
             posthoc=posthoc,
             sensitivity=sensitivity,
+            alternative=body.get("alternative", "two-sided"),
+            manual_selection=body.get("manual_selection", False),
         )
     except (TypeError, ValueError) as e:
         return JsonResponse({"error": str(e)}, status=400)
@@ -285,7 +280,7 @@ def project_import(request):
 
 @require_POST  # CSRF enforced: the page carries the token and the client sends it
 def project_save(request):
-    """Write a config / results / plot / provenance artifact into the project."""
+    """Write an analysis, result, plot, config, or provenance file into the project."""
     import json
 
     from . import _projects
@@ -298,8 +293,12 @@ def project_save(request):
     # resolves, never in an id the client names. An absent active project is the
     # stateless Quick-analysis state, so every persistence attempt is refused —
     # Quick mode cannot write even if a caller forges the body.
+    if not isinstance(body, dict):
+        return JsonResponse({"error": "expected a JSON object"}, status=400)
     if not active or str(body.get("project") or "") != active:
         return JsonResponse({"error": "no active project"}, status=403)
+    if body.get("kind") == "analysis":
+        return _save_project_analysis(active, body.get("payload"), request)
     saved = _projects.save_artifact(
         active,
         body.get("kind"),
@@ -311,6 +310,167 @@ def project_save(request):
     if saved is None:
         return JsonResponse({"error": "not saved"}, status=403)
     return JsonResponse(saved, status=201)
+
+
+def _save_project_analysis(project, result, request):
+    from .._bundle_io import _result_to_stats
+    from . import _calculation_proof, _projects, _report_reference
+
+    if not isinstance(result, dict) or not isinstance(result.get("test_method"), str):
+        return JsonResponse({"error": "a calculator result is required"}, status=400)
+    flat = {
+        key: value
+        for key, value in result.items()
+        if key not in ("inputs", "method", "results")
+    }
+    try:
+        stats = _result_to_stats(flat)
+        primary = stats.analyses[0]
+        has_proof = "calculation_proof" in flat
+        if has_proof and not _calculation_proof.matches_calculation(
+            project, primary, flat.pop("calculation_proof")
+        ):
+            return JsonResponse(
+                {"error": "calculation proof does not match this result"}, status=400
+            )
+        primary.inputs["role"] = "primary"
+        plot_path = _projects.saved_plot_path(project, result.get("plot_path"), request)
+        if plot_path:
+            primary.inputs["plot_path"] = plot_path
+        report = _report_reference.verified_report(project, flat, request)
+        if report:
+            primary.inputs.update(report)
+        if has_proof:
+            _calculation_proof.attest_saved_primary(project, primary)
+        rows = result.get("sensitivity_results", [])
+        stats.analyses.extend(
+            _project_sensitivity(rows, result.get("alternative") or "two-sided")
+        )
+        stats.analyses.extend(_project_posthoc(result.get("posthoc_results")))
+    except (TypeError, ValueError, OverflowError):
+        return JsonResponse({"error": "invalid calculator result"}, status=400)
+    saved = _projects.save_artifact(
+        project, "results", "analysis.json", stats.to_dict(), request=request
+    )
+    if saved is None:
+        return JsonResponse({"error": "not saved"}, status=403)
+    return JsonResponse({**saved, "analysis_id": primary.result_id}, status=201)
+
+
+def _validate_comparison_summary(row):
+    from math import isfinite
+
+    for key in ("stat_symbol", "effect_size_metric"):
+        if row.get(key) is not None and not isinstance(row[key], str):
+            raise ValueError("invalid comparison label")
+    df = row.get("df")
+    values = df if isinstance(df, list) else [df]
+    if any(
+        value is not None and (type(value) not in (int, float) or not isfinite(value))
+        for value in values
+    ):
+        raise ValueError("invalid comparison degrees of freedom")
+
+
+def _project_sensitivity(rows, alternative):
+    """Convert the completed comparison rows submitted with a primary result."""
+    from .._bundle_io import _result_to_stats
+    from .._recommend._applicability import SPECS
+
+    if not isinstance(rows, list) or len(rows) > len(SPECS):
+        raise ValueError("invalid sensitivity results")
+    seen = set()
+    fields = (
+        "pvalue",
+        "statistic",
+        "stat_symbol",
+        "df",
+        "significant",
+        "effect_size",
+        "effect_size_metric",
+        "provenance_ref",
+    )
+    for row in rows:
+        test_id = row.get("test_id") if isinstance(row, dict) else None
+        if not isinstance(test_id, str) or test_id not in SPECS or test_id in seen:
+            raise ValueError("invalid sensitivity test")
+        pvalue = row.get("pvalue")
+        if type(pvalue) not in (int, float) or not 0 <= pvalue <= 1:
+            raise ValueError("invalid sensitivity p-value")
+        _validate_comparison_summary(row)
+        seen.add(test_id)
+        comparison = {key: row[key] for key in fields if key in row}
+        comparison.update(test_method=SPECS[test_id].label, alternative=alternative)
+        analysis = _result_to_stats(comparison).analyses[0]
+        analysis.inputs.update(role="sensitivity", test_id=test_id)
+        yield analysis
+
+
+def _project_posthoc(snapshot):
+    """Convert the automatic comparison summaries in a project snapshot."""
+    from .._bundle_io import _result_to_stats
+    from .._rest._catalog import MAX_AUTO_GROUPS
+    from ..posthoc._auto import _CORRECTIONS, _LABELS
+
+    if snapshot is None:
+        return
+    if not isinstance(snapshot, dict):
+        raise ValueError("invalid post-hoc results")
+    method, alpha, rows = (
+        snapshot.get(key) for key in ("method", "alpha", "comparisons")
+    )
+    if not isinstance(method, str) or method not in _LABELS:
+        raise ValueError("invalid post-hoc procedure")
+    if type(alpha) not in (int, float) or not 0 < alpha < 1:
+        raise ValueError("invalid post-hoc alpha")
+    exploratory = snapshot.get("exploratory", False)
+    if not isinstance(exploratory, bool):
+        raise ValueError("invalid post-hoc inference status")
+    max_pairs = MAX_AUTO_GROUPS * (MAX_AUTO_GROUPS - 1) // 2
+    if not isinstance(rows, list) or len(rows) > max_pairs:
+        raise ValueError("invalid post-hoc comparisons")
+    seen = set()
+    fields = (
+        "statistic",
+        "stat_symbol",
+        "df",
+        "effect_size",
+        "effect_size_metric",
+        "mean_diff",
+        "mean_rank_diff",
+    )
+    for row in rows:
+        if not isinstance(row, dict):
+            raise ValueError("invalid post-hoc comparison")
+        groups = (row.get("group_i"), row.get("group_j"))
+        if (
+            any(not isinstance(name, str) or not name for name in groups)
+            or groups[0] == groups[1]
+        ):
+            raise ValueError("invalid post-hoc comparison groups")
+        pair = frozenset(groups)
+        if pair in seen:
+            raise ValueError("duplicate post-hoc group pair")
+        seen.add(pair)
+        adjusted, raw = row.get("p_adjusted"), row.get("p_unadjusted")
+        for pvalue in (adjusted, raw) if raw is not None else (adjusted,):
+            if type(pvalue) not in (int, float) or not 0 <= pvalue <= 1:
+                raise ValueError("invalid post-hoc p-value")
+        _validate_comparison_summary(row)
+        comparison = {key: row[key] for key in fields if key in row}
+        comparison.update(
+            test_method=_LABELS[method],
+            alternative="two-sided",
+            group_i=groups[0],
+            group_j=groups[1],
+            alpha=alpha,
+            p_value=raw,
+            pvalue_adjusted=adjusted,
+            correction_method=_CORRECTIONS[method],
+        )
+        analysis = _result_to_stats(comparison).analyses[0]
+        analysis.inputs.update(role="posthoc", test_id=method, exploratory=exploratory)
+        yield analysis
 
 
 # EOF

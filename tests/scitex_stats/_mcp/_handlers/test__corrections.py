@@ -8,10 +8,13 @@ otherwise see "async def functions are not natively supported").
 from __future__ import annotations
 
 import asyncio
+import json
 
 import pytest
+from fastmcp import Client
 
 from scitex_stats._mcp._handlers._corrections import correct_pvalues_handler
+from scitex_stats._server import mcp
 
 
 def _run(**kwargs):
@@ -151,3 +154,37 @@ def test_original_pvalues_echoed():
     out = _run(pvalues=pv)
     # Assert
     assert out["original_pvalues"] == pv
+
+
+@pytest.mark.parametrize(
+    ("pvalues", "corrected", "rejected", "n_tests"),
+    [
+        ([0.01, None, 0.03], [0.02, None, 0.06], [True, False, False], 2),
+        ([None, None], [None, None], [False, False], 0),
+    ],
+)
+def test_mcp_correction_round_trips_missing_values_as_json_null(
+    pvalues, corrected, rejected, n_tests
+):
+    # Arrange
+    def reject_non_json_number(number):
+        raise ValueError(number)
+
+    async def call():
+        async with Client(mcp) as client:
+            return await client.call_tool(
+                "correct_pvalues", {"pvalues": pvalues, "method": "bonferroni"}
+            )
+
+    # Act
+    response = asyncio.run(call())
+    result = json.loads(response.content[0].text, parse_constant=reject_non_json_number)
+    # Assert
+    assert (
+        result["success"],
+        result["original_pvalues"],
+        result["corrected_pvalues"],
+        result["reject_null"],
+        result["n_tests"],
+        result["n_significant"],
+    ) == (True, pvalues, corrected, rejected, n_tests, sum(rejected))
