@@ -400,7 +400,7 @@ if __name__ == "__main__":
     pytest.main([os.path.abspath(__file__)])
 
 # --------------------------------------------------------------------------------
-# Start of Source Code from: /home/ywatanabe/proj/scitex-code/src/scitex/stats/effect_sizes/_epsilon_squared.py
+# Start of Source Code from: ~/proj/scitex-code/src/scitex/stats/effect_sizes/_epsilon_squared.py
 # --------------------------------------------------------------------------------
 # #!/usr/bin/env python3
 # # -*- coding: utf-8 -*-
@@ -716,5 +716,5 @@ if __name__ == "__main__":
 # # EOF
 
 # --------------------------------------------------------------------------------
-# End of Source Code from: /home/ywatanabe/proj/scitex-code/src/scitex/stats/effect_sizes/_epsilon_squared.py
+# End of Source Code from: ~/proj/scitex-code/src/scitex/stats/effect_sizes/_epsilon_squared.py
 # --------------------------------------------------------------------------------
