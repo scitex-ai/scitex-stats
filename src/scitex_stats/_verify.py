@@ -12,7 +12,7 @@ computes for this data?" with four independent checks:
   recorded per-input SHA-256;
 - ``recompute`` — re-running the recorded test with the recorded parameters and
   seed on that data reproduces the stored numbers within the documented
-  relative tolerances. Changes in wording and withdrawn power are noted.
+  numerical tolerances. Changes in wording and withdrawn power are noted.
 
 ``verified`` is True only when all four pass. Library-version drift is
 reported as a warning (it is the usual cause of a recompute mismatch).
@@ -316,8 +316,8 @@ def _explanation(stored, fresh, delta):
 def _comparison(stored, fresh, inputs=None):
     from ._utils._verify_legacy import historical_fields
 
-    historical = historical_fields(stored["provenance"], fresh, inputs)
-    function = stored["provenance"]["test"].get("function")
+    function = fresh.get("provenance", {}).get("test", {}).get("function")
+    historical = historical_fields(stored["provenance"], fresh, inputs, function)
     alpha = stored.get("alpha")
     changes, notes = [], []
     maximum = 0.0
@@ -390,10 +390,11 @@ def verify(
     recompute : bool, default True
         Re-run the test and compare floating-point outputs with a relative
         tolerance of 1e-10, or 1e-8 for Shapiro–Wilk W and 1e-6 for its p-value
-        to account for SciPy version differences. There is no absolute
-        tolerance. Decisions and the original receipt, result and input
-        hashes are checked exactly. The recompute check reports tolerated
-        differences and documented compatibility changes under notes.
+        to account for SciPy version differences. Two-way ANOVA statistics
+        and effect sizes within ``effects`` also allow an absolute difference
+        of 1e-12 for rounding near zero. Decisions and the original receipt,
+        result and input hashes are checked exactly. The recompute check
+        reports tolerated differences and compatibility changes under notes.
 
     Returns
     -------

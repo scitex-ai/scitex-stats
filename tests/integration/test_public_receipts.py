@@ -120,6 +120,74 @@ def test_small_edit_to_a_saved_result_still_fails_the_exact_hash():
     ) == (False, "fail", "pass")
 
 
+@pytest.mark.parametrize("field", ["df", "df_effect", "df_error"])
+@pytest.mark.parametrize(
+    "before,after,status",
+    [
+        (1.5045169443972182, 1.504516944397218, "pass"),
+        (1.5045169443972182, 1.504516945, "fail"),
+        (1e11, 1e11 + 1, "fail"),
+    ],
+)
+def test_recomputation_compares_fractional_degrees_of_freedom(
+    field, before, after, status
+):
+    # Arrange
+    module = importlib.import_module("scitex_stats._verify")
+    stored = {**BUNDLES["mcp_anova_rm"], field: before}
+    # Act
+    check = module._comparison(stored, {**stored, field: after})
+    # Assert
+    assert check["status"] == status
+
+
+@pytest.mark.parametrize(
+    "field,after,status",
+    [
+        ("statistic", 6e-31, "pass"),
+        ("effect_size", 6e-31, "pass"),
+        ("statistic", 1.01e-12, "fail"),
+        ("effect_size", 1.01e-12, "fail"),
+        ("p_value", 6e-31, "fail"),
+    ],
+)
+def test_two_way_anova_effects_allow_only_near_zero_statistic_and_size_drift(
+    field, after, status
+):
+    # Arrange
+    module = importlib.import_module("scitex_stats._verify")
+    original = BUNDLES["mcp_anova_2way"]
+    effect, *rest = original["effects"]
+    stored = {**original, "effects": [{**effect, field: 2e-31}, *rest]}
+    fresh = {**original, "effects": [{**effect, field: after}, *rest]}
+    # Act
+    check = module._comparison(stored, fresh)
+    # Assert
+    assert check["status"] == status
+
+
+def test_edited_receipt_function_does_not_select_a_wider_p_value_tolerance():
+    # Arrange
+    from scitex_stats._mcp._handlers._run_test import run_test_sync
+    from scitex_stats._provenance import hash_result, receipt_hash
+
+    stored = run_test_sync("pearson", [[1, 2, 3, 4, 5], [1, 4, 3, 2, 5]])
+    stored["p_value"] *= 1 + 5e-7
+    receipt = stored["provenance"]
+    receipt["test"]["function"] = "test_shapiro"
+    receipt["result_sha256"] = hash_result(stored)
+    receipt["receipt_sha256"] = receipt_hash(receipt)
+    # Act
+    report = stats.verify(stored)
+    # Assert
+    assert [(check["name"], check["status"]) for check in report["checks"]] == [
+        ("receipt", "pass"),
+        ("result", "pass"),
+        ("inputs", "pass"),
+        ("recompute", "fail"),
+    ]
+
+
 @pytest.mark.parametrize("value", [0.0, -1e-230, 2e-230])
 def test_recomputation_does_not_ignore_relative_changes_in_tiny_p_values(value):
     # Arrange

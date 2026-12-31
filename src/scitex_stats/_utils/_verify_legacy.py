@@ -8,13 +8,12 @@ from .._provenance import sanitize_inputs
 from ._verify_tolerance import RELATIVE_TOLERANCE
 
 
-def historical_fields(prov, fresh, inputs):
+def historical_fields(prov, fresh, inputs, function):
     """Derive the old fields from the current calculation and checked inputs."""
     if prov.get("versions", {}).get("scitex-stats") != "1.7.1":
         return {}
 
     test = prov["test"]
-    function = test.get("function")
     if function in {
         "test_brunner_munzel",
         "test_kruskal",

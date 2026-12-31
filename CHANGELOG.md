@@ -42,7 +42,9 @@ versions follow [Semantic Versioning](https://semver.org/).
 - Verification checks the whole APA text and every table cell. By default it
   recomputes from the inputs. To accommodate observed platform and SciPy
   differences, recomputed floats use a relative tolerance of 1e-10, or 1e-8
-  for Shapiro–Wilk W and 1e-6 for its p-value. Hashes and decisions remain exact.
+  for Shapiro–Wilk W and 1e-6 for its p-value. Two-way ANOVA effect
+  statistics and sizes also allow an absolute difference of 1e-12 for
+  rounding near zero. Hashes and decisions remain exact.
   Results saved by 1.7.1 that these corrections
   do not touch still pass; we tried 48.
   An unchanged file can fail if the corrected calculation gives a different

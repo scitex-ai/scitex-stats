@@ -42,6 +42,8 @@ See the [test selection guide and example notebook](examples/README.md) for more
 `verify` checks saved result and input hashes exactly. Its recomputation
 allows a relative difference of 1e-10 for floating-point outputs, or 1e-8
 for Shapiro–Wilk W and 1e-6 for its p-value across SciPy versions.
+Two-way ANOVA effect statistics and effect sizes also allow an absolute
+difference of 1e-12 for rounding near zero.
 
 <table width="100%">
 <tr>
