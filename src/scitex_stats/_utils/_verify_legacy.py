@@ -5,6 +5,7 @@ from math import isclose
 import numpy as np
 
 from .._provenance import sanitize_inputs
+from ._verify_tolerance import RELATIVE_TOLERANCE
 
 
 def historical_fields(prov, fresh, inputs):
@@ -83,7 +84,7 @@ def _agree_after_centering(prior, fresh):
         key: value
         for key, value in prior.items()
         if isinstance(fresh.get(key), (float, np.floating))
-        and isclose(value, fresh[key], rel_tol=1e-13)
+        and isclose(value, fresh[key], rel_tol=RELATIVE_TOLERANCE)
     }
 
 

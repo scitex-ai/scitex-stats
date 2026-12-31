@@ -42,7 +42,9 @@ def _find_p(node):
     if isinstance(node, dict):
         own = [node["p_value"]] if isinstance(node.get("p_value"), float) else []
         return own + [p for child in node.values() for p in _find_p(child)]
-    return [p for child in node for p in _find_p(child)] if isinstance(node, list) else []
+    return (
+        [p for child in node for p in _find_p(child)] if isinstance(node, list) else []
+    )
 
 
 def _one(name, key="statistic"):
@@ -62,18 +64,25 @@ CALLS = {
     **{f"test_{n}": _one(f"test_{n}") for n in PAIRS},
     "test_theilsen": _one("test_theilsen", "slope"),
     **{f"run_test {n}": _run(n) for n in PAIRS},
-    "run_test friedman": lambda: ss.run_test("friedman", groups=[PRE, MID, POST])["statistic"],
-    **{f"test_{n}": _many(f"test_{n}") for n in ["friedman", "anova_rm", "icc", "kendalls_w"]},
+    "run_test friedman": lambda: ss.run_test("friedman", groups=[PRE, MID, POST])[
+        "statistic"
+    ],
+    **{
+        f"test_{n}": _many(f"test_{n}")
+        for n in ["friedman", "anova_rm", "icc", "kendalls_w"]
+    },
     "test_cochran_q": lambda: ss.tests.test_cochran_q(_cut("yes"))["statistic"],
     "cohens_d": lambda: cohens_d(PRE, POST, paired=True),
-    "bootstrap_ci": lambda: bootstrap_ci(PRE, _difference, data2=POST, paired=True)["ci_lower"],
+    "bootstrap_ci": lambda: bootstrap_ci(PRE, _difference, data2=POST, paired=True)[
+        "ci_lower"
+    ],
     "report": lambda: _find_p(build_report({"pre": PRE, "post": POST}, "within"))[0],
-    "recommend_test": lambda: ss.recommend_test({"a": PRE, "b": POST}, design="paired")["checks"][
-        "normality"
-    ]["samples"][0]["p"],
-    "run_all_applicable": lambda: ss.run_all_applicable({"a": PRE, "b": POST}, design="paired")[
-        "results"
-    ][0]["statistic"],
+    "recommend_test": lambda: ss.recommend_test({"a": PRE, "b": POST}, design="paired")[
+        "checks"
+    ]["normality"]["samples"][0]["p"],
+    "run_all_applicable": lambda: ss.run_all_applicable(
+        {"a": PRE, "b": POST}, design="paired"
+    )["results"][0]["statistic"],
 }
 #: What the published 1.7.1 gives for the same calls.
 OF_1_7_1 = {
@@ -115,7 +124,10 @@ def test_filtered_long_table_gives_the_number_of_1_7_1(name):
     # Act
     number = _quietly(call)
     # Assert
-    assert number == pytest.approx(OF_1_7_1[name], rel=1e-12)
+    # The recommendation reports SciPy's Shapiro–Wilk p-value for the paired
+    # differences. SciPy 1.17 and 1.18 differ in its last digits.
+    tolerance = 1e-6 if name == "recommend_test" else 1e-12
+    assert number == pytest.approx(OF_1_7_1[name], rel=tolerance, abs=0)
 
 
 @pytest.mark.parametrize("name", CALLS)
@@ -127,7 +139,11 @@ def test_pairing_by_position_is_said_exactly_once(name):
         warnings.simplefilter("always")
         call()
     # Assert
-    assert [str(w.message).count(".to_numpy()") for w in seen if "by position" in str(w.message)] == [1]
+    assert [
+        str(w.message).count(".to_numpy()")
+        for w in seen
+        if "by position" in str(w.message)
+    ] == [1]
 
 
 def test_the_warning_names_the_safe_ways():
@@ -144,7 +160,10 @@ def test_the_warning_names_the_safe_ways():
 def test_default_and_equal_labels_give_no_warning(labels):
     # Arrange
     plain = labels == "plain"
-    a, b = (s.reset_index(drop=True) if plain else s.set_axis(list("uvwxyz")) for s in (PRE, POST))
+    a, b = (
+        s.reset_index(drop=True) if plain else s.set_axis(list("uvwxyz"))
+        for s in (PRE, POST)
+    )
     # Act
     with warnings.catch_warnings(record=True) as seen:
         warnings.simplefilter("always")
@@ -207,7 +226,9 @@ def test_the_pairing_note_has_a_japanese_translation():
     # Act
     notes = _quietly(lambda: ss.recommend_test([PRE, POST], design="paired"))["notes"]
     # Assert
-    assert [n["msg"] in known for n in notes if "paired by position" in n["text"]] == [True]
+    assert [n["msg"] in known for n in notes if "paired by position" in n["text"]] == [
+        True
+    ]
 
 
 def test_the_report_text_carries_the_pairing():

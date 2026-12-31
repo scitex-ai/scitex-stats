@@ -61,14 +61,14 @@ def test_welch_receipt_notes_the_withdrawn_power():
     ) == (True, None, True, True)
 
 
-def _verify_with_shifted_recomputation(stored, field):
+def _verify_with_shifted_recomputation(stored, field, shift_by=0.001):
     """Run the real verify and shift one number of what it recomputes."""
     code = importlib.import_module("scitex_stats._verify")._recompute.__code__
 
     def shift(frame, event, result):
         # The returned dict is the very object verify goes on to compare.
         if event == "return" and frame.f_code is code:
-            result[field] += 0.001
+            result[field] += shift_by
 
     previous = sys.getprofile()
     sys.setprofile(shift)
@@ -76,6 +76,97 @@ def _verify_with_shifted_recomputation(stored, field):
         return stats.verify(stored)
     finally:
         sys.setprofile(previous)
+
+
+def test_small_recomputation_drift_is_reported_without_failing_verification():
+    # Arrange
+    stored = BUNDLES["mcp_pearson"]
+    # Act
+    report = _verify_with_shifted_recomputation(stored, "ci_upper", 5e-12)
+    check = report["checks"][-1]
+    # Assert
+    noted = any(
+        note["field"] == "ci_upper" and "tolerance" in note["reason"]
+        for note in check["notes"]
+    )
+    assert (report["verified"], check["differences"], noted) == (True, [], True)
+
+
+@pytest.mark.parametrize("df_change", [0, 1])
+def test_small_nested_recomputation_drift_preserves_exact_counts(df_change):
+    # Arrange
+    module = importlib.import_module("scitex_stats._verify")
+    stored = BUNDLES["mcp_anova_2way"]
+    effects = [dict(effect) for effect in stored["effects"]]
+    effects[0]["statistic"] *= 1 + 5e-11
+    effects[0]["df_error"] += df_change
+    # Act
+    check = module._comparison(stored, {**stored, "effects": effects})
+    # Assert
+    assert check["status"] == ("fail" if df_change else "pass")
+
+
+def test_small_edit_to_a_saved_result_still_fails_the_exact_hash():
+    # Arrange
+    stored = BUNDLES["mcp_pearson"]
+    edited = {**stored, "ci_upper": stored["ci_upper"] + 5e-12}
+    # Act
+    report = stats.verify(edited)
+    # Assert
+    assert (
+        report["verified"],
+        report["checks"][1]["status"],
+        report["checks"][-1]["status"],
+    ) == (False, "fail", "pass")
+
+
+@pytest.mark.parametrize("value", [0.0, -1e-230, 2e-230])
+def test_recomputation_does_not_ignore_relative_changes_in_tiny_p_values(value):
+    # Arrange
+    module = importlib.import_module("scitex_stats._verify")
+    stored = {**BUNDLES["mcp_pearson"], "p_value": 1e-230}
+    # Act
+    check = module._comparison(stored, {**stored, "p_value": value})
+    # Assert
+    assert [d["field"] for d in check["differences"]] == ["p_value"]
+
+
+@pytest.mark.parametrize(
+    "name,field,limit",
+    [
+        ("mcp_pearson", "statistic", 1e-10),
+        ("mcp_pearson", "p_value", 1e-10),
+        ("mcp_pearson", "effect_size", 1e-10),
+        ("mcp_anova_2way", "effects", 1e-10),
+        ("mcp_shapiro", "statistic", 1e-8),
+        ("mcp_normality", "p_value", 1e-6),
+    ],
+)
+@pytest.mark.parametrize("factor", [0.99, 1.01])
+def test_recomputation_uses_the_documented_relative_limit(name, field, limit, factor):
+    # Arrange
+    module = importlib.import_module("scitex_stats._verify")
+    stored = BUNDLES[name]
+    scale = 1 + limit * factor
+    if field == "effects":
+        changed = [dict(effect) for effect in stored[field]]
+        changed[0]["statistic"] *= scale
+    else:
+        changed = stored[field] * scale
+    # Act
+    check = module._comparison(stored, {**stored, field: changed})
+    # Assert
+    assert [d["field"] for d in check["differences"]] == ([field] if factor > 1 else [])
+
+
+def test_p_value_drift_across_alpha_fails_inside_the_relative_limit():
+    # Arrange
+    module = importlib.import_module("scitex_stats._verify")
+    stored = {**BUNDLES["mcp_shapiro"], "p_value": 0.05 - 1e-10}
+    # Act
+    check = module._comparison(stored, {**stored, "p_value": 0.05 + 1e-10})
+    # Assert
+    assert [d["field"] for d in check["differences"]] == ["p_value"]
 
 
 @pytest.mark.parametrize("name,field", CHANGED)
@@ -103,11 +194,14 @@ def test_notes_are_still_covered_by_the_original_receipt():
     assert (not result["verified"], result["checks"][1]["status"]) == (True, "fail")
 
 
-@pytest.mark.parametrize("method,field", [
-    ("py_student", "power"),
-    ("py_ttest_welch", "statistic"),
-    ("mcp_anova_2way", "effects"),
-])
+@pytest.mark.parametrize(
+    "method,field",
+    [
+        ("py_student", "power"),
+        ("py_ttest_welch", "statistic"),
+        ("mcp_anova_2way", "effects"),
+    ],
+)
 def test_only_a_withdrawn_welch_estimate_can_disappear(method, field):
     # Arrange
     module = importlib.import_module("scitex_stats._verify")
@@ -132,13 +226,16 @@ def _infinite_with(**changes):
     return module._comparison(BUNDLES["mcp_fisher_infinite"], {**fresh, **changes})
 
 
-@pytest.mark.parametrize("field,value", [
-    ("statistic", "-Infinity"),
-    ("statistic", 12.5),
-    ("effect_size", "NaN"),
-    ("warning", "something else"),
-    ("p_value", 0.5),
-])
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("statistic", "-Infinity"),
+        ("statistic", 12.5),
+        ("effect_size", "NaN"),
+        ("warning", "something else"),
+        ("p_value", 0.5),
+    ],
+)
 def test_an_infinite_ratio_equals_only_the_same_infinity(field, value):
     # Arrange
     changes = {field: value}

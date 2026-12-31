@@ -349,6 +349,7 @@ def test_normality(
     -------
     dict
         Dictionary with results for each sample:
+
         - 'all_normal': bool, True if every sample could be assessed and none
           was rejected
         - 'results': list of individual test results

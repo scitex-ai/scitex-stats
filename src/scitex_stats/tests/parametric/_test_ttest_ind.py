@@ -101,6 +101,7 @@ def test_ttest_ind(
     -------
     results : dict or DataFrame
         Test results including:
+
         - test_method: Name of test performed
         - statistic: t-statistic value
         - pvalue: p-value

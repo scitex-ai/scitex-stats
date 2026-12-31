@@ -39,6 +39,10 @@ The call writes the test choice, assumption checks, and effect size to <code>rep
 
 See the [test selection guide and example notebook](examples/README.md) for more study designs.
 
+`verify` checks saved result and input hashes exactly. Its recomputation
+allows a relative difference of 1e-10 for floating-point outputs, or 1e-8
+for Shapiro–Wilk W and 1e-6 for its p-value across SciPy versions.
+
 <table width="100%">
 <tr>
 <td align="center" width="50%"><a href="docs/gallery/stats-plot.svg"><img src="docs/gallery/stats-reaction-times.png" alt="Reaction times in milliseconds for groups A and B, with a dot for every observation"></a><br>Group comparison</td>
