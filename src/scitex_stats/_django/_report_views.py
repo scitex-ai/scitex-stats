@@ -55,16 +55,28 @@ def _pdf_available() -> bool:
     return pdf_renderer() is not None
 
 
-def _payload(request) -> Tuple[Optional[Dict[str, Any]], Optional[JsonResponse]]:
+def _payload(
+    request, project=None
+) -> Tuple[Optional[Dict[str, Any]], Optional[JsonResponse]]:
     try:
         body = json.loads(request.body.decode("utf-8") or "{}")
     except (ValueError, UnicodeDecodeError):
         return None, JsonResponse({"error": _("Invalid request body.")}, status=400)
+    if not isinstance(body, dict):
+        return None, JsonResponse({"error": _("Invalid request body.")}, status=400)
+    if project is not None and body.get("project") != project:
+        return None, JsonResponse(
+            {"error": _("No writable project is active.")}, status=403
+        )
     groups = body.get("groups")
     if not isinstance(groups, list) or len([g for g in groups if g]) < 2:
-        return None, JsonResponse({"error": _("A report needs at least two groups of numbers.")}, status=400)
+        return None, JsonResponse(
+            {"error": _("A report needs at least two groups of numbers.")}, status=400
+        )
     if sum(len(g) for g in groups if isinstance(g, list)) > MAX_VALUES:
-        return None, JsonResponse({"error": _("Too many values for a report.")}, status=413)
+        return None, JsonResponse(
+            {"error": _("Too many values for a report.")}, status=413
+        )
     return body, None
 
 
@@ -88,8 +100,23 @@ def _filename() -> str:
 
 @require_GET
 def report_capabilities(request):
+    from . import _projects
+
     authed = bool(getattr(getattr(request, "user", None), "is_authenticated", False))
-    return JsonResponse({"pdf": _pdf_available(), "save_to_files": files_saver() is not None and authed})
+    project = (request.GET.get(_projects.PROJECT_QUERY_PARAM) or "").strip()
+    quick = (
+        request.GET.get(_projects.QUICK_PARAM) or ""
+    ).strip().lower() in _projects.TRUTHY
+    pdf = _pdf_available()
+    return JsonResponse(
+        {
+            "pdf": pdf,
+            "save_to_files": files_saver() is not None and authed,
+            "save_to_project": pdf
+            and not quick
+            and _projects.can_write(project, request),
+        }
+    )
 
 
 @csrf_exempt  # stateless: builds a document from the posted numbers, stores nothing
@@ -119,7 +146,9 @@ def report_save(request):
         return JsonResponse({"error": _("Sign in to save to Files.")}, status=401)
     save = files_saver()
     if save is None:
-        return JsonResponse({"error": _("Saving to Files is not available here.")}, status=501)
+        return JsonResponse(
+            {"error": _("Saving to Files is not available here.")}, status=501
+        )
     body, error = _payload(request)
     if error:
         return error
@@ -130,6 +159,39 @@ def report_save(request):
     except RuntimeError as exc:
         return JsonResponse({"error": str(exc)}, status=503)
     return _save_to_files(user, save, _filename(), data)
+
+
+@require_POST
+def report_project_save(request):
+    """Build and save the report in the active writable project."""
+    from . import _projects, _report_reference
+
+    project = _projects.current_project_id(request)
+    if not _projects.can_write(project, request):
+        return JsonResponse({"error": _("No writable project is active.")}, status=403)
+    body, error = _payload(request, project=project)
+    if error:
+        return error
+    try:
+        data, summary = _build_pdf(body)
+    except (ValueError, TypeError) as exc:
+        return JsonResponse({"error": str(exc)}, status=400)
+    except RuntimeError as exc:
+        return JsonResponse({"error": str(exc)}, status=503)
+    saved = _projects.save_report(project, data, request)
+    if saved is None:
+        return JsonResponse(
+            {"error": _("Could not save the project report.")}, status=403
+        )
+    return JsonResponse(
+        {
+            **saved,
+            "primary_test": summary["primary_test"],
+            "primary_provenance": summary["primary_provenance"],
+            "report_ref": _report_reference.issue(project, saved["path"], data, summary),
+        },
+        status=201,
+    )
 
 
 def _save_to_files(user, save: Callable, filename: str, data: bytes) -> JsonResponse:

@@ -17,6 +17,8 @@ X = RNG.normal(0, 1, 60)
 Y = X + 3 + RNG.normal(0, 0.3, 60)
 GROUPS = [X, X + 4, X + RNG.normal(8, 1, 60)]
 SKEWED = RNG.exponential(1, 300) ** 2
+ROW, COLUMN = np.repeat([0, 1], 30), np.tile([0, 1], 30)
+TWO_WAY = X + 4 * ROW + 4 * COLUMN + 6 * ROW * COLUMN
 CALLS = {
     "ttest_ind": lambda: ss.test_ttest_ind(X, Y, plot=True),
     "ttest_rel": lambda: ss.test_ttest_rel(X, Y, plot=True),
@@ -24,6 +26,7 @@ CALLS = {
     "anova": lambda: ss.test_anova(GROUPS, plot=True),
     "welch_anova": lambda: ss.test_welch_anova(GROUPS, plot=True),
     "anova_rm": lambda: ss.test_anova_rm(np.column_stack(GROUPS), plot=True),
+    "anova_2way": lambda: ss.test_anova_2way(TWO_WAY, factor_a=ROW, factor_b=COLUMN, plot=True),
     "kruskal": lambda: ss.test_kruskal(GROUPS, plot=True),
     "friedman": lambda: ss.test_friedman(np.column_stack(GROUPS), plot=True),
     "mannwhitneyu": lambda: ss.test_mannwhitneyu(X, Y, plot=True),
@@ -71,6 +74,28 @@ def test_every_greek_letter_is_drawn_as_a_letter(texts, name):
     as_word = re.findall(r"(?<!\\)\b(?:eta|tau|rho|chi|epsilon|delta)", shown)
     # Assert
     assert as_word == [], shown
+
+
+def test_brunner_munzel_figure_labels_half_credit_for_ties():
+    # Arrange
+    figure, axes = plt.subplots()
+    x, y = [1, 1, 2, 6], [1, 3, 4, 5, 5]
+    # Act
+    try:
+        ss.test_brunner_munzel(x, y, ax=axes)
+        effect_lines = [
+            line
+            for artist in axes.texts
+            for line in artist.get_text().splitlines()
+            if "P(" in line
+        ]
+    finally:
+        plt.close(figure)
+    # Assert
+    assert effect_lines == [
+        r"P($\mathit{X}$ > $\mathit{Y}$)",
+        r"+ ½ P($\mathit{X}$ = $\mathit{Y}$) = 0.350",
+    ]
 
 
 # EOF

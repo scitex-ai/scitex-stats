@@ -42,6 +42,7 @@ REFERENCE = {
     "test_fisher": lambda side: stats.fisher_exact(TABLE, alternative=side),
 }
 NO_ONE_SIDED_FORM = {
+    "levene",
     "test_anova",
     "test_anova_rm",
     "test_anova_2way",
@@ -73,7 +74,7 @@ def _expected(name, side):
 
 def _run(route, name, side):
     if route == "run_test":
-        if name in ("chi2", "fisher"):
+        if name in ("chi2", "fisher", "mcnemar"):
             data = {"groups": TABLE}
         elif name in ("anova", "welch_anova", "anova_rm", "kruskal", "friedman"):
             data = {"groups": [X, Y, Z]}
@@ -94,6 +95,25 @@ def _run(route, name, side):
         data = [X, Y, Z][: 3 if _COUNTS[name][1] is None else least]
     out = run_test_sync(name, data, alternative=side)
     return out, out.get("p_value")
+
+
+def test_mcp_levene_matches_the_two_sided_reference():
+    # Arrange: unequal variances in either order give the upper tail of the same F test.
+    reference = stats.levene(X, Y, Z, center="median")
+    # Act
+    result = run_test_sync("levene", [X, Y, Z])
+    # Assert
+    assert (
+        result["statistic"],
+        result["p_value"],
+        result["provenance"]["test"]["parameters"]["alternative"],
+        ss.verify(result)["verified"] is True,
+    ) == (
+        pytest.approx(reference.statistic),
+        pytest.approx(reference.pvalue),
+        "two-sided",
+        True,
+    )
 
 
 def test_every_test_is_classified():

@@ -11,7 +11,8 @@ computes for this data?" with four independent checks:
 - ``inputs``    — the supplied data (or the embedded copy) hashes to the
   recorded per-input SHA-256;
 - ``recompute`` — re-running the recorded test with the recorded parameters and
-  seed on that data reproduces the stored result bit-for-bit.
+  seed on that data reproduces the stored numbers within the documented
+  numerical tolerances. Changes in wording and withdrawn power are noted.
 
 ``verified`` is True only when all four pass. Library-version drift is
 reported as a warning (it is the usual cause of a recompute mismatch).
@@ -26,6 +27,7 @@ from typing import Any, Dict, List, Optional, Sequence, Union
 import numpy as np
 
 from ._provenance import SCHEMA, hash_array, hash_result, library_versions, receipt_hash
+from ._utils._verify_tolerance import recompute_error
 
 # Recorded from the caller's container (list vs ndarray, None vs NaN); not recomputable.
 _CALLER_FORMAT_FIELDS = ("coercion", "none_as_nan")
@@ -76,9 +78,13 @@ def _resolve_inputs(prov, supplied):
             kept = _decode_values(rec["values"]) if "values" in rec else None
             values = supplied[name] if origin == "supplied" else kept
             arr = np.asarray(values, dtype=float)
-            kept_hash = rec["sha256"] if kept is None else hash_array(np.asarray(kept, float))
+            kept_hash = (
+                rec["sha256"] if kept is None else hash_array(np.asarray(kept, float))
+            )
         except (TypeError, ValueError) as exc:
-            rows.append({"input": name, "match": False, "origin": origin, "error": str(exc)})
+            rows.append(
+                {"input": name, "match": False, "origin": origin, "error": str(exc)}
+            )
             continue
         got = hash_array(arr)
         match = got == rec["sha256"] == kept_hash
@@ -86,19 +92,37 @@ def _resolve_inputs(prov, supplied):
         resolved[name] = values
     extra = sorted(set(supplied) - set(prov["inputs"]))
     for name in extra:
-        rows.append({"input": name, "match": False, "origin": "supplied", "error": "not in receipt"})
+        rows.append(
+            {
+                "input": name,
+                "match": False,
+                "origin": "supplied",
+                "error": "not in receipt",
+            }
+        )
     return resolved, rows
 
 
-def _recompute(prov: Dict[str, Any], inputs: Dict[str, Any], source_result) -> Dict[str, Any]:
+def _recompute(
+    prov: Dict[str, Any],
+    inputs: Dict[str, Any],
+    source_result,
+    with_plot: bool = False,
+    undefined_odds: bool = False,
+) -> Dict[str, Any]:
     api = prov["api"]
     params = dict(prov["test"]["parameters"])
     name = prov["test"]["name"]
     if api == "run_test":
         from ._dispatch import run_test
 
-        groups = [inputs[k] for k in sorted(inputs, key=_group_index) if k.startswith("groups[")]
+        groups = [
+            inputs[k]
+            for k in sorted(inputs, key=_group_index)
+            if k.startswith("groups[")
+        ]
         params["plot"] = False
+        params["plot_spec"] = with_plot  # not in the receipt: seen from the result
         return run_test(
             name,
             data=inputs.get("data"),
@@ -110,20 +134,26 @@ def _recompute(prov: Dict[str, Any], inputs: Dict[str, Any], source_result) -> D
         from .reporting._full_report import full_report
 
         if source_result is None:
-            raise LookupError("full_report recompute needs source_result= (the run_test result)")
+            raise LookupError(
+                "full_report recompute needs source_result= (the run_test result)"
+            )
         receipt = (source_result.get("provenance") or {}).get("receipt_sha256")
         for key, got in (
             ("source_result_sha256", hash_result(source_result)),
             ("source_receipt_sha256", receipt),
         ):
             if got != prov.get(key):
-                raise ValueError(f"source_result is not the one of this report ({key} differs)")
-        return full_report(source_result, data=inputs.get("data"), data2=inputs.get("data2"), **params)
+                raise ValueError(
+                    f"source_result is not the one of this report ({key} differs)"
+                )
+        return full_report(
+            source_result, data=inputs.get("data"), data2=inputs.get("data2"), **params
+        )
     if api == "mcp.run_test":
         from ._mcp._handlers._run_test import run_test_sync
 
         data = [inputs[k] for k in sorted(inputs, key=_group_index)]
-        return run_test_sync(name, data=data, **params)
+        return run_test_sync(name, data=data, undefined_odds=undefined_odds, **params)
     raise LookupError(f"no recompute rule for api {api!r}")
 
 
@@ -156,6 +186,185 @@ def _diff(stored: Dict[str, Any], fresh: Dict[str, Any]) -> List[Dict[str, Any]]
     return out
 
 
+# Compatibility policy for recomputation, after the receipt and inputs have
+# been checked. These rules explain changes in result schema or wording.
+_ADDED_FIELDS = {
+    "effect_size_ci_method",
+    "method_note",
+    "ci_level",
+    "effect_size_ci_lower",
+    "effect_size_ci_upper",
+    "equal_var",
+}
+_POWER_REASON = (
+    "Welch power was withdrawn because the old estimate assumed a pooled variance."
+)
+
+
+def _old_welch_power(fresh):
+    """The single withdrawn number, derived only from the recomputation."""
+    from ._utils._power import power_ttest
+
+    return power_ttest(
+        effect_size=fresh["effect_size"],
+        n1=fresh["n_x"],
+        n2=fresh["n_y"],
+        alpha=fresh["alpha"],
+        alternative=fresh["alternative"],
+        test_type="two-sample",
+    )
+
+
+def _spelled_number(value):
+    """``inf``, ``-inf`` or ``nan`` for such a float or its name as text, else ``None``."""
+    if isinstance(value, str) and value.lower().lstrip("+-") not in {
+        "inf",
+        "infinity",
+        "nan",
+    }:
+        return None
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return None
+    return None if np.isfinite(number) else str(number)
+
+
+def _explanation(stored, fresh, delta):
+    """Accept an exact historical spelling or rendering, never a whole report."""
+    field = delta["field"]
+    before, after = delta["stored"], delta["recomputed"]
+    prov = stored["provenance"]
+    test = prov["test"]
+    if field == "version" and prov["api"] == "mcp.run_test":
+        if field not in stored or before == prov.get("versions", {}).get(
+            "scitex-stats"
+        ):
+            return "Software version changed."
+    if (
+        field in _ADDED_FIELDS
+        and field not in stored
+        and (prov["api"] == "mcp.run_test" or field == "effect_size_ci_method")
+    ):
+        return "Additional field, absent from the saved result."
+    if test["name"] == "fisher_exact" and prov["api"] == "mcp.run_test":
+        from ._mcp._handlers._run_test import INFINITE_ODDS
+
+        same = _spelled_number(before)
+        if (
+            field in {"statistic", "effect_size"}
+            and same
+            and same == _spelled_number(after)
+        ):
+            return "The same number, now written as text."
+        if field == "warning" and field not in stored and after == INFINITE_ODDS:
+            return "Additional field, absent from the saved result."
+    if (
+        field == "test"
+        and prov["api"] == "mcp.run_test"
+        and test["name"] == "anova_rm"
+        and before == "Repeated Measures ANOVA"
+        and after == "Repeated-measures ANOVA"
+    ):
+        return "The wording of the repeated-measures ANOVA name changed."
+    if (
+        field in {"power", "apa"}
+        and prov["api"] == "run_test"
+        and test["name"] in {"ttest_welch", "ttest_ind", "ttest"}
+        and test["parameters"].get("equal_var") is False
+        and fresh.get("equal_var") is False
+        and fresh.get("power") is None
+        and stored.get("power") is not None
+    ):
+        expected = _old_welch_power(fresh)
+        error = recompute_error(
+            stored["power"],
+            expected,
+            field="power",
+            function=test.get("function"),
+            alpha=stored.get("alpha"),
+        )
+        if error is None:
+            return None
+        rounding = (
+            f" Relative difference from the former estimate: {error:.3g}."
+            if error
+            else ""
+        )
+        if field == "power":
+            return _POWER_REASON + rounding
+
+        # Rebuild the whole previous APA object using the fresh result. In
+        # particular, compare the line, every table cell and each rendering.
+        from ._utils._apa._render import apa_render
+
+        prior = apa_render({**fresh, "power": expected})
+        if (
+            recompute_error(
+                before,
+                prior,
+                field="apa",
+                function=test.get("function"),
+                alpha=stored.get("alpha"),
+            )
+            is not None
+        ):
+            return "The former Welch table included the withdrawn power row."
+    return None
+
+
+def _comparison(stored, fresh, inputs=None):
+    from ._utils._verify_legacy import historical_fields
+
+    function = fresh.get("provenance", {}).get("test", {}).get("function")
+    historical = historical_fields(stored["provenance"], fresh, inputs, function)
+    alpha = stored.get("alpha")
+    changes, notes = [], []
+    maximum = 0.0
+    for delta in _diff(stored, fresh):
+        reason = _explanation(stored, fresh, delta)
+        field = delta["field"]
+        if (
+            not reason
+            and field in historical
+            and hash_result({"v": delta["stored"]})
+            == hash_result({"v": historical[field]})
+        ):
+            reason = "Matches the calculation or wording used by scitex-stats 1.7.1."
+        if not reason:
+            before = delta["stored"]
+            error = recompute_error(
+                before, delta["recomputed"], field=field, function=function, alpha=alpha
+            )
+            if error is not None:
+                reason = f"Within the recomputation tolerance (relative difference {error:.3g})."
+            elif field in historical:
+                error = recompute_error(
+                    before,
+                    historical[field],
+                    field=field,
+                    function=function,
+                    alpha=alpha,
+                )
+                if error is not None:
+                    reason = f"Within tolerance of the scitex-stats 1.7.1 calculation (relative difference {error:.3g})."
+            if error is not None:
+                maximum = max(maximum, error)
+        if reason:
+            notes.append({**delta, "reason": reason})
+        else:
+            changes.append(delta)
+    if changes:
+        detail = f"{len(changes)} field(s) differ"
+    elif notes:
+        detail = "The reported changes are listed in notes. Other numbers agree."
+    else:
+        detail = "recomputed result is bit-identical"
+    if maximum:
+        detail += f" Largest accepted relative difference: {maximum:.3g}."
+    return _check("recompute", not changes, detail, differences=changes, notes=notes)
+
+
 def verify(
     result: Union[Dict[str, Any], str, Path],
     data: Optional[Any] = None,
@@ -179,7 +388,13 @@ def verify(
     source_result : dict, optional
         For a ``full_report`` result: the ``run_test`` result it was built from.
     recompute : bool, default True
-        Re-run the test and compare bit-for-bit.
+        Re-run the test and compare floating-point outputs with a relative
+        tolerance of 1e-10, or 1e-8 for Shapiro–Wilk W and 1e-6 for its p-value
+        to account for SciPy version differences. Two-way ANOVA statistics
+        and effect sizes within ``effects`` also allow an absolute difference
+        of 1e-12 for rounding near zero. Decisions and the original receipt,
+        result and input hashes are checked exactly. The recompute check
+        reports tolerated differences and compatibility changes under notes.
 
     Returns
     -------
@@ -198,11 +413,15 @@ def verify(
     prov = res.get("provenance") if isinstance(res, dict) else None
     checks: List[Dict[str, Any]] = []
     if not isinstance(prov, dict) or prov.get("schema") != SCHEMA:
-        checks.append(_check("receipt", False, f"no {SCHEMA} provenance on this result"))
+        checks.append(
+            _check("receipt", False, f"no {SCHEMA} provenance on this result")
+        )
         return {"verified": False, "checks": checks, "summary": "no provenance receipt"}
 
     ok = receipt_hash(prov) == prov.get("receipt_sha256")
-    checks.append(_check("receipt", ok, "receipt hash matches" if ok else "receipt was modified"))
+    checks.append(
+        _check("receipt", ok, "receipt hash matches" if ok else "receipt was modified")
+    )
 
     got = hash_result(res)
     ok = got == prov.get("result_sha256")
@@ -210,7 +429,9 @@ def verify(
         _check(
             "result",
             ok,
-            "result hash matches receipt" if ok else "result fields differ from what was recorded",
+            "result hash matches receipt"
+            if ok
+            else "result fields differ from what was recorded",
             expected=prov.get("result_sha256"),
             actual=got,
         )
@@ -222,7 +443,11 @@ def verify(
         detail = "some inputs were not embedded and not supplied"
     else:
         in_ok = all(r["match"] for r in rows)
-        detail = "all input hashes match" if in_ok else "input data does not match the receipt"
+        detail = (
+            "all input hashes match"
+            if in_ok
+            else "input data does not match the receipt"
+        )
     checks.append(_check("inputs", in_ok, detail, inputs=rows))
 
     if not recompute:
@@ -231,20 +456,22 @@ def verify(
         checks.append(_check("recompute", None, "skipped: inputs not verified"))
     else:
         try:
-            fresh = _recompute(prov, inputs, source_result)
+            fresh = _recompute(
+                prov,
+                inputs,
+                source_result,
+                with_plot="plot_spec" in res,
+                undefined_odds=_spelled_number(res.get("statistic")) == "nan",
+            )
+            comparison = _comparison(res, fresh, inputs)
         except Exception as exc:  # the failure itself is the finding
-            checks.append(_check("recompute", False, f"recompute raised {type(exc).__name__}: {exc}"))
-        else:
-            diffs = _diff(res, fresh)
-            ok = not diffs
             checks.append(
                 _check(
-                    "recompute",
-                    ok,
-                    "recomputed result is bit-identical" if ok else f"{len(diffs)} field(s) differ",
-                    differences=diffs,
+                    "recompute", False, f"recompute raised {type(exc).__name__}: {exc}"
                 )
             )
+        else:
+            checks.append(comparison)
 
     now = library_versions()
     drift = {
@@ -257,6 +484,14 @@ def verify(
     verified = all(c["status"] == "pass" for c in checks)
     failed = [c["name"] for c in checks if c["status"] != "pass"]
     summary = "verified" if verified else f"NOT verified ({', '.join(failed)})"
+    for change in checks[-1].get("notes", []):
+        field = change["field"]
+        if field == "power":
+            message = f"power: {change['reason']} The old value was {change['stored']}."
+            summary += f" ({message})"
+        else:
+            message = f"{field}: {change['reason']}"
+        warnings.append(message)
     return {
         "verified": verified,
         "test": prov["test"]["name"],

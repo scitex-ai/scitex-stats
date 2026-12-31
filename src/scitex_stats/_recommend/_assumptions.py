@@ -29,6 +29,7 @@ DEFAULT_THRESHOLDS: Dict[str, Any] = {
     "min_n_per_group": 2,
     "brunner_munzel_min_n": 10,
     "chi2_min_expected": 5,
+    "mcnemar_min_changed": 25,
     "seed": 42,
 }
 
@@ -136,7 +137,7 @@ def variance(prep: Prepared, th: Dict[str, Any]) -> Dict[str, Any]:
 
 def expected_counts(prep: Prepared, th: Dict[str, Any]) -> Dict[str, Any]:
     out: Dict[str, Any] = {"status": "not_applicable", "threshold": th["chi2_min_expected"]}
-    t = prep.table
+    t = prep.table if prep.design != "paired" else None  # paired counts are not tested for independence
     if t is None:
         return out
     if t.ndim != 2 or t.shape[0] < 2 or t.shape[1] < 2 or (t.sum(axis=0) == 0).any() or (t.sum(axis=1) == 0).any():

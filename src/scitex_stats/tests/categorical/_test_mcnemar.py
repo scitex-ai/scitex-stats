@@ -41,43 +41,43 @@ __DIR__ = os.path.dirname(__FILE__)
 logger = getLogger(__name__)
 
 
-def mcnemar_odds_ratio(b: int, c: int) -> float:
+def mcnemar_odds_ratio(b: int, c: int) -> Optional[float]:
     """
     Compute odds ratio for McNemar's test from discordant pairs.
 
     Parameters
     ----------
     b : int
-        Count in cell [0,1] (success before, failure after)
+        Count in cell [0,1] (failure before, success after)
     c : int
-        Count in cell [1,0] (failure before, success after)
+        Count in cell [1,0] (success before, failure after)
 
     Returns
     -------
-    or_val : float
-        Odds ratio = b / c
+    or_val : float or None
+        Odds ratio = b / c, or None when there are no discordant pairs
 
     Notes
     -----
     For McNemar's test, OR = b/c where b and c are the discordant pairs.
     OR > 1 indicates more b than c (positive change)
     OR < 1 indicates more c than b (negative change)
-    OR = 1 indicates no change
+    OR = 1 indicates equal counts of changes in both directions
     """
     if c == 0:
         if b == 0:
-            return 1.0  # No discordant pairs
+            return None  # No discordant pairs from which to estimate odds
         return float("inf")  # Only b discordant pairs
     return float(b / c)
 
 
-def interpret_mcnemar_or(or_val: float) -> str:
+def interpret_mcnemar_or(or_val: Optional[float]) -> str:
     """
     Interpret McNemar's odds ratio.
 
     Parameters
     ----------
-    or_val : float
+    or_val : float or None
         Odds ratio
 
     Returns
@@ -85,7 +85,7 @@ def interpret_mcnemar_or(or_val: float) -> str:
     interpretation : str
         Interpretation
     """
-    if np.isnan(or_val):
+    if or_val is None or np.isnan(or_val):
         return "undefined"
     if or_val == 1.0:
         return "no change"
@@ -116,6 +116,7 @@ def test_mcnemar(  # noqa: C901
     return_as: Literal["dict", "dataframe"] = "dict",
     decimals: int = 3,
     verbose: bool = False,
+    exact: bool = False,
 ) -> Union[dict, pd.DataFrame]:
     r"""
     Perform McNemar's test for paired categorical data.
@@ -151,6 +152,10 @@ def test_mcnemar(  # noqa: C901
         (round only when formatting for display).
     verbose : bool, default False
         If True, print test results to logger
+    exact : bool, default False
+        Exact binomial p-value from the pairs that changed, instead of the
+        chi-square approximation. Use it when few pairs changed (b + c < 25).
+        ``statistic`` is then the smaller of b and c; ``correction`` is not used.
 
     Returns
     -------
@@ -163,8 +168,8 @@ def test_mcnemar(  # noqa: C901
         - df: degrees of freedom (always 1)
         - b: count of (before=0, after=1)
         - c: count of (before=1, after=0)
-        - odds_ratio: b / c
-        - effect_size: odds ratio
+        - odds_ratio: b / c (None if there are no discordant pairs)
+        - effect_size: odds ratio (None if there are no discordant pairs)
         - effect_size_interpretation: interpretation
         - significant: whether to reject null hypothesis
         - stars: significance stars
@@ -182,7 +187,7 @@ def test_mcnemar(  # noqa: C901
         \\chi^2 = \\frac{(b - c)^2}{b + c}  \\quad \\text{(without correction)}
 
     .. math::
-        \\chi^2 = \\frac{(|b - c| - 1)^2}{b + c}  \\quad \\text{(with correction)}
+        \\chi^2 = \\frac{\\max(|b - c| - 1, 0)^2}{b + c}  \\quad \\text{(with correction)}
 
     **Null hypothesis:** The marginal proportions are equal (no change)
     **Alternative:** The marginal proportions differ (significant change)
@@ -195,7 +200,7 @@ def test_mcnemar(  # noqa: C901
     **Effect size (Odds Ratio):**
     OR = b / c
 
-    - OR = 1: no change
+    - OR = 1: equal counts of changes in both directions
     - OR > 1: increase (more transitions from 0→1 than 1→0)
     - OR < 1: decrease (more transitions from 1→0 than 0→1)
 
@@ -265,14 +270,18 @@ def test_mcnemar(  # noqa: C901
     # We'll compute manually
     n_discordant = b + c
 
-    if n_discordant == 0:
+    if exact:
+        statistic = float(min(b, c))
+        pvalue = stats.binomtest(min(b, c), n_discordant).pvalue if n_discordant else 1.0
+    elif n_discordant == 0:
         # No discordant pairs - perfect agreement
         statistic = 0.0
         pvalue = 1.0
     else:
         if correction:
             # With continuity correction
-            statistic = (abs(b - c) - 1.0) ** 2 / n_discordant
+            # The correction moves the difference towards 0, never past it.
+            statistic = max(abs(b - c) - 1.0, 0.0) ** 2 / n_discordant
         else:
             # Without continuity correction
             statistic = (b - c) ** 2 / n_discordant
@@ -290,28 +299,23 @@ def test_mcnemar(  # noqa: C901
 
     # Build result dictionary
     result = {
-        "test_method": "McNemar's test",
+        "test_method": "Exact McNemar's test" if exact else "McNemar's test",
         "var_before": var_before,
         "var_after": var_after,
         "statistic": float(statistic),
+        "stat_symbol": "min(b, c)" if exact else "χ²",
         "pvalue": float(pvalue),
-        "df": 1,
+        "df": None if exact else 1,
         "b": int(b),  # Changed (0→1)
         "c": int(c),  # Changed (1→0)
+        "n": int(np.sum(observed_array)),
         "n_discordant": int(n_discordant),
-        "odds_ratio": (
-            float(odds_ratio)
-            if np.isfinite(odds_ratio)
-            else odds_ratio
-        ),
-        "effect_size": (
-            float(odds_ratio)
-            if np.isfinite(odds_ratio)
-            else odds_ratio
-        ),
+        "odds_ratio": odds_ratio,
+        "effect_size": odds_ratio,
         "effect_size_metric": "Odds ratio",
         "effect_size_interpretation": or_interpretation,
-        "correction": correction,
+        "correction": correction and not exact,
+        "exact": exact,
         "alpha": alpha,
         "significant": pvalue < alpha,
         "stars": p2stars(pvalue),
@@ -321,9 +325,10 @@ def test_mcnemar(  # noqa: C901
     # Log results if verbose
     if verbose:
         logger.info(
-            f"McNemar: χ² = {statistic:.3f}, {format_p_text(pvalue)} {p2stars(pvalue)}"
+            f"{result['test_method']}: {result['stat_symbol']} = {statistic:.3f}, {format_p_text(pvalue)} {p2stars(pvalue)}"
         )
-        logger.info(f"OR = {odds_ratio:.3f}, {or_interpretation} (b={b}, c={c})")
+        odds_text = "undefined" if odds_ratio is None else f"{odds_ratio:.3f}"
+        logger.info(f"OR = {odds_text}, {or_interpretation} (b={b}, c={c})")
 
     # Auto-enable plotting if ax is provided
     if ax is not None:
@@ -344,6 +349,21 @@ def test_mcnemar(  # noqa: C901
         return convert_results(result, return_as=return_as)
 
     return result
+
+
+def _plot_summary(result):
+    stars_text = result["stars"].replace("ns", "$n$s")
+    text = (
+        f"$\\chi^2$ = {result['statistic']:.3f}\n"
+        f"$p$ {format_p(result['pvalue'])} {stars_text}\n"
+        f"$b$ = {result['b']}, $c$ = {result['c']}"
+    )
+    odds = result["odds_ratio"]
+    if odds is None:
+        return text + "\n$OR$ is undefined"
+    if np.isfinite(odds):
+        return text + f"\n$OR$ = {odds:.3f}"
+    return text
 
 
 def _plot_mcnemar_full(observed, result, var_before, var_after, axes):
@@ -404,24 +424,10 @@ def _plot_mcnemar_full(observed, result, var_before, var_after, axes):
     ax.set_title("McNemar's Test")
 
     # Add stats text box
-    stars_text = result["stars"].replace("ns", "$n$s")
-    if np.isfinite(result["odds_ratio"]):
-        text_str = (
-            f"$\\chi^2$ = {result['statistic']:.3f}\n"
-            f"$p$ {format_p(result['pvalue'])} {stars_text}\n"
-            f"$b$ = {result['b']}, $c$ = {result['c']}\n"
-            f"$OR$ = {result['odds_ratio']:.3f}"
-        )
-    else:
-        text_str = (
-            f"$\\chi^2$ = {result['statistic']:.3f}\n"
-            f"$p$ {format_p(result['pvalue'])} {stars_text}\n"
-            f"$b$ = {result['b']}, $c$ = {result['c']}"
-        )
     ax.text(
         0.5,
         0.5,
-        text_str,
+        _plot_summary(result),
         transform=ax.transAxes,
         fontsize=10,
         verticalalignment="center",
@@ -457,24 +463,10 @@ def _plot_mcnemar_simple(observed, result, var_before, var_after, ax):
     ax.set_ylim(0, max(counts) * 1.2 if max(counts) > 0 else 1)
 
     # Add stats text box
-    stars_text = result["stars"].replace("ns", "$n$s")
-    if np.isfinite(result["odds_ratio"]):
-        text_str = (
-            f"$\\chi^2$ = {result['statistic']:.3f}\n"
-            f"$p$ {format_p(result['pvalue'])} {stars_text}\n"
-            f"$b$ = {result['b']}, $c$ = {result['c']}\n"
-            f"$OR$ = {result['odds_ratio']:.3f}"
-        )
-    else:
-        text_str = (
-            f"$\\chi^2$ = {result['statistic']:.3f}\n"
-            f"$p$ {format_p(result['pvalue'])} {stars_text}\n"
-            f"$b$ = {result['b']}, $c$ = {result['c']}"
-        )
     ax.text(
         0.02,
         0.98,
-        text_str,
+        _plot_summary(result),
         transform=ax.transAxes,
         verticalalignment="top",
         color="black",

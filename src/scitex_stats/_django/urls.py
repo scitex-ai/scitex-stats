@@ -27,8 +27,8 @@ except ImportError as exc:
     ) from exc
 
 from . import (
-    _long_table_view,
     _compute_again_view,
+    _long_table_view,
     _plot_views,
     _projects,
     _report_views,
@@ -71,6 +71,11 @@ urlpatterns = [
     ),
     path("api/report/pdf", _report_views.report_pdf, name="report_pdf"),
     path("api/report/save", _report_views.report_save, name="report_save"),
+    path(
+        "api/report/project-save",
+        _report_views.report_project_save,
+        name="report_project_save",
+    ),
 ]
 
 # EOF

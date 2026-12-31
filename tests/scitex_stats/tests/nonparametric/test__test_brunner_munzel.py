@@ -51,6 +51,23 @@ def test_identical_samples_have_no_effect():
     )
 
 
+@pytest.mark.parametrize(
+    ("alternative", "relation"), [("two-sided", "="), ("greater", "≤"), ("less", "≥")]
+)
+def test_null_hypothesis_matches_the_tie_adjusted_effect(alternative, relation):
+    # Arrange
+    x, y = np.array([1, 1, 2, 4, 4, 8]), np.array([1, 2, 3, 3, 7])
+    differences = x[:, None] - y
+    superiority = np.mean((differences > 0) + 0.5 * (differences == 0))
+    # Act
+    result = brunner_munzel(x, y, alternative=alternative, var_x="A", var_y="B")
+    # Assert
+    assert (result["H0"], result["effect_size"]) == (
+        f"P(A > B) + ½ P(A = B) {relation} 0.5",
+        pytest.approx(superiority),
+    )
+
+
 @pytest.mark.parametrize("seed", range(20))
 def test_the_effect_size_is_scipys_u_over_the_number_of_pairs(seed):
     # Arrange

@@ -55,14 +55,14 @@ def split_groups(values: List[Any], labels: List[Any]) -> Dict[str, Any]:
     frame = pd.DataFrame(
         {"value": numbers, "group": [label or None for label in labels]}
     )
-    groups, names = resolve_groups(frame, value_col="value", group_col="group")
+    groups, names = resolve_groups(frame, value_col="value", group_col="group", need_two=False)
     left_out = []
     for row, (cell, label, number) in enumerate(zip(values, labels, numbers)):
         if not cell:
             left_out.append({"row": row, "reason": NO_VALUE})
         elif number != number:  # NaN: something stands there, and it is no number
             left_out.append({"row": row, "reason": NOT_A_NUMBER})
-        elif not label:
+        elif not str(label or "").strip():
             left_out.append({"row": row, "reason": NO_GROUP})
     return {
         "groups": [

@@ -57,6 +57,12 @@ _EFFECT = {
     "wilcoxon": "the matched-pairs rank-biserial correlation", "anova": "η^2^", "kruskal": "ε^2^", "friedman": "Kendall's *W*",
     "welch_anova": "pairwise Hedges' *g*", "anova_rm": "partial η^2^",
 }
+#: Tests of a table of counts -> (what was assessed, the test, the effect size).
+_TABLE = {
+    "chi2": ("The association between rows and columns", "the chi-square test of independence (with Yates' continuity correction for a 2 × 2 table)", "Cramér's *V*"),
+    "fisher": ("The association between rows and columns", "Fisher's exact test", "the odds ratio (*OR*) with its 95% confidence interval"),
+    "mcnemar": ("The change between the two paired answers", "McNemar's test with continuity correction", "the odds ratio (*OR*) of the pairs that changed"),
+}
 _RANK = {"brunner_munzel", "mannwhitneyu", "wilcoxon", "kruskal", "friedman"}
 _MARK = re.compile(r"(\*[^*]+\*|~[^~]+~|\^[^^]+\^)")
 
@@ -78,8 +84,42 @@ def marked(text: str) -> List[Segment]:
     return out
 
 
+def _alternative_sentence(ctx: Dict[str, Any], two_sided: str) -> str:
+    alpha = format_alpha(ctx["alpha"])
+    alternative = ctx.get("alternative", "two-sided")
+    if alternative != "two-sided":
+        return f"The primary test used a one-sided ({alternative}) alternative with α = {alpha}."
+    return two_sided.format(alpha=alpha)
+
+
+def _selection_description(ctx: Dict[str, Any]) -> str:
+    if ctx.get("manual_selection", False):
+        return "selected manually"
+    return f"chosen by a rule fixed before inspecting test results ({ctx['rationale_short']})"
+
+
+def _table_segments(ctx: Dict[str, Any]) -> List[Segment]:
+    """The paragraph for a table of counts: no means, no normality, no groups."""
+    what, test, effect = _TABLE[ctx["primary"]]
+    parts = [
+        "The data are counts in a contingency table.",
+        f"{what} was assessed with {test}, {_selection_description(ctx)}.",
+        f"The effect size is {effect}.",
+    ]
+    others = ctx.get("sensitivity") or []
+    if others:
+        names = ", ".join(_TABLE[t][1] for t in others)
+        parts.append(f"As sensitivity analyses, {names} {'was' if len(others) == 1 else 'were'} also run; these do not replace the primary test.")
+    parts.append(_alternative_sentence(ctx, "The significance level was α = {alpha}."))
+    parts.append(f"Analyses were run in scitex-stats {ctx['version']} "
+                 f"(Python {ctx['python']}, SciPy {ctx['scipy']}; Virtanen et al., 2020).")
+    return marked(" ".join(parts))
+
+
 def methods_segments(ctx: Dict[str, Any]) -> List[Segment]:
     primary = ctx["primary"]
+    if primary in _TABLE:
+        return _table_segments(ctx)
     within = ctx["design"] == "within"
     alpha = format_alpha(ctx["alpha"])
     k = ctx["k"]
@@ -94,8 +134,8 @@ def methods_segments(ctx: Dict[str, Any]) -> List[Segment]:
         parts.append("Normality within each group was assessed with the Shapiro–Wilk test (Shapiro & Wilk, 1965) and "
                      f"homogeneity of variance with the Brown–Forsythe test (Brown & Forsythe, 1974), each at α = {alpha}.")
     verb = "Differences between conditions" if within else "Group differences"
-    parts.append(f"{verb} were assessed with {_PROSE[primary]}, chosen by a rule fixed before inspecting test results "
-                 f"({ctx['rationale_short']}). Effect sizes are reported as {_EFFECT[primary]} with 95% confidence intervals where computable.")
+    parts.append(f"{verb} were assessed with {_PROSE[primary]}, {_selection_description(ctx)}. "
+                 f"Effect sizes are reported as {_EFFECT[primary]} with 95% confidence intervals where computable.")
     ph = ctx.get("posthoc")
     if ph and ph.get("method"):
         what = {"tukey": "Tukey's honestly significant difference test", "games_howell": "the Games–Howell procedure",
@@ -108,7 +148,8 @@ def methods_segments(ctx: Dict[str, Any]) -> List[Segment]:
     if others:
         names = ", ".join(_PROSE[t] for t in others)
         parts.append(f"As sensitivity analyses, {names} {'was' if len(others) == 1 else 'were'} also run; these do not replace the primary test.")
-    parts.append(f"All tests were two-sided with α = {alpha}. Analyses were run in scitex-stats {ctx['version']} "
+    parts.append(_alternative_sentence(ctx, "All tests were two-sided with α = {alpha}."))
+    parts.append(f"Analyses were run in scitex-stats {ctx['version']} "
                  f"(Python {ctx['python']}, SciPy {ctx['scipy']}; Virtanen et al., 2020) with random seed {ctx['seed']}.")
     return marked(" ".join(parts))
 
@@ -139,31 +180,46 @@ def methods_text(
     rationale_short: str,
     posthoc: Dict[str, Any] | None = None,
     sensitivity: List[str] | None = None,
+    seed: int = 42,
+    alternative: str = "two-sided",
+    manual_selection: bool = False,
 ) -> Dict[str, Any]:
     """Paste-ready methods paragraph: segments + plain + HTML.
 
     The same text the PDF report prints (``build_report`` calls this, so
     the page and the PDF cannot drift). ``primary`` is one of the
-    :data:`_PROSE` test ids, ``design`` is ``between`` or ``within``.
+    :data:`_PROSE` or :data:`_TABLE` test ids, ``design`` is ``between`` or ``within``.
     """
+    import scitex_stats.tests as _tests
+    from scitex_stats._dispatch import _ALIASES, check_alternative
     from scitex_stats._provenance import library_versions
     from scitex_stats._utils._apa._segments import plain, to_html
     from scitex_stats import __version__
 
-    if primary not in _PROSE:
+    if primary not in _PROSE and primary not in _TABLE:
         raise ValueError(f"unknown primary test for methods text: {primary!r}")
     if design not in ("between", "within"):
         raise ValueError(f"design must be between or within, not {design!r}")
+    if alternative != "two-sided":
+        check_alternative(getattr(_tests, _ALIASES[primary]), primary, alternative)
+    if not isinstance(manual_selection, bool):
+        raise ValueError("manual_selection must be a boolean")
     if not isinstance(alpha, (int, float)) or not 0 < alpha < 1:
         raise ValueError(f"alpha must lie in (0, 1), not {alpha!r}")
     if not isinstance(k, int) or k < 2:
         raise ValueError(f"k must be an integer >= 2, not {k!r}")
+    family = _TABLE if primary in _TABLE else _PROSE
+    foreign = [t for t in sensitivity or [] if t not in family]
+    if foreign:
+        raise ValueError(f"these tests do not fit {primary!r} as sensitivity analyses: {foreign}")
     versions = library_versions()
     segs = methods_segments(
         {
             "primary": primary,
             "design": design,
             "alpha": alpha,
+            "alternative": alternative,
+            "manual_selection": manual_selection,
             "k": k,
             "rationale_short": rationale_short,
             "version": __version__,
@@ -171,7 +227,7 @@ def methods_text(
             "scipy": versions.get("scipy"),
             "posthoc": posthoc,
             "sensitivity": sensitivity or [],
-            "seed": 42,
+            "seed": seed,
         }
     )
     return {"segments": segs, "plain": plain(segs), "html": to_html(segs)}

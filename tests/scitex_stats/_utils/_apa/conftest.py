@@ -36,6 +36,8 @@ CASES = {
     "shapiro": dict(data=A),
     "chi2": dict(groups=TABLE),
     "fisher": dict(groups=TABLE),
+    "mcnemar": dict(groups=[[10, 60], [5, 25]]),
+    "mcnemar_exact": dict(groups=[[10, 2], [9, 20]], exact=True),
 }
 
 EXPECTED = {
@@ -44,14 +46,14 @@ EXPECTED = {
     "ttest_rel": "t(7) = −7.28, p < .001, d_z = −2.58, 95% CI [−4.01, −1.14], n = 8",
     "ttest_1samp": "t(7) = 3.46, p = .011, d = 1.22, 95% CI [0.31, 2.14], n = 8",
     "mannwhitneyu": "U = 17.00, z = −1.58, p = .127, r_rb = −.47, n₁ = 8, n₂ = 8",
-    "brunner_munzel": "W_BM(8.06) = 1.61, p = .145, P(X > Y) = .27, n₁ = 8, n₂ = 8",
+    "brunner_munzel": "W_BM(8.06) = 1.61, p = .145, P(X > Y) + 0.5 P(X = Y) = .27, n₁ = 8, n₂ = 8",
     "ks_2samp": "D = .62, p = .087, n₁ = 8, n₂ = 8",
     "ks_1samp": "D = 1.00, p < .001, n = 8",
     "wilcoxon": "T = 6.00, z = −1.68, p = .102, r_rb = −.67, n = 8",
     "anova": "F(2, 21) = 23.36, p < .001, η² = .69, N = 24",
     "welch_anova": "F(2, 12.44) = 6.40, p = .012, η² = .26, N = 24",
     "anova_rm": "F(2, 14) = 36.95, p < .001, η²ₚ = .84",
-    "kruskal": "H(2) = 16.72, p < .001, ε² = .70, N = 24",
+    "kruskal": "H(2) = 16.72, p < .001, η² = .70, N = 24",
     "friedman": "χ²_F(2, N = 8) = 14.25, p < .001, W = .89",
     "pearson": "r(6) = .24, 95% CI [−.56, .81], p = .569",
     "spearman": "rₛ(6) = .33, p = .420",
@@ -59,12 +61,14 @@ EXPECTED = {
     "shapiro": "W = .97, p = .921, n = 8",
     "chi2": "χ²(1, N = 30) = 3.23, p = .072, V = .33",
     "fisher": "p = .063, OR = 5.40, 95% CI [1.12, 26.04], N = 30",
+    "mcnemar": "χ²(1, N = 100) = 44.86, p < .001, OR = 12.00",
+    "mcnemar_exact": "p = .065, OR = 0.22, N = 41",
 }
 
 
 @pytest.fixture(scope="module")
 def results():
-    return {name: run_test(name, **kwargs) for name, kwargs in CASES.items()}
+    return {name: run_test(name.removesuffix("_exact"), **kwargs) for name, kwargs in CASES.items()}
 
 
 @pytest.fixture(scope="module")

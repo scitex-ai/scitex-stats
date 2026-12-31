@@ -15,8 +15,8 @@ Key Features:
 - Summary statistics computation
 - Multiple comparison correction
 
-The Brunner-Munzel test is the recommended default for 2-group comparisons
-due to its robustness (no normality or equal variance assumptions).
+Welch's t-test is the default candidate for two independent continuous groups
+when normality is met or unknown.
 
 Quick Start:
 -----------
@@ -35,7 +35,7 @@ Quick Start:
 >>>
 >>> # Get recommended tests
 >>> tests = recommend_tests(ctx, top_k=3)
->>> print(tests)  # ['brunner_munzel', 'ttest_ind', 'mannwhitneyu']
+>>> print(tests)  # ['ttest_welch', 'brunner_munzel', 'mannwhitneyu']
 >>>
 >>> # Get menu items for UI
 >>> items = get_menu_items(ctx)
@@ -44,7 +44,8 @@ Submodules:
 ----------
 - _context: StatContext dataclass
 - _rules: TestRule and TEST_RULES registry
-- _selector: check_applicable, recommend_tests, get_menu_items
+- _selector: check_applicable, get_menu_items
+- _recommendation: recommend_tests
 - _styles: Journal style presets (StatStyle)
 - _formatting: format_test_line, summary statistics
 """
@@ -100,12 +101,12 @@ from ._rules import list_tests_by_family as _list_tests_by_family
 # =============================================================================
 # Selector (public)
 # =============================================================================
+from ._recommendation import recommend_tests
 from ._selector import (
     check_applicable,
     get_menu_items,
     recommend_effect_sizes,
     recommend_posthoc,
-    recommend_tests,
 )
 from ._selector import run_all_applicable_tests as _run_all_applicable_tests
 

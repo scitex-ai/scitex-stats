@@ -251,6 +251,33 @@ def test_no_warning_stands_in_for_a_correction():
     assert result["correction_applied"] == "greenhouse-geisser"
 
 
+@pytest.mark.parametrize("correction", ["none", "gg"])
+@pytest.mark.parametrize(
+    "offsets",
+    [
+        np.repeat(2**50, 4),
+        (2**40) * np.arange(4),
+    ],
+    ids=["common-origin", "large-subject-effects"],
+)
+def test_pvalue_and_partial_eta_match_pingouin_after_subject_shifts(
+    offsets, correction
+):
+    # Arrange: within-subject contrasts are invariant to adding a subject intercept.
+    pg = pytest.importorskip("pingouin")
+    data = np.array([[0, 0, 1], [1, 1, 1], [1, 2, 2], [2, 3, 2]], dtype=float)
+    expected = pg.rm_anova(
+        data=pd.DataFrame(data), correction=True, detailed=True, effsize="np2"
+    ).iloc[0]
+    p_column = "p_GG_corr" if correction == "gg" else "p_unc"
+    # Act
+    result = anova_rm(data + offsets[:, None], correction=correction)
+    # Assert
+    assert (result["pvalue"], result["effect_size"]) == pytest.approx(
+        (expected[p_column], expected["np2"])
+    )
+
+
 @pytest.mark.parametrize(
     "data, correction, message",
     [

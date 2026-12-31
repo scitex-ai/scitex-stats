@@ -17,6 +17,10 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
+from scitex_stats import verify
+from scitex_stats import test_mcnemar as _mcnemar
+import scitex_stats
+from scitex_stats import _dispatch
 from scitex_stats._dispatch import _call_test, run_test
 
 # ----- tuple unpacking (line 171) -------------------------------------- #
@@ -262,3 +266,132 @@ def test_a_hash_only_receipt_verifies_with_the_data_supplied():
     report = verify(result, data=x, data2=y)
     # Assert
     assert report["verified"] is True
+
+
+# ----- McNemar's test through run_test (#218) --------------------------- #
+
+PAIRS = [[10, 60], [5, 25]]
+
+
+def test_mcnemar_result_of_run_test_is_verified():
+    # Arrange
+    result = run_test("mcnemar", data=PAIRS)
+    # Act
+    check = verify(result)
+    # Assert
+    assert check["verified"], check["summary"]
+
+
+def test_mcnemar_result_with_another_p_value_is_not_verified():
+    # Arrange
+    result = {**run_test("mcnemar", data=PAIRS), "pvalue": 0.5}
+    # Act
+    check = verify(result)
+    # Assert
+    assert not check["verified"]
+
+
+def test_mcnemar_through_run_test_gives_the_p_value_of_the_direct_call():
+    # Arrange
+    direct = _mcnemar(PAIRS)["pvalue"]
+    # Act
+    routed = run_test("mcnemar", data=PAIRS)["pvalue"]
+    # Assert
+    assert routed == direct
+
+
+def test_mcnemar_has_no_mean_of_the_counts():
+    # Arrange
+    name = "mcnemar"
+    # Act
+    result = run_test(name, data=PAIRS)
+    # Assert
+    assert "descriptives" not in result
+
+
+@pytest.mark.parametrize("name", ["chi2", "fisher", "mcnemar"])
+def test_a_table_given_as_data_is_drawn_as_a_table(name):
+    # Arrange
+    table = PAIRS
+    # Act
+    spec = run_test(name, data=table, plot_spec=True)["plot_spec"]
+    # Assert
+    assert spec["table"]["counts"] == [[10.0, 60.0], [5.0, 25.0]]
+
+
+def test_mcnemar_refuses_a_table_of_three_columns():
+    # Arrange
+    table = [[10, 60, 3], [5, 25, 3]]
+    # Act
+    call = pytest.raises(ValueError, match="2×2")
+    # Assert
+    with call:
+        run_test("mcnemar", data=table)
+
+
+# EOF
+
+
+# Names that ``recommend_tests`` gives (they differ from the short names here).
+RECOMMENDED = [
+    ("pearsonr", "pearson", {"data": [1.0, 2.0, 3.0, 4.5], "data2": [2.0, 1.0, 4.0, 6.0]}),
+    ("spearmanr", "spearman", {"data": [1.0, 2.0, 3.0, 4.5], "data2": [2.0, 1.0, 4.0, 6.0]}),
+    ("anova_oneway", "anova", {"groups": [[1.0, 2.0, 3.0], [2.0, 4.0, 5.0], [6.0, 7.0, 9.0]]}),
+    ("anova_rm_oneway", "anova_rm", {"groups": [[1.0, 2.0, 3.0], [2.0, 4.0, 5.0], [6.0, 7.0, 9.0]]}),
+    ("chi2_independence", "chi2", {"data": [[12, 5], [7, 15]]}),
+    ("fisher_exact", "fisher", {"data": [[12, 5], [7, 15]]}),
+]
+
+
+@pytest.mark.parametrize("recommended, short, inputs", RECOMMENDED)
+def test_run_test_runs_a_recommended_name_like_the_short_one(recommended, short, inputs):
+    # Arrange
+    expected = run_test(short, **inputs)["pvalue"]
+    # Act
+    result = run_test(recommended, **inputs)["pvalue"]
+    # Assert
+    assert result == expected
+
+
+@pytest.mark.parametrize("n_groups", [1, 2, 3, 4])
+@pytest.mark.parametrize("outcome", ["continuous", "ordinal", "categorical", "binary"])
+@pytest.mark.parametrize("design", ["between", "within"])
+def test_every_test_recommended_for_one_factor_can_be_run_by_that_name(n_groups, outcome, design):
+    # Arrange
+    context = scitex_stats.StatContext(
+        n_groups=n_groups, sample_sizes=[20] * n_groups, outcome_type=outcome, design=design
+    )
+    # Act
+    names = scitex_stats.recommend_tests(context, top_k=50)
+    # Assert
+    assert [name for name in names if _dispatch._short_name(name) not in _dispatch._ALIASES] == []
+
+
+@pytest.mark.parametrize("name", ["cochran_q", "anova_2way", "anova_twoway"])
+def test_run_test_names_the_function_of_a_test_that_is_called_directly(name):
+    # Arrange
+    function = "test_cochran_q" if name == "cochran_q" else "test_anova_2way"
+    # Act
+    # Assert
+    with pytest.raises(ValueError, match=f"call scitex_stats.{function}"):
+        run_test(name, groups=[[1, 0], [0, 1]])
+
+
+def test_run_test_says_that_there_is_no_mixed_design_anova():
+    # Arrange
+    name = "anova_twoway_mixed"
+    # Act
+    # Assert
+    with pytest.raises(ValueError, match="has no mixed-design ANOVA"):
+        run_test(name, groups=[[1, 0], [0, 1]])
+
+
+def test_two_factors_on_the_same_subjects_are_not_sent_to_the_mixed_design():
+    # Arrange
+    context = scitex_stats.StatContext(
+        n_groups=2, sample_sizes=[20, 20], outcome_type="continuous", design="within", n_factors=2
+    )
+    # Act
+    names = scitex_stats.recommend_tests(context, top_k=50)
+    # Assert
+    assert names == []

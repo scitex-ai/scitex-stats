@@ -215,3 +215,20 @@ def test_a_table_of_a_post_hoc_test_is_drawn_with_its_own_stars(run):
     texts = _drawn(table)
     # Assert
     assert texts == list(table["pstars"])
+
+
+def test_annotate_says_that_it_needs_axes_of_figrecipe():
+    # Arrange
+    pytest.importorskip("figrecipe", minversion="0.58.0")
+    import matplotlib.pyplot as plt
+
+    import scitex_stats
+
+    fig, ax = plt.subplots()
+    plt.close(fig)
+    result = scitex_stats.run_test("ttest_ind", data=[1.0, 2.0, 3.0], data2=[4.0, 5.0, 7.0])
+    # Act
+    call = pytest.raises(TypeError, match="figrecipe.subplots")
+    # Assert
+    with call:
+        scitex_stats.annotate(ax, result)

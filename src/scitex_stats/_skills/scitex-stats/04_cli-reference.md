@@ -21,7 +21,7 @@ Top-level leaves: `generate-report`, `verify`, `validate-apa`,
 ## tests — run / describe / recommend statistical tests
 
 ```bash
-scitex-stats tests list                            # all 22 test names (aliases included)
+scitex-stats tests list                            # all 25 test names (aliases included)
 scitex-stats tests execute ttest_ind data.csv \
     --x group_a --y group_b
 scitex-stats tests execute anova data.csv --groups col1,col2,col3
@@ -39,7 +39,7 @@ scitex-stats tests execute-all data.csv --groups group_a,group_b --design indepe
 where the underlying test supports them. All commands accept
 `--json/--no-json` (default JSON).
 
-The 8 direct-call tests (factor designs, repeated measures, paired tables,
+Eight tests (factor designs, repeated measures, paired tables,
 rating matrices, regressor pairs, sample lists) run through JSON-body
 subcommands — one per input shape, mirroring `/api/v1/stats`:
 
@@ -65,7 +65,7 @@ scitex-stats generate-report data.csv --out report.html --format html,md   # wit
 ## mcp — MCP server commands
 
 ```bash
-scitex-stats mcp list-tools           # enumerate registered MCP tools
+scitex-stats mcp list-tools           # enumerate registered MCP tools (-vv: descriptions)
 scitex-stats mcp doctor               # verify deps + tool count + CLI
 scitex-stats mcp install              # Claude Desktop config snippet
 scitex-stats mcp start                # stdio (default) — long-running

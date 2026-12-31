@@ -57,7 +57,7 @@ _GROUP = {"anova", "welch_anova", "kruskal"}
 _STACKED_GROUP = {"friedman", "anova_rm"}
 
 # Contingency-table tests
-_CONTINGENCY = {"chi2", "fisher"}
+_CONTINGENCY = {"chi2", "fisher", "mcnemar"}
 
 # NaN must be excluded position-wise across all inputs for these
 _NAN_PAIRWISE = _PAIRED | _STACKED_GROUP | {"pearson", "spearman", "kendall"}
@@ -82,6 +82,7 @@ _ALIASES = {
     "friedman": "test_friedman",
     "chi2": "test_chi2",
     "fisher": "test_fisher",
+    "mcnemar": "test_mcnemar",
     "shapiro": "test_shapiro",
     "ks_1samp": "test_ks_1samp",
     "ks_2samp": "test_ks_2samp",
@@ -89,6 +90,34 @@ _ALIASES = {
     "spearman": "test_spearman",
     "kendall": "test_kendall",
 }
+
+# Names given by ``recommend_tests`` where they differ from the names above
+_RECOMMENDED = {
+    "anova_oneway": "anova",
+    "anova_rm_oneway": "anova_rm",
+    "anova_twoway": "anova_2way",
+    "chi2_independence": "chi2",
+    "fisher_exact": "fisher",
+    "pearsonr": "pearson",
+    "spearmanr": "spearman",
+}
+
+
+def _short_name(test_name: str) -> str:
+    """The name used here for a test, also when it was named as ``recommend_tests`` does."""
+    return _RECOMMENDED.get(test_name, test_name)
+
+
+def _unknown_test(test_name: str) -> str:
+    """The words of the refusal; a test that has its own function is told by name."""
+    import scitex_stats
+
+    function = f"test_{_short_name(test_name)}"
+    if function in scitex_stats.__all__:
+        return f"run_test does not run {test_name}; call scitex_stats.{function}() directly."
+    if test_name == "anova_twoway_mixed":
+        return "scitex-stats has no mixed-design ANOVA; run it with another program."
+    return f"Unknown test: {test_name}. Available: {', '.join(sorted(_ALIASES))}"
 
 
 ALTERNATIVES = ("two-sided", "greater", "less")
@@ -190,9 +219,10 @@ def run_test(
     test_name : str
         Name of the test (e.g. ``"ttest_ind"``, ``"anova"``).
         See :func:`available_tests` for the full list including aliases.
+        The names given by ``recommend_tests`` are accepted too.
     data : array-like, optional
         Primary data array, or the complete two-dimensional contingency table
-        for chi-square and Fisher tests.
+        for the chi-square, Fisher and McNemar tests.
     data2 : array-like, optional
         Second data array (for two-sample / paired tests).
     groups : list of array-like, optional
@@ -244,17 +274,20 @@ def run_test(
     import scitex_stats.tests as _tests
     from scitex_stats import _provenance
 
-    if test_name not in _ALIASES:
-        raise ValueError(
-            f"Unknown test: {test_name}. "
-            f"Available: {', '.join(sorted(_ALIASES.keys()))}"
-        )
+    if _short_name(test_name) not in _ALIASES:
+        raise ValueError(_unknown_test(test_name))
+    test_name = _short_name(test_name)
 
     _check_slots(test_name, data, data2, groups)
     func_name = _ALIASES[test_name]
     func = getattr(_tests, func_name)
     if test_name == "ttest_welch":
         kwargs.setdefault("equal_var", False)
+
+    if test_name in _NAN_PAIRWISE:
+        from scitex_stats._utils._paired import require_same_labels
+
+        require_same_labels(data, data2, *(groups or []))
 
     slots = _provenance.input_names(groups)
     raw, used, integrity = _provenance.sanitize_inputs(
@@ -283,6 +316,10 @@ def run_test(
     # Some test functions return (result, fig) tuples
     if isinstance(result, tuple):
         result = result[0]
+
+    if test_name in _STACKED_GROUP and "n_dropped" in result:
+        # Every condition loses the same rows. Count each excluded subject once.
+        result["n_dropped"] += integrity["inputs"][slots[0]]["n_excluded"]
 
     if isinstance(result, dict) and "descriptives" not in result:
         from scitex_stats._utils._group_descriptives import group_descriptives

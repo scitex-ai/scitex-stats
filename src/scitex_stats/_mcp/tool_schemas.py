@@ -15,8 +15,10 @@ __all__ = ["get_tool_schemas"]
 def get_tool_schemas() -> list[types.Tool]:
     """Return all tool schemas for the Stats MCP server."""
     from ._report_schema import report_tool_schema
+    from ._run_test_schema import run_test_tool_schema
 
-    return [report_tool_schema(),
+    return [
+        report_tool_schema(),
         # Test Recommendation
         types.Tool(
             name="recommend_tests",
@@ -51,14 +53,12 @@ def get_tool_schemas() -> list[types.Tool]:
                     },
                     "design": {
                         "type": "string",
-                        "description": "Study design",
+                        "description": "Study design (defaults to within for paired data, otherwise between)",
                         "enum": ["between", "within", "mixed"],
-                        "default": "between",
                     },
                     "paired": {
                         "type": "boolean",
-                        "description": "Whether data is paired/matched",
-                        "default": False,
+                        "description": "Whether data is paired/matched (inferred from design if omitted)",
                     },
                     "has_control_group": {
                         "type": "boolean",
@@ -73,93 +73,7 @@ def get_tool_schemas() -> list[types.Tool]:
                 },
             },
         ),
-        # Run Statistical Test
-        types.Tool(
-            name="run_test",
-            description=(
-                "Run ANY of 23 statistical tests on data — t-test (independent/"
-                "paired/one-sample), ANOVA (one-way/repeated-measures/two-way), "
-                "Mann-Whitney U, Wilcoxon signed-rank, Kruskal-Wallis, Friedman, "
-                "Brunner-Munzel, Pearson/Spearman/Kendall/Theil-Sen correlation, "
-                "chi-square, Fisher's exact, McNemar, Cochran's Q, Shapiro-Wilk, "
-                "Kolmogorov-Smirnov. Drop-in replacement for `scipy.stats.ttest_ind`, "
-                "`ttest_rel`, `mannwhitneyu`, `wilcoxon`, `f_oneway`, `kruskal`, "
-                "`pearsonr`, `spearmanr`, `chi2_contingency`, `shapiro`, `kstest`, "
-                "etc. Use whenever the user asks to 'run a t-test', 'compare two "
-                "groups', 'test correlation', 'test normality', 'test independence', "
-                "'do an ANOVA'. Accepts raw arrays OR a CSV path + column names. "
-                "Returns test statistic, p-value, effect size, and confidence "
-                "intervals in one call."
-            ),
-            inputSchema={
-                "type": "object",
-                "properties": {
-                    "test_name": {
-                        "type": "string",
-                        "description": "Name of test to run",
-                        "enum": [
-                            # Parametric (6)
-                            "ttest_ind",
-                            "ttest_paired",
-                            "ttest_1samp",
-                            "anova",
-                            "anova_rm",
-                            "welch_anova",
-                            "anova_2way",
-                            # Nonparametric (5)
-                            "brunner_munzel",
-                            "mannwhitneyu",
-                            "wilcoxon",
-                            "kruskal",
-                            "friedman",
-                            # Correlation (4)
-                            "pearson",
-                            "spearman",
-                            "kendall",
-                            "theilsen",
-                            # Categorical (4)
-                            "chi2",
-                            "fisher_exact",
-                            "mcnemar",
-                            "cochran_q",
-                            # Normality (4)
-                            "shapiro",
-                            "normality",
-                            "ks_1samp",
-                            "ks_2samp",
-                        ],
-                    },
-                    "data": {
-                        "type": "array",
-                        "items": {"type": "array", "items": {"type": "number"}},
-                        "description": (
-                            "Data arrays for each group (alternative to data_file+columns). "
-                            "anova_2way: [values, level of factor A, level of factor B], "
-                            "one entry per observation, levels as numeric codes"
-                        ),
-                    },
-                    "data_file": {
-                        "type": "string",
-                        "description": "Path to CSV file (use with columns instead of data)",
-                    },
-                    "columns": {
-                        "type": "array",
-                        "items": {"type": "string"},
-                        "description": "Column names to extract from data_file",
-                    },
-                    "alternative": {
-                        "type": "string",
-                        "description": (
-                            "Alternative hypothesis; a test without a one-sided form "
-                            "(ANOVA, chi2, shapiro, theilsen, ...) refuses less/greater"
-                        ),
-                        "enum": ["two-sided", "less", "greater"],
-                        "default": "two-sided",
-                    },
-                },
-                "required": ["test_name"],
-            },
-        ),
+        run_test_tool_schema(),
         # Format Results
         types.Tool(
             name="format_results",
@@ -293,8 +207,13 @@ def get_tool_schemas() -> list[types.Tool]:
                 "properties": {
                     "pvalues": {
                         "type": "array",
-                        "items": {"type": "number"},
-                        "description": "Array of p-values to correct",
+                        "items": {"anyOf": [{"type": "number"}, {"type": "null"}]},
+                        "description": "Use null for missing p-values. The answer counts missing tests.",
+                    },
+                    "n_tests": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "description": "Planned family size. Omit to use the observed p-values.",
                     },
                     "method": {
                         "type": "string",
@@ -328,8 +247,8 @@ def get_tool_schemas() -> list[types.Tool]:
                 "properties": {
                     "data": {
                         "type": "array",
-                        "items": {"type": "number"},
-                        "description": "Data array to describe",
+                        "items": {"anyOf": [{"type": "number"}, {"type": "null"}]},
+                        "description": "Data array to describe; use null for a missing observation",
                     },
                     "percentiles": {
                         "type": "array",
@@ -478,7 +397,11 @@ def get_tool_schemas() -> list[types.Tool]:
                     },
                     "thresholds": {
                         "type": "array",
-                        "items": {"type": "number", "exclusiveMinimum": 0, "maximum": 1},
+                        "items": {
+                            "type": "number",
+                            "exclusiveMinimum": 0,
+                            "maximum": 1,
+                        },
                         "minItems": 3,
                         "maxItems": 3,
                         "description": "Significance thresholds: three, ascending",

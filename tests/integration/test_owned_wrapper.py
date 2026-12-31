@@ -5,7 +5,15 @@ from pathlib import Path
 
 import pytest
 
-from ._owned_wrapper_control import RESOURCE, ROOT, WRAPPER, bindings, invoke, make_case, report
+from ._owned_wrapper_control import (
+    RESOURCE,
+    ROOT,
+    WRAPPER,
+    bindings,
+    invoke,
+    make_case,
+    report,
+)
 
 
 @pytest.fixture
@@ -30,8 +38,13 @@ def test_private_home_and_work_are_removed(outer_case):
     result = invoke(case)
     snapshot = report(case)
     # Assert
-    assert (result.returncode, snapshot["home_mode"], Path(snapshot["home"]).exists(),
-            Path(snapshot["scratch"]).exists(), list(case["runner"].iterdir())) == (0, "0o700", False, False, [])
+    assert (
+        result.returncode,
+        snapshot["home_mode"],
+        Path(snapshot["home"]).exists(),
+        Path(snapshot["scratch"]).exists(),
+        list(case["runner"].iterdir()),
+    ) == (0, "0o700", False, False, [])
 
 
 def test_runtime_receives_cleanenv_home_and_private_tmp_bind(outer_case):
@@ -42,9 +55,15 @@ def test_runtime_receives_cleanenv_home_and_private_tmp_bind(outer_case):
     snapshot = report(case)
     argv = snapshot["argv"]
     # Assert
-    assert (result.returncode, "--cleanenv" in argv, argv[argv.index("--home") + 1],
-            argv[argv.index("--bind") + 1]) == (
-        0, True, snapshot["home"] + ":/home/scitex-release",
+    assert (
+        result.returncode,
+        "--cleanenv" in argv,
+        argv[argv.index("--home") + 1],
+        argv[argv.index("--bind") + 1],
+    ) == (
+        0,
+        True,
+        snapshot["home"] + ":/home/scitex-release",
         str(Path(snapshot["home"]).parent / "container") + ":/tmp",
     )
 
@@ -66,8 +85,12 @@ def test_changed_shared_resource_refused_before_execution(outer_case, tmp_path):
     # Act
     result = invoke(outer_case)
     # Assert
-    assert (result.returncode, "context digest mismatch" in result.stderr,
-            outer_case["marker"].exists(), list(outer_case["runner"].iterdir())) == (1, True, False, [])
+    assert (
+        result.returncode,
+        "context digest mismatch" in result.stderr,
+        outer_case["marker"].exists(),
+        list(outer_case["runner"].iterdir()),
+    ) == (1, True, False, [])
 
 
 def test_symlinked_shared_resource_refused(outer_case, tmp_path):
@@ -78,7 +101,11 @@ def test_symlinked_shared_resource_refused(outer_case, tmp_path):
     # Act
     result = invoke(outer_case)
     # Assert
-    assert (result.returncode, "non-symlink" in result.stderr, outer_case["marker"].exists()) == (1, True, False)
+    assert (
+        result.returncode,
+        "non-symlink" in result.stderr,
+        outer_case["marker"].exists(),
+    ) == (1, True, False)
 
 
 def test_missing_shared_resource_refused(outer_case):
@@ -87,8 +114,11 @@ def test_missing_shared_resource_refused(outer_case):
     # Act
     result = invoke(outer_case)
     # Assert
-    assert (result.returncode, "SCITEX_CI_OWNED_CONTEXT" in result.stderr,
-            outer_case["marker"].exists()) == (1, True, False)
+    assert (
+        result.returncode,
+        "SCITEX_CI_OWNED_CONTEXT" in result.stderr,
+        outer_case["marker"].exists(),
+    ) == (1, True, False)
 
 
 @pytest.mark.parametrize("separator", [":", ",", "\n"])
@@ -100,8 +130,12 @@ def test_ambiguous_bind_parent_refused_and_cleaned(outer_case, tmp_path, separat
     # Act
     result = invoke(outer_case)
     # Assert
-    assert (result.returncode, "bind separators" in result.stderr,
-            outer_case["marker"].exists(), list(runner.iterdir())) == (1, True, False, [])
+    assert (
+        result.returncode,
+        "bind separators" in result.stderr,
+        outer_case["marker"].exists(),
+        list(runner.iterdir()),
+    ) == (1, True, False, [])
 
 
 def test_qualified_resource_path_with_spaces(outer_case, tmp_path):
@@ -115,14 +149,27 @@ def test_qualified_resource_path_with_spaces(outer_case, tmp_path):
     assert (result.returncode, list(outer_case["runner"].iterdir())) == (0, [])
 
 
-def test_legacy_publisher_is_not_executed(outer_case):
+def test_wrapper_refuses_an_existing_publisher(outer_case, tmp_path):
     # Arrange
+    checkout = tmp_path / "checkout"
+    ci = checkout / ".github" / "ci"
+    ci.mkdir(parents=True)
+    (ci / "publish-in-sif.sh").write_text("#!/bin/bash\nexit 99\n")
     # Act
-    result = subprocess.run(["bash", str(WRAPPER), "publish-in-sif.sh", "3.12"],
-                            cwd=ROOT, env=outer_case["env"], capture_output=True, text=True, timeout=120)
+    result = subprocess.run(
+        ["bash", str(WRAPPER), "publish-in-sif.sh", "3.12"],
+        cwd=checkout,
+        env=outer_case["env"],
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
     # Assert
-    assert (result.returncode, "non-publishing" in result.stderr,
-            outer_case["marker"].exists()) == (1, True, False)
+    assert (
+        result.returncode,
+        "non-publishing" in result.stderr,
+        outer_case["marker"].exists(),
+    ) == (1, True, False)
 
 
 def test_checkout_and_both_temporary_roots_are_explicitly_bound(outer_case):
@@ -132,5 +179,8 @@ def test_checkout_and_both_temporary_roots_are_explicitly_bound(outer_case):
     result = invoke(case)
     temporary = str(Path(report(case)["home"]).parent / "container")
     # Assert
-    assert (result.returncode, {temporary + ":/tmp", temporary + ":/var/tmp",
-                               str(ROOT) + ":" + str(ROOT)} <= bindings(case)) == (0, True)
+    assert (
+        result.returncode,
+        {temporary + ":/tmp", temporary + ":/var/tmp", str(ROOT) + ":" + str(ROOT)}
+        <= bindings(case),
+    ) == (0, True)

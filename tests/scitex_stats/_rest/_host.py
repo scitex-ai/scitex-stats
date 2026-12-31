@@ -14,7 +14,7 @@ import django
 from django.conf import settings
 
 if not settings.configured:
-    # The same apps the _django suite boots with (plus auth), so whichever
+    # The same apps, middleware and URLs the _django suite boots with (plus auth), so whichever
     # test module configures Django first, both suites can run in one process.
     settings.configure(
         SECRET_KEY="scitex-stats-rest-tests",
@@ -27,6 +27,11 @@ if not settings.configured:
             "scitex_stats._django.apps.StatsCalculatorConfig",
             "scitex_sdk.ui",
         ],
+        MIDDLEWARE=[
+            "django.middleware.common.CommonMiddleware",
+            "django.middleware.csrf.CsrfViewMiddleware",
+        ],
+        ROOT_URLCONF="scitex_stats._django.urls",
         TEMPLATES=[
             {
                 "BACKEND": "django.template.backends.django.DjangoTemplates",

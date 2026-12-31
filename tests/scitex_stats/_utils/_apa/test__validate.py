@@ -3,9 +3,9 @@
 
 import pytest
 
-from .conftest import CASES
-
 from scitex_stats._utils._apa import validate_apa
+
+from .conftest import CASES
 
 
 @pytest.mark.parametrize("name", list(CASES))
@@ -35,6 +35,10 @@ def test_formatter_output_passes_validator(results, name):
         ("t(14) = 2.35, p = .032, d = 0.90", "APA-MISSING-N"),
         ("U = 12.00, z = −2.35, p = .0192, r_rb = .59, n₁ = 8, n₂ = 8", "APA-P-DECIMALS"),
         ("t(14) = 2.35, p=.032, d = 0.90, n = 16", "APA-SPACING"),
+        ("p = 1.100", "APA-P-RANGE"),
+        ("p = −.2", "APA-P-RANGE"),
+        ("p = 2e+1", "APA-P-RANGE"),
+        ("p = 1.100e−5", "APA-P-SMALL"),
     ],
 )
 def test_validator_flags_bad_strings(text, code):

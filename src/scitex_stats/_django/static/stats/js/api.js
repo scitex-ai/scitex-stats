@@ -41,10 +41,13 @@
 
   // A success answers {data: ...}; a failure is RFC 9457 problem+json. The
   // caller gets {ok, status, body} with body = data, or {error: detail}.
-  async function apiV1(path, payload) {
+  async function apiV1(path, payload, project) {
     var options = payload === undefined
       ? { method: "GET", credentials: "same-origin" }
       : postOptions(payload);
+    if (project && options.headers) {
+      options.headers["X-SciTeX-Stats-Project"] = encodeURIComponent(project);
+    }
     var res = await fetch(API_V1 + path, options);
     var body = {};
     try { body = await res.json(); } catch (e) { /* non-JSON */ }
@@ -84,8 +87,8 @@
     return body;
   }
 
-  function runTest(payload) {
-    return apiV1("/tests/" + encodeURIComponent(payload.test_name) + "/run", runBody(payload));
+  function runTest(payload, project) {
+    return apiV1("/tests/" + encodeURIComponent(payload.test_name) + "/run", runBody(payload), project);
   }
 
   window.stxStatsApi = {

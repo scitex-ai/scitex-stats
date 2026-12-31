@@ -173,6 +173,8 @@ def _to_native(value: Any) -> Any:
     try:
         import numpy as np
 
+        if isinstance(value, np.bool_):
+            return bool(value)
         if isinstance(value, (np.integer,)):
             return int(value)
         if isinstance(value, (np.floating,)):

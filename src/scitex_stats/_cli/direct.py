@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # File: src/scitex_stats/_cli/direct.py
 
-"""CLI workers for the eight direct-call tests (the six ``_direct`` operations).
+"""CLI workers for the eight tests with a JSON body (the six ``_direct`` operations).
 
 Each worker takes the same JSON body the REST operation takes — as a
 ``--body`` string, a ``--body-file`` path, or ``-`` for stdin — and calls the
@@ -37,8 +37,11 @@ def _read_body(body: str | None, body_file: str | None) -> Dict[str, Any]:
         if body_file == "-":
             text = sys.stdin.read()
         else:
-            with open(body_file) as f:
-                text = f.read()
+            try:
+                with open(body_file, encoding="utf-8") as f:
+                    text = f.read()
+            except (OSError, UnicodeError) as exc:
+                raise click.ClickException(f"Cannot read {body_file}: {exc}") from exc
     assert text is not None
     try:
         payload = json.loads(text)
@@ -57,12 +60,18 @@ def run_direct(
     as_json: bool = True,
 ) -> int:
     """Run one direct-call operation on a JSON body. Returns 0 on success."""
-    from scitex_stats._rest import _direct as direct
+    try:
+        from scitex_stats._rest import _direct as direct
+    except ImportError as exc:
+        raise click.ClickException(str(exc)) from exc
 
     handler: Callable = getattr(direct, _HANDLERS[operation])
     params = _read_body(body, body_file)
     call = SimpleNamespace(params=params, limits=None)
-    out = handler(call)
+    try:
+        out = handler(call)
+    except direct.ApiProblem as exc:
+        raise click.ClickException(exc.detail) from exc
     from .stats import _emit as emit
 
     emit(out, as_json=as_json)

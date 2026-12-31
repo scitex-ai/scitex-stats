@@ -60,7 +60,25 @@ def adjusted_stars(p: Optional[float]) -> str:
 
 def harmonic(m: int) -> float:
     """c(m) = 1 + 1/2 + ... + 1/m, the Benjamini-Yekutieli factor."""
+    if m > 10000:
+        # A declared family need not fit in memory. The next term of the
+        # Euler-Maclaurin expansion is below floating point precision here.
+        return float(np.log(m) + np.euler_gamma + 0.5 / m - 1.0 / (12 * m**2))
     return float(np.sum(1.0 / np.arange(1, m + 1)))
+
+
+def observed_family(ranks):
+    """Count usable tests and give a single notice for the whole table."""
+    import warnings
+
+    size = int(np.sum(~np.isnan(ranks)))
+    if size != len(ranks):
+        warnings.warn(
+            f"{len(ranks) - size} of {len(ranks)} p values missing, corrected for {size}.",
+            UserWarning,
+            stacklevel=3,
+        )
+    return size
 
 
 def ascending_ranks(pvalues: Sequence[float]) -> np.ndarray:
@@ -72,7 +90,9 @@ def ascending_ranks(pvalues: Sequence[float]) -> np.ndarray:
     return ranks
 
 
-def adjust_pvalues(pvalues: Sequence[float], method: str) -> np.ndarray:
+def adjust_pvalues(
+    pvalues: Sequence[Optional[float]], method: str, n_tests: Optional[int] = None
+) -> np.ndarray:
     """Adjusted p-values in the order given; ``ValueError`` for one outside 0 to 1."""
     method = resolve_method(method)
     p = np.asarray(pvalues, dtype=float)
@@ -83,8 +103,13 @@ def adjust_pvalues(pvalues: Sequence[float], method: str) -> np.ndarray:
     if outside.size:
         raise ValueError(f"p-values must lie between 0 and 1, got {float(outside[0])!r}")
     p = np.clip(p, 0.0, 1.0)
-    m = p.size
-    if m == 0:
+    if n_tests is not None:
+        if (isinstance(n_tests, (bool, np.bool_))
+                or not isinstance(n_tests, (int, np.integer))
+                or n_tests < max(1, p.size)):
+            raise ValueError("n_tests must be a positive integer at least as large as the observed count")
+    m = int(n_tests) if n_tests is not None else int(p.size)
+    if p.size == 0:
         return adjusted
 
     if method == "bonferroni":
@@ -95,13 +120,13 @@ def adjust_pvalues(pvalues: Sequence[float], method: str) -> np.ndarray:
             out = -np.expm1(m * np.log1p(-p))
     else:
         order = np.argsort(p, kind="stable")
-        rank = np.arange(1, m + 1)
+        rank = np.arange(1, p.size + 1)
         if method == "holm":
             steps = np.maximum.accumulate((m - rank + 1) * p[order])
         else:
             factor = harmonic(m) if method == "fdr_by" else 1.0
             steps = np.minimum.accumulate((p[order] * m * factor / rank)[::-1])[::-1]
-        out = np.empty(m)
+        out = np.empty_like(p)
         out[order] = steps
     adjusted[valid] = np.minimum(out, 1.0)
     return adjusted

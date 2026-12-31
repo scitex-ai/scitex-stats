@@ -241,6 +241,7 @@ def test_anova_rm(  # noqa: C901
             f"correction must be 'auto', 'none', 'gg' or 'hf', got {correction!r}"
         )
 
+    left_out = {}
     # Convert data to wide format array
     if isinstance(data, pd.DataFrame):
         if names_given(
@@ -249,6 +250,11 @@ def test_anova_rm(  # noqa: C901
             condition_col=condition_col,
             value_col=value_col,
         ):
+            from scitex_stats._utils._no_group import leave_out_unnamed
+
+            data, left = leave_out_unnamed(data, [condition_col])
+            if left:
+                left_out["rows_without_group"] = left
             # Long format - pivot to wide
             data_wide = data.pivot(
                 index=subject_col, columns=condition_col, values=value_col
@@ -263,6 +269,10 @@ def test_anova_rm(  # noqa: C901
             if condition_names is None:
                 condition_names = list(data.columns)
     else:
+        if isinstance(data, (list, tuple)):
+            from scitex_stats._utils._paired import require_same_labels
+
+            require_same_labels(*data)
         data_array = np.asarray(data)
         if data_array.ndim != 2:
             raise ValueError("Data must be 2D (subjects × conditions)")
@@ -292,16 +302,19 @@ def test_anova_rm(  # noqa: C901
     if condition_names is None:
         condition_names = [f"Condition {i + 1}" for i in range(n_conditions)]
 
-    # Compute ANOVA
-    grand_mean = data_array.mean()
-    subject_means = data_array.mean(axis=1)
-    condition_means = data_array.mean(axis=0)
+    undefined = all(
+        paired_reason(data_array[:, 0], data_array[:, i])
+        for i in range(1, n_conditions)
+    )
 
-    # Sum of squares
-    ss_total = np.sum((data_array - grand_mean) ** 2)
-    ss_subjects = n_conditions * np.sum((subject_means - grand_mean) ** 2)
-    ss_conditions = n_subjects * np.sum((condition_means - grand_mean) ** 2)
-    ss_error = ss_total - ss_subjects - ss_conditions
+    # Subject intercepts do not enter the within-subject F test. Remove each
+    # row's origin before taking means so that a large intercept cannot mask
+    # a small condition contrast or residual.
+    contrasts = data_array - data_array[:, :1]
+    within = contrasts - contrasts.mean(axis=1, keepdims=True)
+    condition_means = within.mean(axis=0)
+    ss_conditions = n_subjects * np.sum((condition_means - condition_means.mean()) ** 2)
+    ss_error = np.sum((within - condition_means) ** 2)
 
     # Degrees of freedom
     df_conditions = n_conditions - 1
@@ -313,15 +326,18 @@ def test_anova_rm(  # noqa: C901
     ms_error = ss_error / df_error
 
     # F-statistic
-    F_stat = ms_conditions / ms_error
+    F_stat = float("nan") if undefined else ms_conditions / ms_error
 
     # Test sphericity; it always holds for 2 conditions
     sphericity_W = sphericity_chi2 = sphericity_pvalue = sphericity_met = None
     test_sphericity = check_sphericity and n_conditions > 2
-    epsilon_gg, epsilon_hf, no_epsilon = _epsilons(data_array)
+    # Retain the original scale for the roundoff diagnostic on constant
+    # contrasts. Otherwise evaluate sphericity on the rebased contrasts.
+    sphericity_data = data_array if undefined else contrasts
+    epsilon_gg, epsilon_hf, no_epsilon = _epsilons(sphericity_data)
     if test_sphericity and epsilon_gg is not None and n_subjects >= n_conditions:
         sphericity_W, sphericity_chi2, sphericity_pvalue = mauchly_sphericity(
-            data_array
+            sphericity_data
         )
         sphericity_met = bool(sphericity_pvalue >= alpha)
 
@@ -341,7 +357,9 @@ def test_anova_rm(  # noqa: C901
     pvalue = stats.f.sf(F_stat, df_conditions, df_error)
 
     # Compute effect size (partial eta-squared)
-    partial_eta2 = partial_eta_squared_rm(ss_conditions, ss_error)
+    partial_eta2 = (
+        float("nan") if undefined else partial_eta_squared_rm(ss_conditions, ss_error)
+    )
     eta2_interpretation = interpret_eta_squared(partial_eta2)
 
     # Build result dictionary
@@ -376,10 +394,6 @@ def test_anova_rm(  # noqa: C901
     result["epsilon_hf"] = epsilon_hf
     result["correction_applied"] = correction_applied
 
-    undefined = all(
-        paired_reason(data_array[:, 0], data_array[:, i])
-        for i in range(1, n_conditions)
-    )
     if undefined:
         without_spread(
             result,
@@ -419,6 +433,7 @@ def test_anova_rm(  # noqa: C901
             fig = _plot_anova_rm(data_array, condition_names, result)
 
     # Return based on format
+    result.update(left_out)
     if return_as == "dataframe":
         result_df = pd.DataFrame([result])
         if plot and fig is not None:

@@ -28,7 +28,15 @@ mcp = FastMCP(
 
 
 def _json(data: dict) -> str:
-    return json.dumps(data, indent=2, default=str)
+    from scitex_stats._utils._serialize import finite_json_values
+
+    return json.dumps(
+        finite_json_values(data),
+        ensure_ascii=False,
+        default=str,
+        separators=(",", ":"),
+        allow_nan=False,
+    )
 
 
 @mcp.tool()
@@ -36,12 +44,16 @@ async def recommend_tests(
     n_groups: int = 2,
     sample_sizes: Optional[List[int]] = None,
     outcome_type: str = "continuous",
-    design: str = "between",
-    paired: bool = False,
+    design: Optional[str] = None,
+    paired: Optional[bool] = None,
     has_control_group: bool = False,
     top_k: int = 3,
 ) -> str:
-    """Recommend statistical tests for a stated design; use recommend_test for raw data."""
+    """Recommend tests for a stated design; use recommend_test for raw data.
+
+    A within-subject design implies pairing unless paired is explicitly set.
+    If design is omitted, paired=True selects a within-subject design.
+    """
     from scitex_stats._mcp.handlers import recommend_tests_handler
 
     result = await recommend_tests_handler(
@@ -56,17 +68,10 @@ async def recommend_tests(
     return _json(result)
 
 
-def _recommend_call(fn_name: str, **kwargs) -> str:
-    import scitex_stats._recommend as rec
+def _recommend_call(fn_name: str, detail: str = "full", **kwargs) -> str:
+    from scitex_stats._mcp._handlers._recommend import recommend_data_handler
 
-    try:
-        return _json({"success": True, **_wrap(getattr(rec, fn_name)(**kwargs))})
-    except (TypeError, ValueError) as exc:
-        return _json({"success": False, "error": str(exc)})
-
-
-def _wrap(out):
-    return {"applicability": out} if isinstance(out, list) else out
+    return _json(recommend_data_handler(fn_name, detail, **kwargs))
 
 
 @mcp.tool()
@@ -75,14 +80,23 @@ async def check_applicability(
     design: Optional[str] = None,
     scale: Optional[str] = None,
     group_names: Optional[List[str]] = None,
+    detail: str = "summary",
 ) -> str:
     """Decide for every test whether it applies to the data (✓/✗ with reasons and assumption checks).
+    Set detail="full" for every assumption, diagnostic and provenance field.
 
     groups: one list per group (with scale="categorical": a contingency table, rows of counts).
     design: "independent" or "paired" — state it; None is treated as independent and flagged.
     scale: "continuous", "ordinal" or "categorical".
     """
-    return _recommend_call("check_applicability", data=groups, design=design, scale=scale, group_names=group_names)
+    return _recommend_call(
+        "check_applicability",
+        detail,
+        data=groups,
+        design=design,
+        scale=scale,
+        group_names=group_names,
+    )
 
 
 @mcp.tool()
@@ -95,8 +109,12 @@ async def recommend_test(
 ) -> str:
     """Recommend ONE primary test with a plain-language reason, the decision path and secondary alternatives."""
     return _recommend_call(
-        "recommend_test", data=groups, design=design, scale=scale,
-        group_names=group_names, assume_equal_variance=assume_equal_variance,
+        "recommend_test",
+        data=groups,
+        design=design,
+        scale=scale,
+        group_names=group_names,
+        assume_equal_variance=assume_equal_variance,
     )
 
 
@@ -108,14 +126,22 @@ async def run_all_applicable(
     group_names: Optional[List[str]] = None,
     primary: Optional[str] = None,
     alternative: str = "two-sided",
+    detail: str = "summary",
 ) -> str:
     """Run every applicable test: the pre-specified primary plus sensitivity analyses.
+    Set detail="full" for every assumption, diagnostic and provenance field.
 
     Never selects by p-value; the output carries a p-hacking warning and an agreement report.
     """
     return _recommend_call(
-        "run_all_applicable", data=groups, design=design, scale=scale,
-        group_names=group_names, primary=primary, alternative=alternative,
+        "run_all_applicable",
+        detail,
+        data=groups,
+        design=design,
+        scale=scale,
+        group_names=group_names,
+        primary=primary,
+        alternative=alternative,
     )
 
 
@@ -130,13 +156,31 @@ async def generate_report(
     posthoc: str = "auto",
     formats: Optional[List[str]] = None,
     title: str = "Statistical report",
+    group_col: Optional[str] = None,
+    value_col: Optional[str] = None,
+    subject_col: Optional[str] = None,
+    y_label: str = "Value",
 ) -> str:
-    """Write one bundled report (PDF, HTML, Markdown): assumptions, primary test, sensitivity, post-hoc, figure, methods."""
+    """Write one bundled report (PDF, HTML, Markdown): assumptions, primary test, sensitivity, post-hoc, figure, methods.
+
+    data_file has one column per group; for one row per value pass group_col and value_col (design within: also subject_col).
+    """
     from scitex_stats._mcp.handlers import generate_report_handler
 
     result = await generate_report_handler(
-        data=data, data_file=data_file, output=output, design=design, group_names=group_names,
-        alpha=alpha, posthoc=posthoc, formats=formats, title=title,
+        data=data,
+        data_file=data_file,
+        output=output,
+        design=design,
+        group_names=group_names,
+        alpha=alpha,
+        posthoc=posthoc,
+        formats=formats,
+        title=title,
+        group_col=group_col,
+        value_col=value_col,
+        subject_col=subject_col,
+        y_label=y_label,
     )
     return _json(result)
 
@@ -149,8 +193,18 @@ async def run_test(
     columns: Optional[List[str]] = None,
     alternative: str = "two-sided",
     sep: Optional[str] = None,
+    group_col: Optional[str] = None,
+    value_col: Optional[str] = None,
 ) -> str:
     """Execute a statistical test on provided data.
+
+    For a file with one row per value, pass group_col and value_col in place of
+    columns. Paired tests and count tables require their test-specific layout.
+
+    For two independent groups, ttest_welch runs Welch’s t-test without assuming
+    equal population variances. ttest_ind runs Student’s t-test and assumes equal
+    population variances. levene compares variances using median-centered Levene
+    (Brown–Forsythe).
 
     anova_2way takes [values, level of factor A, level of factor B] (levels as numeric
     codes; from a file the levels may be text). A test without a one-sided form
@@ -166,6 +220,8 @@ async def run_test(
         columns=columns,
         alternative=alternative,
         sep=sep,
+        group_col=group_col,
+        value_col=value_col,
     )
     return _json(result)
 
@@ -257,29 +313,36 @@ async def power_analysis(
 
 @mcp.tool()
 async def correct_pvalues(
-    pvalues: List[float],
+    pvalues: List[Optional[float]],
     method: str = "fdr_bh",
     alpha: float = 0.05,
+    n_tests: Optional[int] = None,
 ) -> str:
-    """Apply multiple comparison correction to p-values."""
+    """Apply multiple comparison correction to p-values.
+
+    Use null for missing p-values. They are omitted from the correction
+    and returned as null at their original positions. Set n_tests for a
+    planned family larger than the observed set.
+    """
     from scitex_stats._mcp.handlers import correct_pvalues_handler
 
     result = await correct_pvalues_handler(
         pvalues=pvalues,
         method=method,
         alpha=alpha,
+        n_tests=n_tests,
     )
     return _json(result)
 
 
 @mcp.tool()
 async def describe_data(
-    data: List[float],
+    data: List[Optional[float]],
     percentiles: Optional[List[float]] = None,
 ) -> str:
     """Calculate descriptive statistics for data (renamed from ``describe`` in 1.1.0).
 
-    Empty or all-NaN input returns a failed result with an error message.
+    Use null for a missing observation. Empty or all-missing input returns an error.
     """
     from scitex_stats._mcp.handlers import describe_handler
 
@@ -292,7 +355,7 @@ async def describe_data(
 
 @mcp.tool()
 async def bootstrap_ci(
-    data: List[float],
+    data: List[Optional[float]],
     statistic: str = "median",
     confidence: float = 0.95,
     n_resamples: int = 10_000,
@@ -300,7 +363,10 @@ async def bootstrap_ci(
     seed: int = 42,
     nan_policy: str = "raise",
 ) -> str:
-    """Seeded bootstrap confidence interval of a sample's median or mean."""
+    """Seeded bootstrap confidence interval of a sample's median or mean.
+
+    Use null for missing observations and nan_policy="omit" to exclude them.
+    """
     import asyncio
 
     from scitex_stats.descriptive import bootstrap_ci as _bootstrap_ci

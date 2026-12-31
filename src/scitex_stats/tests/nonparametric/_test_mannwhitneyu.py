@@ -110,8 +110,9 @@ def test_mannwhitneyu(  # noqa: C901
     The Mann-Whitney U test (also known as Wilcoxon rank-sum test) is a
     non-parametric test for comparing two independent samples.
 
-    **Null Hypothesis (H0)**: The two samples come from distributions with
-    equal medians (more precisely: P(X > Y) = 0.5)
+    **Null Hypothesis (H0)**: The two samples come from the same distribution.
+    A location or median interpretation requires distributions that differ
+    only by a location shift.
 
     **Test Statistic U**:
 
@@ -158,13 +159,10 @@ def test_mannwhitneyu(  # noqa: C901
     **Comparison with other tests**:
 
     - vs t-test: More robust, less powerful when assumptions met
-    - vs Brunner-Munzel: MWU assumes identical shape, BM does not
-    - vs KS test: MWU tests location, KS tests entire distribution
-
-    **Note on relationship to Brunner-Munzel**:
-    Mann-Whitney U assumes samples have the same distribution shape
-    (differing only in location). For more robust analysis without this
-    assumption, use test_brunner_munzel() instead.
+    - Brunner-Munzel tests whether either group tends to give larger values,
+      allowing unequal distribution shapes and counting ties as half.
+    - Kolmogorov-Smirnov uses the largest gap between empirical distribution
+      functions. Mann-Whitney U compares relative ranks.
 
     References
     ----------
@@ -212,11 +210,18 @@ def test_mannwhitneyu(  # noqa: C901
 
     n_x = len(x)
     n_y = len(y)
+    if n_x == 0 or n_y == 0:
+        raise ValueError(
+            "Mann–Whitney U needs at least one non-missing value per sample."
+        )
 
     # Perform Mann-Whitney U test
     u_result = stats.mannwhitneyu(x, y, alternative=alternative)
     u_stat = float(u_result.statistic)
     pvalue = float(u_result.pvalue)
+    if np.isfinite(x[0]) and np.all(x == x[0]) and np.all(y == x[0]):
+        # Every allocation has the same U. The inclusive permutation tail is 1.
+        pvalue = 1.0
 
     # Determine rejection
     rejected = pvalue < alpha
@@ -254,16 +259,19 @@ def test_mannwhitneyu(  # noqa: C901
         "effect_size": float(r),
         "effect_size_metric": "rank-biserial correlation",
         "effect_size_interpretation": effect_interp,
-        "H0": f"Distributions of {var_x} and {var_y} have equal medians",
+        "H0": f"{var_x} and {var_y} follow the same distribution",
     }
 
     # Add recommendation
     if rejected:
         result["recommendation"] = (
-            f"{var_x} and {var_y} have significantly different medians."
+            f"The test detected a significant rank difference between "
+            f"{var_x} and {var_y}."
         )
     else:
-        result["recommendation"] = "No significant difference in medians detected."
+        result["recommendation"] = (
+            "The test did not detect a significant rank difference."
+        )
 
     # Log results if verbose
     if verbose:
@@ -428,7 +436,7 @@ def main(args):  # noqa: C901
     # Example 8: Comparison with Brunner-Munzel
     logger.info("\n=== Example 8: Mann-Whitney U vs Brunner-Munzel ===")
 
-    from ._test_brunner_munzel import test_brunner_munzel
+    from ._test_brunner_munzel import _superiority_label, test_brunner_munzel
 
     # Same shape distributions
     x8 = rng.normal(5, 1, 50)
@@ -441,8 +449,9 @@ def main(args):  # noqa: C901
     logger.info(
         f"  Mann-Whitney U: {format_p_text(mwu['pvalue'])}, r = {mwu['effect_size']:.3f}"
     )
+    probability = _superiority_label("X", "Y")
     logger.info(
-        f"  Brunner-Munzel: {format_p_text(bm['pvalue'])}, P(X>Y) = {bm['effect_size']:.3f}"
+        f"  Brunner-Munzel: {format_p_text(bm['pvalue'])}, {probability} = {bm['effect_size']:.3f}"
     )
 
     # Different shapes

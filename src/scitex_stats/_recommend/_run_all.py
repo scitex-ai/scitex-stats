@@ -13,6 +13,8 @@ from typing import Any, Dict, List, Optional
 
 import numpy as np
 
+from scitex_stats._utils._paired import PairedByPositionWarning
+
 from ._applicability import CATALOG, SPECS, welch_anova
 from ._data import prepare
 from ._decide import recommend_test
@@ -34,7 +36,7 @@ def _run_one(test_id: str, groups: List[np.ndarray], table: Optional[np.ndarray]
 
         check_alternative(test_anova_rm, test_id, alternative)
         return test_anova_rm(pd.DataFrame(np.column_stack(groups)))
-    if test_id in ("chi2", "fisher"):
+    if test_id in ("chi2", "fisher", "mcnemar"):
         return run_test(test_id, groups=table.tolist(), alternative=alternative)
     if test_id in ("anova", "kruskal", "friedman"):
         return run_test(test_id, groups=[g.tolist() for g in groups], alternative=alternative)
@@ -89,7 +91,9 @@ def run_all_applicable(
         primary_id = rec["primary"]["test_id"] if rec["primary"] else None
         source = "recommend_test"
 
-    prep = prepare(data, design=design, scale=scale, group_names=group_names)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", PairedByPositionWarning)  # recommend_test has said it
+        prep = prepare(data, design=design, scale=scale, group_names=group_names)
     alpha = rec["thresholds"]["alpha"]
     order = ([primary_id] if primary_id else []) + [s.test_id for s in CATALOG if s.test_id in applicable and s.test_id != primary_id]
 
@@ -100,7 +104,18 @@ def run_all_applicable(
             with warnings.catch_warnings():
                 warnings.simplefilter("ignore")
                 raw = _run_one(test_id, prep.groups, prep.table, alternative)
-            results.append(as_result(raw, SPECS[test_id], role, alpha))
+            result = as_result(raw, SPECS[test_id], role, alpha)
+            if role == "primary":
+                result["n_per_group"] = prep.n
+                for key in (
+                    "effect_size_ci_lower",
+                    "effect_size_ci_upper",
+                    "ci_level",
+                    "effect_size_ci_method",
+                ):
+                    if key in raw:
+                        result[key] = raw[key]
+            results.append(result)
         except Exception as exc:  # noqa: BLE001 - one failing test must not hide the others
             results.append(as_result({"error": f"{type(exc).__name__}: {exc}"}, SPECS[test_id], role, alpha))
 

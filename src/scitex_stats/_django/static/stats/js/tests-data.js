@@ -28,6 +28,7 @@
     { cat: "One sample", name: "ks_1samp", label: "Kolmogorov–Smirnov (1-sample)", kind: "one" },
     { cat: "Contingency table", name: "chi2", label: "Chi-square test", kind: "table" },
     { cat: "Contingency table", name: "fisher", label: "Fisher's exact test", kind: "table" },
+    { cat: "Contingency table", name: "mcnemar", label: "McNemar's test (paired)", kind: "table" },
   ];
   // Literal msgids so extraction finds them.
   var CATEGORY_LABELS = {

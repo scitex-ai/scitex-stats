@@ -65,7 +65,7 @@ Fixture: `A = [5.1, 4.9, 5.6, 5.8, 6.0, 5.4, 5.2, 5.7]`,
 `B = [6.3, 6.8, 6.1, 7.0, 6.6, 6.9, 6.4, 7.2]`,
 `B2 = [6.3, 4.8, 7.1, 7.9, 5.6, 6.9, 8.4, 5.2]`,
 `C = [5.9, 6.2, 5.5, 6.4, 6.1, 5.8, 6.0, 6.3]`, table `[[12, 5], [4, 9]]`.
-Every line below is asserted verbatim in `tests/scitex_stats/_utils/test__apa.py`
+Every line below is asserted verbatim in `tests/scitex_stats/_utils/_apa/`
 and equals `RULES[...].example`.
 
 | `run_test` name | Call | Plain output | Descriptives | Reference |
@@ -75,14 +75,14 @@ and equals `RULES[...].example`.
 | `ttest_rel` | A, B | t(7) = −7.28, p < .001, d_z = −2.58, 95% CI [−4.01, −1.14], n = 8 | *M*, *SD* | §6.43; *d*_z for paired designs (Lakens, 2013) |
 | `ttest_1samp` | A, popmean=5 | t(7) = 3.46, p = .011, d = 1.22, 95% CI [0.31, 2.14], n = 8 | *M*, *SD* | §6.43; *d* = (*M* − μ₀)/*SD* |
 | `mannwhitneyu` | A, B2 | U = 17.00, z = −1.58, p = .127, r_rb = −.47, n₁ = 8, n₂ = 8 | *Mdn*, *IQR* | Table 6.5 (*U*); *z* and effect *r* as in Field (2018, *Discovering Statistics*, ch. 7); *r*_rb = 2*U*/(*n*₁*n*₂) − 1 (Kerby, 2014) |
-| `brunner_munzel` | A, B2 | W_BM(8.06) = 1.61, p = .145, P(X > Y) = .27, n₁ = 8, n₂ = 8 | *Mdn*, *IQR* | Brunner & Munzel (2000): statistic ~ *t*(*df*); layout §6.43 |
+| `brunner_munzel` | A, B2 | W_BM(8.06) = 1.61, p = .145, P(X > Y) + 0.5 P(X = Y) = .27, n₁ = 8, n₂ = 8 | *Mdn*, *IQR* | Brunner & Munzel (2000): statistic ~ *t*(*df*); layout §6.43 |
 | `ks_2samp` | A, B2 | D = .62, p = .087, n₁ = 8, n₂ = 8 | *Mdn*, *IQR* | §6.36 (*D* ≤ 1), §6.43 |
 | `ks_1samp` | A | D = 1.00, p < .001, n = 8 | *Mdn*, *IQR* | §6.36, §6.43 |
 | `wilcoxon` | A, B2 | T = 6.00, z = −1.68, p = .102, r_rb = −.67, n = 8 | *Mdn*, *IQR* | Table 6.5 (*T*: Wilcoxon); *z*/*r* as in Field (2018, ch. 7). One-sided tests report *W*₊. |
 | `anova` | A, B, C | F(2, 21) = 23.36, p < .001, η² = .69, N = 24 | *M*, *SD* | §6.43 (*F*(2, 27)), Table 6.5 (η²); table note: Levene's *p* |
 | `welch_anova` | A, B2, C | F(2, 12.44) = 6.40, p = .012, η² = .26, N = 24 | *M*, *SD* | §6.43 *F* with two *df*; fractional *df* §6.36 |
 | `anova_rm` | A, B, C (as columns) | F(2, 14) = 36.95, p < .001, η²ₚ = .84 | *M*, *SD* | §6.43 *F* with two *df*; Table 6.5 partial η² |
-| `kruskal` | A, B, C | H(2) = 16.72, p < .001, ε² = .70, N = 24 | *Mdn*, *IQR* | Table 6.5 (*H*); *df* = *k* − 1 |
+| `kruskal` | A, B, C | H(2) = 16.72, p < .001, η² = .70, N = 24 | *Mdn*, *IQR* | Table 6.5 (*H*); *df* = *k* − 1 |
 | `friedman` | A, B, C (as columns) | χ²_F(2, N = 8) = 14.25, p < .001, W = .89 | *Mdn*, *IQR* | §6.43 χ² layout with *N* = subjects; χ²_F per Field (2018, ch. 7); Kendall's *W* |
 | `pearson` | A, B | r(6) = .24, 95% CI [−.56, .81], p = .569 | *M*, *SD* | §6.43 (*r*(28) = .45, *df* = *N* − 2), §6.36 |
 | `spearman` | A, B | rₛ(6) = .33, p = .420 | *Mdn*, *IQR* | Table 6.5 lists *r*ₛ for Spearman; ρ is reserved for the population correlation |
@@ -90,6 +90,7 @@ and equals `RULES[...].example`.
 | `shapiro` | A | W = .97, p = .921, n = 8 | *M*, *SD* | §6.36 (*W* ≤ 1), §6.43 |
 | `chi2` | table | χ²(1, N = 30) = 3.23, p = .072, V = .33 | — | §6.43: χ²(4, *N* = 90) = 0.89, *p* = .926; table note: Yates' correction on 2×2 |
 | `fisher` | table | p = .063, OR = 5.40, 95% CI [1.12, 26.04], N = 30 | — | §6.43 (exact *p*), Table 6.5 (*OR*) |
+| `mcnemar` | [[10, 60], [5, 25]] | χ²(1, N = 100) = 44.86, p < .001, OR = 12.00 | — | §6.43 χ² with *N* = pairs; table note: continuity correction |
 
 Plain text uses Unicode sub/superscripts where Unicode has them (₁ ₂ ₛ ²) and
 `_x` otherwise (`r_rb`, `d_z`, `τ_b`, `χ²_F`, `W_BM`); HTML and LaTeX use real
@@ -100,7 +101,6 @@ holds the corrected *p* and its method: `p_adj = .048 (Holm)`. The table has bot
 
 ## Choices where APA 7 is silent or ambiguous
 
-- **Spearman**: *r*ₛ (Table 6.5), not ρ.
 - **Wilcoxon statistic**: *T* (Table 6.5 "Wilcoxon's test"), not scipy's "W".
 - **Nonparametric effect size**: rank-biserial *r*_rb (library's measure), with
   *z* from the tie-corrected normal approximation (no continuity correction).
@@ -110,14 +110,12 @@ holds the corrected *p* and its method: `p_adj = .048 (Holm)`. The table has bot
 - **Brunner–Munzel**: no APA symbol exists; *W*_BM with its Satterthwaite *df*.
   scipy's sign convention (positive when the second group tends to be larger).
   Complete separation gives NaN statistic and *p* (scipy), shown as "—".
-- **Kendall's τ**: *N* after *p* instead of *df*.
 - **Decimals**: two for all statistics (§6.36 allows fewer/more "as needed");
   *p* always three.
 - ***p* ≥ .9995**: `p > .999`.
 - **CI of *d***: normal approximation (Hedges & Olkin, 1985), not the
   noncentral-*t* interval.
-- **ANOVA effect size**: η² (the library's measure); ω² is less biased but not
-  computed yet.
+- **ANOVA effect size**: η²; ω² is less biased but not computed yet.
 
 ## Validator codes
 

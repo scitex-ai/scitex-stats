@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from scitex_stats import StatContext, recommend_tests, run_test
 from scitex_stats._recommend import recommend_test
 from scitex_stats._utils._apa import validate_apa
 
@@ -65,6 +66,26 @@ def test_welch_default_note_present_for_welch(sample_ui):
     notes = [n["text"] for n in _section(sample_ui)["notes"]]
     # Assert
     assert any("not used to switch tests" in n for n in notes)
+
+
+def test_default_context_recommendation_matches_the_report(sample_ui):
+    # Arrange
+    context = StatContext(
+        n_groups=2,
+        sample_sizes=[len(group) for group in sample_ui],
+        outcome_type="continuous",
+        design="between",
+    )
+    # Act
+    recommended = recommend_tests(context, top_k=1)[0]
+    report = recommend_test(sample_ui, design="independent")
+    result = run_test(recommended, *sample_ui)
+    # Assert
+    assert (recommended, report["primary"]["test_id"], result.get("equal_var")) == (
+        "ttest_welch",
+        "ttest_welch",
+        False,
+    )
 
 
 def test_welch_default_note_absent_for_rank_test(nonnormal_small):

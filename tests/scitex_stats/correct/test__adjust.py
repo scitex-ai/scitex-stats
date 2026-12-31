@@ -6,6 +6,8 @@ did not know (the latter also for "sidak" and "fdr_by"); a missing p-value made 
 adjusted p of ``correct_fdr`` missing; ``significant`` stayed that of the raw p-value.
 """
 
+from decimal import Decimal, localcontext
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -53,6 +55,23 @@ def _by_auto(method, pvalues, alpha=0.05):
 ROUTES = [_by_records, _by_list, _by_auto]
 
 
+@pytest.mark.parametrize(
+    "correct, method", [(correct_holm, "holm"), (correct_sidak, "sidak")]
+)
+def test_corrected_dataframe_assigns_back_by_original_index(correct, method):
+    # Arrange
+    index = pd.Index(
+        ["comparison-c", "comparison-a", "comparison-b"], name="comparison"
+    )
+    table = pd.DataFrame({"pvalue": [0.03, NAN, 0.01]}, index=index)
+    _, adjusted, _, _ = multipletests([0.03, 0.01], method=method)
+    expected = pytest.approx([adjusted[0], NAN, adjusted[1]], nan_ok=True)
+    # Act
+    table["adjusted"] = correct(table, verbose=False)["pvalue_adjusted"]
+    # Assert
+    assert table["adjusted"].tolist() == expected
+
+
 @pytest.mark.parametrize("route", ROUTES)
 @pytest.mark.parametrize("method", METHODS)
 @pytest.mark.parametrize("alpha", [0.01, 0.05, 0.1])
@@ -78,6 +97,32 @@ def test_a_missing_p_value_is_left_out(route, method):
         pytest.approx([expected[0], NAN, expected[1], expected[2]], nan_ok=True),
         [bool(reject[0]), False, bool(reject[1]), bool(reject[2])],
     )
+
+
+@pytest.mark.parametrize("alpha", [0.0, 1e-18, 0.05, 1.0])
+def test_sidak_adjusted_alpha_matches_high_precision_formula(alpha):
+    # Arrange: only the two observed p-values determine the threshold.
+    with localcontext() as context:
+        context.prec = 60
+        expected = float(1 - (1 - Decimal.from_float(alpha)).sqrt())
+    # Act
+    rows = correct_sidak(
+        [{"pvalue": p} for p in [2e-19, NAN, 8e-19]], alpha, verbose=False
+    )
+    # Assert
+    assert [r["alpha_adjusted"] for r in rows] == pytest.approx(
+        [expected] * 3, rel=1e-14, abs=0
+    )
+
+
+def test_sidak_adjusted_alpha_preserves_extended_precision():
+    # Arrange
+    alpha = np.nextafter(np.longdouble(1), np.longdouble(0))
+    expected = 1 - np.sqrt(1 - alpha)
+    # Act
+    rows = correct_sidak([{"pvalue": 0.1}, {"pvalue": 0.2}], alpha, verbose=False)
+    # Assert
+    assert rows[0]["alpha_adjusted"] == expected
 
 
 # Printed output of R's p.adjust (here "BY") and of the Go program (Sidak, single step,

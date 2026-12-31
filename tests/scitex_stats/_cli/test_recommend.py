@@ -25,6 +25,17 @@ def test_recommend_test_json_names_welch(tmp_path):
     assert json.loads(result.stdout)["primary"]["test_id"] == "ttest_welch"
 
 
+def test_recommendation_accepts_semicolon_csv(tmp_path):
+    # Arrange
+    path = tmp_path / "data.csv"
+    path.write_text(SAMPLE_CSV.replace(",", ";"))
+    args = ["tests", "recommend-test", str(path), "--groups", "a,b"]
+    # Act
+    result = CliRunner().invoke(main, args)
+    # Assert
+    assert json.loads(result.stdout)["primary"]["test_id"] == "ttest_welch"
+
+
 def test_check_applicability_text_marks_tests(tmp_path):
     # Arrange
     # Act

@@ -270,7 +270,12 @@ def test_anova_2way(  # noqa: C901
         raise ValueError("data, factor_a, and factor_b must have same length")
 
     # Leave out observations with a missing value or factor level
-    keep = ~(np.isnan(y) | pd.isna(factor_a_vals) | pd.isna(factor_b_vals))
+    from scitex_stats._utils._no_group import blank, leave_out_unnamed
+
+    levels = pd.DataFrame({"a": factor_a_vals, "b": factor_b_vals})
+    leave_out_unnamed(levels, ["a", "b"])  # warns; the mask below leaves them out
+    keep = ~(np.isnan(y) | np.array([blank(v) for v in factor_a_vals], dtype=bool)
+             | np.array([blank(v) for v in factor_b_vals], dtype=bool))
     n_dropped = int(len(y) - keep.sum())
     y, factor_a_vals, factor_b_vals = y[keep], factor_a_vals[keep], factor_b_vals[keep]
     if not np.all(np.isfinite(y)):
@@ -324,19 +329,18 @@ def test_anova_2way(  # noqa: C901
             "every cell are all equal."
         )
 
-    # Cell means, computed around the grand mean for accuracy
-    grand_mean = np.average(y)
+    # Compute residuals on each cell's local scale so even widely separated
+    # cells retain their own within-cell variation.
+    within_cell = y - lowest[cell]
     cell_sums = np.zeros((n_a, n_b))
-    np.add.at(cell_sums, cell, y - grand_mean)
-    cell_means = grand_mean + cell_sums / cell_counts
+    np.add.at(cell_sums, cell, within_cell)
+    mean_offsets = cell_sums / cell_counts
+    ss_error = np.sum((within_cell - mean_offsets[cell]) ** 2)
 
-    # Marginal means for the plot (weighted by cell counts)
-    a_marginal_means = np.average(cell_means, axis=1, weights=cell_counts)
-    b_marginal_means = np.average(cell_means, axis=0, weights=cell_counts)
-
-    # Sums of squares of the effects (Type II) and of the error (within cells)
-    ss_a, ss_b, ss_ab = two_way_sums_of_squares(cell_means, cell_counts)
-    ss_error = np.sum((y - cell_means[cell]) ** 2)
+    # Keep effects on a common centered scale. Restore the origin for display.
+    origin = np.min(lowest)
+    centered_means = (lowest - origin) + mean_offsets
+    ss_a, ss_b, ss_ab = two_way_sums_of_squares(centered_means, cell_counts)
 
     # Mean squares
     ms_a = ss_a / df_a
@@ -434,11 +438,13 @@ def test_anova_2way(  # noqa: C901
     # Store cell means and marginals for plotting
     results_dict = {
         "effects": results,
-        "cell_means": cell_means,
+        "cell_means": origin + centered_means,
         "a_levels": a_levels,
         "b_levels": b_levels,
-        "a_marginal_means": a_marginal_means,
-        "b_marginal_means": b_marginal_means,
+        "a_marginal_means": origin
+        + np.average(centered_means, axis=1, weights=cell_counts),
+        "b_marginal_means": origin
+        + np.average(centered_means, axis=0, weights=cell_counts),
         "factor_a_name": factor_a_name,
         "factor_b_name": factor_b_name,
     }

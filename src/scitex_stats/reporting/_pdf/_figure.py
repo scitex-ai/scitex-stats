@@ -38,11 +38,13 @@ def register_cjk_fonts() -> List[str]:
 
 
 def plot_spec(result: Dict[str, Any], names: List[str], groups: List[np.ndarray],
-              pairs: Optional[List[Dict[str, Any]]] = None, y_label: str = "Value") -> Dict[str, Any]:
+              pairs: Optional[List[Dict[str, Any]]] = None, y_label: str = "Value",
+              *, seed: int = 42) -> Dict[str, Any]:
     from scitex_stats._plot import build_plot_spec
 
     spec = build_plot_spec(result, groups=[g.tolist() for g in groups], group_names=names,
-                           posthoc=pairs, y_label=y_label, width_mm=WIDTH_MM, height_mm=WIDTH_MM * 0.62)
+                           posthoc=pairs, y_label=y_label, width_mm=WIDTH_MM, height_mm=WIDTH_MM * 0.62,
+                           jitter_seed=seed)
     cjk = register_cjk_fonts()
     spec["style"]["font_family_cjk"] = list(dict.fromkeys(cjk + spec["style"].get("font_family_cjk", [])))
     spec["style"]["font_size_pt"] = 8

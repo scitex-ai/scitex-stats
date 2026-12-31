@@ -47,14 +47,12 @@ rule and empirical verification table.
 
 ### Mandatory (per ecosystem spec)
 - [01_installation.md](01_installation.md) — pip install, extras, verification
-- [02_quick-start.md](02_quick-start.md) — Smallest end-to-end t-test example
+- [02_quick-start.md](02_quick-start.md) — Smallest end-to-end t-test example, run_test, return_as, recommend
 - [03_python-api.md](03_python-api.md) — Public callables (dispatcher + 26 tests + `bootstrap_ci`)
 - [04_cli-reference.md](04_cli-reference.md) — Full CLI command surface
 
 ### Workflows
-- [10_quick-start.md](10_quick-start.md) — Extended Python patterns (run_test, return_as)
 - [11_workflows.md](11_workflows.md) — Common analysis patterns
-- [12_cli-reference.md](12_cli-reference.md) — Extended CLI patterns
 - [13_mcp-tools.md](13_mcp-tools.md) — MCP tools for AI agents
 - [15_six-stat-reporting.md](15_six-stat-reporting.md) — Six-stat reporting doctrine (n, CI, method, p, effect size, statistic) + full_report()
 - [16_apa7-reporting.md](16_apa7-reporting.md) — Exact APA 7 line per test (result["apa"]), table/descriptives forms, validate_apa(), with APA 7 section per rule

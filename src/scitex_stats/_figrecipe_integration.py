@@ -108,8 +108,9 @@ def annotate(
 
     Parameters
     ----------
-    ax : Axes or AxisWrapper
-        The axes to annotate.
+    ax : axes of FigRecipe, or AxisWrapper
+        The axes to annotate, from ``figrecipe.subplots()``. Axes of plain
+        matplotlib raise ``TypeError``.
     stats : dict, list of dict, or DataFrame
         Statistical results (auto-converted if needed).
     positions : dict, optional
@@ -137,6 +138,11 @@ def annotate(
     # If `ax` is already a RecordingAxes, pass it straight through —
     # `_ax` would unwrap one level too far and land on raw matplotlib.
     fr_ax = getattr(ax, "_axis_mpl", ax)
+    if not hasattr(fr_ax, "add_stat_annotation"):
+        raise TypeError(
+            "annotate needs axes of FigRecipe (fig, ax = figrecipe.subplots()), "
+            f"got {type(ax).__module__}.{type(ax).__name__}"
+        )
 
     return _fr_annotate(fr_ax, stats, positions=positions, style=style, **kwargs)
 

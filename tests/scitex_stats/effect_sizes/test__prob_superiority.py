@@ -52,15 +52,21 @@ class TestBasicComputation:
         # Assert
         assert prob < 0.5
 
-    def test_known_value_abs_prob(self):
-        """Test with manually calculated known value."""
+    @pytest.mark.parametrize(
+        ("x", "y", "expected"),
+        [
+            ([1, 2, 3, 4, 5], [2, 3, 4, 5, 6], 0.32),
+            ([1, 1, 2, 6, np.nan], [1, 3, 4, 5, 5], 0.35),
+        ],
+    )
+    def test_superiority_matches_pair_counts(self, x, y, expected):
+        """The fixtures have (6 wins, 4 ties, 15 losses) and (6, 2, 12)."""
         # Arrange
-        x = np.array([1, 2, 3, 4, 5])
-        y = np.array([2, 3, 4, 5, 6])
+        first, second = np.asarray(x), np.asarray(y)
         # Act
-        prob = prob_superiority(x, y)
+        prob = prob_superiority(first, second)
         # Assert
-        assert abs(prob - 0.24) < 0.1
+        assert prob == pytest.approx(expected, abs=1e-15, rel=0)
 
     def test_pandas_series_input_prob_float(self):
         """Test that pandas Series work as input."""
@@ -188,7 +194,7 @@ class TestMathematicalProperties:
             assert 0 <= prob <= 1
 
     def test_complement_property_prob_x_gt_y_prob_y_gt_x(self):
-        """Test that P(X > Y) + P(Y > X) + P(ties) = 1."""
+        """The two directions split tied pairs and sum to one."""
         # Arrange
         x = np.array([1, 2, 3, 4, 5])
         y = np.array([3, 4, 5, 6, 7])
@@ -196,7 +202,7 @@ class TestMathematicalProperties:
         # Act
         prob_y_gt_x = prob_superiority(y, x)
         # Assert
-        assert prob_x_gt_y + prob_y_gt_x <= 1.01  # Allow tiny numerical error
+        assert prob_x_gt_y + prob_y_gt_x == pytest.approx(1.0, abs=1e-15, rel=0)
 
     def test_monotone_transformation_invariance(self):
         """Test that P is invariant to monotone transformations."""
@@ -214,7 +220,7 @@ class TestRelationshipWithCliffsD:
     """Tests for relationship with Cliff's delta."""
 
     def test_relationship_formula_abs_prob_expected_prob(self):
-        """Test that P(X > Y) = (δ + 1) / 2."""
+        """The tie-adjusted probability equals (δ + 1) / 2."""
         # Arrange
         from scitex_stats.effect_sizes import cliffs_delta
         x = np.array([1, 2, 3, 4, 5, 6, 7, 8])
@@ -224,7 +230,7 @@ class TestRelationshipWithCliffsD:
         delta = cliffs_delta(x, y)
         expected_prob = (delta + 1) / 2
         # Assert
-        assert abs(prob - expected_prob) < 0.05  # Allow for ties
+        assert prob == pytest.approx(expected_prob, abs=1e-15, rel=0)
 
     def test_relationship_multiple_scenarios(self):
         """Test relationship across multiple scenarios."""

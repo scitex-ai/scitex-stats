@@ -393,11 +393,14 @@ def test_a_run_carries_apa_segments_with_italic_symbols():
 
 def test_recommend_lists_every_test_with_its_applicability():
     # Arrange
+    from scitex_stats._recommend import CATALOG
+
     body = {"groups": [A, B]}
     # Act
     response = post("tests/recommend", body)
     # Assert
-    assert len(response.json()["data"]["recommendation"]["applicability"]) == 13
+    listed = [t["test_id"] for t in response.json()["data"]["recommendation"]["applicability"]]
+    assert listed == [spec.test_id for spec in CATALOG]
 
 
 def test_recommend_explains_why_a_test_does_not_apply_to_one_group():

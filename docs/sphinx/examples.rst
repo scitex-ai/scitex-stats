@@ -1,9 +1,8 @@
 Examples
 ========
 
-Three runnable Jupyter notebooks ship with the package under
-``examples/`` — each one executes end-to-end in CI and is the
-canonical reference for its workflow.
+The source checkout includes three runnable Jupyter notebooks under
+``examples/``. CI executes each notebook end to end.
 
 .. list-table::
    :header-rows: 1
@@ -18,10 +17,12 @@ canonical reference for its workflow.
    * - `03_multiple_comparison.ipynb <https://github.com/scitex-ai/scitex-stats/blob/develop/examples/03_multiple_comparison.ipynb>`__
      - Family of comparisons → ``correct.correct_fdr`` (Benjamini-Hochberg)
 
-To re-execute every notebook in place (refreshing outputs):
+From the source checkout, use the same Python environment in which you installed
+``scitex-stats``. The runner refreshes the notebook outputs in place.
 
 .. code-block:: bash
 
+   python -m pip install nbconvert ipykernel
    bash examples/00_run_all.sh
 
 
@@ -67,8 +68,8 @@ Example 2 — Automatic test recommendation
        design="between",
        paired=False,
    )
-   ss.recommend_tests(ctx, top_k=3)
-   # → ['brunner_munzel', 'ttest_ind', 'mannwhitneyu']
+   print(ss.recommend_tests(ctx, top_k=3))
+   # → ['ttest_welch', 'brunner_munzel', 'mannwhitneyu']
 
 
 Example 3 — Multiple comparison correction
@@ -89,3 +90,35 @@ Example 3 — Multiple comparison correction
 
    corrected = correct.correct_fdr(results, alpha=0.05, method="bh")
    # → BH-adjusted p-values + rejection mask + α_adjusted per comparison
+
+
+Example 4 — Make a group comparison report
+------------------------------------------
+
+This example writes the test choice, assumption checks, and effect size to
+``report.md`` and saves the figure as ``report-figure-1.svg``.
+
+.. code-block:: python
+
+   import scitex_stats as ss
+
+   groups = {
+       "A": [480, 520, 510, 495, 505],
+       "B": [465, 480, 470, 460, 475],
+   }
+   report = ss.report(
+       groups, design="between", output="report.md", formats=["md"],
+       y_label="Reaction time (ms)",
+   )
+   print(report["summary"]["primary_apa"])
+   # → t(6.01) = 4.17, p = .006, d = 2.63, 95% CI [0.94, 4.33], n₁ = 5, n₂ = 5
+
+.. figure:: ../gallery/stats-reaction-times.png
+   :alt: Reaction times in milliseconds for groups A and B
+
+   The comparison plot from the report.
+
+.. figure:: ../gallery/stats-result.png
+   :alt: Statistical result and interpretation in the report
+
+   An excerpt of the report.

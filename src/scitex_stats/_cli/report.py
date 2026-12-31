@@ -12,6 +12,14 @@ from pathlib import Path
 import click
 
 
+def _rows_used(data, group_col):
+    """Rows of the file that have a group."""
+    from scitex_stats._utils._no_group import blank
+    from scitex_stats.reporting._pdf._inputs import _read_path
+
+    return sum(not blank(cell) for cell in _read_path(Path(data))[group_col])
+
+
 @click.command("generate-report")
 @click.argument("data", type=click.Path(exists=True, dir_okay=False))
 @click.option("--out", "-o", "out", default="report.pdf", show_default=True, help="PDF path; HTML/Markdown go next to it.")
@@ -38,19 +46,33 @@ def report(data, out, design, group_col, value_col, subject_col, alpha, posthoc,
 
     \b
     Example:
-        $ scitex-stats generate-report data.csv --out report.pdf
-        $ scitex-stats generate-report long.csv --group-col condition --value-col score --design within
         $ scitex-stats generate-report data.csv --dry-run --json
+        $ scitex-stats generate-report data.csv --format md --out report.md
+        $ scitex-stats generate-report long.csv --group-col condition --value-col score --subject-col subject --design within --dry-run
+
+    PDF output requires the [report] extra and a working WeasyPrint setup.
     """
     from scitex_stats.reporting._pdf import (
+        FORMATS,
         RendererUnavailable,
         build_report,
         planned_paths,
     )
     from scitex_stats.reporting._pdf import report as _report
 
+    wanted = [part.strip() for part in formats.split(",") if part.strip()]
+    if not wanted:
+        raise click.BadParameter(
+            "Select at least one report format.", param_hint="--format"
+        )
+    unknown = set(wanted) - set(FORMATS)
+    if unknown:
+        raise click.BadParameter(
+            f"Unknown report format(s): {', '.join(sorted(unknown))}. Choose from {', '.join(FORMATS)}.",
+            param_hint="--format",
+        )
+
     if not dry_run and not overwrite:
-        wanted = [f.strip() for f in formats.split(",") if f.strip()]
         # The named output AND every sidecar the writer would produce: checking only
         # --out silently replaced an existing same-stem .html, .md and figure.
         candidates = [Path(out)] + [path for path in planned_paths(out, wanted) if path != Path(out)]
@@ -65,19 +87,28 @@ def report(data, out, design, group_col, value_col, subject_col, alpha, posthoc,
         if value:
             spec[key] = value
     kwargs = dict(alpha=alpha, posthoc=posthoc, title=title, y_label=y_label)
+    import warnings
+
+    from scitex_stats._utils._no_group import RowsWithoutGroupWarning, left_out_sentence
+
+    # Printed below as one line of the command line instead.
+    warnings.filterwarnings("ignore", category=RowsWithoutGroupWarning)
     try:
         if dry_run:
             payload = {"summary": build_report(data, spec, **kwargs)["summary"], "paths": {}}
         else:
-            wanted = [f.strip() for f in formats.split(",") if f.strip()]
             result = _report(data, spec, out, formats=wanted, **kwargs)
             payload = {"summary": result["summary"], "paths": result["paths"]}
     except RendererUnavailable as exc:
         click.echo(f"Error: {exc}", err=True)
         sys.exit(2)
-    except (ValueError, TypeError) as exc:
+    except (OSError, ValueError, TypeError) as exc:
         click.echo(f"Error: {exc}", err=True)
         sys.exit(1)
+    left = payload["summary"].get("rows_without_group")
+    if left:
+        total = left + _rows_used(data, group_col)
+        click.echo(f"Warning: {left_out_sentence(left, total)}.", err=True)
     if as_json:
         click.echo(json.dumps(payload, indent=2, ensure_ascii=False, default=str))
         return

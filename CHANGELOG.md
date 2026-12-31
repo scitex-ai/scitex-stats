@@ -7,26 +7,122 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-## [1.9.0] — 2026-12-25
+## [1.10.0] — 2026-12-31
 
-1.8.0 was tagged but not published; its changes come with this version.
+1.8.0 and 1.9.0 were tagged but never published; their changes come with this version.
+
+### Check your results
+
+- **Paired tests, correlations and repeated measures given pandas Series**,
+  in all earlier versions: the values were paired by position, not by label. With
+  the labels in another order the result was wrong without a word (t = -0.36,
+  p = .742 instead of t = -2.37, p = .099). Calculate again if your Series could
+  be ordered differently. Labels that overlap but differ, or stand in another
+  order, are now an error that names the ways that work: `a.align(b, join="inner")`
+  to pair by label, `.to_numpy()` to pair by position. Series of equal length
+  without any common label, such as two groups filtered from one long table, are
+  still paired by position, now with a warning. Equal labels in equal order, the
+  default index and arrays work as before.
+- **ICC and Kendall's W from a long table** (one score per row), through
+  1.7.1: missing or misspelled column names could turn IDs into measurements
+  and change the agreement estimate.
+  Rerun `test_icc` and `test_kendalls_w` with `subj_col`, `rater_col` and
+  `score_col` set. Ambiguous input layouts still need explicit column names.
+- **`correct_holm` and `correct_fdr` with a missing p-value**, through 1.3.0:
+  adjusted values could be wrong. Run the correction again.
+- **McNemar's test**, 0.2.0 through 1.7.1: the default continuity correction
+  gave too small a p-value for equal, positive counts of changes each way.
+  Three pairs each way gave .683 instead of 1. Rerun those tests.
+- **Power of Welch's independent t-test**, through 1.7.1: it came from the
+  pooled-variance model. Discard the estimate. Welch now returns `power=None`.
+  Set `equal_var=True` only if you intend to use Student's pooled model.
+
+### Changed
+
+- Verification checks the whole APA text and every table cell. By default it
+  recomputes from the inputs. To accommodate observed platform and SciPy
+  differences, recomputed floats use a relative tolerance of 1e-10, or 1e-8
+  for Shapiro–Wilk W and 1e-6 for its p-value. Two-way ANOVA effect
+  statistics and sizes also allow an absolute difference of 1e-12 for
+  rounding near zero. Hashes and decisions remain exact.
+  Results saved by 1.7.1 that these corrections
+  do not touch still pass; we tried 48.
+  An unchanged file can fail if the corrected calculation gives a different
+  p-value, as in McNemar's test above.
+- `correct_holm`, `correct_fdr` and `correct_pvalues` report how many tests
+  they used and warn about missing p-values. The default counts observed tests.
+  Pass `n_tests` to `correct_pvalues` for a planned family.
+- The `run_test` tool keeps Fisher's exact p-value when the odds ratio is
+  infinite (the statistic is the string `"Infinity"`). It warns for certain
+  small samples.
+- An independent t-test whose p-value is 0.0 also returns `p_value_text`
+  (`< 1e-300`). Very small positive p-values retain their scientific notation.
+- The independent t-test names the normal approximation for the
+  interval of Cohen's d.
+  This interval and the test of the mean difference can disagree at small n.
+- The short answers to `check_applicability` and `run_all_applicable` list
+  failed checks and cautions. Set `detail="full"` for all fields.
+- The `run_test` tool reports undefined results, including correlations on
+  constant input. It preserves valid results such as Mann–Whitney U with
+  all ties and Fisher's exact p-value with an infinite odds ratio.
+
+### Added
+
+- The `run_test` tool takes two more names: `ttest_welch`, the t-test without the
+  assumption of equal variances, and `levene`, which compares variances around the
+  median (Brown-Forsythe).
+- The tools `generate_report` and `run_test` read a file with one row per value
+  (a group column and a number column). `generate_report` takes `group_col`,
+  `value_col`, `subject_col` and `y_label`, as the command line does; `run_test`
+  takes `group_col` and `value_col` in place of `columns`, not for paired tests or
+  tables of counts. Without them, such a file gives an error that names the two
+  arguments with its column names. A missing column is named with those that exist.
+- `test_mcnemar(table, exact=True)`, also through `run_test`: the exact binomial p value, for few changed pairs.
+- `run_test("mcnemar", data=table)`: McNemar's test with the receipt that `verify` checks (#218). It could only be called directly, and such a result is never verified.
+- The page and `recommend_test` offer McNemar's test for paired counts in a 2 × 2 table. They said that it is needed and not covered. They name the layout of the table and name the exact test when fewer than 25 pairs changed.
+- The methods paragraph of the page for the tests of a table: `chi2`, `fisher` and `mcnemar`. It was missing without a word.
+- `posthoc_test`: each pair has `difference`, e.g. `"B - A"`: what was subtracted from what. **Look at it if you report which group is higher:** `mean_diff` of `method="tukey"` is the second group minus the first (as in statsmodels), that of `"games_howell"` and `"dunn"` the first minus the second. This was not documented. The numbers and signs are unchanged.
+- `posthoc_test`: each pair names its test in `test_method`, e.g. `"Tukey HSD"`; a saved pair came back with the method "unknown".
+- `load_stats` gives back `correction_method`, and for a pair of a post-hoc test `difference` and `mean_diff` (Dunn: `mean_rank_diff`). They were lost when a result was saved or read. In bundles saved before, the differences are missing (`None`).
 
 ### Fixed
 
-- **A long table (one row for each value) without the names of its columns is no longer read as a wide one** when its rows are shuffled or it has further columns. Its subject numbers counted as measurements. Only the sorted form with three columns was refused. From ten rows on every order is recognised; a shuffled table of six to nine rows still is not, because a few genuine ratings can look like one; `test_icc` and `test_kendalls_w` check too, which they did not. An array gives a warning.
+- Every test that `recommend_tests` names can be run by that name: `run_test` refused `pearsonr`, `spearmanr`, `anova_oneway`, `anova_rm_oneway`, `chi2_independence` and `fisher_exact`. The MCP tool for recommendations now gives the names the MCP tool `run_test` takes, with their reason. For a test that is called directly, the refusal of `run_test` names the function.
+- `recommend_tests` no longer names the mixed-design ANOVA for two factors that are both measured on the same subjects: it is the wrong test there. For a mixed design it is still named, and `run_test` says that scitex-stats does not have it.
+- `save_stats` keeps the sample sizes, and `load_stats` gives them as `sample_sizes` and names the effect size (`effect_size_name`). The sizes were lost, and the effect size was a bare number.
+- `save_stats` keeps the confidence interval of a mean difference (Tukey, Dunnett, Games-Howell, `run_posthoc`) and its level; `load_stats` gives them as `mean_diff_ci` and `mean_diff_ci_level`. They were lost.
+- `save_stats` saves one result given without a list around it. It wrote an empty bundle without a word, and the result was lost. Anything that is no result is refused before a file is written.
+- The count beside a box says when a comma takes numbers apart: a column copied from a spreadsheet with `1,234` and `1,250` gives four values, and now reads `n = 4 · 1,234 counted as 2 values`. Nothing pointed it out before.
+- Save plot says "Drawing plot…" while the plot is being drawn. It asked to draw one first.
+- The browser test of the project mode opens the import dialog and confirms the columns, as a person does. It had failed since the dialog came in, unseen, because it runs only with `RUN_E2E=1`. The checks run it now, with three more: numbers typed without a project, an own CSV file, the report as PDF.
+- Results change for long tables with blank group cells: such rows are now left out everywhere, with a warning and `rows_without_group`, instead of forming a group of their own.
+- The `run_test` tool sends the number of zero differences of the Wilcoxon test (`n_zeros`) as a number. It was sent as a text.
+- `annotate` says what it needs when it is given the axes of plain matplotlib. It stopped with "no attribute 'add_stat_annotation'", although its description promised any axes.
+- `run_test("chi2", data=table, plot_spec=True)`, also for `fisher`, draws the table. It stopped with an error unless the table was given as `groups` or as two rows.
+- **McNemar's test gave a p value below 1 when equally many pairs had changed in both directions** (3 and 3: .68; it is 1). The continuity correction went past zero. The p value was never below .47 there, so no result became significant by it.
+- `verify` confirms a result of `run_test(..., plot_spec=True)`. It said "NOT verified" for each of them, although the numbers were right, because it recomputed without the plot.
+- In the plot of a table (`chi2`, `fisher`, `mcnemar`) the legend stands beside the bars. It covered those of the last column when they were high.
+
+### Documentation
+
+- One guide page each for the quick start and the commands; there were two of both. `run_test` reaches 20 of the 26 tests by 25 names: three pages and the package text gave older numbers.
+- The catalog of tests said that the MCP names `theilsen` and `anova_2way` always fail and that `normality` always gives p = 1.0. All three work.
+
+## [1.9.0] — 2026-12-25
+
+Never published; its changes, and those of 1.8.0, come with 1.10.0.
+
+### Fixed
+
+- **A long table (one row for each value) without the names of its columns is no longer read as a wide one** when its layout is recognizable. Its subject numbers counted as measurements. Ambiguous layouts need explicit column names. An array gives a warning.
 - A mistyped or missing name among the three columns of a long table raises an error. The table was read as a wide one without a word by `test_friedman` and `test_anova_rm` when one of the three was left out, by `test_icc` and `test_kendalls_w` also when one was mistyped. **If you gave such a table, calculate again**: random numbers with a right p of .041 gave .00003.
 - **Stars in a figure: FigRecipe 0.58.0 is needed now** (extra `figrecipe`; it was 0.28.0). With 0.57.2, `annotate` wrote a whole line of text instead of stars for the results of `scitex_stats.correct`, and FigRecipe called directly with results of this package drew no mark; by its own changelog it could also draw the stars of the p before the correction. `scitex_stats.annotate` hands over the corrected p since 1.6.0. Draw figures with stars from several comparisons again.
 - `annotate` draws nothing for a comparison that could not be calculated, also in a table; with FigRecipe 0.58.0 the text "NaN" was drawn.
 - `load_and_annotate` reads a saved bundle again. With older FigRecipe it stopped with "no attribute 'load_statsz'"; its only test was skipped in every run.
 
-### Added
-
-- `posthoc_test`: each pair has `difference`, e.g. `"B - A"`: what was subtracted from what. **Look at it if you report which group is higher:** `mean_diff` of `method="tukey"` is the second group minus the first (as in statsmodels), that of `"games_howell"` and `"dunn"` the first minus the second. This was not documented. The numbers and signs are unchanged.
-- `posthoc_test`: each pair names its test in `test_method`, e.g. `"Tukey HSD"`; a saved pair came back with the method "unknown".
-- `load_stats` gives back `correction_method`, and for a pair of a post-hoc test `difference` and `mean_diff` (Dunn: `mean_rank_diff`). They were lost when a result was saved or read. In bundles saved before, the differences are missing (`None`).
-
 ### Documentation
 
+- The catalog of tests said that the MCP names `theilsen` and `anova_2way` always fail and that `normality` always gives p = 1.0. All three work.
 - The presets `nature`, `cell` and `elsevier` are described as what they are: defaults of this package named after the look they are modelled on. They were called the style of those journals, whose rules differ from title to title.
 
 ## [1.8.0] — 2026-12-25

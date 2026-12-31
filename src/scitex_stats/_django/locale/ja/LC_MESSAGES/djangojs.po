@@ -145,6 +145,9 @@ msgstr "尺度未指定のため連続変数として扱いました。"
 msgid "%s incomplete pair(s) removed (a value was missing or not a number)."
 msgstr "不完全なペアを %s 組除外しました（欠損または数値でない値）。"
 
+msgid "The Series have no label in common, so they were paired by position, first with first; a subject column in the table, or .to_numpy() on each Series, makes the pairing explicit."
+msgstr "共通するラベルがないため、並び順で対応させました（1番目と1番目）。対応を明示するには、表に対象者の列を用意するか、各 Series に .to_numpy() を使ってください。"
+
 msgid "%s: %s missing or non-numeric value(s) removed."
 msgstr "%s：欠損または数値でない値を %s 個除外しました。"
 
@@ -172,8 +175,17 @@ msgstr "連続データが必要です（データは%s）"
 msgid "Needs continuous or ordinal data; the data are %s"
 msgstr "連続または順序データが必要です（データは%s）"
 
-msgid "Needs independent observations; paired counts need McNemar's test (not covered here)"
-msgstr "独立な観測が必要です。対応のある度数には McNemar 検定が必要です（ここでは対象外）"
+msgid "Needs independent observations; paired counts need McNemar's test"
+msgstr "独立な観測が必要です。対応のある度数には McNemar 検定を使います"
+
+msgid "Each pair counts once: the rows are the first measurement, the columns the second, in the same order"
+msgstr "1組を1回だけ数えます。行が1回目、列が2回目の測定で、順番は同じです"
+
+msgid "No pair changed: there is nothing to test"
+msgstr "変化した組がないため、検定できません"
+
+msgid "Only %s pairs changed (fewer than %s): the chi-square approximation is less accurate. In Python, test_mcnemar(table, exact=True) gives the exact p value"
+msgstr "変化した組が %s 組だけです（%s 組未満）。カイ二乗近似の精度が下がります。Python では test_mcnemar(table, exact=True) で正確な p 値を計算できます"
 
 msgid "Independent groups"
 msgstr "独立した群"
@@ -268,8 +280,17 @@ msgstr "群の長さが同じです。同じ対象者の反復測定なら、デ
 msgid "Contingency table (%s × %s)"
 msgstr "分割表（%s × %s）"
 
-msgid "Paired counts need McNemar's test, which this recommender does not cover"
-msgstr "対応のある度数には McNemar 検定が必要ですが、この推奨機能の対象外です"
+msgid "Paired counts are tested here only as a 2 × 2 table"
+msgstr "対応のある度数は、ここでは 2 × 2 の表だけを検定できます"
+
+msgid "McNemar's test compares two yes/no answers of the same subjects, by the pairs whose answer changed. Each row (box) is a first answer, each column a second answer, in the same order."
+msgstr "McNemar 検定は、同じ対象の2回の「はい・いいえ」を、答えが変わった組で比べます。1つの枠（行）が1回目の答え、枠の中の数（列）が2回目の答えごとの人数で、順番は同じです。"
+
+msgid "McNemar's test"
+msgstr "McNemar 検定"
+
+msgid "McNemar's test (paired)"
+msgstr "McNemar 検定（対応あり）"
 
 msgid "All expected counts ≥ %s"
 msgstr "すべての期待度数が %s 以上"
@@ -768,6 +789,9 @@ msgstr "この解析は、値を組ごとに比べます。入力欄に、空い
 
 msgid "Not a number: %s. The correction needs every p-value as a number, for example 0.0004."
 msgstr "数でないもの：%s。補正には、すべての p 値を数で入れてください（例：0.0004）。"
+
+msgid "%s counted as %s values"
+msgstr "%s は %s 個の値として数えています"
 
 msgid "not a number: %s"
 msgstr "数でないもの：%s"

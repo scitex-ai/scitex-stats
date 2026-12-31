@@ -45,6 +45,7 @@ FAMILIES = {
     "ks_1samp": ("one_sample", "median_iqr"),
     "pearson": ("correlation", None), "spearman": ("correlation", None), "kendall": ("correlation", None),
     "chi2": ("contingency", None), "fisher": ("contingency", None),
+    "mcnemar": ("contingency", None), "mcnemar_exact": ("contingency", None),
 }
 
 
@@ -232,6 +233,7 @@ def build_plot_spec(
     note: Optional[str] = None,
     width_mm: float = SINGLE_COLUMN_MM,
     height_mm: Optional[float] = None,
+    jitter_seed: int = JITTER_SEED,
 ) -> Dict[str, Any]:
     """Build a JSON-serialisable plot spec from a test result and its raw data.
 
@@ -249,12 +251,13 @@ def build_plot_spec(
         Bracket text as significance stars instead of the APA p text.
     note : str, optional
         A sentence below the x axis, such as the name of the comparison.
+    jitter_seed : int, optional
+        Seed for reproducible horizontal jitter.
     """
     rule = rule_for(result)
     kind, center = FAMILIES.get(rule.key, ("groups", "mean_ci"))
     lines = _summary_lines(result)
     p = result.get("pvalue", result.get("p_value"))
-    seed = JITTER_SEED
     spec: Dict[str, Any] = {
         "schema": SCHEMA_ID,
         "version": SCHEMA_VERSION,
@@ -270,7 +273,7 @@ def build_plot_spec(
             "font_family": ["Arial", "Helvetica", "Liberation Sans", "DejaVu Sans"],
             "font_family_cjk": ["Noto Sans CJK JP", "IPAexGothic", "IPAGothic", "TakaoGothic"],
             "font_size_pt": 7, "line_width_pt": 0.6, "palette": list(OKABE_ITO),
-            "dpi": 300, "jitter_seed": seed, "jitter_width": 0.12,
+            "dpi": 300, "jitter_seed": jitter_seed, "jitter_width": 0.12,
             "spines": ["left", "bottom"], "tick_direction": "out",
         },
     }
@@ -281,7 +284,7 @@ def build_plot_spec(
         else:
             raw = [_floats(d) for d in (data, data2) if d is not None]
         names = _group_names(result, len(raw), group_names)
-        spec["groups"] = _groups_block(names, raw, seed, spec["style"]["jitter_width"])
+        spec["groups"] = _groups_block(names, raw, jitter_seed, spec["style"]["jitter_width"])
         spec["axes"]["x"]["label"] = x_label or ("Condition" if kind == "paired" else "")
         spec["axes"]["y"]["label"] = y_label or "Value"
         spec["axes"]["x"]["ticks"] = list(range(len(raw)))
@@ -327,7 +330,10 @@ def build_plot_spec(
 
     elif kind == "contingency":
         if table is None:
-            table = groups if groups is not None else np.vstack([data, data2])
+            if groups is not None:
+                table = groups
+            else:
+                table = data if data2 is None else np.vstack([data, data2])
         counts = np.asarray(table, dtype=float)
         if counts.ndim != 2:
             raise ValueError("contingency plot needs a 2-D table")

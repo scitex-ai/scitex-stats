@@ -11,7 +11,7 @@ from ._numbers import (
     MISSING, STAT_DECIMALS, format_alpha, format_ci, format_df, format_number, format_p,
     format_p_exact, is_num,
 )
-from ._rules import TestRule, effect_symbol, is_bounded, rule_for
+from ._rules import TIE_ADJUSTED_SUPERIORITY, TestRule, effect_symbol, is_bounded, rule_for
 from ._segments import Segment, S, T, parse_symbol, plain, seg, to_html, to_latex
 
 _EFFECT_NAMES = {
@@ -23,8 +23,11 @@ _EFFECT_NAMES = {
 
 
 def symbol_segments(symbol: str) -> List[Segment]:
-    if symbol == "P(X>Y)":
-        return [S("P"), T("("), S("X"), T(" > "), S("Y"), T(")")]
+    if symbol in ("P(X>Y)", TIE_ADJUSTED_SUPERIORITY):
+        segments = [S("P"), T("("), S("X"), T(" > "), S("Y"), T(")")]
+        if symbol == TIE_ADJUSTED_SUPERIORITY:
+            segments += [T(" + 0.5 "), S("P"), T("("), S("X"), T(" = "), S("Y"), T(")")]
+        return segments
     return parse_symbol(symbol)
 
 
@@ -92,6 +95,13 @@ def _parts(rule: TestRule, result: Dict[str, Any]) -> Dict[str, Any]:
     stat_bounded = rule.bounded_stat or is_bounded(sym)
     stat = format_number(result.get("statistic"), STAT_DECIMALS, not stat_bounded)
     eff_sym = effect_symbol(result.get("effect_size_metric"))
+    # Older Brunner–Munzel records used the same metric label for strict wins.
+    if (
+        rule.key == "brunner_munzel"
+        and eff_sym == "P(X>Y)"
+        and "+ ½ P(" in str(result.get("H0") or "")
+    ):
+        eff_sym = TIE_ADJUSTED_SUPERIORITY
     eff_bounded = is_bounded(eff_sym)
     eff = result.get("effect_size")
     eff_str = format_number(eff, STAT_DECIMALS, not eff_bounded) if is_num(eff) and eff_sym else None
@@ -232,6 +242,8 @@ def method_notes(rule: TestRule, result: Dict[str, Any]) -> List[List[Segment]]:
         notes.append([T("Welch's correction for unequal variances (fractional "), S("df"), T(")")])
     if result.get("yates_correction"):
         notes.append([T("Yates' continuity correction applied")])
+    if rule.key == "mcnemar" and result.get("correction"):
+        notes.append([T("Continuity correction applied")])
     if is_num(result.get("levene_pvalue")):
         notes.append([T("Levene's test "), S("p"), T(" " + format_p(result["levene_pvalue"]))])
     for w in result.get("assumption_warnings") or []:
