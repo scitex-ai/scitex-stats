@@ -205,7 +205,6 @@ def test_recomputation_does_not_ignore_relative_changes_in_tiny_p_values(value):
         ("mcp_pearson", "statistic", 1e-10),
         ("mcp_pearson", "p_value", 1e-10),
         ("mcp_pearson", "effect_size", 1e-10),
-        ("mcp_anova_2way", "effects", 1e-10),
         ("mcp_shapiro", "statistic", 1e-8),
         ("mcp_normality", "p_value", 1e-6),
     ],
@@ -215,16 +214,26 @@ def test_recomputation_uses_the_documented_relative_limit(name, field, limit, fa
     # Arrange
     module = importlib.import_module("scitex_stats._verify")
     stored = BUNDLES[name]
-    scale = 1 + limit * factor
-    if field == "effects":
-        changed = [dict(effect) for effect in stored[field]]
-        changed[0]["statistic"] *= scale
-    else:
-        changed = stored[field] * scale
+    changed = stored[field] * (1 + limit * factor)
     # Act
     check = module._comparison(stored, {**stored, field: changed})
     # Assert
     assert [d["field"] for d in check["differences"]] == ([field] if factor > 1 else [])
+
+
+@pytest.mark.parametrize("factor", [0.99, 1.01])
+def test_nested_anova_statistic_uses_the_documented_relative_limit(factor):
+    # Arrange
+    module = importlib.import_module("scitex_stats._verify")
+    stored = BUNDLES["mcp_anova_2way"]
+    effects = [dict(effect) for effect in stored["effects"]]
+    effects[0]["statistic"] *= 1 + 1e-10 * factor
+    # Act
+    check = module._comparison(stored, {**stored, "effects": effects})
+    # Assert
+    assert [d["field"] for d in check["differences"]] == (
+        ["effects"] if factor > 1 else []
+    )
 
 
 def test_p_value_drift_across_alpha_fails_inside_the_relative_limit():

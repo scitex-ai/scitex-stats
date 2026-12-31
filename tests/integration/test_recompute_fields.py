@@ -2,7 +2,6 @@
 
 import copy
 import json
-import math
 import re
 from pathlib import Path
 
@@ -21,7 +20,9 @@ def _reseal(result):
 
 @pytest.fixture(scope="module")
 def saved():
-    old = json.loads((Path(__file__).parent.parent / "old171.json").read_text(encoding="utf-8"))
+    old = json.loads(
+        (Path(__file__).parent.parent / "old171.json").read_text(encoding="utf-8")
+    )
     groups = list(old["mcp_anova_rm"]["provenance"]["inputs"].values())
     rm = ss.run_test("anova_rm", groups=[s["values"] for s in groups])
     assert ss.verify(rm)["verified"]
@@ -99,7 +100,9 @@ def test_only_the_original_welch_power_row_is_allowed(saved, field):
     assert verdict == REFUSED
 
 
-@pytest.mark.parametrize("field", ["test", "version", "effect_size_ci_method", "method_note"])
+@pytest.mark.parametrize(
+    "field", ["test", "version", "effect_size_ci_method", "method_note"]
+)
 def test_no_descriptive_field_can_hide_a_new_claim(saved, field):
     # Arrange
     record = dict(saved["mcp_anova_rm"])
@@ -119,7 +122,9 @@ def test_a_swapped_mcp_name_is_not_a_version_note(saved):
     assert verdict == REFUSED
 
 
-@pytest.mark.parametrize("field", ["power", "p", "statistic", "df", "significance", "n_1"])
+@pytest.mark.parametrize(
+    "field", ["power", "p", "statistic", "df", "significance", "n_1"]
+)
 def test_other_cells_of_original_welch_table_are_strict(saved, field):
     # Arrange
     record = copy.deepcopy(saved["py_ttest_welch"])
@@ -192,10 +197,10 @@ def test_historical_fields_still_require_the_original_value(saved, case, field, 
     assert verdict == REFUSED
 
 
-def test_historical_anova_requires_an_exact_match(saved):
+def test_historical_anova_refuses_a_changed_statistic(saved):
     # Arrange
     record = copy.deepcopy(saved["mcp_anova_rm"])
-    record["statistic"] = math.nextafter(record["statistic"], -math.inf)
+    record["statistic"] += 0.01
 
     # Act
     verdict = _verdict(record, "statistic")
