@@ -397,7 +397,7 @@ if __name__ == "__main__":
     pytest.main([os.path.abspath(__file__)])
 
 # --------------------------------------------------------------------------------
-# Start of Source Code from: /home/ywatanabe/proj/scitex-code/src/scitex/stats/descriptive/_nan.py
+# Start of Source Code from: ~/proj/scitex-code/src/scitex/stats/descriptive/_nan.py
 # --------------------------------------------------------------------------------
 # #!/usr/bin/env python3
 # # Timestamp: "2025-12-27 (refactored)"
@@ -689,7 +689,7 @@ if __name__ == "__main__":
 # # EOF
 
 # --------------------------------------------------------------------------------
-# End of Source Code from: /home/ywatanabe/proj/scitex-code/src/scitex/stats/descriptive/_nan.py
+# End of Source Code from: ~/proj/scitex-code/src/scitex/stats/descriptive/_nan.py
 # --------------------------------------------------------------------------------
 
 

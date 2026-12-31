@@ -996,12 +996,12 @@ if __name__ == "__main__":
     pytest.main([os.path.abspath(__file__)])
 
 # --------------------------------------------------------------------------------
-# Start of Source Code from: /home/ywatanabe/proj/scitex-code/src/scitex/stats/auto/_context.py
+# Start of Source Code from: ~/proj/scitex-code/src/scitex/stats/auto/_context.py
 # --------------------------------------------------------------------------------
 # #!/usr/bin/env python3
 # # -*- coding: utf-8 -*-
 # # Timestamp: "2025-12-10 (ywatanabe)"
-# # File: /home/ywatanabe/proj/scitex-code/src/scitex/stats/auto/_context.py
+# # File: ~/proj/scitex-code/src/scitex/stats/auto/_context.py
 #
 # """
 # Statistical Context - Data structure for automatic test selection.
@@ -1331,5 +1331,5 @@ if __name__ == "__main__":
 # # EOF
 
 # --------------------------------------------------------------------------------
-# End of Source Code from: /home/ywatanabe/proj/scitex-code/src/scitex/stats/auto/_context.py
+# End of Source Code from: ~/proj/scitex-code/src/scitex/stats/auto/_context.py
 # --------------------------------------------------------------------------------

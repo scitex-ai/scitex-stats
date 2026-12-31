@@ -1896,12 +1896,12 @@ if __name__ == "__main__":
     pytest.main([os.path.abspath(__file__)])
 
 # --------------------------------------------------------------------------------
-# Start of Source Code from: /home/ywatanabe/proj/scitex-code/src/scitex/stats/auto/_rules.py
+# Start of Source Code from: ~/proj/scitex-code/src/scitex/stats/auto/_rules.py
 # --------------------------------------------------------------------------------
 # #!/usr/bin/env python3
 # # -*- coding: utf-8 -*-
 # # Timestamp: "2025-12-10 (ywatanabe)"
-# # File: /home/ywatanabe/proj/scitex-code/src/scitex/stats/auto/_rules.py
+# # File: ~/proj/scitex-code/src/scitex/stats/auto/_rules.py
 #
 # """
 # Test Rules - Applicability rules for statistical tests.
@@ -2801,5 +2801,5 @@ if __name__ == "__main__":
 # # EOF
 
 # --------------------------------------------------------------------------------
-# End of Source Code from: /home/ywatanabe/proj/scitex-code/src/scitex/stats/auto/_rules.py
+# End of Source Code from: ~/proj/scitex-code/src/scitex/stats/auto/_rules.py
 # --------------------------------------------------------------------------------

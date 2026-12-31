@@ -905,12 +905,12 @@ if __name__ == "__main__":
     pytest.main([os.path.abspath(__file__)])
 
 # --------------------------------------------------------------------------------
-# Start of Source Code from: /home/ywatanabe/proj/scitex-code/src/scitex/stats/auto/_formatting.py
+# Start of Source Code from: ~/proj/scitex-code/src/scitex/stats/auto/_formatting.py
 # --------------------------------------------------------------------------------
 # #!/usr/bin/env python3
 # # -*- coding: utf-8 -*-
 # # Timestamp: "2025-12-10 (ywatanabe)"
-# # File: /home/ywatanabe/proj/scitex-code/src/scitex/stats/auto/_formatting.py
+# # File: ~/proj/scitex-code/src/scitex/stats/auto/_formatting.py
 #
 # """
 # Statistical Formatting - Publication-ready output generation.
@@ -1588,5 +1588,5 @@ if __name__ == "__main__":
 # # EOF
 
 # --------------------------------------------------------------------------------
-# End of Source Code from: /home/ywatanabe/proj/scitex-code/src/scitex/stats/auto/_formatting.py
+# End of Source Code from: ~/proj/scitex-code/src/scitex/stats/auto/_formatting.py
 # --------------------------------------------------------------------------------

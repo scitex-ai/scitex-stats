@@ -471,12 +471,12 @@ if __name__ == "__main__":
     pytest.main([os.path.abspath(__file__)])
 
 # --------------------------------------------------------------------------------
-# Start of Source Code from: /home/ywatanabe/proj/scitex-code/src/scitex/stats/correct/_correct_bonferroni.py
+# Start of Source Code from: ~/proj/scitex-code/src/scitex/stats/correct/_correct_bonferroni.py
 # --------------------------------------------------------------------------------
 # #!/usr/bin/env python3
 # # -*- coding: utf-8 -*-
 # # Timestamp: "2025-10-01 20:47:38 (ywatanabe)"
-# # File: /ssh:sp:/home/ywatanabe/proj/scitex_repo/src/scitex/stats/correct/_correct_bonferroni.py
+# # File: /ssh:sp:~/proj/scitex_repo/src/scitex/stats/correct/_correct_bonferroni.py
 # # ----------------------------------------
 # from __future__ import annotations
 # import os
@@ -1035,7 +1035,7 @@ if __name__ == "__main__":
 # # EOF
 
 # --------------------------------------------------------------------------------
-# End of Source Code from: /home/ywatanabe/proj/scitex-code/src/scitex/stats/correct/_correct_bonferroni.py
+# End of Source Code from: ~/proj/scitex-code/src/scitex/stats/correct/_correct_bonferroni.py
 # --------------------------------------------------------------------------------
 
 
