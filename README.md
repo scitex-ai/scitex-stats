@@ -35,9 +35,9 @@ t(6.01) = 4.17, p = .006, d = 2.63, 95% CI [0.94, 4.33], n₁ = 5, n₂ = 5
 
 The call writes the test choice, assumption checks, and effect size to <code>report.md</code>, and saves <code>report-figure-1.svg</code>.
 
-`run_test` dispatches 19 of the 26 test functions by name; `available_tests()` lists 24 names, aliases included. The other 7 take tables, factor designs or rating matrices and are called directly: `test_anova_2way`, `test_cochran_q`, `test_icc`, `test_kendalls_w`, `test_mcnemar`, `test_normality`, `test_theilsen`.
+`run_test` dispatches 20 of the 26 test functions by name; `available_tests()` lists 25 names, aliases included. Call the other 6 directly: `test_anova_2way`, `test_cochran_q`, `test_icc`, `test_kendalls_w`, `test_normality`, `test_theilsen`.
 
-Tested with 1.7.1.
+See the [test selection guide and example notebook](examples/README.md) for more study designs.
 
 <table width="100%">
 <tr>
