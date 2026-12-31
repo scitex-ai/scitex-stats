@@ -700,12 +700,12 @@ if __name__ == "__main__":
     pytest.main([os.path.abspath(__file__)])
 
 # --------------------------------------------------------------------------------
-# Start of Source Code from: /home/ywatanabe/proj/scitex-code/src/scitex/stats/posthoc/_games_howell.py
+# Start of Source Code from: ~/proj/scitex-code/src/scitex/stats/posthoc/_games_howell.py
 # --------------------------------------------------------------------------------
 # #!/usr/bin/env python3
 # # -*- coding: utf-8 -*-
 # # Timestamp: "2025-10-01 20:00:00 (ywatanabe)"
-# # File: /home/ywatanabe/proj/scitex_repo/src/scitex/stats/posthoc/_games_howell.py
+# # File: ~/proj/scitex_repo/src/scitex/stats/posthoc/_games_howell.py
 # # ----------------------------------------
 # from __future__ import annotations
 # import os
@@ -1105,7 +1105,7 @@ if __name__ == "__main__":
 # # EOF
 
 # --------------------------------------------------------------------------------
-# End of Source Code from: /home/ywatanabe/proj/scitex-code/src/scitex/stats/posthoc/_games_howell.py
+# End of Source Code from: ~/proj/scitex-code/src/scitex/stats/posthoc/_games_howell.py
 # --------------------------------------------------------------------------------
 
 

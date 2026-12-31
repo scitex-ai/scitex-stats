@@ -402,12 +402,12 @@ if __name__ == "__main__":
     pytest.main([os.path.abspath(__file__)])
 
 # --------------------------------------------------------------------------------
-# Start of Source Code from: /home/ywatanabe/proj/scitex-code/src/scitex/stats/effect_sizes/_cohens_d.py
+# Start of Source Code from: ~/proj/scitex-code/src/scitex/stats/effect_sizes/_cohens_d.py
 # --------------------------------------------------------------------------------
 # #!/usr/bin/env python3
 # # -*- coding: utf-8 -*-
 # # Timestamp: "2025-10-01 21:00:00 (ywatanabe)"
-# # File: /ssh:sp:/home/ywatanabe/proj/scitex_repo/src/scitex/stats/effect_sizes/_cohens_d.py
+# # File: /ssh:sp:~/proj/scitex_repo/src/scitex/stats/effect_sizes/_cohens_d.py
 # # ----------------------------------------
 # from __future__ import annotations
 # import os
@@ -747,5 +747,5 @@ if __name__ == "__main__":
 # # EOF
 
 # --------------------------------------------------------------------------------
-# End of Source Code from: /home/ywatanabe/proj/scitex-code/src/scitex/stats/effect_sizes/_cohens_d.py
+# End of Source Code from: ~/proj/scitex-code/src/scitex/stats/effect_sizes/_cohens_d.py
 # --------------------------------------------------------------------------------

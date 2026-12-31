@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Timestamp: 2025-12-20
-# File: /home/ywatanabe/proj/scitex-code/src/scitex/fts/_stats/_dataclasses/_Stats.py
+# File: ~/proj/scitex-code/src/scitex/fts/_stats/_dataclasses/_Stats.py
 
 """
 Stats - Statistical analysis results with provenance and GUI support.
