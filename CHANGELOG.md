@@ -7,7 +7,7 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-## [1.10.0] — not released yet
+## [1.10.0] — 2026-12-31
 
 1.8.0 and 1.9.0 were tagged but never published; their changes come with this version.
 
