@@ -171,6 +171,9 @@ Documentation = "https://scitex-stats.readthedocs.io"
 Repository = "https://github.com/scitex-ai/scitex-stats.git"
 Issues = "https://github.com/scitex-ai/scitex-stats/issues"
 
+[tool.hatch.build]
+exclude = ["/src/scitex_stats/_sphinx_html/.doctrees"]
+
 [tool.hatch.build.targets.wheel]
 packages = ["src/scitex_stats"]
 
