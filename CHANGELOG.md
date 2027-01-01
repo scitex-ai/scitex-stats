@@ -7,6 +7,8 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+- On Python 3.10, installing `scitex-stats[bundle]` does not install `scitex-io`.
+
 ## [1.10.1] — 2027-01-01
 
 ### Fixed
