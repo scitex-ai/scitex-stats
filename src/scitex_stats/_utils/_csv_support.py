@@ -52,15 +52,23 @@ def _find_legacy_footer(stream: BinaryIO) -> tuple[int, bytes] | None:
     return None
 
 
-def _strip_legacy_append_footers(text: str, footer: bytes) -> str:
+def _strip_legacy_append_footers(
+    text: str, footer: bytes, *, filename: str, sep: str | None
+) -> str:
     """Recover old appends when exact blocks separate complete table records."""
     csv_footer = footer.lstrip(b"\r\n").startswith(b"# ")
     block = _LEGACY_CSV_BLOCK if csv_footer else _LEGACY_TEXT_BLOCK
     interior = re.compile(r"(?<=[\r\n])" + block.decode("ascii") + r"\r?\n")
-    if not interior.search(text):
+    if not interior.search(text) or (sep is None and filename.lower().endswith(".tab")):
         return text
 
-    delimiter = "," if csv_footer else "\t"
+    try:
+        delimiter = detect_separator(text, filename=filename) if sep is None else sep
+    except ValueError:
+        return text
+    if len(delimiter) != 1 or delimiter == " ":
+        return text
+
     stream = StringIO(text, newline="")
     boundaries = {0}
     try:
@@ -68,7 +76,11 @@ def _strip_legacy_append_footers(text: str, footer: bytes) -> str:
             boundaries.add(stream.tell())
 
         def strip_record(match):
-            if match.start() in boundaries and match.end() in boundaries:
+            start = match.start()
+            # The signature's first LF can complete a bare CR record ending.
+            if text[start - 1 : start + 1] == "\r\n":
+                start += 1
+            if start in boundaries and match.end() in boundaries:
                 return ""
             return match.group()
 
@@ -84,7 +96,7 @@ def _strip_legacy_append_footers(text: str, footer: bytes) -> str:
     return text
 
 
-def _table_source(path: str | Path) -> str | Path | StringIO:
+def _table_source(path: str | Path, *, sep: str | None = None) -> str | Path | StringIO:
     """Remove recognized legacy signatures before pandas infers column types."""
     local = Path(path)
     if not local.is_file():
@@ -96,7 +108,9 @@ def _table_source(path: str | Path) -> str | Path | StringIO:
         offset, signature = footer
         stream.seek(0)
         text = stream.read(offset).decode("utf-8-sig")
-        return StringIO(_strip_legacy_append_footers(text, signature))
+        return StringIO(
+            _strip_legacy_append_footers(text, signature, filename=local.name, sep=sep)
+        )
 
 
 def _open_table_text(source: str | Path | StringIO):
@@ -204,7 +218,7 @@ def _load_file(
         every other column they mean a missing value. A warning names each such
         word, because a program may have written it for a missing group.
     """
-    source = _table_source(path)
+    source = _table_source(path, sep=sep)
     if sep is None:
         if str(path).lower().endswith(".tsv"):
             sep = "\t"
