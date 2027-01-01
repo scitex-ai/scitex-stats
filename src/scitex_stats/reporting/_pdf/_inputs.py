@@ -74,10 +74,14 @@ def _cell(value: Any):
 def _read_path(path: Path):
     import pandas as pd
 
-    from scitex_stats._utils._csv_support import detect_separator
+    from scitex_stats._utils._csv_support import (
+        _open_table_text,
+        _table_source,
+        detect_separator,
+    )
 
     suffix = path.suffix.lower()
-    with path.open(encoding="utf-8-sig") as stream:
+    with _open_table_text(_table_source(path)) as stream:
         if suffix in (".tsv", ".tab"):
             sep = "\t"
         else:

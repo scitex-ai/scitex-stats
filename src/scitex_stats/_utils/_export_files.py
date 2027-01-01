@@ -12,6 +12,7 @@ honoured. Re-exported through `_normalizers.export_results`,
 
 import json as _json
 import os
+from pathlib import Path
 from typing import Any, Dict, List, Literal, Optional, Union
 
 import pandas as pd
@@ -25,7 +26,10 @@ def export_results(
     format: Optional[str] = None,
     **kwargs,
 ) -> str:
-    """Export test results to a file, format inferred from extension."""
+    """Export test results, inferring the format from the extension by default.
+
+    CSV, TSV and TXT signatures are written to ``<path>.signature.txt``.
+    """
     if format is None:
         _, ext = os.path.splitext(path)
         format = ext.lstrip(".").lower()
@@ -37,14 +41,14 @@ def export_results(
 
     from ._export_reports import _get_scitex_signature
 
-    if format == "csv":
-        df.to_csv(path, index=False, **kwargs)
-        with open(path, "a") as f:
-            f.write(f"\n# {_get_scitex_signature('excel')}\n")
-    elif format in ("txt", "tsv"):
-        df.to_csv(path, index=False, sep="\t", **kwargs)
-        with open(path, "a") as f:
-            f.write(f"\n{_get_scitex_signature('text')}")
+    if format in ("csv", "txt", "tsv"):
+        if format == "csv":
+            df.to_csv(path, index=False, **kwargs)
+        else:
+            df.to_csv(path, index=False, sep="\t", **kwargs)
+        Path(f"{path}.signature.txt").write_text(
+            f"{_get_scitex_signature('excel')}\n", encoding="utf-8"
+        )
     elif format == "json":
         data = {
             "data": df.to_dict("records"),
