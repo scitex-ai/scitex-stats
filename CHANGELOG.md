@@ -7,6 +7,13 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- CSV, TSV and TXT exports keep signatures in a separate `<path>.signature.txt`
+  file so every row in the table is data. A `*.txt` glob also matches these
+  signature files. If permission to write the signature is denied, the export
+  keeps the saved table and emits a warning.
+
 ## [1.10.0] — 2026-12-31
 
 1.8.0 and 1.9.0 were tagged but never published; their changes come with this version.

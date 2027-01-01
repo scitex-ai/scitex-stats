@@ -12,6 +12,7 @@ honoured. Re-exported through `_normalizers.export_results`,
 
 import json as _json
 import os
+import warnings
 from pathlib import Path
 from typing import Any, Dict, List, Literal, Optional, Union
 
@@ -50,6 +51,7 @@ def export_results(
     """Export test results, inferring the format from the extension by default.
 
     CSV, TSV and TXT signatures are written to ``<path>.signature.txt``.
+    If permission to write the signature is denied, warn and return the saved table path.
     """
     if format is None:
         _, ext = os.path.splitext(path)
@@ -67,9 +69,16 @@ def export_results(
             _write_table(df, path, **kwargs)
         else:
             _write_table(df, path, sep="\t", **kwargs)
-        Path(f"{path}.signature.txt").write_text(
-            f"{_get_scitex_signature('excel')}\n", encoding="utf-8"
-        )
+        signature_path = Path(f"{path}.signature.txt")
+        signature = f"{_get_scitex_signature('excel')}\n"
+        try:
+            signature_path.write_text(signature, encoding="utf-8")
+        except PermissionError:
+            warnings.warn(
+                f"Table saved to {path}, but permission denied writing signature "
+                f"to {signature_path}",
+                stacklevel=2,
+            )
     elif format == "json":
         data = {
             "data": df.to_dict("records"),
