@@ -37,8 +37,19 @@
   // Compare quote-aware record widths before choosing a file separator.
   // Structured tabs retain their documented priority; ambiguous punctuation
   // waits for an explicit choice. The manual number-box parser is unchanged.
+  function fileRecords(text) {
+    var raw = String(text || "").replace(/^\uFEFF/, "");
+    // Older tables can mix bare CR and LF after append. Preserve CR in quoted cells.
+    if (/\r(?!\n)/.test(raw)) {
+      raw = raw.replace(/(?<![^,\t;| \r\n])"(?:[^"]|"")*"|\r(?!\n)/g, function (part) {
+        return part === "\r" ? "\n" : part;
+      });
+    }
+    return raw.split(/\r?\n/);
+  }
+
   function csvLines(text) {
-    return String(text || "").replace(/^\uFEFF/, "").split(/\r?\n/).filter(function (line) { return line.trim(); });
+    return fileRecords(text).filter(function (line) { return line.trim(); });
   }
 
   function inspectFileSep(lines) {
@@ -152,7 +163,7 @@
   }
 
   function csvRowIntegrity(text, sep, cols) {
-    var lines = String(text).replace(/^\uFEFF/, "").split(/\r?\n/);
+    var lines = fileRecords(text);
     if (lines[lines.length - 1] === "") lines.pop(); // ordinary terminal newline
     var rows = lines.map(function (line) { return splitLine(line, sep); });
     var header = rows.length > 1 && rows[0].length === cols && isHeaderRow(rows[0]);

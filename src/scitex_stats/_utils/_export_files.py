@@ -12,11 +12,34 @@ honoured. Re-exported through `_normalizers.export_results`,
 
 import json as _json
 import os
+import warnings
+from pathlib import Path
 from typing import Any, Dict, List, Literal, Optional, Union
 
 import pandas as pd
 
+from ._csv_support import _find_legacy_footer
 from ._normalize_core import force_dataframe, to_dict
+
+
+def _write_table(df: pd.DataFrame, path: str | Path, **kwargs) -> None:
+    local = Path(path)
+    if kwargs.get("mode", "w").startswith("a") and local.is_file():
+        with local.open("r+b") as stream:
+            footer = _find_legacy_footer(stream)
+            if footer is not None:
+                offset, signature = footer
+                stream.seek(offset)
+                try:
+                    df.to_csv(stream, index=False, **kwargs)
+                    stream.truncate()
+                except BaseException:
+                    stream.seek(offset)
+                    stream.write(signature)
+                    stream.truncate()
+                    raise
+                return
+    df.to_csv(path, index=False, **kwargs)
 
 
 def export_results(
@@ -25,7 +48,11 @@ def export_results(
     format: Optional[str] = None,
     **kwargs,
 ) -> str:
-    """Export test results to a file, format inferred from extension."""
+    """Export test results, inferring the format from the extension by default.
+
+    CSV, TSV and TXT signatures are written to ``<path>.signature.txt``.
+    If permission to write the signature is denied, warn and return the saved table path.
+    """
     if format is None:
         _, ext = os.path.splitext(path)
         format = ext.lstrip(".").lower()
@@ -37,14 +64,21 @@ def export_results(
 
     from ._export_reports import _get_scitex_signature
 
-    if format == "csv":
-        df.to_csv(path, index=False, **kwargs)
-        with open(path, "a") as f:
-            f.write(f"\n# {_get_scitex_signature('excel')}\n")
-    elif format in ("txt", "tsv"):
-        df.to_csv(path, index=False, sep="\t", **kwargs)
-        with open(path, "a") as f:
-            f.write(f"\n{_get_scitex_signature('text')}")
+    if format in ("csv", "txt", "tsv"):
+        if format == "csv":
+            _write_table(df, path, **kwargs)
+        else:
+            _write_table(df, path, sep="\t", **kwargs)
+        signature_path = Path(f"{path}.signature.txt")
+        signature = f"{_get_scitex_signature('excel')}\n"
+        try:
+            signature_path.write_text(signature, encoding="utf-8")
+        except PermissionError:
+            warnings.warn(
+                f"Table saved to {path}, but permission denied writing signature "
+                f"to {signature_path}",
+                stacklevel=2,
+            )
     elif format == "json":
         data = {
             "data": df.to_dict("records"),
