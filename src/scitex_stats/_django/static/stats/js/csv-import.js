@@ -70,12 +70,7 @@
     var _lastImport = null;
 
     function loadCsvText(text, name) {
-      text = String(text);
-      var footer = LEGACY_FOOTER.exec(text);
-      if (footer) {
-        text = text.slice(0, footer.index) + footer[1];
-        if (footer[1] === "\r" && !text.includes("\n")) text = text.replace(/\r/g, "\n");
-      }
+      text = String(text).replace(LEGACY_FOOTER, "$1");
       var lines = csvLines(text);
       showError("");
       csvError("");

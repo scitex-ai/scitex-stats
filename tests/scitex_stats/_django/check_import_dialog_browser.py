@@ -233,6 +233,33 @@ def main():
                     assert (
                         project / "measurements.tsv"
                     ).read_text() == legacy_tsv
+                    page.goto(origin + "/?quick=1")
+                    page.wait_for_selector('[data-stats-ready="1"]')
+                    trigger.click()
+                    with page.expect_file_chooser() as picker:
+                        page.locator("#statsChooseFile").click()
+                    picker.value.set_files(
+                        {
+                            "name": "appended.csv",
+                            "mimeType": "text/csv",
+                            "buffer": b"a,b\r1,10\r2,20\n",
+                        }
+                    )
+                    page.wait_for_function(
+                        'document.querySelector("#statsPreviewTitle").textContent.includes("appended.csv")'
+                    )
+                    assert (
+                        "2 rows × 2 columns"
+                        in page.locator("#statsPreviewMeta").inner_text()
+                    )
+                    page.locator("#statsColPickImport").click()
+                    assert page.locator(".stats-group__input").evaluate_all(
+                        "(nodes) => nodes.map(n => n.value)"
+                    ) == ["1 2", "10 20"]
+                    assert page.evaluate(
+                        "(text) => window.stxStatsCsv.csvLines(text)",
+                        'label,value\r"line\rbreak",1\n',
+                    ) == ["label,value", '"line\rbreak",1']
                     receipts.append(
                         {
                             "viewport": [width, height],
