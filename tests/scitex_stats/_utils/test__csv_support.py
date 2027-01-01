@@ -4,6 +4,7 @@
 import logging
 import os
 import tempfile
+from io import StringIO
 
 import numpy as np
 import pandas as pd
@@ -15,6 +16,19 @@ from scitex_stats._utils._csv_support import (
     resolve_columns,
     resolve_groups,
 )
+
+
+@pytest.mark.parametrize("sep", [";", None])
+def test_load_file_reads_stringio_from_current_position(sep):
+    # Arrange
+    stream = StringIO("preamble\ngroup;value\nNA;3\ncontrol;4\n")
+    stream.readline()
+
+    # Act
+    frame = _load_file(stream, sep=sep, labels=["group"])
+
+    # Assert
+    assert frame.to_dict("list") == {"group": ["NA", "control"], "value": [3, 4]}
 
 
 @pytest.fixture

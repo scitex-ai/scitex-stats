@@ -116,7 +116,6 @@ def _table_source(path: str | Path, *, sep: str | None = None) -> str | Path | S
 def _open_table_text(source: str | Path | StringIO):
     """Open a table for delimiter detection or text-mode parsing."""
     if isinstance(source, StringIO):
-        source.seek(0)
         return nullcontext(source)
     return open(source, encoding="utf-8-sig")
 
@@ -201,14 +200,15 @@ def detect_separator(
 
 
 def _load_file(
-    path: str, sep: str | None = None, *, labels: Sequence[str] = ()
+    path: str | Path | StringIO, sep: str | None = None, *, labels: Sequence[str] = ()
 ) -> pd.DataFrame:
     """Load a tabular file as DataFrame.
 
     Parameters
     ----------
-    path : str
-        File path. ``.tsv`` keeps its tab contract (same as scitex-io).
+    path : str, Path, or StringIO
+        File path or stream read from its current position. Paths ending in
+        ``.tsv`` use a tab by default.
     sep : str or None
         Hard separator specification; ``" "`` splits on whitespace runs.
         None (default) estimates via :func:`detect_separator`.
@@ -218,7 +218,8 @@ def _load_file(
         every other column they mean a missing value. A warning names each such
         word, because a program may have written it for a missing group.
     """
-    source = _table_source(path, sep=sep)
+    source = path if isinstance(path, StringIO) else _table_source(path, sep=sep)
+    start = source.tell() if isinstance(source, StringIO) else 0
     if sep is None:
         if str(path).lower().endswith(".tsv"):
             sep = "\t"
@@ -226,13 +227,13 @@ def _load_file(
             with _open_table_text(source) as f:
                 sep = detect_separator(f.read(65536))
     if isinstance(source, StringIO):
-        source.seek(0)
+        source.seek(start)
     options = {"sep": r"\s+" if sep == " " else sep, "encoding": "utf-8-sig"}
     frame = pd.read_csv(source, **options)
     lost = [c for c in labels if c in frame.columns and frame[c].isna().any()]
     if lost:
         if isinstance(source, StringIO):
-            source.seek(0)
+            source.seek(start)
         text = pd.read_csv(source, dtype=str, keep_default_na=False, **options)
         for column in lost:
             names = text[column].where(text[column] != "")
