@@ -17,7 +17,28 @@ from typing import Any, Dict, List, Literal, Optional, Union
 
 import pandas as pd
 
+from ._csv_support import _find_legacy_footer
 from ._normalize_core import force_dataframe, to_dict
+
+
+def _write_table(df: pd.DataFrame, path: str | Path, **kwargs) -> None:
+    local = Path(path)
+    if kwargs.get("mode", "w").startswith("a") and local.is_file():
+        with local.open("r+b") as stream:
+            footer = _find_legacy_footer(stream)
+            if footer is not None:
+                offset, signature = footer
+                stream.seek(offset)
+                try:
+                    df.to_csv(stream, index=False, **kwargs)
+                    stream.truncate()
+                except BaseException:
+                    stream.seek(offset)
+                    stream.write(signature)
+                    stream.truncate()
+                    raise
+                return
+    df.to_csv(path, index=False, **kwargs)
 
 
 def export_results(
@@ -43,9 +64,9 @@ def export_results(
 
     if format in ("csv", "txt", "tsv"):
         if format == "csv":
-            df.to_csv(path, index=False, **kwargs)
+            _write_table(df, path, **kwargs)
         else:
-            df.to_csv(path, index=False, sep="\t", **kwargs)
+            _write_table(df, path, sep="\t", **kwargs)
         Path(f"{path}.signature.txt").write_text(
             f"{_get_scitex_signature('excel')}\n", encoding="utf-8"
         )
