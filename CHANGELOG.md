@@ -7,6 +7,15 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.10.1] — 2027-01-01
+
+### Fixed
+
+- CSV, TSV and TXT exports now write the signature to its own
+  `<path>.signature.txt` file. The table contains only data rows.
+  A `*.txt` glob also matches signature files. If permission to write the
+  signature is denied, the table is still saved and the export warns.
+
 ## [1.10.0] — 2026-12-31
 
 1.8.0 and 1.9.0 were tagged but never published; their changes come with this version.
