@@ -122,3 +122,8 @@ intersphinx_mapping = {
     "scipy": ("https://docs.scipy.org/doc/scipy/", None),
     "pandas": ("https://pandas.pydata.org/docs/", None),
 }
+
+# The offline guide ships with the package. Keep external inventory fetches
+# in the hosted documentation build.
+if os.environ.get("SCITEX_STATS_OFFLINE_DOCS") == "1":
+    intersphinx_mapping = {}

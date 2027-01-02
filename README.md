@@ -7,6 +7,8 @@
 
 Compare research groups in Python and save the test, effect size, and checks together in a report. SciTeX is a collection of tools for research workflows.
 
+Current release: **1.10.2**.
+
 ## Quick Start
 
 1. Activate a Python 3.10+ environment.

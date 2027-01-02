@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "scitex-stats"
-version = "1.10.1"
+version = "1.10.2"
 description = "Publication-ready statistical testing framework with 26 tests, effect sizes, power analysis, and MCP server"
 readme = "README.md"
 license = "AGPL-3.0-only"
@@ -170,6 +170,9 @@ Homepage = "https://github.com/scitex-ai/scitex-stats"
 Documentation = "https://scitex-stats.readthedocs.io"
 Repository = "https://github.com/scitex-ai/scitex-stats.git"
 Issues = "https://github.com/scitex-ai/scitex-stats/issues"
+
+[tool.hatch.build]
+exclude = ["/src/scitex_stats/_sphinx_html/.doctrees"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/scitex_stats"]
