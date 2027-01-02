@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>scitex_stats.tests.categorical._test_chi2 &mdash; SciTeX Stats v1.2.1</title>
+  <title>scitex_stats.tests.categorical._test_chi2 &mdash; SciTeX Stats v1.10.2</title>
       <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../../_static/copybutton.css?v=76b2166b" />
@@ -14,7 +14,7 @@
   
       <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../../_static/documentation_options.js?v=ca842793"></script>
+      <script src="../../../../_static/documentation_options.js?v=8ea4bfaa"></script>
       <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -66,7 +66,6 @@
 <p class="caption" role="heading"><span class="caption-text">User Guide</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../../../choosing_tests.html">Choosing the Right Test</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../../../choosing_tests.html#decision-flowchart">Decision Flowchart</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../choosing_tests.html#step-1-what-type-of-data">Step 1: What Type of Data?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../choosing_tests.html#step-2-how-many-groups">Step 2: How Many Groups?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../choosing_tests.html#step-3-check-assumptions">Step 3: Check Assumptions</a></li>
@@ -86,6 +85,8 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../../cli.html">CLI Reference</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../../../cli.html#overview">Overview</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../cli.html#core-commands">Core Commands</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../cli.html#run-a-test-on-a-csv">Run a test on a CSV</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../cli.html#run-the-standalone-calculator">Run the standalone calculator</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../cli.html#mcp-subcommands">MCP Subcommands</a></li>
 </ul>
 </li>
@@ -94,6 +95,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../../mcp.html#starting-the-server">Starting the Server</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../mcp.html#mcp-client-configuration">MCP Client Configuration</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../mcp.html#available-tools">Available Tools</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../mcp.html#missing-values">Missing values</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../mcp.html#diagnostics">Diagnostics</a></li>
 </ul>
 </li>
@@ -199,9 +201,12 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.decimal_places_p"><code class="docutils literal notranslate"><span class="pre">StatStyle.decimal_places_p</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.decimal_places_stat"><code class="docutils literal notranslate"><span class="pre">StatStyle.decimal_places_stat</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.decimal_places_effect"><code class="docutils literal notranslate"><span class="pre">StatStyle.decimal_places_effect</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.leading_zero"><code class="docutils literal notranslate"><span class="pre">StatStyle.leading_zero</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle._number"><code class="docutils literal notranslate"><span class="pre">StatStyle._number()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.format_stat"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_stat()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.format_p"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_p()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.format_effect"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_effect()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.format_ci"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_ci()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.format_n"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_n()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.p_to_stars"><code class="docutils literal notranslate"><span class="pre">StatStyle.p_to_stars()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.__init__"><code class="docutils literal notranslate"><span class="pre">StatStyle.__init__()</span></code></a></li>
@@ -220,6 +225,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.test_anova"><code class="docutils literal notranslate"><span class="pre">test_anova()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.test_anova_rm"><code class="docutils literal notranslate"><span class="pre">test_anova_rm()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.test_anova_2way"><code class="docutils literal notranslate"><span class="pre">test_anova_2way()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.test_welch_anova"><code class="docutils literal notranslate"><span class="pre">test_welch_anova()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.test_brunner_munzel"><code class="docutils literal notranslate"><span class="pre">test_brunner_munzel()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.test_wilcoxon"><code class="docutils literal notranslate"><span class="pre">test_wilcoxon()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.test_kruskal"><code class="docutils literal notranslate"><span class="pre">test_kruskal()</span></code></a></li>
@@ -248,6 +254,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../../examples.html#example-1-basic-t-test">Example 1 — Basic t-test</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../examples.html#example-2-automatic-test-recommendation">Example 2 — Automatic test recommendation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../examples.html#example-3-multiple-comparison-correction">Example 3 — Multiple comparison correction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../examples.html#example-4-make-a-group-comparison-report">Example 4 — Make a group comparison report</a></li>
 </ul>
 </li>
 </ul>
@@ -303,6 +310,8 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">scitex_stats._utils._formatters</span><span class="w"> </span><span class="kn">import</span> <span class="n">p2stars</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">scitex_stats._utils._normalizers</span><span class="w"> </span><span class="kn">import</span> <span class="n">convert_results</span><span class="p">,</span> <span class="n">force_dataframe</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">scitex_stats._utils._apa._numbers</span><span class="w"> </span><span class="kn">import</span> <span class="n">format_p</span><span class="p">,</span> <span class="n">format_p_text</span>  <span class="c1"># noqa: E402</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">._counts</span><span class="w"> </span><span class="kn">import</span> <span class="n">as_counts</span>
 
 <span class="n">__FILE__</span> <span class="o">=</span> <span class="vm">__file__</span>
 <span class="n">__DIR__</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">dirname</span><span class="p">(</span><span class="n">__FILE__</span><span class="p">)</span>
@@ -371,9 +380,11 @@
         <span class="n">thresholds</span> <span class="o">=</span> <span class="p">(</span><span class="mf">0.10</span><span class="p">,</span> <span class="mf">0.30</span><span class="p">,</span> <span class="mf">0.50</span><span class="p">)</span>
     <span class="k">elif</span> <span class="n">df_star</span> <span class="o">==</span> <span class="mi">2</span><span class="p">:</span>
         <span class="n">thresholds</span> <span class="o">=</span> <span class="p">(</span><span class="mf">0.07</span><span class="p">,</span> <span class="mf">0.21</span><span class="p">,</span> <span class="mf">0.35</span><span class="p">)</span>
-    <span class="k">else</span><span class="p">:</span>  <span class="c1"># df_star &gt;= 3</span>
-        <span class="n">thresholds</span> <span class="o">=</span> <span class="p">(</span><span class="mf">0.06</span><span class="p">,</span> <span class="mf">0.17</span><span class="p">,</span> <span class="mf">0.29</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>  <span class="c1"># Cohen's w of .10, .30 and .50, divided by sqrt(df_star), as above</span>
+        <span class="n">thresholds</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">w</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">df_star</span><span class="p">),</span> <span class="mi">2</span><span class="p">)</span> <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="p">(</span><span class="mf">0.10</span><span class="p">,</span> <span class="mf">0.30</span><span class="p">,</span> <span class="mf">0.50</span><span class="p">))</span>
 
+    <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">v</span><span class="p">):</span>
+        <span class="k">return</span> <span class="s2">"undefined"</span>
     <span class="k">if</span> <span class="n">v</span> <span class="o">&lt;</span> <span class="n">thresholds</span><span class="p">[</span><span class="mi">0</span><span class="p">]:</span>
         <span class="k">return</span> <span class="s2">"negligible"</span>
     <span class="k">elif</span> <span class="n">v</span> <span class="o">&lt;</span> <span class="n">thresholds</span><span class="p">[</span><span class="mi">1</span><span class="p">]:</span>
@@ -406,7 +417,7 @@
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    observed : array-like or DataFrame</span>
-<span class="sd">        Observed frequencies as contingency table (rows × columns)</span>
+<span class="sd">        Observed non-negative integer counts as contingency table (rows × columns)</span>
 <span class="sd">        If DataFrame, row/column names used as variable names</span>
 <span class="sd">    var_row : str, optional</span>
 <span class="sd">        Name of row variable (default: 'row_variable')</span>
@@ -468,6 +479,11 @@
 <span class="sd">    - 0 = no association</span>
 <span class="sd">    - 1 = perfect association</span>
 
+<span class="sd">    It is computed from the chi-square value reported beside it. For a 2×2 table that</span>
+<span class="sd">    is by default the one with Yates' correction, which makes V smaller (.303 instead</span>
+<span class="sd">    of .354 for [[8, 12], [15, 5]]). For the uncorrected V, which</span>
+<span class="sd">    ``scipy.stats.contingency.association`` gives, use ``correction=False``.</span>
+
 <span class="sd">    References</span>
 <span class="sd">    ----------</span>
 <span class="sd">    Cramér, H. (1946). Mathematical Methods of Statistics. Princeton University Press.</span>
@@ -504,7 +520,8 @@
 
 <span class="sd">    # Example 5: Export to various formats</span>
 <span class="sd">    &gt;&gt;&gt; result = test_chi2(observed, return_as='dataframe')</span>
-<span class="sd">    &gt;&gt;&gt; convert_results(result, return_as='latex', path='chi2_test.tex')</span>
+<span class="sd">    &gt;&gt;&gt; from scitex_stats._utils._normalizers import export_results</span>
+<span class="sd">    &gt;&gt;&gt; export_results(result, 'chi2_test.tex')</span>
 <span class="sd">    """</span>
     <span class="c1"># Convert to numpy array</span>
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">observed</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">):</span>
@@ -529,6 +546,7 @@
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Need at least 2×2 table (got </span><span class="si">{</span><span class="n">rows</span><span class="si">}</span><span class="s2">×</span><span class="si">{</span><span class="n">cols</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
 
     <span class="c1"># Total sample size</span>
+    <span class="n">observed</span> <span class="o">=</span> <span class="n">as_counts</span><span class="p">(</span><span class="n">observed</span><span class="p">)</span>
     <span class="n">n</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">observed</span><span class="p">))</span>
 
     <span class="k">if</span> <span class="n">n</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>

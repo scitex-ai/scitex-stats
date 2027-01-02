@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Choosing the Right Test &mdash; SciTeX Stats v1.2.1</title>
+  <title>Choosing the Right Test &mdash; SciTeX Stats v1.10.2</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
@@ -15,7 +15,7 @@
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=ca842793"></script>
+      <script src="_static/documentation_options.js?v=8ea4bfaa"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -69,7 +69,6 @@
 <p class="caption" role="heading"><span class="caption-text">User Guide</span></p>
 <ul class="current">
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Choosing the Right Test</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="#decision-flowchart">Decision Flowchart</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#step-1-what-type-of-data">Step 1: What Type of Data?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#step-2-how-many-groups">Step 2: How Many Groups?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#step-3-check-assumptions">Step 3: Check Assumptions</a></li>
@@ -89,6 +88,8 @@
 <li class="toctree-l1"><a class="reference internal" href="cli.html">CLI Reference</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="cli.html#overview">Overview</a></li>
 <li class="toctree-l2"><a class="reference internal" href="cli.html#core-commands">Core Commands</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cli.html#run-a-test-on-a-csv">Run a test on a CSV</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cli.html#run-the-standalone-calculator">Run the standalone calculator</a></li>
 <li class="toctree-l2"><a class="reference internal" href="cli.html#mcp-subcommands">MCP Subcommands</a></li>
 </ul>
 </li>
@@ -97,6 +98,7 @@
 <li class="toctree-l2"><a class="reference internal" href="mcp.html#starting-the-server">Starting the Server</a></li>
 <li class="toctree-l2"><a class="reference internal" href="mcp.html#mcp-client-configuration">MCP Client Configuration</a></li>
 <li class="toctree-l2"><a class="reference internal" href="mcp.html#available-tools">Available Tools</a></li>
+<li class="toctree-l2"><a class="reference internal" href="mcp.html#missing-values">Missing values</a></li>
 <li class="toctree-l2"><a class="reference internal" href="mcp.html#diagnostics">Diagnostics</a></li>
 </ul>
 </li>
@@ -202,9 +204,12 @@
 <li class="toctree-l3"><a class="reference internal" href="api/index.html#scitex_stats.StatStyle.decimal_places_p"><code class="docutils literal notranslate"><span class="pre">StatStyle.decimal_places_p</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/index.html#scitex_stats.StatStyle.decimal_places_stat"><code class="docutils literal notranslate"><span class="pre">StatStyle.decimal_places_stat</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/index.html#scitex_stats.StatStyle.decimal_places_effect"><code class="docutils literal notranslate"><span class="pre">StatStyle.decimal_places_effect</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/index.html#scitex_stats.StatStyle.leading_zero"><code class="docutils literal notranslate"><span class="pre">StatStyle.leading_zero</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/index.html#scitex_stats.StatStyle._number"><code class="docutils literal notranslate"><span class="pre">StatStyle._number()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/index.html#scitex_stats.StatStyle.format_stat"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_stat()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/index.html#scitex_stats.StatStyle.format_p"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_p()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/index.html#scitex_stats.StatStyle.format_effect"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_effect()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/index.html#scitex_stats.StatStyle.format_ci"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_ci()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/index.html#scitex_stats.StatStyle.format_n"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_n()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/index.html#scitex_stats.StatStyle.p_to_stars"><code class="docutils literal notranslate"><span class="pre">StatStyle.p_to_stars()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/index.html#scitex_stats.StatStyle.__init__"><code class="docutils literal notranslate"><span class="pre">StatStyle.__init__()</span></code></a></li>
@@ -223,6 +228,7 @@
 <li class="toctree-l2"><a class="reference internal" href="api/index.html#scitex_stats.test_anova"><code class="docutils literal notranslate"><span class="pre">test_anova()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/index.html#scitex_stats.test_anova_rm"><code class="docutils literal notranslate"><span class="pre">test_anova_rm()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/index.html#scitex_stats.test_anova_2way"><code class="docutils literal notranslate"><span class="pre">test_anova_2way()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/index.html#scitex_stats.test_welch_anova"><code class="docutils literal notranslate"><span class="pre">test_welch_anova()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/index.html#scitex_stats.test_brunner_munzel"><code class="docutils literal notranslate"><span class="pre">test_brunner_munzel()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/index.html#scitex_stats.test_wilcoxon"><code class="docutils literal notranslate"><span class="pre">test_wilcoxon()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/index.html#scitex_stats.test_kruskal"><code class="docutils literal notranslate"><span class="pre">test_kruskal()</span></code></a></li>
@@ -251,6 +257,7 @@
 <li class="toctree-l2"><a class="reference internal" href="examples.html#example-1-basic-t-test">Example 1 — Basic t-test</a></li>
 <li class="toctree-l2"><a class="reference internal" href="examples.html#example-2-automatic-test-recommendation">Example 2 — Automatic test recommendation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="examples.html#example-3-multiple-comparison-correction">Example 3 — Multiple comparison correction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples.html#example-4-make-a-group-comparison-report">Example 4 — Make a group comparison report</a></li>
 </ul>
 </li>
 </ul>
@@ -284,21 +291,13 @@
 <p>One of the most common questions in statistics is <em>“Which test should I use?”</em>.
 SciTeX Stats provides automatic test recommendation, but understanding the
 decision logic helps you make informed choices.</p>
-<section id="decision-flowchart">
-<h2>Decision Flowchart<a class="headerlink" href="#decision-flowchart" title="Link to this heading"></a></h2>
-<figure class="align-center" id="id1">
-<a class="reference internal image-reference" href="_images/decision_flowchart.png"><img alt="Statistical test decision flowchart" src="_images/decision_flowchart.png" style="width: 90%;" />
-</a>
-<figcaption>
-<p><span class="caption-text"><strong>Figure 1.</strong> Decision flowchart for choosing a statistical test. Start with
-your data type, then follow the branches based on your study design.</span><a class="headerlink" href="#id1" title="Link to this image"></a></p>
-</figcaption>
-</figure>
-</section>
+<p>Start with the outcome type and study design. For two independent continuous
+groups, Welch’s t-test compares means and allows unequal variances.
+Brunner-Munzel compares ranks.</p>
 <section id="step-1-what-type-of-data">
 <h2>Step 1: What Type of Data?<a class="headerlink" href="#step-1-what-type-of-data" title="Link to this heading"></a></h2>
-<table class="docutils align-default" id="id2">
-<caption><span class="caption-text"><strong>Table 1.</strong> Data type determines the family of tests available.</span><a class="headerlink" href="#id2" title="Link to this table"></a></caption>
+<table class="docutils align-default" id="id1">
+<caption><span class="caption-text"><strong>Table 1.</strong> Data type determines the family of tests available.</span><a class="headerlink" href="#id1" title="Link to this table"></a></caption>
 <colgroup>
 <col style="width: 20.0%" />
 <col style="width: 40.0%" />
@@ -328,8 +327,8 @@ your data type, then follow the branches based on your study design.</span><a cl
 </section>
 <section id="step-2-how-many-groups">
 <h2>Step 2: How Many Groups?<a class="headerlink" href="#step-2-how-many-groups" title="Link to this heading"></a></h2>
-<table class="docutils align-default" id="id3">
-<caption><span class="caption-text"><strong>Table 2.</strong> Number of groups determines whether to use two-sample or multi-sample tests.</span><a class="headerlink" href="#id3" title="Link to this table"></a></caption>
+<table class="docutils align-default" id="id2">
+<caption><span class="caption-text"><strong>Table 2.</strong> Number of groups determines whether to use two-sample or multi-sample tests.</span><a class="headerlink" href="#id2" title="Link to this table"></a></caption>
 <colgroup>
 <col style="width: 15.0%" />
 <col style="width: 25.0%" />
@@ -351,8 +350,8 @@ your data type, then follow the branches based on your study design.</span><a cl
 </tr>
 <tr class="row-odd"><td><p><strong>2</strong></p></td>
 <td><p>Independent</p></td>
-<td><p>Student’s t-test</p></td>
-<td><p>Brunner-Munzel*, Mann-Whitney U</p></td>
+<td><p>Welch’s t-test</p></td>
+<td><p>Brunner-Munzel, Mann-Whitney U</p></td>
 </tr>
 <tr class="row-even"><td><p><strong>2</strong></p></td>
 <td><p>Paired</p></td>
@@ -371,25 +370,20 @@ your data type, then follow the branches based on your study design.</span><a cl
 </tr>
 </tbody>
 </table>
-<p>* <em>Brunner-Munzel is recommended as the default for two-group comparisons
-because it does not assume equal variances or normality.</em></p>
+<p>Welch’s t-test compares independent means without assuming equal variances.
+Brunner-Munzel and Mann-Whitney U are candidates for rank-based comparisons.</p>
 </section>
 <section id="step-3-check-assumptions">
 <h2>Step 3: Check Assumptions<a class="headerlink" href="#step-3-check-assumptions" title="Link to this heading"></a></h2>
-<p>Before running a parametric test, verify:</p>
-<ol class="arabic simple">
-<li><p><strong>Normality</strong> — Use <code class="docutils literal notranslate"><span class="pre">ss.run_test(&quot;shapiro&quot;,</span> <span class="pre">data=x)</span></code></p></li>
-<li><p><strong>Equal variances</strong> — Brunner-Munzel avoids this assumption entirely</p></li>
-<li><p><strong>Independence</strong> — Observations must be independent (unless paired design)</p></li>
-</ol>
+<p>Check the assumptions of the test you plan to run. For paired tests, check
+the differences within pairs. Assess independence from the study design
+and equal variances when the chosen test assumes them. Use the distribution
+of your data and the study design alongside a normality diagnostic.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">scitex_stats</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">ss</span>
 
-<span class="c1"># Check normality</span>
-<span class="n">norm_result</span> <span class="o">=</span> <span class="n">ss</span><span class="o">.</span><span class="n">run_test</span><span class="p">(</span><span class="s2">"shapiro"</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">my_data</span><span class="p">)</span>
-<span class="k">if</span> <span class="n">norm_result</span><span class="p">[</span><span class="s2">"normal"</span><span class="p">]:</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">"Data appear normal → parametric tests OK"</span><span class="p">)</span>
-<span class="k">else</span><span class="p">:</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">"Data deviate from normality → use nonparametric tests"</span><span class="p">)</span>
+<span class="n">sample</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">13</span><span class="p">]</span>
+<span class="n">diagnostic</span> <span class="o">=</span> <span class="n">ss</span><span class="o">.</span><span class="n">run_test</span><span class="p">(</span><span class="s2">"shapiro"</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">sample</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">diagnostic</span><span class="p">[</span><span class="s2">"apa"</span><span class="p">][</span><span class="s2">"plain"</span><span class="p">])</span>
 </pre></div>
 </div>
 </section>
@@ -407,7 +401,7 @@ because it does not assume equal variances or normality.</em></p>
 <span class="p">)</span>
 <span class="n">recs</span> <span class="o">=</span> <span class="n">ss</span><span class="o">.</span><span class="n">recommend_tests</span><span class="p">(</span><span class="n">ctx</span><span class="p">,</span> <span class="n">top_k</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">recs</span><span class="p">)</span>
-<span class="c1"># ['brunner_munzel', 'ttest_ind', 'mannwhitneyu']</span>
+<span class="c1"># ['ttest_welch', 'brunner_munzel', 'mannwhitneyu']</span>
 </pre></div>
 </div>
 <p>The recommendation engine considers:</p>
@@ -422,8 +416,8 @@ because it does not assume equal variances or normality.</em></p>
 <section id="correlation-tests">
 <h2>Correlation Tests<a class="headerlink" href="#correlation-tests" title="Link to this heading"></a></h2>
 <p>For examining relationships between two variables:</p>
-<table class="docutils align-default" id="id4">
-<caption><span class="caption-text"><strong>Table 3.</strong> Correlation tests by data type and assumptions.</span><a class="headerlink" href="#id4" title="Link to this table"></a></caption>
+<table class="docutils align-default" id="id3">
+<caption><span class="caption-text"><strong>Table 3.</strong> Correlation tests by data type and assumptions.</span><a class="headerlink" href="#id3" title="Link to this table"></a></caption>
 <colgroup>
 <col style="width: 20.0%" />
 <col style="width: 30.0%" />
@@ -454,8 +448,8 @@ because it does not assume equal variances or normality.</em></p>
 <section id="categorical-tests">
 <h2>Categorical Tests<a class="headerlink" href="#categorical-tests" title="Link to this heading"></a></h2>
 <p>For count data in contingency tables:</p>
-<table class="docutils align-default" id="id5">
-<caption><span class="caption-text"><strong>Table 4.</strong> Categorical tests by design and sample size.</span><a class="headerlink" href="#id5" title="Link to this table"></a></caption>
+<table class="docutils align-default" id="id4">
+<caption><span class="caption-text"><strong>Table 4.</strong> Categorical tests by design and sample size.</span><a class="headerlink" href="#id4" title="Link to this table"></a></caption>
 <colgroup>
 <col style="width: 20.0%" />
 <col style="width: 30.0%" />

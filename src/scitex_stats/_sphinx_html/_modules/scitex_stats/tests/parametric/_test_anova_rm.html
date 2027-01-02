@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>scitex_stats.tests.parametric._test_anova_rm &mdash; SciTeX Stats v1.2.1</title>
+  <title>scitex_stats.tests.parametric._test_anova_rm &mdash; SciTeX Stats v1.10.2</title>
       <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../../_static/copybutton.css?v=76b2166b" />
@@ -14,7 +14,7 @@
   
       <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../../_static/documentation_options.js?v=ca842793"></script>
+      <script src="../../../../_static/documentation_options.js?v=8ea4bfaa"></script>
       <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -66,7 +66,6 @@
 <p class="caption" role="heading"><span class="caption-text">User Guide</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../../../choosing_tests.html">Choosing the Right Test</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../../../choosing_tests.html#decision-flowchart">Decision Flowchart</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../choosing_tests.html#step-1-what-type-of-data">Step 1: What Type of Data?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../choosing_tests.html#step-2-how-many-groups">Step 2: How Many Groups?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../choosing_tests.html#step-3-check-assumptions">Step 3: Check Assumptions</a></li>
@@ -86,6 +85,8 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../../cli.html">CLI Reference</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../../../cli.html#overview">Overview</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../cli.html#core-commands">Core Commands</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../cli.html#run-a-test-on-a-csv">Run a test on a CSV</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../cli.html#run-the-standalone-calculator">Run the standalone calculator</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../cli.html#mcp-subcommands">MCP Subcommands</a></li>
 </ul>
 </li>
@@ -94,6 +95,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../../mcp.html#starting-the-server">Starting the Server</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../mcp.html#mcp-client-configuration">MCP Client Configuration</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../mcp.html#available-tools">Available Tools</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../mcp.html#missing-values">Missing values</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../mcp.html#diagnostics">Diagnostics</a></li>
 </ul>
 </li>
@@ -199,9 +201,12 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.decimal_places_p"><code class="docutils literal notranslate"><span class="pre">StatStyle.decimal_places_p</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.decimal_places_stat"><code class="docutils literal notranslate"><span class="pre">StatStyle.decimal_places_stat</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.decimal_places_effect"><code class="docutils literal notranslate"><span class="pre">StatStyle.decimal_places_effect</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.leading_zero"><code class="docutils literal notranslate"><span class="pre">StatStyle.leading_zero</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle._number"><code class="docutils literal notranslate"><span class="pre">StatStyle._number()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.format_stat"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_stat()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.format_p"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_p()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.format_effect"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_effect()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.format_ci"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_ci()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.format_n"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_n()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.p_to_stars"><code class="docutils literal notranslate"><span class="pre">StatStyle.p_to_stars()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.__init__"><code class="docutils literal notranslate"><span class="pre">StatStyle.__init__()</span></code></a></li>
@@ -220,6 +225,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.test_anova"><code class="docutils literal notranslate"><span class="pre">test_anova()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.test_anova_rm"><code class="docutils literal notranslate"><span class="pre">test_anova_rm()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.test_anova_2way"><code class="docutils literal notranslate"><span class="pre">test_anova_2way()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.test_welch_anova"><code class="docutils literal notranslate"><span class="pre">test_welch_anova()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.test_brunner_munzel"><code class="docutils literal notranslate"><span class="pre">test_brunner_munzel()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.test_wilcoxon"><code class="docutils literal notranslate"><span class="pre">test_wilcoxon()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.test_kruskal"><code class="docutils literal notranslate"><span class="pre">test_kruskal()</span></code></a></li>
@@ -248,6 +254,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../../examples.html#example-1-basic-t-test">Example 1 — Basic t-test</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../examples.html#example-2-automatic-test-recommendation">Example 2 — Automatic test recommendation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../examples.html#example-3-multiple-comparison-correction">Example 3 — Multiple comparison correction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../examples.html#example-4-make-a-group-comparison-report">Example 4 — Make a group comparison report</a></li>
 </ul>
 </li>
 </ul>
@@ -287,12 +294,12 @@
 <span class="sd">Functionalities:</span>
 <span class="sd">  - Perform repeated measures ANOVA for within-subjects designs</span>
 <span class="sd">  - Test sphericity assumption (Mauchly's test)</span>
-<span class="sd">  - Apply Greenhouse-Geisser correction when sphericity violated</span>
+<span class="sd">  - Apply Greenhouse-Geisser or Huynh-Feldt correction when sphericity violated</span>
 <span class="sd">  - Compute partial eta-squared effect size</span>
 <span class="sd">  - Generate profile plots and distribution visualizations</span>
 
 <span class="sd">Dependencies:</span>
-<span class="sd">  - packages: numpy, pandas, scipy, matplotlib, pingouin</span>
+<span class="sd">  - packages: numpy, pandas, scipy, matplotlib</span>
 
 <span class="sd">IO:</span>
 <span class="sd">  - input: Data in wide or long format (subjects × conditions)</span>
@@ -310,9 +317,12 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">scipy</span><span class="w"> </span><span class="kn">import</span> <span class="n">stats</span>  <span class="c1"># noqa: E402</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">scitex_stats._utils._formatters</span><span class="w"> </span><span class="kn">import</span> <span class="n">p2stars</span>  <span class="c1"># noqa: E402</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scitex_stats._utils._no_spread</span><span class="w"> </span><span class="kn">import</span> <span class="n">paired_reason</span><span class="p">,</span> <span class="n">without_spread</span>  <span class="c1"># noqa: E402</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scitex_stats._utils._long_table</span><span class="w"> </span><span class="kn">import</span> <span class="n">names_given</span><span class="p">,</span> <span class="n">refuse_long_table</span>  <span class="c1"># noqa: E402</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">._anova_helpers</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>  <span class="c1"># noqa: E402</span>
     <span class="n">greenhouse_geisser_epsilon</span><span class="p">,</span>
+    <span class="n">huynh_feldt_epsilon</span><span class="p">,</span>
     <span class="n">interpret_eta_squared</span><span class="p">,</span>
     <span class="n">mauchly_sphericity</span><span class="p">,</span>
 <span class="p">)</span>
@@ -324,14 +334,6 @@
 
 <span class="n">HAS_PLT</span> <span class="o">=</span> <span class="kc">True</span>
 
-<span class="c1"># Try importing pingouin for sphericity test</span>
-<span class="k">try</span><span class="p">:</span>
-    <span class="kn">import</span><span class="w"> </span><span class="nn">pingouin</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pg</span>  <span class="c1"># noqa: E402</span>
-
-    <span class="n">HAS_PINGOUIN</span> <span class="o">=</span> <span class="kc">True</span>
-<span class="k">except</span> <span class="ne">ImportError</span><span class="p">:</span>
-    <span class="n">HAS_PINGOUIN</span> <span class="o">=</span> <span class="kc">False</span>
-
 
 <div class="viewcode-block" id="test_anova_rm">
 <a class="viewcode-back" href="../../../../api/index.html#scitex_stats.test_anova_rm">[docs]</a>
@@ -342,7 +344,7 @@
     <span class="n">value_col</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">condition_names</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">alpha</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.05</span><span class="p">,</span>
-    <span class="n">correction</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"auto"</span><span class="p">,</span> <span class="s2">"none"</span><span class="p">,</span> <span class="s2">"gg"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"auto"</span><span class="p">,</span>
+    <span class="n">correction</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"auto"</span><span class="p">,</span> <span class="s2">"none"</span><span class="p">,</span> <span class="s2">"gg"</span><span class="p">,</span> <span class="s2">"hf"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"auto"</span><span class="p">,</span>
     <span class="n">check_sphericity</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
     <span class="n">plot</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
     <span class="n">ax</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">matplotlib</span><span class="o">.</span><span class="n">axes</span><span class="o">.</span><span class="n">Axes</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
@@ -369,14 +371,21 @@
 <span class="sd">        Names for conditions (wide format)</span>
 <span class="sd">    alpha : float, default 0.05</span>
 <span class="sd">        Significance level</span>
-<span class="sd">    correction : {'auto', 'none', 'gg'}, default 'auto'</span>
+<span class="sd">    correction : {'auto', 'none', 'gg', 'hf'}, default 'auto'</span>
 <span class="sd">        Correction method:</span>
 
-<span class="sd">        - 'auto': Apply GG correction if sphericity violated</span>
+<span class="sd">        - 'auto': Apply GG correction unless Mauchly's test finds no violation of</span>
+<span class="sd">          sphericity (p &gt;= alpha). So it is also applied when that test was not</span>
+<span class="sd">          asked for, or does not exist (fewer subjects than conditions)</span>
 <span class="sd">        - 'none': No correction</span>
 <span class="sd">        - 'gg': Always apply Greenhouse-Geisser correction</span>
+<span class="sd">        - 'hf': Always apply Huynh-Feldt correction</span>
 <span class="sd">    check_sphericity : bool, default True</span>
-<span class="sd">        Whether to test sphericity assumption</span>
+<span class="sd">        Whether to test sphericity assumption. Without the test, 'auto' applies</span>
+<span class="sd">        the GG correction; for uncorrected degrees of freedom ask for 'none'.</span>
+
+<span class="sd">        .. versionchanged:: 1.4.0</span>
+<span class="sd">           Without the test, 'auto' applied no correction and did not say so.</span>
 <span class="sd">    plot : bool, default False</span>
 <span class="sd">        Whether to generate profile plot</span>
 <span class="sd">    ax : matplotlib.axes.Axes, optional</span>
@@ -404,14 +413,27 @@
 <span class="sd">        - sphericity_pvalue: Sphericity test p-value</span>
 <span class="sd">        - sphericity_met: Whether sphericity assumption met</span>
 <span class="sd">        - epsilon_gg: Greenhouse-Geisser epsilon</span>
-<span class="sd">        - correction_applied: Which correction was applied</span>
+<span class="sd">        - epsilon_hf: Huynh-Feldt epsilon</span>
+<span class="sd">        - correction_applied: Which correction was applied ('none',</span>
+<span class="sd">          'greenhouse-geisser' or 'huynh-feldt')</span>
+<span class="sd">        - n_subjects: Number of subjects used</span>
+<span class="sd">        - n_dropped: Number of subjects left out because a value was missing</span>
 <span class="sd">        - significant: Whether to reject null hypothesis</span>
+
+<span class="sd">    With 2 conditions sphericity always holds and is not tested. The values of</span>
+<span class="sd">    the test, and the epsilons, are None where they do not exist.</span>
 
 <span class="sd">    If plot=True, returns tuple of (result, figure)</span>
 
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        If the correction asked for by name cannot be computed, or fewer than two</span>
+<span class="sd">        subjects are complete.</span>
+
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    See [#anova-rm-ref1]_, [#anova-rm-ref2]_.</span>
+<span class="sd">    See [#anova-rm-ref1]_, [#anova-rm-ref2]_, [#anova-rm-ref3]_.</span>
 
 <span class="sd">    Repeated measures ANOVA tests whether the means differ across multiple</span>
 <span class="sd">    conditions measured on the same subjects (within-subjects factor).</span>
@@ -429,7 +451,7 @@
 <span class="sd">    The sphericity assumption is unique to repeated measures ANOVA. If violated:</span>
 
 <span class="sd">    - Greenhouse-Geisser correction: More conservative, use when ε &lt; 0.75</span>
-<span class="sd">    - Huynh-Feldt correction: Less conservative (not implemented)</span>
+<span class="sd">    - Huynh-Feldt correction: Less conservative</span>
 <span class="sd">    - Multivariate approach: MANOVA (not implemented)</span>
 
 <span class="sd">    **Greenhouse-Geisser Correction**:</span>
@@ -437,6 +459,13 @@
 
 <span class="sd">    - df_effect_adj = ε × df_effect</span>
 <span class="sd">    - df_error_adj = ε × df_error</span>
+
+<span class="sd">    With S the covariance matrix of k - 1 orthonormal contrasts between the k</span>
+<span class="sd">    conditions,</span>
+
+<span class="sd">    .. math::</span>
+<span class="sd">        \epsilon_{GG} = \frac{(\mathrm{tr} S)^2}{(k - 1) \mathrm{tr}(S^2)}, \quad</span>
+<span class="sd">        \epsilon_{HF} = \frac{n (k - 1) \epsilon_{GG} - 2}{(k - 1)(n - 1 - (k - 1) \epsilon_{GG})}</span>
 
 <span class="sd">    **Effect Size (Partial η²)**:</span>
 
@@ -486,19 +515,34 @@
 <span class="sd">    .. [#anova-rm-ref2] Mauchly, J. W. (1940). "Significance test for sphericity of a normal</span>
 <span class="sd">           n-variate distribution". The Annals of Mathematical Statistics,</span>
 <span class="sd">           11(2), 204-209.</span>
+<span class="sd">    .. [#anova-rm-ref3] Huynh, H., &amp; Feldt, L. S. (1976). "Estimation of the Box correction</span>
+<span class="sd">           for degrees of freedom from sample data in randomized block and</span>
+<span class="sd">           split-plot designs". Journal of Educational Statistics, 1(1), 69-82.</span>
 
 <span class="sd">    See Also</span>
 <span class="sd">    --------</span>
 <span class="sd">    test_anova : One-way ANOVA for independent samples</span>
 <span class="sd">    test_friedman : Non-parametric alternative (no sphericity assumption)</span>
 <span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">correction</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"auto"</span><span class="p">,</span> <span class="s2">"none"</span><span class="p">,</span> <span class="s2">"gg"</span><span class="p">,</span> <span class="s2">"hf"</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"correction must be 'auto', 'none', 'gg' or 'hf', got </span><span class="si">{</span><span class="n">correction</span><span class="si">!r}</span><span class="s2">"</span>
+        <span class="p">)</span>
+
+    <span class="n">left_out</span> <span class="o">=</span> <span class="p">{}</span>
     <span class="c1"># Convert data to wide format array</span>
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">):</span>
-        <span class="k">if</span> <span class="p">(</span>
-            <span class="n">subject_col</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
-            <span class="ow">and</span> <span class="n">condition_col</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
-            <span class="ow">and</span> <span class="n">value_col</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+        <span class="k">if</span> <span class="n">names_given</span><span class="p">(</span>
+            <span class="n">data</span><span class="p">,</span>
+            <span class="n">subject_col</span><span class="o">=</span><span class="n">subject_col</span><span class="p">,</span>
+            <span class="n">condition_col</span><span class="o">=</span><span class="n">condition_col</span><span class="p">,</span>
+            <span class="n">value_col</span><span class="o">=</span><span class="n">value_col</span><span class="p">,</span>
         <span class="p">):</span>
+            <span class="kn">from</span><span class="w"> </span><span class="nn">scitex_stats._utils._no_group</span><span class="w"> </span><span class="kn">import</span> <span class="n">leave_out_unnamed</span>
+
+            <span class="n">data</span><span class="p">,</span> <span class="n">left</span> <span class="o">=</span> <span class="n">leave_out_unnamed</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="p">[</span><span class="n">condition_col</span><span class="p">])</span>
+            <span class="k">if</span> <span class="n">left</span><span class="p">:</span>
+                <span class="n">left_out</span><span class="p">[</span><span class="s2">"rows_without_group"</span><span class="p">]</span> <span class="o">=</span> <span class="n">left</span>
             <span class="c1"># Long format - pivot to wide</span>
             <span class="n">data_wide</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">pivot</span><span class="p">(</span>
                 <span class="n">index</span><span class="o">=</span><span class="n">subject_col</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="n">condition_col</span><span class="p">,</span> <span class="n">values</span><span class="o">=</span><span class="n">value_col</span>
@@ -508,32 +552,57 @@
                 <span class="n">condition_names</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">data_wide</span><span class="o">.</span><span class="n">columns</span><span class="p">)</span>
         <span class="k">else</span><span class="p">:</span>
             <span class="c1"># Already wide format</span>
+            <span class="n">refuse_long_table</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
             <span class="n">data_array</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">values</span>
             <span class="k">if</span> <span class="n">condition_names</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
                 <span class="n">condition_names</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">columns</span><span class="p">)</span>
     <span class="k">else</span><span class="p">:</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="p">(</span><span class="nb">list</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">)):</span>
+            <span class="kn">from</span><span class="w"> </span><span class="nn">scitex_stats._utils._paired</span><span class="w"> </span><span class="kn">import</span> <span class="n">require_same_labels</span>
+
+            <span class="n">require_same_labels</span><span class="p">(</span><span class="o">*</span><span class="n">data</span><span class="p">)</span>
         <span class="n">data_array</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">data_array</span><span class="o">.</span><span class="n">ndim</span> <span class="o">!=</span> <span class="mi">2</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Data must be 2D (subjects × conditions)"</span><span class="p">)</span>
+        <span class="n">refuse_long_table</span><span class="p">(</span><span class="n">data_array</span><span class="p">)</span>
+
+    <span class="c1"># Leave out subjects with a missing value</span>
+    <span class="n">data_array</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">data_array</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+    <span class="n">complete</span> <span class="o">=</span> <span class="o">~</span><span class="n">np</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">data_array</span><span class="p">)</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">n_dropped</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">complete</span><span class="p">)</span> <span class="o">-</span> <span class="n">complete</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+    <span class="n">data_array</span> <span class="o">=</span> <span class="n">data_array</span><span class="p">[</span><span class="n">complete</span><span class="p">]</span>
 
     <span class="n">n_subjects</span><span class="p">,</span> <span class="n">n_conditions</span> <span class="o">=</span> <span class="n">data_array</span><span class="o">.</span><span class="n">shape</span>
 
     <span class="k">if</span> <span class="n">n_conditions</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Need at least 2 conditions for repeated measures ANOVA"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">n_subjects</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="s2">"Need at least 2 subjects without missing values for repeated measures "</span>
+            <span class="sa">f</span><span class="s2">"ANOVA (got </span><span class="si">{</span><span class="n">n_subjects</span><span class="si">}</span><span class="s2">)"</span>
+        <span class="p">)</span>
+
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">data_array</span><span class="p">)):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="s2">"Repeated measures ANOVA needs finite values; the data hold infinity."</span>
+        <span class="p">)</span>
 
     <span class="k">if</span> <span class="n">condition_names</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">condition_names</span> <span class="o">=</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"Condition </span><span class="si">{</span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_conditions</span><span class="p">)]</span>
 
-    <span class="c1"># Compute ANOVA</span>
-    <span class="n">grand_mean</span> <span class="o">=</span> <span class="n">data_array</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
-    <span class="n">subject_means</span> <span class="o">=</span> <span class="n">data_array</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-    <span class="n">condition_means</span> <span class="o">=</span> <span class="n">data_array</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">undefined</span> <span class="o">=</span> <span class="nb">all</span><span class="p">(</span>
+        <span class="n">paired_reason</span><span class="p">(</span><span class="n">data_array</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">data_array</span><span class="p">[:,</span> <span class="n">i</span><span class="p">])</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">n_conditions</span><span class="p">)</span>
+    <span class="p">)</span>
 
-    <span class="c1"># Sum of squares</span>
-    <span class="n">ss_total</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">((</span><span class="n">data_array</span> <span class="o">-</span> <span class="n">grand_mean</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span>
-    <span class="n">ss_subjects</span> <span class="o">=</span> <span class="n">n_conditions</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">((</span><span class="n">subject_means</span> <span class="o">-</span> <span class="n">grand_mean</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span>
-    <span class="n">ss_conditions</span> <span class="o">=</span> <span class="n">n_subjects</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">((</span><span class="n">condition_means</span> <span class="o">-</span> <span class="n">grand_mean</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span>
-    <span class="n">ss_error</span> <span class="o">=</span> <span class="n">ss_total</span> <span class="o">-</span> <span class="n">ss_subjects</span> <span class="o">-</span> <span class="n">ss_conditions</span>
+    <span class="c1"># Subject intercepts do not enter the within-subject F test. Remove each</span>
+    <span class="c1"># row's origin before taking means so that a large intercept cannot mask</span>
+    <span class="c1"># a small condition contrast or residual.</span>
+    <span class="n">contrasts</span> <span class="o">=</span> <span class="n">data_array</span> <span class="o">-</span> <span class="n">data_array</span><span class="p">[:,</span> <span class="p">:</span><span class="mi">1</span><span class="p">]</span>
+    <span class="n">within</span> <span class="o">=</span> <span class="n">contrasts</span> <span class="o">-</span> <span class="n">contrasts</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">keepdims</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">condition_means</span> <span class="o">=</span> <span class="n">within</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">ss_conditions</span> <span class="o">=</span> <span class="n">n_subjects</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">((</span><span class="n">condition_means</span> <span class="o">-</span> <span class="n">condition_means</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span>
+    <span class="n">ss_error</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">((</span><span class="n">within</span> <span class="o">-</span> <span class="n">condition_means</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span>
 
     <span class="c1"># Degrees of freedom</span>
     <span class="n">df_conditions</span> <span class="o">=</span> <span class="n">n_conditions</span> <span class="o">-</span> <span class="mi">1</span>
@@ -545,72 +614,53 @@
     <span class="n">ms_error</span> <span class="o">=</span> <span class="n">ss_error</span> <span class="o">/</span> <span class="n">df_error</span>
 
     <span class="c1"># F-statistic</span>
-    <span class="n">F_stat</span> <span class="o">=</span> <span class="n">ms_conditions</span> <span class="o">/</span> <span class="n">ms_error</span>
+    <span class="n">F_stat</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"nan"</span><span class="p">)</span> <span class="k">if</span> <span class="n">undefined</span> <span class="k">else</span> <span class="n">ms_conditions</span> <span class="o">/</span> <span class="n">ms_error</span>
 
-    <span class="c1"># Initial p-value (uncorrected)</span>
+    <span class="c1"># Test sphericity; it always holds for 2 conditions</span>
+    <span class="n">sphericity_W</span> <span class="o">=</span> <span class="n">sphericity_chi2</span> <span class="o">=</span> <span class="n">sphericity_pvalue</span> <span class="o">=</span> <span class="n">sphericity_met</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">test_sphericity</span> <span class="o">=</span> <span class="n">check_sphericity</span> <span class="ow">and</span> <span class="n">n_conditions</span> <span class="o">&gt;</span> <span class="mi">2</span>
+    <span class="c1"># Retain the original scale for the roundoff diagnostic on constant</span>
+    <span class="c1"># contrasts. Otherwise evaluate sphericity on the rebased contrasts.</span>
+    <span class="n">sphericity_data</span> <span class="o">=</span> <span class="n">data_array</span> <span class="k">if</span> <span class="n">undefined</span> <span class="k">else</span> <span class="n">contrasts</span>
+    <span class="n">epsilon_gg</span><span class="p">,</span> <span class="n">epsilon_hf</span><span class="p">,</span> <span class="n">no_epsilon</span> <span class="o">=</span> <span class="n">_epsilons</span><span class="p">(</span><span class="n">sphericity_data</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">test_sphericity</span> <span class="ow">and</span> <span class="n">epsilon_gg</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">n_subjects</span> <span class="o">&gt;=</span> <span class="n">n_conditions</span><span class="p">:</span>
+        <span class="n">sphericity_W</span><span class="p">,</span> <span class="n">sphericity_chi2</span><span class="p">,</span> <span class="n">sphericity_pvalue</span> <span class="o">=</span> <span class="n">mauchly_sphericity</span><span class="p">(</span>
+            <span class="n">sphericity_data</span>
+        <span class="p">)</span>
+        <span class="n">sphericity_met</span> <span class="o">=</span> <span class="nb">bool</span><span class="p">(</span><span class="n">sphericity_pvalue</span> <span class="o">&gt;=</span> <span class="n">alpha</span><span class="p">)</span>
+
+    <span class="c1"># Correct the degrees of freedom. Without any variance of the differences, F is</span>
+    <span class="c1"># infinite and its p-value the same for every epsilon, so "auto" has nothing to do.</span>
+    <span class="n">apply_auto</span> <span class="o">=</span> <span class="n">correction</span> <span class="o">==</span> <span class="s2">"auto"</span> <span class="ow">and</span> <span class="n">n_conditions</span> <span class="o">&gt;</span> <span class="mi">2</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">sphericity_met</span>
+    <span class="k">if</span> <span class="n">correction</span> <span class="o">==</span> <span class="s2">"gg"</span> <span class="ow">or</span> <span class="p">(</span><span class="n">apply_auto</span> <span class="ow">and</span> <span class="n">epsilon_gg</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">):</span>
+        <span class="n">epsilon</span><span class="p">,</span> <span class="n">correction_applied</span> <span class="o">=</span> <span class="n">epsilon_gg</span><span class="p">,</span> <span class="s2">"greenhouse-geisser"</span>
+    <span class="k">elif</span> <span class="n">correction</span> <span class="o">==</span> <span class="s2">"hf"</span><span class="p">:</span>
+        <span class="n">epsilon</span><span class="p">,</span> <span class="n">correction_applied</span> <span class="o">=</span> <span class="n">epsilon_hf</span><span class="p">,</span> <span class="s2">"huynh-feldt"</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">epsilon</span><span class="p">,</span> <span class="n">correction_applied</span> <span class="o">=</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">"none"</span>
+    <span class="k">if</span> <span class="n">epsilon</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"correction=</span><span class="si">{</span><span class="n">correction</span><span class="si">!r}</span><span class="s2"> cannot be applied. </span><span class="si">{</span><span class="n">no_epsilon</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">df_conditions</span> <span class="o">=</span> <span class="n">df_conditions</span> <span class="o">*</span> <span class="n">epsilon</span>
+    <span class="n">df_error</span> <span class="o">=</span> <span class="n">df_error</span> <span class="o">*</span> <span class="n">epsilon</span>
     <span class="n">pvalue</span> <span class="o">=</span> <span class="n">stats</span><span class="o">.</span><span class="n">f</span><span class="o">.</span><span class="n">sf</span><span class="p">(</span><span class="n">F_stat</span><span class="p">,</span> <span class="n">df_conditions</span><span class="p">,</span> <span class="n">df_error</span><span class="p">)</span>
 
-    <span class="c1"># Test sphericity</span>
-    <span class="n">sphericity_met</span> <span class="o">=</span> <span class="kc">True</span>
-    <span class="n">sphericity_W</span> <span class="o">=</span> <span class="kc">None</span>
-    <span class="n">sphericity_chi2</span> <span class="o">=</span> <span class="kc">None</span>
-    <span class="n">sphericity_pvalue</span> <span class="o">=</span> <span class="kc">None</span>
-    <span class="n">epsilon_gg</span> <span class="o">=</span> <span class="kc">None</span>
-    <span class="n">correction_applied</span> <span class="o">=</span> <span class="s2">"none"</span>
-
-    <span class="k">if</span> <span class="n">check_sphericity</span> <span class="ow">and</span> <span class="n">n_conditions</span> <span class="o">&gt;</span> <span class="mi">2</span><span class="p">:</span>
-        <span class="k">try</span><span class="p">:</span>
-            <span class="k">if</span> <span class="n">HAS_PINGOUIN</span><span class="p">:</span>
-                <span class="c1"># Use pingouin for robust sphericity test</span>
-                <span class="n">spher</span> <span class="o">=</span> <span class="n">pg</span><span class="o">.</span><span class="n">sphericity</span><span class="p">(</span><span class="n">data_array</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"mauchly"</span><span class="p">)</span>
-                <span class="n">sphericity_W</span> <span class="o">=</span> <span class="n">spher</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-                <span class="n">sphericity_chi2</span> <span class="o">=</span> <span class="n">spher</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
-                <span class="n">sphericity_pvalue</span> <span class="o">=</span> <span class="n">spher</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>
-            <span class="k">else</span><span class="p">:</span>
-                <span class="c1"># Use our implementation</span>
-                <span class="n">sphericity_W</span><span class="p">,</span> <span class="n">sphericity_chi2</span><span class="p">,</span> <span class="n">sphericity_pvalue</span> <span class="o">=</span> <span class="n">mauchly_sphericity</span><span class="p">(</span>
-                    <span class="n">data_array</span>
-                <span class="p">)</span>
-
-            <span class="n">sphericity_met</span> <span class="o">=</span> <span class="n">sphericity_pvalue</span> <span class="o">&gt;=</span> <span class="n">alpha</span>
-
-            <span class="c1"># Compute Greenhouse-Geisser epsilon</span>
-            <span class="k">if</span> <span class="n">HAS_PINGOUIN</span><span class="p">:</span>
-                <span class="n">epsilon_gg</span> <span class="o">=</span> <span class="n">pg</span><span class="o">.</span><span class="n">epsilon</span><span class="p">(</span><span class="n">data_array</span><span class="p">,</span> <span class="n">correction</span><span class="o">=</span><span class="s2">"gg"</span><span class="p">)</span>
-            <span class="k">else</span><span class="p">:</span>
-                <span class="n">epsilon_gg</span> <span class="o">=</span> <span class="n">greenhouse_geisser_epsilon</span><span class="p">(</span><span class="n">data_array</span><span class="p">)</span>
-
-            <span class="c1"># Apply correction if needed</span>
-            <span class="k">if</span> <span class="n">correction</span> <span class="o">==</span> <span class="s2">"gg"</span> <span class="ow">or</span> <span class="p">(</span><span class="n">correction</span> <span class="o">==</span> <span class="s2">"auto"</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">sphericity_met</span><span class="p">):</span>
-                <span class="c1"># Adjust degrees of freedom</span>
-                <span class="n">df_conditions_adj</span> <span class="o">=</span> <span class="n">df_conditions</span> <span class="o">*</span> <span class="n">epsilon_gg</span>
-                <span class="n">df_error_adj</span> <span class="o">=</span> <span class="n">df_error</span> <span class="o">*</span> <span class="n">epsilon_gg</span>
-                <span class="n">pvalue</span> <span class="o">=</span> <span class="n">stats</span><span class="o">.</span><span class="n">f</span><span class="o">.</span><span class="n">sf</span><span class="p">(</span><span class="n">F_stat</span><span class="p">,</span> <span class="n">df_conditions_adj</span><span class="p">,</span> <span class="n">df_error_adj</span><span class="p">)</span>
-                <span class="n">correction_applied</span> <span class="o">=</span> <span class="s2">"greenhouse-geisser"</span>
-                <span class="n">df_conditions</span> <span class="o">=</span> <span class="n">df_conditions_adj</span>
-                <span class="n">df_error</span> <span class="o">=</span> <span class="n">df_error_adj</span>
-
-        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-            <span class="c1"># If sphericity test fails, continue without it</span>
-            <span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
-
-            <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
-                <span class="sa">f</span><span class="s2">"Sphericity test failed: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">. Proceeding without correction."</span>
-            <span class="p">)</span>
-            <span class="n">sphericity_met</span> <span class="o">=</span> <span class="kc">None</span>
-
     <span class="c1"># Compute effect size (partial eta-squared)</span>
-    <span class="n">partial_eta2</span> <span class="o">=</span> <span class="n">partial_eta_squared_rm</span><span class="p">(</span><span class="n">ss_conditions</span><span class="p">,</span> <span class="n">ss_error</span><span class="p">)</span>
+    <span class="n">partial_eta2</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="nb">float</span><span class="p">(</span><span class="s2">"nan"</span><span class="p">)</span> <span class="k">if</span> <span class="n">undefined</span> <span class="k">else</span> <span class="n">partial_eta_squared_rm</span><span class="p">(</span><span class="n">ss_conditions</span><span class="p">,</span> <span class="n">ss_error</span><span class="p">)</span>
+    <span class="p">)</span>
     <span class="n">eta2_interpretation</span> <span class="o">=</span> <span class="n">interpret_eta_squared</span><span class="p">(</span><span class="n">partial_eta2</span><span class="p">)</span>
 
     <span class="c1"># Build result dictionary</span>
     <span class="n">result</span> <span class="o">=</span> <span class="p">{</span>
         <span class="s2">"test"</span><span class="p">:</span> <span class="s2">"Repeated Measures ANOVA"</span><span class="p">,</span>
+        <span class="s2">"test_method"</span><span class="p">:</span> <span class="s2">"Repeated-measures ANOVA"</span><span class="p">,</span>
+        <span class="s2">"stat_symbol"</span><span class="p">:</span> <span class="s2">"F"</span><span class="p">,</span>
         <span class="s2">"statistic"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">F_stat</span><span class="p">),</span>
         <span class="s2">"pvalue"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">pvalue</span><span class="p">),</span>
         <span class="s2">"df_effect"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">df_conditions</span><span class="p">),</span>
         <span class="s2">"df_error"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">df_error</span><span class="p">),</span>
         <span class="s2">"n_subjects"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">n_subjects</span><span class="p">),</span>
+        <span class="s2">"n_dropped"</span><span class="p">:</span> <span class="n">n_dropped</span><span class="p">,</span>
         <span class="s2">"n_conditions"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">n_conditions</span><span class="p">),</span>
         <span class="s2">"condition_names"</span><span class="p">:</span> <span class="n">condition_names</span><span class="p">,</span>
         <span class="s2">"effect_size"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">partial_eta2</span><span class="p">),</span>
@@ -623,16 +673,25 @@
     <span class="p">}</span>
 
     <span class="c1"># Add sphericity results</span>
-    <span class="k">if</span> <span class="n">sphericity_W</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">result</span><span class="p">[</span><span class="s2">"sphericity_W"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">sphericity_W</span><span class="p">)</span>
-        <span class="n">result</span><span class="p">[</span><span class="s2">"sphericity_chi2"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">sphericity_chi2</span><span class="p">)</span>
-        <span class="n">result</span><span class="p">[</span><span class="s2">"sphericity_pvalue"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">sphericity_pvalue</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">test_sphericity</span><span class="p">:</span>
+        <span class="n">result</span><span class="p">[</span><span class="s2">"sphericity_W"</span><span class="p">]</span> <span class="o">=</span> <span class="n">sphericity_W</span>
+        <span class="n">result</span><span class="p">[</span><span class="s2">"sphericity_chi2"</span><span class="p">]</span> <span class="o">=</span> <span class="n">sphericity_chi2</span>
+        <span class="n">result</span><span class="p">[</span><span class="s2">"sphericity_pvalue"</span><span class="p">]</span> <span class="o">=</span> <span class="n">sphericity_pvalue</span>
         <span class="n">result</span><span class="p">[</span><span class="s2">"sphericity_met"</span><span class="p">]</span> <span class="o">=</span> <span class="n">sphericity_met</span>
-        <span class="n">result</span><span class="p">[</span><span class="s2">"epsilon_gg"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">epsilon_gg</span><span class="p">)</span>
-        <span class="n">result</span><span class="p">[</span><span class="s2">"correction_applied"</span><span class="p">]</span> <span class="o">=</span> <span class="n">correction_applied</span>
+    <span class="n">result</span><span class="p">[</span><span class="s2">"epsilon_gg"</span><span class="p">]</span> <span class="o">=</span> <span class="n">epsilon_gg</span>
+    <span class="n">result</span><span class="p">[</span><span class="s2">"epsilon_hf"</span><span class="p">]</span> <span class="o">=</span> <span class="n">epsilon_hf</span>
+    <span class="n">result</span><span class="p">[</span><span class="s2">"correction_applied"</span><span class="p">]</span> <span class="o">=</span> <span class="n">correction_applied</span>
+
+    <span class="k">if</span> <span class="n">undefined</span><span class="p">:</span>
+        <span class="n">without_spread</span><span class="p">(</span>
+            <span class="n">result</span><span class="p">,</span>
+            <span class="s2">"the differences between the conditions are the same in every subject: the "</span>
+            <span class="s2">"repeated-measures ANOVA is undefined (there is no error variance), so no F "</span>
+            <span class="s2">"and no p exist"</span><span class="p">,</span>
+        <span class="p">)</span>
 
     <span class="c1"># Log results if verbose</span>
-    <span class="k">if</span> <span class="n">verbose</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">verbose</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">undefined</span><span class="p">:</span>
         <span class="kn">from</span><span class="w"> </span><span class="nn">scitex_stats._logging</span><span class="w"> </span><span class="kn">import</span> <span class="n">getLogger</span>
 
         <span class="n">logger</span> <span class="o">=</span> <span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
@@ -644,6 +703,9 @@
         <span class="p">)</span>
         <span class="k">if</span> <span class="s2">"sphericity_met"</span> <span class="ow">in</span> <span class="n">result</span><span class="p">:</span>
             <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Sphericity met: </span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">'sphericity_met'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Correction applied: </span><span class="si">{</span><span class="n">correction_applied</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">n_dropped</span><span class="p">:</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">n_dropped</span><span class="si">}</span><span class="s2"> subjects with a missing value left out"</span><span class="p">)</span>
 
     <span class="c1"># Auto-enable plotting if ax is provided</span>
     <span class="k">if</span> <span class="n">ax</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
@@ -659,6 +721,7 @@
             <span class="n">fig</span> <span class="o">=</span> <span class="n">_plot_anova_rm</span><span class="p">(</span><span class="n">data_array</span><span class="p">,</span> <span class="n">condition_names</span><span class="p">,</span> <span class="n">result</span><span class="p">)</span>
 
     <span class="c1"># Return based on format</span>
+    <span class="n">result</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">left_out</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">return_as</span> <span class="o">==</span> <span class="s2">"dataframe"</span><span class="p">:</span>
         <span class="n">result_df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">([</span><span class="n">result</span><span class="p">])</span>
         <span class="k">if</span> <span class="n">plot</span> <span class="ow">and</span> <span class="n">fig</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
@@ -669,6 +732,21 @@
             <span class="k">return</span> <span class="n">result</span><span class="p">,</span> <span class="n">fig</span>
         <span class="k">return</span> <span class="n">result</span></div>
 
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_epsilons</span><span class="p">(</span><span class="n">data</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Greenhouse-Geisser and Huynh-Feldt epsilon, and why one is None."""</span>
+    <span class="n">epsilon_gg</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">epsilon_gg</span> <span class="o">=</span> <span class="n">greenhouse_geisser_epsilon</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">epsilon_gg</span><span class="p">,</span> <span class="n">huynh_feldt_epsilon</span><span class="p">(</span><span class="n">data</span><span class="p">),</span> <span class="kc">None</span>
+    <span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">reason</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">epsilon_gg</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">reason</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_shown</span><span class="p">(</span><span class="n">value</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""A number to three decimals; "NA" for one that does not exist."""</span>
+    <span class="k">return</span> <span class="s2">"NA"</span> <span class="k">if</span> <span class="n">value</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">value</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_plot_anova_rm</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">condition_names</span><span class="p">,</span> <span class="n">result</span><span class="p">):</span>
@@ -723,9 +801,9 @@
     <span class="c1"># Stats text box - top-left corner</span>
     <span class="n">stars_text</span> <span class="o">=</span> <span class="n">result</span><span class="p">[</span><span class="s2">"stars"</span><span class="p">]</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"ns"</span><span class="p">,</span> <span class="s2">"$n$s"</span><span class="p">)</span>
     <span class="n">text_str</span> <span class="o">=</span> <span class="p">(</span>
-        <span class="sa">f</span><span class="s2">"$F$(</span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">'df_effect'</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">'df_error'</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">) = </span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">'statistic'</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">stars_text</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span>
+        <span class="sa">f</span><span class="s2">"$F$(</span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">'df_effect'</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">'df_error'</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">) = </span><span class="si">{</span><span class="n">_shown</span><span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="s1">'statistic'</span><span class="p">])</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">stars_text</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span>
         <span class="sa">f</span><span class="s2">"$p$ </span><span class="si">{</span><span class="n">format_p</span><span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="s1">'pvalue'</span><span class="p">])</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span>
-        <span class="sa">f</span><span class="s2">"$</span><span class="se">\\</span><span class="s2">eta_p^2$ = </span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">'effect_size'</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span>
+        <span class="sa">f</span><span class="s2">"$</span><span class="se">\\</span><span class="s2">eta_p^2$ = </span><span class="si">{</span><span class="n">_shown</span><span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="s1">'effect_size'</span><span class="p">])</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span>
         <span class="sa">f</span><span class="s2">"$n$ = </span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">'n_subjects'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span>
     <span class="p">)</span>
     <span class="n">ax</span><span class="o">.</span><span class="n">text</span><span class="p">(</span>
@@ -766,19 +844,21 @@
 
     <span class="n">result_text</span> <span class="o">=</span> <span class="s2">"Repeated Measures ANOVA</span><span class="se">\n</span><span class="s2">"</span>
     <span class="n">result_text</span> <span class="o">+=</span> <span class="s2">"="</span> <span class="o">*</span> <span class="mi">35</span> <span class="o">+</span> <span class="s2">"</span><span class="se">\n\n</span><span class="s2">"</span>
-    <span class="n">result_text</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">"F(</span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">'df_effect'</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">'df_error'</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">) = </span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">'statistic'</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span>
+    <span class="n">result_text</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">"F(</span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">'df_effect'</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">'df_error'</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">) = </span><span class="si">{</span><span class="n">_shown</span><span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="s1">'statistic'</span><span class="p">])</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span>
     <span class="n">result_text</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">format_p_text</span><span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="s1">'pvalue'</span><span class="p">])</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">'stars'</span><span class="p">]</span><span class="si">}</span><span class="se">\n\n</span><span class="s2">"</span>
-    <span class="n">result_text</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">"Partial η² = </span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">'effect_size'</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span>
+    <span class="n">result_text</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">"Partial η² = </span><span class="si">{</span><span class="n">_shown</span><span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="s1">'effect_size'</span><span class="p">])</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span>
     <span class="n">result_text</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">"Interpretation: </span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">'effect_size_interpretation'</span><span class="p">]</span><span class="si">}</span><span class="se">\n\n</span><span class="s2">"</span>
 
-    <span class="k">if</span> <span class="s2">"sphericity_W"</span> <span class="ow">in</span> <span class="n">result</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"sphericity_W"</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">result_text</span> <span class="o">+=</span> <span class="s2">"Sphericity Test:</span><span class="se">\n</span><span class="s2">"</span>
         <span class="n">result_text</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">"  Mauchly's W = </span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">'sphericity_W'</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span>
         <span class="n">result_text</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="n">format_p_text</span><span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="s1">'sphericity_pvalue'</span><span class="p">])</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span>
         <span class="n">result_text</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">"  Met: </span><span class="si">{</span><span class="s1">'Yes'</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">result</span><span class="p">[</span><span class="s1">'sphericity_met'</span><span class="p">]</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="s1">'No'</span><span class="si">}</span><span class="se">\n\n</span><span class="s2">"</span>
-        <span class="k">if</span> <span class="n">result</span><span class="p">[</span><span class="s2">"correction_applied"</span><span class="p">]</span> <span class="o">!=</span> <span class="s2">"none"</span><span class="p">:</span>
-            <span class="n">result_text</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">"  ε_GG = </span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">'epsilon_gg'</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span>
-            <span class="n">result_text</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">"  Correction: </span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">'correction_applied'</span><span class="p">]</span><span class="si">}</span><span class="se">\n\n</span><span class="s2">"</span>
+    <span class="k">if</span> <span class="n">result</span><span class="p">[</span><span class="s2">"correction_applied"</span><span class="p">]</span> <span class="o">!=</span> <span class="s2">"none"</span><span class="p">:</span>
+        <span class="n">is_gg</span> <span class="o">=</span> <span class="n">result</span><span class="p">[</span><span class="s2">"correction_applied"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"greenhouse-geisser"</span>
+        <span class="n">name</span><span class="p">,</span> <span class="n">key</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"GG"</span><span class="p">,</span> <span class="s2">"epsilon_gg"</span><span class="p">)</span> <span class="k">if</span> <span class="n">is_gg</span> <span class="k">else</span> <span class="p">(</span><span class="s2">"HF"</span><span class="p">,</span> <span class="s2">"epsilon_hf"</span><span class="p">)</span>
+        <span class="n">result_text</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">"  ε_</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> = </span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="n">key</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span>
+        <span class="n">result_text</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">"  Correction: </span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">'correction_applied'</span><span class="p">]</span><span class="si">}</span><span class="se">\n\n</span><span class="s2">"</span>
 
     <span class="n">result_text</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">"Subjects: </span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">'n_subjects'</span><span class="p">]</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span>
     <span class="n">result_text</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">"Conditions: </span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">'n_conditions'</span><span class="p">]</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span>

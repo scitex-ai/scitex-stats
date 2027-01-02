@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>scitex_stats.tests.nonparametric._test_kruskal &mdash; SciTeX Stats v1.2.1</title>
+  <title>scitex_stats.tests.nonparametric._test_kruskal &mdash; SciTeX Stats v1.10.2</title>
       <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../../_static/copybutton.css?v=76b2166b" />
@@ -14,7 +14,7 @@
   
       <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../../_static/documentation_options.js?v=ca842793"></script>
+      <script src="../../../../_static/documentation_options.js?v=8ea4bfaa"></script>
       <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -66,7 +66,6 @@
 <p class="caption" role="heading"><span class="caption-text">User Guide</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../../../choosing_tests.html">Choosing the Right Test</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../../../choosing_tests.html#decision-flowchart">Decision Flowchart</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../choosing_tests.html#step-1-what-type-of-data">Step 1: What Type of Data?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../choosing_tests.html#step-2-how-many-groups">Step 2: How Many Groups?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../choosing_tests.html#step-3-check-assumptions">Step 3: Check Assumptions</a></li>
@@ -86,6 +85,8 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../../cli.html">CLI Reference</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../../../cli.html#overview">Overview</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../cli.html#core-commands">Core Commands</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../cli.html#run-a-test-on-a-csv">Run a test on a CSV</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../cli.html#run-the-standalone-calculator">Run the standalone calculator</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../cli.html#mcp-subcommands">MCP Subcommands</a></li>
 </ul>
 </li>
@@ -94,6 +95,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../../mcp.html#starting-the-server">Starting the Server</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../mcp.html#mcp-client-configuration">MCP Client Configuration</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../mcp.html#available-tools">Available Tools</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../mcp.html#missing-values">Missing values</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../mcp.html#diagnostics">Diagnostics</a></li>
 </ul>
 </li>
@@ -199,9 +201,12 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.decimal_places_p"><code class="docutils literal notranslate"><span class="pre">StatStyle.decimal_places_p</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.decimal_places_stat"><code class="docutils literal notranslate"><span class="pre">StatStyle.decimal_places_stat</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.decimal_places_effect"><code class="docutils literal notranslate"><span class="pre">StatStyle.decimal_places_effect</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.leading_zero"><code class="docutils literal notranslate"><span class="pre">StatStyle.leading_zero</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle._number"><code class="docutils literal notranslate"><span class="pre">StatStyle._number()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.format_stat"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_stat()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.format_p"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_p()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.format_effect"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_effect()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.format_ci"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_ci()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.format_n"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_n()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.p_to_stars"><code class="docutils literal notranslate"><span class="pre">StatStyle.p_to_stars()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.__init__"><code class="docutils literal notranslate"><span class="pre">StatStyle.__init__()</span></code></a></li>
@@ -220,6 +225,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.test_anova"><code class="docutils literal notranslate"><span class="pre">test_anova()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.test_anova_rm"><code class="docutils literal notranslate"><span class="pre">test_anova_rm()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.test_anova_2way"><code class="docutils literal notranslate"><span class="pre">test_anova_2way()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.test_welch_anova"><code class="docutils literal notranslate"><span class="pre">test_welch_anova()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.test_brunner_munzel"><code class="docutils literal notranslate"><span class="pre">test_brunner_munzel()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.test_wilcoxon"><code class="docutils literal notranslate"><span class="pre">test_wilcoxon()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.test_kruskal"><code class="docutils literal notranslate"><span class="pre">test_kruskal()</span></code></a></li>
@@ -248,6 +254,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../../examples.html#example-1-basic-t-test">Example 1 — Basic t-test</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../examples.html#example-2-automatic-test-recommendation">Example 2 — Automatic test recommendation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../examples.html#example-3-multiple-comparison-correction">Example 3 — Multiple comparison correction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../examples.html#example-4-make-a-group-comparison-report">Example 4 — Make a group comparison report</a></li>
 </ul>
 </li>
 </ul>
@@ -287,7 +294,7 @@
 <span class="sd">Functionalities:</span>
 <span class="sd">  - Perform Kruskal-Wallis H test for independent samples</span>
 <span class="sd">  - Non-parametric alternative to one-way ANOVA</span>
-<span class="sd">  - Compute epsilon-squared effect size</span>
+<span class="sd">  - Compute rank eta-squared effect size</span>
 <span class="sd">  - Generate box plots with significance annotations</span>
 <span class="sd">  - Support flexible output formats (dict or DataFrame)</span>
 
@@ -313,6 +320,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">scipy</span><span class="w"> </span><span class="kn">import</span> <span class="n">stats</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">scitex_stats._logging</span><span class="w"> </span><span class="kn">import</span> <span class="n">getLogger</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scitex_stats._provenance</span><span class="w"> </span><span class="kn">import</span> <span class="n">as_float</span>  <span class="c1"># noqa: E402</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">scitex_stats._utils._formatters</span><span class="w"> </span><span class="kn">import</span> <span class="n">fmt_stat</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">scitex_stats._utils._apa._numbers</span><span class="w"> </span><span class="kn">import</span> <span class="n">format_p_text</span>  <span class="c1"># noqa: E402</span>
 
@@ -377,9 +385,9 @@
 <span class="sd">        - pvalue: p-value</span>
 <span class="sd">        - stars: Significance stars</span>
 <span class="sd">        - significant: Whether null hypothesis is rejected</span>
-<span class="sd">        - effect_size: Epsilon-squared (ε²)</span>
-<span class="sd">        - effect_size_metric: 'epsilon-squared'</span>
-<span class="sd">        - effect_size_interpretation: Interpretation of epsilon-squared</span>
+<span class="sd">        - effect_size: Rank eta-squared based on H (η²), NaN when N = k</span>
+<span class="sd">        - effect_size_metric: 'eta-squared'</span>
+<span class="sd">        - effect_size_interpretation: Interpretation of rank eta-squared</span>
 <span class="sd">        - n_groups: Number of groups</span>
 <span class="sd">        - n_samples: Sample sizes for each group</span>
 <span class="sd">        - var_names: Group labels</span>
@@ -391,13 +399,13 @@
 <span class="sd">    It tests whether samples originate from the same distribution by comparing</span>
 <span class="sd">    the ranks of observations across groups.</span>
 
-<span class="sd">    **Null Hypothesis (H0)**: All groups have the same population median</span>
-<span class="sd">    (more precisely: all groups have identical distribution functions)</span>
+<span class="sd">    **Null Hypothesis (H0)**: All groups follow the same distribution.</span>
+<span class="sd">    A median interpretation requires distributions that differ only by</span>
+<span class="sd">    location shifts.</span>
 
 <span class="sd">    **Assumptions**:</span>
 <span class="sd">    - Independent observations within and between groups</span>
 <span class="sd">    - Ordinal or continuous data</span>
-<span class="sd">    - Similar distribution shapes across groups (for median interpretation)</span>
 
 <span class="sd">    **Advantages over ANOVA**:</span>
 <span class="sd">    - No normality assumption required</span>
@@ -422,16 +430,16 @@
 <span class="sd">    - R_i: Sum of ranks for group i</span>
 <span class="sd">    - n_i: Sample size of group i</span>
 
-<span class="sd">    **Effect Size (Epsilon-squared)**:</span>
+<span class="sd">    **Effect Size (Rank Eta-squared)**:</span>
 
 <span class="sd">    .. math::</span>
-<span class="sd">        \epsilon^2 = \frac{H - k + 1}{N - k}</span>
+<span class="sd">        \eta^2_H = \frac{H - k + 1}{N - k}</span>
 
-<span class="sd">    Interpretation (similar to eta-squared):</span>
-<span class="sd">    - ε² &lt; 0.01:  negligible</span>
-<span class="sd">    - ε² &lt; 0.06:  small</span>
-<span class="sd">    - ε² &lt; 0.14:  medium</span>
-<span class="sd">    - ε² ≥ 0.14:  large</span>
+<span class="sd">    Interpretation:</span>
+<span class="sd">    - η² &lt; 0.01:  negligible</span>
+<span class="sd">    - η² &lt; 0.06:  small</span>
+<span class="sd">    - η² &lt; 0.14:  medium</span>
+<span class="sd">    - η² ≥ 0.14:  large</span>
 
 <span class="sd">    **Post-hoc tests**:</span>
 <span class="sd">    If significant, use pairwise comparisons with correction:</span>
@@ -489,10 +497,11 @@
     <span class="kn">from</span><span class="w"> </span><span class="nn">scitex_stats._utils._normalizers</span><span class="w"> </span><span class="kn">import</span> <span class="n">convert_results</span><span class="p">,</span> <span class="n">force_dataframe</span>
 
     <span class="c1"># Resolve groups from DataFrame (seaborn-style data= parameter)</span>
+    <span class="n">left_out</span> <span class="o">=</span> <span class="p">{}</span>
     <span class="k">if</span> <span class="n">data</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">value_col</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">group_col</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="kn">from</span><span class="w"> </span><span class="nn">scitex_stats._utils._csv_support</span><span class="w"> </span><span class="kn">import</span> <span class="n">resolve_groups</span>
 
-        <span class="n">groups</span><span class="p">,</span> <span class="n">group_names</span> <span class="o">=</span> <span class="n">resolve_groups</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">value_col</span><span class="p">,</span> <span class="n">group_col</span><span class="p">)</span>
+        <span class="n">groups</span><span class="p">,</span> <span class="n">group_names</span> <span class="o">=</span> <span class="n">resolve_groups</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">value_col</span><span class="p">,</span> <span class="n">group_col</span><span class="p">,</span> <span class="n">info</span><span class="o">=</span><span class="n">left_out</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">var_names</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">var_names</span> <span class="o">=</span> <span class="n">group_names</span>
 
@@ -501,7 +510,7 @@
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Kruskal-Wallis test requires at least 2 groups"</span><span class="p">)</span>
 
     <span class="c1"># Convert to numpy arrays and remove NaN</span>
-    <span class="n">groups</span> <span class="o">=</span> <span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">g</span><span class="p">)</span> <span class="k">for</span> <span class="n">g</span> <span class="ow">in</span> <span class="n">groups</span><span class="p">]</span>
+    <span class="n">groups</span> <span class="o">=</span> <span class="p">[</span><span class="n">as_float</span><span class="p">(</span><span class="n">g</span><span class="p">,</span> <span class="s2">"groups"</span><span class="p">)</span> <span class="k">for</span> <span class="n">g</span> <span class="ow">in</span> <span class="n">groups</span><span class="p">]</span>
     <span class="n">groups</span> <span class="o">=</span> <span class="p">[</span><span class="n">g</span><span class="p">[</span><span class="o">~</span><span class="n">np</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">g</span><span class="p">)]</span> <span class="k">for</span> <span class="n">g</span> <span class="ow">in</span> <span class="n">groups</span><span class="p">]</span>
 
     <span class="c1"># Check if all groups have at least 5 observations (recommended)</span>
@@ -531,7 +540,7 @@
     <span class="c1"># Determine rejection</span>
     <span class="n">rejected</span> <span class="o">=</span> <span class="n">pvalue</span> <span class="o">&lt;</span> <span class="n">alpha</span>
 
-    <span class="c1"># Compute effect size (epsilon-squared)</span>
+    <span class="c1"># The historical helper name is epsilon_squared; its formula is rank eta-squared.</span>
     <span class="n">effect_size</span> <span class="o">=</span> <span class="n">epsilon_squared</span><span class="p">(</span><span class="n">groups</span><span class="p">)</span>
     <span class="n">effect_size_interp</span> <span class="o">=</span> <span class="n">interpret_epsilon_squared</span><span class="p">(</span><span class="n">effect_size</span><span class="p">)</span>
 
@@ -550,9 +559,9 @@
         <span class="s2">"alpha"</span><span class="p">:</span> <span class="n">alpha</span><span class="p">,</span>
         <span class="s2">"significant"</span><span class="p">:</span> <span class="n">rejected</span><span class="p">,</span>
         <span class="s2">"effect_size"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">effect_size</span><span class="p">),</span>
-        <span class="s2">"effect_size_metric"</span><span class="p">:</span> <span class="s2">"epsilon-squared"</span><span class="p">,</span>
+        <span class="s2">"effect_size_metric"</span><span class="p">:</span> <span class="s2">"eta-squared"</span><span class="p">,</span>
         <span class="s2">"effect_size_interpretation"</span><span class="p">:</span> <span class="n">effect_size_interp</span><span class="p">,</span>
-        <span class="s2">"H0"</span><span class="p">:</span> <span class="s2">"All groups have the same population median"</span><span class="p">,</span>
+        <span class="s2">"H0"</span><span class="p">:</span> <span class="s2">"All groups follow the same distribution"</span><span class="p">,</span>
     <span class="p">}</span>
 
     <span class="c1"># Add post-hoc recommendation if significant</span>
@@ -569,7 +578,7 @@
         <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
             <span class="sa">f</span><span class="s2">"Kruskal-Wallis: H = </span><span class="si">{</span><span class="n">h_stat</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">format_p_text</span><span class="p">(</span><span class="n">pvalue</span><span class="p">)</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">p2stars</span><span class="p">(</span><span class="n">pvalue</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
         <span class="p">)</span>
-        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Epsilon-squared = </span><span class="si">{</span><span class="n">effect_size</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">effect_size_interp</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Rank eta-squared = </span><span class="si">{</span><span class="n">effect_size</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">effect_size_interp</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
 
     <span class="c1"># Auto-enable plotting if ax is provided</span>
     <span class="k">if</span> <span class="n">ax</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
@@ -582,6 +591,7 @@
         <span class="n">_plot_kruskal</span><span class="p">(</span><span class="n">groups</span><span class="p">,</span> <span class="n">var_names</span><span class="p">,</span> <span class="n">result</span><span class="p">,</span> <span class="n">ax</span><span class="p">)</span>
 
     <span class="c1"># Convert to requested format</span>
+    <span class="n">result</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">left_out</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">return_as</span> <span class="o">==</span> <span class="s2">"dataframe"</span><span class="p">:</span>
         <span class="n">result</span> <span class="o">=</span> <span class="n">force_dataframe</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>
     <span class="k">elif</span> <span class="n">return_as</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"dict"</span><span class="p">,</span> <span class="s2">"dataframe"</span><span class="p">]:</span>
@@ -612,8 +622,8 @@
         <span class="n">ax</span><span class="p">,</span>
         <span class="p">[</span>
             <span class="n">fmt_stat</span><span class="p">(</span><span class="s2">"H"</span><span class="p">,</span> <span class="n">result</span><span class="p">[</span><span class="s2">"statistic"</span><span class="p">]),</span>
-            <span class="n">fmt_stat</span><span class="p">(</span><span class="s2">"p"</span><span class="p">,</span> <span class="n">result</span><span class="p">[</span><span class="s2">"pvalue"</span><span class="p">],</span> <span class="n">fmt</span><span class="o">=</span><span class="s2">".4f"</span><span class="p">,</span> <span class="n">stars</span><span class="o">=</span><span class="n">result</span><span class="p">[</span><span class="s2">"stars"</span><span class="p">]),</span>
-            <span class="n">fmt_stat</span><span class="p">(</span><span class="s2">"epsilon2"</span><span class="p">,</span> <span class="n">result</span><span class="p">[</span><span class="s2">"effect_size"</span><span class="p">]),</span>
+            <span class="n">fmt_stat</span><span class="p">(</span><span class="s2">"p"</span><span class="p">,</span> <span class="n">result</span><span class="p">[</span><span class="s2">"pvalue"</span><span class="p">],</span> <span class="n">stars</span><span class="o">=</span><span class="n">result</span><span class="p">[</span><span class="s2">"stars"</span><span class="p">]),</span>
+            <span class="n">fmt_stat</span><span class="p">(</span><span class="s2">"eta2"</span><span class="p">,</span> <span class="n">result</span><span class="p">[</span><span class="s2">"effect_size"</span><span class="p">]),</span>
         <span class="p">],</span>
     <span class="p">)</span>
 

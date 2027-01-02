@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>scitex_stats.auto._formatting &mdash; SciTeX Stats v1.2.1</title>
+  <title>scitex_stats.auto._formatting &mdash; SciTeX Stats v1.10.2</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -14,7 +14,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=ca842793"></script>
+      <script src="../../../_static/documentation_options.js?v=8ea4bfaa"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -66,7 +66,6 @@
 <p class="caption" role="heading"><span class="caption-text">User Guide</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../../choosing_tests.html">Choosing the Right Test</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../../choosing_tests.html#decision-flowchart">Decision Flowchart</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../choosing_tests.html#step-1-what-type-of-data">Step 1: What Type of Data?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../choosing_tests.html#step-2-how-many-groups">Step 2: How Many Groups?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../choosing_tests.html#step-3-check-assumptions">Step 3: Check Assumptions</a></li>
@@ -86,6 +85,8 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../cli.html">CLI Reference</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../../cli.html#overview">Overview</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../cli.html#core-commands">Core Commands</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../cli.html#run-a-test-on-a-csv">Run a test on a CSV</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../cli.html#run-the-standalone-calculator">Run the standalone calculator</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../cli.html#mcp-subcommands">MCP Subcommands</a></li>
 </ul>
 </li>
@@ -94,6 +95,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../mcp.html#starting-the-server">Starting the Server</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../mcp.html#mcp-client-configuration">MCP Client Configuration</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../mcp.html#available-tools">Available Tools</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../mcp.html#missing-values">Missing values</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../mcp.html#diagnostics">Diagnostics</a></li>
 </ul>
 </li>
@@ -199,9 +201,12 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatStyle.decimal_places_p"><code class="docutils literal notranslate"><span class="pre">StatStyle.decimal_places_p</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatStyle.decimal_places_stat"><code class="docutils literal notranslate"><span class="pre">StatStyle.decimal_places_stat</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatStyle.decimal_places_effect"><code class="docutils literal notranslate"><span class="pre">StatStyle.decimal_places_effect</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatStyle.leading_zero"><code class="docutils literal notranslate"><span class="pre">StatStyle.leading_zero</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatStyle._number"><code class="docutils literal notranslate"><span class="pre">StatStyle._number()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatStyle.format_stat"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_stat()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatStyle.format_p"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_p()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatStyle.format_effect"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_effect()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatStyle.format_ci"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_ci()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatStyle.format_n"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_n()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatStyle.p_to_stars"><code class="docutils literal notranslate"><span class="pre">StatStyle.p_to_stars()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatStyle.__init__"><code class="docutils literal notranslate"><span class="pre">StatStyle.__init__()</span></code></a></li>
@@ -220,6 +225,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.test_anova"><code class="docutils literal notranslate"><span class="pre">test_anova()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.test_anova_rm"><code class="docutils literal notranslate"><span class="pre">test_anova_rm()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.test_anova_2way"><code class="docutils literal notranslate"><span class="pre">test_anova_2way()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.test_welch_anova"><code class="docutils literal notranslate"><span class="pre">test_welch_anova()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.test_brunner_munzel"><code class="docutils literal notranslate"><span class="pre">test_brunner_munzel()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.test_wilcoxon"><code class="docutils literal notranslate"><span class="pre">test_wilcoxon()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.test_kruskal"><code class="docutils literal notranslate"><span class="pre">test_kruskal()</span></code></a></li>
@@ -248,6 +254,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../examples.html#example-1-basic-t-test">Example 1 — Basic t-test</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../examples.html#example-2-automatic-test-recommendation">Example 2 — Automatic test recommendation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../examples.html#example-3-multiple-comparison-correction">Example 3 — Multiple comparison correction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples.html#example-4-make-a-group-comparison-report">Example 4 — Make a group comparison report</a></li>
 </ul>
 </li>
 </ul>
@@ -291,7 +298,8 @@
 <span class="sd">- Converting results for Inspector panel display</span>
 <span class="sd">- Handling multiple comparison corrections</span>
 
-<span class="sd">All formatting respects journal style presets (APA, Nature, Cell, Elsevier).</span>
+<span class="sd">The look comes from a style preset (see ``_styles``: APA, and defaults named after Nature,</span>
+<span class="sd">Cell and Elsevier, which are not the rules of those journals).</span>
 <span class="sd">"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
@@ -300,6 +308,8 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Dict</span><span class="p">,</span> <span class="n">List</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">TypedDict</span><span class="p">,</span> <span class="n">Union</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">scitex_stats._utils._apa</span><span class="w"> </span><span class="kn">import</span> <span class="n">correction_note</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">._styles</span><span class="w"> </span><span class="kn">import</span> <span class="n">StatStyle</span><span class="p">,</span> <span class="n">get_stat_style</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._summary</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
@@ -407,6 +417,8 @@
 <span class="sd">        Lower bound of confidence interval.</span>
 <span class="sd">    ci_upper : float or None</span>
 <span class="sd">        Upper bound of confidence interval.</span>
+<span class="sd">    ci_level : float or None</span>
+<span class="sd">        Confidence level of the interval, e.g. 0.95.</span>
 <span class="sd">    note : str or None</span>
 <span class="sd">        Interpretation note (e.g., "small", "medium", "large").</span>
 <span class="sd">    """</span>
@@ -416,6 +428,7 @@
     <span class="n">value</span><span class="p">:</span> <span class="nb">float</span>
     <span class="n">ci_lower</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span>
     <span class="n">ci_upper</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span>
+    <span class="n">ci_level</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span>
     <span class="n">note</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span>
 
 
@@ -438,6 +451,9 @@
 
 <span class="sd">    Produces publication-ready formatted text with proper italics,</span>
 <span class="sd">    symbols, and formatting according to the specified journal style.</span>
+
+<span class="sd">    The adjusted p-value is printed, as ``p_adj = 0.030 (Holm)``, when ``test`` has one</span>
+<span class="sd">    that comes from a correction. The confidence interval of an effect size follows it.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -488,9 +504,15 @@
         <span class="n">parts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">stat_part</span><span class="p">)</span>
 
     <span class="c1"># Format p-value</span>
-    <span class="n">p</span> <span class="o">=</span> <span class="n">test</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"p_adj"</span><span class="p">)</span> <span class="ow">or</span> <span class="n">test</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"p_raw"</span><span class="p">)</span>
+    <span class="c1"># An adjusted p of exactly 0.0 is a value, not a missing one.</span>
+    <span class="n">p</span> <span class="o">=</span> <span class="n">test</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"p_adj"</span><span class="p">)</span>
+    <span class="n">adjusted</span> <span class="o">=</span> <span class="n">p</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">test</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"correction_method"</span><span class="p">)</span> <span class="o">!=</span> <span class="s2">"none"</span>
+    <span class="k">if</span> <span class="n">p</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">p</span> <span class="o">=</span> <span class="n">test</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"p_raw"</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">p</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">p_part</span> <span class="o">=</span> <span class="n">style</span><span class="o">.</span><span class="n">format_p</span><span class="p">(</span><span class="n">p</span><span class="p">)</span>
+        <span class="n">p_part</span> <span class="o">=</span> <span class="n">style</span><span class="o">.</span><span class="n">format_p</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">adjusted</span><span class="o">=</span><span class="n">adjusted</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">adjusted</span><span class="p">:</span>
+            <span class="n">p_part</span> <span class="o">+=</span> <span class="n">correction_note</span><span class="p">(</span><span class="n">test</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"correction_method"</span><span class="p">))</span>
         <span class="n">parts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">p_part</span><span class="p">)</span>
 
     <span class="c1"># Format effect sizes</span>
@@ -501,6 +523,13 @@
             <span class="k">if</span> <span class="n">eff_value</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
                 <span class="n">eff_part</span> <span class="o">=</span> <span class="n">style</span><span class="o">.</span><span class="n">format_effect</span><span class="p">(</span><span class="n">eff_name</span><span class="p">,</span> <span class="n">eff_value</span><span class="p">)</span>
                 <span class="n">parts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">eff_part</span><span class="p">)</span>
+                <span class="n">bounds</span> <span class="o">=</span> <span class="n">eff</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"ci_lower"</span><span class="p">),</span> <span class="n">eff</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"ci_upper"</span><span class="p">)</span>
+                <span class="k">if</span> <span class="kc">None</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">bounds</span><span class="p">:</span>
+                    <span class="n">parts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">style</span><span class="o">.</span><span class="n">format_ci</span><span class="p">(</span><span class="o">*</span><span class="n">bounds</span><span class="p">,</span> <span class="n">eff</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"ci_level"</span><span class="p">),</span> <span class="n">eff_name</span><span class="p">))</span>
+                <span class="k">elif</span> <span class="n">bounds</span> <span class="o">!=</span> <span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">):</span>
+                    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                        <span class="s2">"A confidence interval needs both ci_lower and ci_upper"</span>
+                    <span class="p">)</span>
 
     <span class="c1"># Format sample sizes</span>
     <span class="k">if</span> <span class="n">include_n</span> <span class="ow">and</span> <span class="n">summary</span><span class="p">:</span>
@@ -626,7 +655,8 @@
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    p_value : float or None</span>
-<span class="sd">        P-value to convert.</span>
+<span class="sd">        P-value to convert. A number outside [0, 1], NaN or infinity raises</span>
+<span class="sd">        ``ValueError``.</span>
 <span class="sd">    style : str or StatStyle, optional</span>
 <span class="sd">        Style to use for thresholds.</span>
 
@@ -638,7 +668,7 @@
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
 <span class="sd">    &gt;&gt;&gt; p_to_stars(0.001)</span>
-<span class="sd">    '***'</span>
+<span class="sd">    '**'</span>
 <span class="sd">    &gt;&gt;&gt; p_to_stars(0.03)</span>
 <span class="sd">    '*'</span>
 <span class="sd">    &gt;&gt;&gt; p_to_stars(0.10)</span>
@@ -679,7 +709,11 @@
 <span class="sd">        - "none": No correction (p_adj = p_raw)</span>
 <span class="sd">        - "bonferroni": Bonferroni correction</span>
 <span class="sd">        - "holm": Holm-Bonferroni step-down</span>
-<span class="sd">        - "fdr_bh": Benjamini-Hochberg FDR</span>
+<span class="sd">        - "sidak": Šidák correction</span>
+<span class="sd">        - "fdr_bh" (or "bh"): Benjamini-Hochberg FDR</span>
+<span class="sd">        - "fdr_by" (or "by"): Benjamini-Yekutieli FDR</span>
+
+<span class="sd">        Any other name raises ``ValueError``.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -703,6 +737,10 @@
             <span class="n">r</span><span class="p">[</span><span class="s2">"correction_method"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"none"</span>
         <span class="k">return</span> <span class="n">results</span>
 
+    <span class="kn">from</span><span class="w"> </span><span class="nn">scitex_stats.correct._adjust</span><span class="w"> </span><span class="kn">import</span> <span class="n">adjust_pvalues</span><span class="p">,</span> <span class="n">resolve_method</span>
+
+    <span class="n">method</span> <span class="o">=</span> <span class="n">resolve_method</span><span class="p">(</span><span class="n">method</span><span class="p">)</span>
+
     <span class="c1"># Get valid p-values</span>
     <span class="n">valid_indices</span> <span class="o">=</span> <span class="p">[</span><span class="n">i</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">r</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">results</span><span class="p">)</span> <span class="k">if</span> <span class="n">r</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"p_raw"</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">]</span>
 
@@ -710,42 +748,7 @@
         <span class="k">return</span> <span class="n">results</span>
 
     <span class="n">p_values</span> <span class="o">=</span> <span class="p">[</span><span class="n">results</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="s2">"p_raw"</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">valid_indices</span><span class="p">]</span>
-    <span class="n">m</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">p_values</span><span class="p">)</span>
-
-    <span class="n">adjusted</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
-
-    <span class="k">if</span> <span class="n">method</span> <span class="o">==</span> <span class="s2">"bonferroni"</span><span class="p">:</span>
-        <span class="n">adjusted</span> <span class="o">=</span> <span class="p">[</span><span class="nb">min</span><span class="p">(</span><span class="n">p</span> <span class="o">*</span> <span class="n">m</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">p_values</span><span class="p">]</span>
-
-    <span class="k">elif</span> <span class="n">method</span> <span class="o">==</span> <span class="s2">"holm"</span><span class="p">:</span>
-        <span class="c1"># Holm-Bonferroni step-down</span>
-        <span class="n">sorted_idx</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="n">m</span><span class="p">),</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">i</span><span class="p">:</span> <span class="n">p_values</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>
-        <span class="n">adj</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">]</span> <span class="o">*</span> <span class="n">m</span>
-        <span class="n">cummax</span> <span class="o">=</span> <span class="mf">0.0</span>
-        <span class="k">for</span> <span class="n">rank</span><span class="p">,</span> <span class="n">idx</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">sorted_idx</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
-            <span class="n">adj_val</span> <span class="o">=</span> <span class="nb">min</span><span class="p">((</span><span class="n">m</span> <span class="o">-</span> <span class="n">rank</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="n">p_values</span><span class="p">[</span><span class="n">idx</span><span class="p">],</span> <span class="mf">1.0</span><span class="p">)</span>
-            <span class="n">adj_val</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">adj_val</span><span class="p">,</span> <span class="n">cummax</span><span class="p">)</span>  <span class="c1"># Enforce monotonicity</span>
-            <span class="n">adj</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span> <span class="o">=</span> <span class="n">adj_val</span>
-            <span class="n">cummax</span> <span class="o">=</span> <span class="n">adj_val</span>
-        <span class="n">adjusted</span> <span class="o">=</span> <span class="n">adj</span>
-
-    <span class="k">elif</span> <span class="n">method</span> <span class="o">==</span> <span class="s2">"fdr_bh"</span><span class="p">:</span>
-        <span class="c1"># Benjamini-Hochberg</span>
-        <span class="n">sorted_idx</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="n">m</span><span class="p">),</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">i</span><span class="p">:</span> <span class="n">p_values</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>
-        <span class="n">adj</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">]</span> <span class="o">*</span> <span class="n">m</span>
-        <span class="n">prev</span> <span class="o">=</span> <span class="mf">1.0</span>
-        <span class="k">for</span> <span class="n">rank</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">m</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">):</span>
-            <span class="n">idx</span> <span class="o">=</span> <span class="n">sorted_idx</span><span class="p">[</span><span class="n">rank</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span>
-            <span class="n">p</span> <span class="o">=</span> <span class="n">p_values</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span>
-            <span class="n">bh</span> <span class="o">=</span> <span class="n">p</span> <span class="o">*</span> <span class="n">m</span> <span class="o">/</span> <span class="n">rank</span>
-            <span class="n">val</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">bh</span><span class="p">,</span> <span class="n">prev</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>
-            <span class="n">adj</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span> <span class="o">=</span> <span class="n">val</span>
-            <span class="n">prev</span> <span class="o">=</span> <span class="n">val</span>
-        <span class="n">adjusted</span> <span class="o">=</span> <span class="n">adj</span>
-
-    <span class="k">else</span><span class="p">:</span>
-        <span class="c1"># Unknown method - no correction</span>
-        <span class="n">adjusted</span> <span class="o">=</span> <span class="n">p_values</span>
+    <span class="n">adjusted</span> <span class="o">=</span> <span class="n">adjust_pvalues</span><span class="p">(</span><span class="n">p_values</span><span class="p">,</span> <span class="n">method</span><span class="p">)</span>
 
     <span class="c1"># Write back</span>
     <span class="k">for</span> <span class="n">local_i</span><span class="p">,</span> <span class="n">global_i</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">valid_indices</span><span class="p">):</span>

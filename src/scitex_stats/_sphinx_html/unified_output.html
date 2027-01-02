@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Unified Output Format &mdash; SciTeX Stats v1.2.1</title>
+  <title>Unified Output Format &mdash; SciTeX Stats v1.10.2</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
@@ -15,7 +15,7 @@
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=ca842793"></script>
+      <script src="_static/documentation_options.js?v=8ea4bfaa"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -69,7 +69,6 @@
 <p class="caption" role="heading"><span class="caption-text">User Guide</span></p>
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="choosing_tests.html">Choosing the Right Test</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="choosing_tests.html#decision-flowchart">Decision Flowchart</a></li>
 <li class="toctree-l2"><a class="reference internal" href="choosing_tests.html#step-1-what-type-of-data">Step 1: What Type of Data?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="choosing_tests.html#step-2-how-many-groups">Step 2: How Many Groups?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="choosing_tests.html#step-3-check-assumptions">Step 3: Check Assumptions</a></li>
@@ -89,6 +88,8 @@
 <li class="toctree-l1"><a class="reference internal" href="cli.html">CLI Reference</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="cli.html#overview">Overview</a></li>
 <li class="toctree-l2"><a class="reference internal" href="cli.html#core-commands">Core Commands</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cli.html#run-a-test-on-a-csv">Run a test on a CSV</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cli.html#run-the-standalone-calculator">Run the standalone calculator</a></li>
 <li class="toctree-l2"><a class="reference internal" href="cli.html#mcp-subcommands">MCP Subcommands</a></li>
 </ul>
 </li>
@@ -97,6 +98,7 @@
 <li class="toctree-l2"><a class="reference internal" href="mcp.html#starting-the-server">Starting the Server</a></li>
 <li class="toctree-l2"><a class="reference internal" href="mcp.html#mcp-client-configuration">MCP Client Configuration</a></li>
 <li class="toctree-l2"><a class="reference internal" href="mcp.html#available-tools">Available Tools</a></li>
+<li class="toctree-l2"><a class="reference internal" href="mcp.html#missing-values">Missing values</a></li>
 <li class="toctree-l2"><a class="reference internal" href="mcp.html#diagnostics">Diagnostics</a></li>
 </ul>
 </li>
@@ -202,9 +204,12 @@
 <li class="toctree-l3"><a class="reference internal" href="api/index.html#scitex_stats.StatStyle.decimal_places_p"><code class="docutils literal notranslate"><span class="pre">StatStyle.decimal_places_p</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/index.html#scitex_stats.StatStyle.decimal_places_stat"><code class="docutils literal notranslate"><span class="pre">StatStyle.decimal_places_stat</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/index.html#scitex_stats.StatStyle.decimal_places_effect"><code class="docutils literal notranslate"><span class="pre">StatStyle.decimal_places_effect</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/index.html#scitex_stats.StatStyle.leading_zero"><code class="docutils literal notranslate"><span class="pre">StatStyle.leading_zero</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/index.html#scitex_stats.StatStyle._number"><code class="docutils literal notranslate"><span class="pre">StatStyle._number()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/index.html#scitex_stats.StatStyle.format_stat"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_stat()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/index.html#scitex_stats.StatStyle.format_p"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_p()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/index.html#scitex_stats.StatStyle.format_effect"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_effect()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/index.html#scitex_stats.StatStyle.format_ci"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_ci()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/index.html#scitex_stats.StatStyle.format_n"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_n()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/index.html#scitex_stats.StatStyle.p_to_stars"><code class="docutils literal notranslate"><span class="pre">StatStyle.p_to_stars()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/index.html#scitex_stats.StatStyle.__init__"><code class="docutils literal notranslate"><span class="pre">StatStyle.__init__()</span></code></a></li>
@@ -223,6 +228,7 @@
 <li class="toctree-l2"><a class="reference internal" href="api/index.html#scitex_stats.test_anova"><code class="docutils literal notranslate"><span class="pre">test_anova()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/index.html#scitex_stats.test_anova_rm"><code class="docutils literal notranslate"><span class="pre">test_anova_rm()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/index.html#scitex_stats.test_anova_2way"><code class="docutils literal notranslate"><span class="pre">test_anova_2way()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/index.html#scitex_stats.test_welch_anova"><code class="docutils literal notranslate"><span class="pre">test_welch_anova()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/index.html#scitex_stats.test_brunner_munzel"><code class="docutils literal notranslate"><span class="pre">test_brunner_munzel()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/index.html#scitex_stats.test_wilcoxon"><code class="docutils literal notranslate"><span class="pre">test_wilcoxon()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/index.html#scitex_stats.test_kruskal"><code class="docutils literal notranslate"><span class="pre">test_kruskal()</span></code></a></li>
@@ -251,6 +257,7 @@
 <li class="toctree-l2"><a class="reference internal" href="examples.html#example-1-basic-t-test">Example 1 — Basic t-test</a></li>
 <li class="toctree-l2"><a class="reference internal" href="examples.html#example-2-automatic-test-recommendation">Example 2 — Automatic test recommendation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="examples.html#example-3-multiple-comparison-correction">Example 3 — Multiple comparison correction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples.html#example-4-make-a-group-comparison-report">Example 4 — Make a group comparison report</a></li>
 </ul>
 </li>
 </ul>
@@ -281,27 +288,32 @@
              
   <section id="unified-output-format">
 <h1>Unified Output Format<a class="headerlink" href="#unified-output-format" title="Link to this heading"></a></h1>
-<p>Every test in SciTeX Stats returns a <strong>unified result dictionary</strong> with consistent
-keys. This means you can write generic code that works with any test output.</p>
+<p>Tests run through <code class="docutils literal notranslate"><span class="pre">run_test</span></code> return a <strong>result dictionary</strong> with shared
+fields. Use <code class="docutils literal notranslate"><span class="pre">result[&quot;apa&quot;][&quot;plain&quot;]</span></code> for the report line. Use
+<code class="docutils literal notranslate"><span class="pre">result[&quot;formatted&quot;]</span></code> for a compact summary. The available effect sizes,
+confidence intervals, and power depend on the test.</p>
 <section id="result-dictionary">
 <h2>Result Dictionary<a class="headerlink" href="#result-dictionary" title="Link to this heading"></a></h2>
 <div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
 <span class="w">  </span><span class="nt">"test_method"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Student's t-test (independent)"</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">"statistic"</span><span class="p">:</span><span class="w"> </span><span class="mf">-3.210</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"statistic"</span><span class="p">:</span><span class="w"> </span><span class="mf">-2.923</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">"stat_symbol"</span><span class="p">:</span><span class="w"> </span><span class="s2">"t"</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">"alternative"</span><span class="p">:</span><span class="w"> </span><span class="s2">"two-sided"</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">"n_x"</span><span class="p">:</span><span class="w"> </span><span class="mi">30</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">"n_y"</span><span class="p">:</span><span class="w"> </span><span class="mi">30</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">"pvalue"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.0022</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"pvalue"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.0049</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">"stars"</span><span class="p">:</span><span class="w"> </span><span class="s2">"**"</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">"alpha"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.05</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">"significant"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">"effect_size"</span><span class="p">:</span><span class="w"> </span><span class="mf">-0.829</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"effect_size"</span><span class="p">:</span><span class="w"> </span><span class="mf">-0.755</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">"effect_size_metric"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Cohen's d"</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">"effect_size_interpretation"</span><span class="p">:</span><span class="w"> </span><span class="s2">"large"</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">"power"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.884</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"effect_size_interpretation"</span><span class="p">:</span><span class="w"> </span><span class="s2">"medium"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"power"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.820</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">"H0"</span><span class="p">:</span><span class="w"> </span><span class="s2">"μ(x) = μ(y)"</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">"formatted"</span><span class="p">:</span><span class="w"> </span><span class="s2">"t = -3.210, p = .002, Cohen's d = -0.829, **"</span>
+<span class="w">  </span><span class="nt">"formatted"</span><span class="p">:</span><span class="w"> </span><span class="s2">"t = -2.923, p = .005, Cohen's d = -0.755, **"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"apa"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"plain"</span><span class="p">:</span><span class="w"> </span><span class="s2">"t(58) = −2.92, p = .005, d = −0.75, 95% CI [−1.28, −0.23], n₁ = 30, n₂ = 30"</span>
+<span class="w">  </span><span class="p">}</span>
 <span class="p">}</span>
 </pre></div>
 </div>
@@ -309,7 +321,7 @@ keys. This means you can write generic code that works with any test output.</p>
 <section id="key-fields">
 <h2>Key Fields<a class="headerlink" href="#key-fields" title="Link to this heading"></a></h2>
 <table class="docutils align-default" id="id1">
-<caption><span class="caption-text"><strong>Table 1.</strong> Unified result dictionary keys. All 25 tests return these fields (with test-specific additions where appropriate).</span><a class="headerlink" href="#id1" title="Link to this table"></a></caption>
+<caption><span class="caption-text"><strong>Table 1.</strong> Result keys for tests run through the dispatcher. Effect size and power fields appear where supported.</span><a class="headerlink" href="#id1" title="Link to this table"></a></caption>
 <colgroup>
 <col style="width: 25.0%" />
 <col style="width: 15.0%" />
@@ -372,7 +384,11 @@ keys. This means you can write generic code that works with any test output.</p>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">formatted</span></code></p></td>
 <td><p>str</p></td>
-<td><p>APA-style formatted string, ready for publication</p></td>
+<td><p>Compact formatted summary</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">apa</span></code></p></td>
+<td><p>dict</p></td>
+<td><p>APA output in several formats, including <code class="docutils literal notranslate"><span class="pre">plain</span></code> text</p></td>
 </tr>
 </tbody>
 </table>
@@ -402,19 +418,19 @@ keys. This means you can write generic code that works with any test output.</p>
 <td><p>μ(sample) = 0</p></td>
 </tr>
 <tr class="row-odd"><td><p>Mann-Whitney U</p></td>
-<td><p>Distributions of x and y have equal medians</p></td>
+<td><p>x and y follow the same distribution</p></td>
 </tr>
 <tr class="row-even"><td><p>Wilcoxon signed-rank</p></td>
-<td><p>median(before - after) = 0</p></td>
+<td><p>The distribution of before - after is symmetric about zero (two-sided)</p></td>
 </tr>
 <tr class="row-odd"><td><p>Brunner-Munzel</p></td>
-<td><p>P(x &gt; y) = 0.5</p></td>
+<td><p>P(x &gt; y) + ½ P(x = y) = 0.5 for a two-sided test</p></td>
 </tr>
 <tr class="row-even"><td><p>ANOVA</p></td>
 <td><p>All groups have equal population means</p></td>
 </tr>
 <tr class="row-odd"><td><p>Kruskal-Wallis</p></td>
-<td><p>All groups have the same population median</p></td>
+<td><p>All groups follow the same distribution</p></td>
 </tr>
 <tr class="row-even"><td><p>Friedman</p></td>
 <td><p>All conditions have the same distribution</p></td>
@@ -442,6 +458,8 @@ keys. This means you can write generic code that works with any test output.</p>
 </tr>
 </tbody>
 </table>
+<p>For Mann-Whitney U and Kruskal-Wallis, interpreting a rank difference as a
+median difference requires distributions that differ only by a location shift.</p>
 </section>
 <section id="significance-stars">
 <h2>Significance Stars<a class="headerlink" href="#significance-stars" title="Link to this heading"></a></h2>
@@ -482,10 +500,12 @@ keys. This means you can write generic code that works with any test output.</p>
 <h2>Working with Results<a class="headerlink" href="#working-with-results" title="Link to this heading"></a></h2>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">scitex_stats</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">ss</span>
 
+<span class="n">group1</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">]</span>
+<span class="n">group2</span> <span class="o">=</span> <span class="p">[</span><span class="mi">4</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">11</span><span class="p">]</span>
 <span class="n">result</span> <span class="o">=</span> <span class="n">ss</span><span class="o">.</span><span class="n">run_test</span><span class="p">(</span><span class="s2">"ttest_ind"</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">group1</span><span class="p">,</span> <span class="n">data2</span><span class="o">=</span><span class="n">group2</span><span class="p">)</span>
 
 <span class="c1"># Quick report</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="s2">"formatted"</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="s2">"apa"</span><span class="p">][</span><span class="s2">"plain"</span><span class="p">])</span>
 
 <span class="c1"># Programmatic access</span>
 <span class="k">if</span> <span class="n">result</span><span class="p">[</span><span class="s2">"significant"</span><span class="p">]:</span>
