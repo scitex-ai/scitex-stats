@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>scitex_stats.auto._styles &mdash; SciTeX Stats v1.2.1</title>
+  <title>scitex_stats.auto._styles &mdash; SciTeX Stats v1.10.2</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -14,7 +14,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=ca842793"></script>
+      <script src="../../../_static/documentation_options.js?v=8ea4bfaa"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -66,7 +66,6 @@
 <p class="caption" role="heading"><span class="caption-text">User Guide</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../../choosing_tests.html">Choosing the Right Test</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../../choosing_tests.html#decision-flowchart">Decision Flowchart</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../choosing_tests.html#step-1-what-type-of-data">Step 1: What Type of Data?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../choosing_tests.html#step-2-how-many-groups">Step 2: How Many Groups?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../choosing_tests.html#step-3-check-assumptions">Step 3: Check Assumptions</a></li>
@@ -86,6 +85,8 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../cli.html">CLI Reference</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../../cli.html#overview">Overview</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../cli.html#core-commands">Core Commands</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../cli.html#run-a-test-on-a-csv">Run a test on a CSV</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../cli.html#run-the-standalone-calculator">Run the standalone calculator</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../cli.html#mcp-subcommands">MCP Subcommands</a></li>
 </ul>
 </li>
@@ -94,6 +95,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../mcp.html#starting-the-server">Starting the Server</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../mcp.html#mcp-client-configuration">MCP Client Configuration</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../mcp.html#available-tools">Available Tools</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../mcp.html#missing-values">Missing values</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../mcp.html#diagnostics">Diagnostics</a></li>
 </ul>
 </li>
@@ -199,9 +201,12 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatStyle.decimal_places_p"><code class="docutils literal notranslate"><span class="pre">StatStyle.decimal_places_p</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatStyle.decimal_places_stat"><code class="docutils literal notranslate"><span class="pre">StatStyle.decimal_places_stat</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatStyle.decimal_places_effect"><code class="docutils literal notranslate"><span class="pre">StatStyle.decimal_places_effect</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatStyle.leading_zero"><code class="docutils literal notranslate"><span class="pre">StatStyle.leading_zero</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatStyle._number"><code class="docutils literal notranslate"><span class="pre">StatStyle._number()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatStyle.format_stat"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_stat()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatStyle.format_p"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_p()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatStyle.format_effect"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_effect()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatStyle.format_ci"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_ci()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatStyle.format_n"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_n()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatStyle.p_to_stars"><code class="docutils literal notranslate"><span class="pre">StatStyle.p_to_stars()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatStyle.__init__"><code class="docutils literal notranslate"><span class="pre">StatStyle.__init__()</span></code></a></li>
@@ -220,6 +225,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.test_anova"><code class="docutils literal notranslate"><span class="pre">test_anova()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.test_anova_rm"><code class="docutils literal notranslate"><span class="pre">test_anova_rm()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.test_anova_2way"><code class="docutils literal notranslate"><span class="pre">test_anova_2way()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.test_welch_anova"><code class="docutils literal notranslate"><span class="pre">test_welch_anova()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.test_brunner_munzel"><code class="docutils literal notranslate"><span class="pre">test_brunner_munzel()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.test_wilcoxon"><code class="docutils literal notranslate"><span class="pre">test_wilcoxon()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.test_kruskal"><code class="docutils literal notranslate"><span class="pre">test_kruskal()</span></code></a></li>
@@ -248,6 +254,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../examples.html#example-1-basic-t-test">Example 1 — Basic t-test</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../examples.html#example-2-automatic-test-recommendation">Example 2 — Automatic test recommendation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../examples.html#example-3-multiple-comparison-correction">Example 3 — Multiple comparison correction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples.html#example-4-make-a-group-comparison-report">Example 4 — Make a group comparison report</a></li>
 </ul>
 </li>
 </ul>
@@ -281,13 +288,16 @@
 <span class="c1"># Timestamp: "2026-01-24 (ywatanabe)"</span>
 <span class="c1"># File: scitex_stats/auto/_styles.py</span>
 
-<span class="sd">"""Journal Style Presets - Publication-ready statistical formatting.</span>
+<span class="sd">"""Style presets for statistical text.</span>
 
-<span class="sd">This module defines formatting styles for major journal families:</span>
-<span class="sd">- APA (American Psychological Association)</span>
-<span class="sd">- Nature (Nature family journals)</span>
-<span class="sd">- Cell (Cell Press journals)</span>
-<span class="sd">- Elsevier (Generic biomedical)</span>
+<span class="sd">``apa`` follows the APA rules for numbers (no leading zero for p and r, ``p &lt; .001``).</span>
+<span class="sd">``nature``, ``cell`` and ``elsevier`` are defaults of this package, named after the look</span>
+<span class="sd">they are modelled on. They are NOT the rules of a journal: those differ from title to</span>
+<span class="sd">title, for example in the leading zero. Check the author guidelines of your journal.</span>
+
+<span class="sd">- ``nature``: capital P, leading zero</span>
+<span class="sd">- ``cell``: small p, leading zero, ``****`` below .0001</span>
+<span class="sd">- ``elsevier``: small p, leading zero, three decimals</span>
 
 <span class="sd">Each style specifies:</span>
 <span class="sd">- How to format statistics (italic, symbols)</span>
@@ -338,24 +348,32 @@
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    style_id : str</span>
-<span class="sd">        Style identifier (e.g., "apa_latex", "nature_html").</span>
+<span class="sd">        Style identifier (e.g., "apa_latex", "nature_html"); "apa" is short</span>
+<span class="sd">        for "apa_latex".</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    StatStyle</span>
-<span class="sd">        The requested style, or APA LaTeX as fallback.</span>
+<span class="sd">        The requested style.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        For a name that is no style; the message lists the styles.</span>
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
 <span class="sd">    &gt;&gt;&gt; style = get_stat_style("apa_latex")</span>
 <span class="sd">    &gt;&gt;&gt; style.label</span>
 <span class="sd">    'APA (LaTeX)'</span>
-
-<span class="sd">    &gt;&gt;&gt; style = get_stat_style("unknown")  # Falls back to APA</span>
-<span class="sd">    &gt;&gt;&gt; style.id</span>
-<span class="sd">    'apa_latex'</span>
 <span class="sd">    """</span>
-    <span class="k">return</span> <span class="n">STAT_STYLES</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">style_id</span><span class="p">,</span> <span class="n">APA_LATEX_STYLE</span><span class="p">)</span></div>
+    <span class="k">if</span> <span class="n">style_id</span> <span class="o">==</span> <span class="s2">"apa"</span><span class="p">:</span>
+        <span class="n">style_id</span> <span class="o">=</span> <span class="s2">"apa_latex"</span>
+    <span class="k">if</span> <span class="n">style_id</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">STAT_STYLES</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"Unknown style: </span><span class="si">{</span><span class="n">style_id</span><span class="si">!r}</span><span class="s2">. Use one of </span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">STAT_STYLES</span><span class="p">)</span><span class="si">}</span><span class="s2">."</span>
+        <span class="p">)</span>
+    <span class="k">return</span> <span class="n">STAT_STYLES</span><span class="p">[</span><span class="n">style_id</span><span class="p">]</span></div>
 
 
 

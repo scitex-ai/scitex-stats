@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Overview: module code &mdash; SciTeX Stats v1.2.1</title>
+  <title>Overview: module code &mdash; SciTeX Stats v1.10.2</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
@@ -14,7 +14,7 @@
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=ca842793"></script>
+      <script src="../_static/documentation_options.js?v=8ea4bfaa"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -66,7 +66,6 @@
 <p class="caption" role="heading"><span class="caption-text">User Guide</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../choosing_tests.html">Choosing the Right Test</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../choosing_tests.html#decision-flowchart">Decision Flowchart</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../choosing_tests.html#step-1-what-type-of-data">Step 1: What Type of Data?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../choosing_tests.html#step-2-how-many-groups">Step 2: How Many Groups?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../choosing_tests.html#step-3-check-assumptions">Step 3: Check Assumptions</a></li>
@@ -86,6 +85,8 @@
 <li class="toctree-l1"><a class="reference internal" href="../cli.html">CLI Reference</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="../cli.html#overview">Overview</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../cli.html#core-commands">Core Commands</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../cli.html#run-a-test-on-a-csv">Run a test on a CSV</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../cli.html#run-the-standalone-calculator">Run the standalone calculator</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../cli.html#mcp-subcommands">MCP Subcommands</a></li>
 </ul>
 </li>
@@ -94,6 +95,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../mcp.html#starting-the-server">Starting the Server</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../mcp.html#mcp-client-configuration">MCP Client Configuration</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../mcp.html#available-tools">Available Tools</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../mcp.html#missing-values">Missing values</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../mcp.html#diagnostics">Diagnostics</a></li>
 </ul>
 </li>
@@ -199,9 +201,12 @@
 <li class="toctree-l3"><a class="reference internal" href="../api/index.html#scitex_stats.StatStyle.decimal_places_p"><code class="docutils literal notranslate"><span class="pre">StatStyle.decimal_places_p</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../api/index.html#scitex_stats.StatStyle.decimal_places_stat"><code class="docutils literal notranslate"><span class="pre">StatStyle.decimal_places_stat</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../api/index.html#scitex_stats.StatStyle.decimal_places_effect"><code class="docutils literal notranslate"><span class="pre">StatStyle.decimal_places_effect</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/index.html#scitex_stats.StatStyle.leading_zero"><code class="docutils literal notranslate"><span class="pre">StatStyle.leading_zero</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/index.html#scitex_stats.StatStyle._number"><code class="docutils literal notranslate"><span class="pre">StatStyle._number()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../api/index.html#scitex_stats.StatStyle.format_stat"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_stat()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../api/index.html#scitex_stats.StatStyle.format_p"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_p()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../api/index.html#scitex_stats.StatStyle.format_effect"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_effect()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/index.html#scitex_stats.StatStyle.format_ci"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_ci()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../api/index.html#scitex_stats.StatStyle.format_n"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_n()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../api/index.html#scitex_stats.StatStyle.p_to_stars"><code class="docutils literal notranslate"><span class="pre">StatStyle.p_to_stars()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../api/index.html#scitex_stats.StatStyle.__init__"><code class="docutils literal notranslate"><span class="pre">StatStyle.__init__()</span></code></a></li>
@@ -220,6 +225,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../api/index.html#scitex_stats.test_anova"><code class="docutils literal notranslate"><span class="pre">test_anova()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../api/index.html#scitex_stats.test_anova_rm"><code class="docutils literal notranslate"><span class="pre">test_anova_rm()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../api/index.html#scitex_stats.test_anova_2way"><code class="docutils literal notranslate"><span class="pre">test_anova_2way()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/index.html#scitex_stats.test_welch_anova"><code class="docutils literal notranslate"><span class="pre">test_welch_anova()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../api/index.html#scitex_stats.test_brunner_munzel"><code class="docutils literal notranslate"><span class="pre">test_brunner_munzel()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../api/index.html#scitex_stats.test_wilcoxon"><code class="docutils literal notranslate"><span class="pre">test_wilcoxon()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../api/index.html#scitex_stats.test_kruskal"><code class="docutils literal notranslate"><span class="pre">test_kruskal()</span></code></a></li>
@@ -248,6 +254,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../examples.html#example-1-basic-t-test">Example 1 — Basic t-test</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../examples.html#example-2-automatic-test-recommendation">Example 2 — Automatic test recommendation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../examples.html#example-3-multiple-comparison-correction">Example 3 — Multiple comparison correction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples.html#example-4-make-a-group-comparison-report">Example 4 — Make a group comparison report</a></li>
 </ul>
 </li>
 </ul>
@@ -291,6 +298,7 @@
 <li><a href="scitex_stats/auto/_context.html">scitex_stats.auto._context</a></li>
 <li><a href="scitex_stats/auto/_format_results.html">scitex_stats.auto._format_results</a></li>
 <li><a href="scitex_stats/auto/_formatting.html">scitex_stats.auto._formatting</a></li>
+<li><a href="scitex_stats/auto/_recommendation.html">scitex_stats.auto._recommendation</a></li>
 <li><a href="scitex_stats/auto/_rules.html">scitex_stats.auto._rules</a></li>
 <li><a href="scitex_stats/auto/_selector.html">scitex_stats.auto._selector</a></li>
 <li><a href="scitex_stats/auto/_stat_style.html">scitex_stats.auto._stat_style</a></li>
@@ -330,6 +338,7 @@
 <li><a href="scitex_stats/tests/parametric/_test_ttest_1samp.html">scitex_stats.tests.parametric._test_ttest_1samp</a></li>
 <li><a href="scitex_stats/tests/parametric/_test_ttest_ind.html">scitex_stats.tests.parametric._test_ttest_ind</a></li>
 <li><a href="scitex_stats/tests/parametric/_test_ttest_rel.html">scitex_stats.tests.parametric._test_ttest_rel</a></li>
+<li><a href="scitex_stats/tests/parametric/_test_welch_anova.html">scitex_stats.tests.parametric._test_welch_anova</a></li>
 </ul>
 
            </div>

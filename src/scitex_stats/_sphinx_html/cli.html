@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CLI Reference &mdash; SciTeX Stats v1.2.1</title>
+  <title>CLI Reference &mdash; SciTeX Stats v1.10.2</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
@@ -15,7 +15,7 @@
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=ca842793"></script>
+      <script src="_static/documentation_options.js?v=8ea4bfaa"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -69,7 +69,6 @@
 <p class="caption" role="heading"><span class="caption-text">User Guide</span></p>
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="choosing_tests.html">Choosing the Right Test</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="choosing_tests.html#decision-flowchart">Decision Flowchart</a></li>
 <li class="toctree-l2"><a class="reference internal" href="choosing_tests.html#step-1-what-type-of-data">Step 1: What Type of Data?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="choosing_tests.html#step-2-how-many-groups">Step 2: How Many Groups?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="choosing_tests.html#step-3-check-assumptions">Step 3: Check Assumptions</a></li>
@@ -89,6 +88,8 @@
 <li class="toctree-l1 current"><a class="current reference internal" href="#">CLI Reference</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="#overview">Overview</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#core-commands">Core Commands</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#run-a-test-on-a-csv">Run a test on a CSV</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#run-the-standalone-calculator">Run the standalone calculator</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#mcp-subcommands">MCP Subcommands</a></li>
 </ul>
 </li>
@@ -97,6 +98,7 @@
 <li class="toctree-l2"><a class="reference internal" href="mcp.html#starting-the-server">Starting the Server</a></li>
 <li class="toctree-l2"><a class="reference internal" href="mcp.html#mcp-client-configuration">MCP Client Configuration</a></li>
 <li class="toctree-l2"><a class="reference internal" href="mcp.html#available-tools">Available Tools</a></li>
+<li class="toctree-l2"><a class="reference internal" href="mcp.html#missing-values">Missing values</a></li>
 <li class="toctree-l2"><a class="reference internal" href="mcp.html#diagnostics">Diagnostics</a></li>
 </ul>
 </li>
@@ -202,9 +204,12 @@
 <li class="toctree-l3"><a class="reference internal" href="api/index.html#scitex_stats.StatStyle.decimal_places_p"><code class="docutils literal notranslate"><span class="pre">StatStyle.decimal_places_p</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/index.html#scitex_stats.StatStyle.decimal_places_stat"><code class="docutils literal notranslate"><span class="pre">StatStyle.decimal_places_stat</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/index.html#scitex_stats.StatStyle.decimal_places_effect"><code class="docutils literal notranslate"><span class="pre">StatStyle.decimal_places_effect</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/index.html#scitex_stats.StatStyle.leading_zero"><code class="docutils literal notranslate"><span class="pre">StatStyle.leading_zero</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/index.html#scitex_stats.StatStyle._number"><code class="docutils literal notranslate"><span class="pre">StatStyle._number()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/index.html#scitex_stats.StatStyle.format_stat"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_stat()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/index.html#scitex_stats.StatStyle.format_p"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_p()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/index.html#scitex_stats.StatStyle.format_effect"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_effect()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/index.html#scitex_stats.StatStyle.format_ci"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_ci()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/index.html#scitex_stats.StatStyle.format_n"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_n()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/index.html#scitex_stats.StatStyle.p_to_stars"><code class="docutils literal notranslate"><span class="pre">StatStyle.p_to_stars()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/index.html#scitex_stats.StatStyle.__init__"><code class="docutils literal notranslate"><span class="pre">StatStyle.__init__()</span></code></a></li>
@@ -223,6 +228,7 @@
 <li class="toctree-l2"><a class="reference internal" href="api/index.html#scitex_stats.test_anova"><code class="docutils literal notranslate"><span class="pre">test_anova()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/index.html#scitex_stats.test_anova_rm"><code class="docutils literal notranslate"><span class="pre">test_anova_rm()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/index.html#scitex_stats.test_anova_2way"><code class="docutils literal notranslate"><span class="pre">test_anova_2way()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/index.html#scitex_stats.test_welch_anova"><code class="docutils literal notranslate"><span class="pre">test_welch_anova()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/index.html#scitex_stats.test_brunner_munzel"><code class="docutils literal notranslate"><span class="pre">test_brunner_munzel()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/index.html#scitex_stats.test_wilcoxon"><code class="docutils literal notranslate"><span class="pre">test_wilcoxon()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/index.html#scitex_stats.test_kruskal"><code class="docutils literal notranslate"><span class="pre">test_kruskal()</span></code></a></li>
@@ -251,6 +257,7 @@
 <li class="toctree-l2"><a class="reference internal" href="examples.html#example-1-basic-t-test">Example 1 — Basic t-test</a></li>
 <li class="toctree-l2"><a class="reference internal" href="examples.html#example-2-automatic-test-recommendation">Example 2 — Automatic test recommendation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="examples.html#example-3-multiple-comparison-correction">Example 3 — Multiple comparison correction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples.html#example-4-make-a-group-comparison-report">Example 4 — Make a group comparison report</a></li>
 </ul>
 </li>
 </ul>
@@ -284,17 +291,41 @@
 <p>SciTeX Stats provides a command-line interface via the <code class="docutils literal notranslate"><span class="pre">scitex-stats</span></code> command.</p>
 <section id="overview">
 <h2>Overview<a class="headerlink" href="#overview" title="Link to this heading"></a></h2>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>scitex-stats<span class="w"> </span>--help-recursive<span class="w">    </span><span class="c1"># Show all commands and subcommands</span>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>scitex-stats<span class="w"> </span>--help-recursive<span class="w">    </span><span class="c1"># Show all public commands and subcommands</span>
 </pre></div>
 </div>
 </section>
 <section id="core-commands">
 <h2>Core Commands<a class="headerlink" href="#core-commands" title="Link to this heading"></a></h2>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>scitex-stats<span class="w"> </span>list-python-apis<span class="w">         </span><span class="c1"># List all Python API functions</span>
-scitex-stats<span class="w"> </span>list-python-apis<span class="w"> </span>-v<span class="w">      </span><span class="c1"># With signatures</span>
-scitex-stats<span class="w"> </span>list-python-apis<span class="w"> </span>-vv<span class="w">     </span><span class="c1"># With descriptions</span>
+scitex-stats<span class="w"> </span>list-python-apis<span class="w"> </span>-v<span class="w">      </span><span class="c1"># With short docstrings</span>
+scitex-stats<span class="w"> </span>list-python-apis<span class="w"> </span>-vv<span class="w">     </span><span class="c1"># With full docstrings</span>
 </pre></div>
 </div>
+</section>
+<section id="run-a-test-on-a-csv">
+<h2>Run a test on a CSV<a class="headerlink" href="#run-a-test-on-a-csv" title="Link to this heading"></a></h2>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">printf</span><span class="w"> </span><span class="s1">'group_a,group_b\n1,4\n2,8\n3,5\n4,10\n5,11\n'</span><span class="w"> </span>&gt;<span class="w"> </span>groups.csv
+scitex-stats<span class="w"> </span>tests<span class="w"> </span>execute<span class="w"> </span>ttest_ind<span class="w"> </span>groups.csv<span class="w"> </span>--x<span class="w"> </span>group_a<span class="w"> </span>--y<span class="w"> </span>group_b
+</pre></div>
+</div>
+<p>The command compares the two named columns and writes the result as JSON.
+Read the full p-value from <code class="docutils literal notranslate"><span class="pre">pvalue</span></code> and the APA report text from
+<code class="docutils literal notranslate"><span class="pre">apa.plain</span></code>.</p>
+</section>
+<section id="run-the-standalone-calculator">
+<h2>Run the standalone calculator<a class="headerlink" href="#run-the-standalone-calculator" title="Link to this heading"></a></h2>
+<p>With <code class="docutils literal notranslate"><span class="pre">scitex-stats[server]</span></code> installed, run the calculator locally:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>scitex-stats<span class="w"> </span>gui<span class="w"> </span>serve
+</pre></div>
+</div>
+<p>Open the URL printed by the command. To verify server-signed project results
+across restarts, generate a private random key and supply it as
+<code class="docutils literal notranslate"><span class="pre">SCITEX_STATS_DJANGO_SECRET</span></code> in the environment for every launch. Set it
+before calculating and saving results.
+Without it, the standalone server uses a fresh signing key at each start.
+Saved JSON remains readable after a key change, but the new server cannot
+verify the old signatures.</p>
 </section>
 <section id="mcp-subcommands">
 <h2>MCP Subcommands<a class="headerlink" href="#mcp-subcommands" title="Link to this heading"></a></h2>

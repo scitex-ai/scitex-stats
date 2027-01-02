@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>scitex_stats.tests.nonparametric._test_friedman &mdash; SciTeX Stats v1.2.1</title>
+  <title>scitex_stats.tests.nonparametric._test_friedman &mdash; SciTeX Stats v1.10.2</title>
       <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../../_static/copybutton.css?v=76b2166b" />
@@ -14,7 +14,7 @@
   
       <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../../_static/documentation_options.js?v=ca842793"></script>
+      <script src="../../../../_static/documentation_options.js?v=8ea4bfaa"></script>
       <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -66,7 +66,6 @@
 <p class="caption" role="heading"><span class="caption-text">User Guide</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../../../choosing_tests.html">Choosing the Right Test</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../../../choosing_tests.html#decision-flowchart">Decision Flowchart</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../choosing_tests.html#step-1-what-type-of-data">Step 1: What Type of Data?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../choosing_tests.html#step-2-how-many-groups">Step 2: How Many Groups?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../choosing_tests.html#step-3-check-assumptions">Step 3: Check Assumptions</a></li>
@@ -86,6 +85,8 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../../cli.html">CLI Reference</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../../../cli.html#overview">Overview</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../cli.html#core-commands">Core Commands</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../cli.html#run-a-test-on-a-csv">Run a test on a CSV</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../cli.html#run-the-standalone-calculator">Run the standalone calculator</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../cli.html#mcp-subcommands">MCP Subcommands</a></li>
 </ul>
 </li>
@@ -94,6 +95,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../../mcp.html#starting-the-server">Starting the Server</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../mcp.html#mcp-client-configuration">MCP Client Configuration</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../mcp.html#available-tools">Available Tools</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../mcp.html#missing-values">Missing values</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../mcp.html#diagnostics">Diagnostics</a></li>
 </ul>
 </li>
@@ -199,9 +201,12 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.decimal_places_p"><code class="docutils literal notranslate"><span class="pre">StatStyle.decimal_places_p</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.decimal_places_stat"><code class="docutils literal notranslate"><span class="pre">StatStyle.decimal_places_stat</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.decimal_places_effect"><code class="docutils literal notranslate"><span class="pre">StatStyle.decimal_places_effect</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.leading_zero"><code class="docutils literal notranslate"><span class="pre">StatStyle.leading_zero</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle._number"><code class="docutils literal notranslate"><span class="pre">StatStyle._number()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.format_stat"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_stat()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.format_p"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_p()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.format_effect"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_effect()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.format_ci"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_ci()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.format_n"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_n()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.p_to_stars"><code class="docutils literal notranslate"><span class="pre">StatStyle.p_to_stars()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.__init__"><code class="docutils literal notranslate"><span class="pre">StatStyle.__init__()</span></code></a></li>
@@ -220,6 +225,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.test_anova"><code class="docutils literal notranslate"><span class="pre">test_anova()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.test_anova_rm"><code class="docutils literal notranslate"><span class="pre">test_anova_rm()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.test_anova_2way"><code class="docutils literal notranslate"><span class="pre">test_anova_2way()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.test_welch_anova"><code class="docutils literal notranslate"><span class="pre">test_welch_anova()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.test_brunner_munzel"><code class="docutils literal notranslate"><span class="pre">test_brunner_munzel()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.test_wilcoxon"><code class="docutils literal notranslate"><span class="pre">test_wilcoxon()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.test_kruskal"><code class="docutils literal notranslate"><span class="pre">test_kruskal()</span></code></a></li>
@@ -248,6 +254,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../../examples.html#example-1-basic-t-test">Example 1 — Basic t-test</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../examples.html#example-2-automatic-test-recommendation">Example 2 — Automatic test recommendation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../examples.html#example-3-multiple-comparison-correction">Example 3 — Multiple comparison correction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../examples.html#example-4-make-a-group-comparison-report">Example 4 — Make a group comparison report</a></li>
 </ul>
 </li>
 </ul>
@@ -311,6 +318,7 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">scitex_stats._logging</span><span class="w"> </span><span class="kn">import</span> <span class="n">getLogger</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">scitex_stats._utils._formatters</span><span class="w"> </span><span class="kn">import</span> <span class="n">fmt_stat</span><span class="p">,</span> <span class="n">p2stars</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scitex_stats._utils._long_table</span><span class="w"> </span><span class="kn">import</span> <span class="n">names_given</span><span class="p">,</span> <span class="n">refuse_long_table</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">scitex_stats._utils._apa._numbers</span><span class="w"> </span><span class="kn">import</span> <span class="n">format_p_text</span>  <span class="c1"># noqa: E402</span>
 
 <span class="n">__FILE__</span> <span class="o">=</span> <span class="vm">__file__</span>
@@ -326,17 +334,21 @@
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    ranks : array, shape (n_subjects, n_conditions)</span>
-<span class="sd">        Rank matrix</span>
+<span class="sd">        Rank matrix, ranks within each subject, tied values with their mean rank</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    W : float</span>
-<span class="sd">        Kendall's W (0 to 1)</span>
+<span class="sd">        Kendall's W (0 to 1), corrected for ties; NaN if every subject has the</span>
+<span class="sd">        same value in all conditions</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
 <span class="sd">    W = 0: No agreement among subjects</span>
 <span class="sd">    W = 1: Complete agreement among subjects</span>
+
+<span class="sd">    12 S / (n^2 (k^3 - k) - n T), where S is the sum of the squared deviations of</span>
+<span class="sd">    the rank sums and T the sum of t^3 - t over all groups of t tied ranks.</span>
 <span class="sd">    """</span>
     <span class="n">n</span><span class="p">,</span> <span class="n">k</span> <span class="o">=</span> <span class="n">ranks</span><span class="o">.</span><span class="n">shape</span>
 
@@ -350,13 +362,21 @@
     <span class="n">S</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">((</span><span class="n">R</span> <span class="o">-</span> <span class="n">R_mean</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span>
 
     <span class="c1"># Kendall's W</span>
-    <span class="n">W</span> <span class="o">=</span> <span class="p">(</span><span class="mi">12</span> <span class="o">*</span> <span class="n">S</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">n</span><span class="o">**</span><span class="mi">2</span> <span class="o">*</span> <span class="p">(</span><span class="n">k</span><span class="o">**</span><span class="mi">3</span> <span class="o">-</span> <span class="n">k</span><span class="p">))</span>
+    <span class="n">ties</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">ranks</span><span class="p">:</span>
+        <span class="n">_</span><span class="p">,</span> <span class="n">counts</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">unique</span><span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="n">return_counts</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="n">ties</span> <span class="o">+=</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">counts</span><span class="o">**</span><span class="mi">3</span> <span class="o">-</span> <span class="n">counts</span><span class="p">)</span>
+    <span class="n">denominator</span> <span class="o">=</span> <span class="n">n</span><span class="o">**</span><span class="mi">2</span> <span class="o">*</span> <span class="p">(</span><span class="n">k</span><span class="o">**</span><span class="mi">3</span> <span class="o">-</span> <span class="n">k</span><span class="p">)</span> <span class="o">-</span> <span class="n">n</span> <span class="o">*</span> <span class="n">ties</span>
+    <span class="k">if</span> <span class="n">denominator</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"nan"</span><span class="p">)</span>
 
-    <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">W</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="mi">12</span> <span class="o">*</span> <span class="n">S</span> <span class="o">/</span> <span class="n">denominator</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">interpret_kendall_w</span><span class="p">(</span><span class="n">W</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Interpret Kendall's W effect size."""</span>
+    <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">W</span><span class="p">):</span>
+        <span class="k">return</span> <span class="s2">"undefined"</span>
     <span class="k">if</span> <span class="n">W</span> <span class="o">&lt;</span> <span class="mf">0.1</span><span class="p">:</span>
         <span class="k">return</span> <span class="s2">"negligible agreement"</span>
     <span class="k">elif</span> <span class="n">W</span> <span class="o">&lt;</span> <span class="mf">0.3</span><span class="p">:</span>
@@ -429,7 +449,8 @@
 <span class="sd">        - kendall_w: Kendall's W (coefficient of concordance)</span>
 <span class="sd">        - effect_size: Kendall's W</span>
 <span class="sd">        - effect_size_interpretation: interpretation</span>
-<span class="sd">        - n_subjects: Number of subjects</span>
+<span class="sd">        - n_subjects: Number of subjects used</span>
+<span class="sd">        - n_dropped: Number of subjects left out because a value was missing</span>
 <span class="sd">        - n_conditions: Number of conditions</span>
 <span class="sd">        - mean_ranks: Mean rank for each condition</span>
 <span class="sd">        - significant: Whether to reject null hypothesis</span>
@@ -464,7 +485,11 @@
 <span class="sd">    **Effect Size (Kendall's W)**:</span>
 
 <span class="sd">    .. math::</span>
-<span class="sd">        W = \frac{12 \sum_{j=1}^{k}(R_j - \bar{R})^2}{n^2(k^3 - k)}</span>
+<span class="sd">        W = \frac{12 \sum_{j=1}^{k}(R_j - \bar{R})^2}{n^2(k^3 - k) - n T}</span>
+<span class="sd">          = \frac{\chi^2_F}{n(k - 1)}</span>
+
+<span class="sd">    Where T is the sum of :math:`t^3 - t` over all groups of t tied ranks within a</span>
+<span class="sd">    subject. :math:`\chi^2_F` is corrected for ties in the same way.</span>
 
 <span class="sd">    Interpretation:</span>
 <span class="sd">    - W &lt; 0.1: negligible agreement</span>
@@ -532,13 +557,20 @@
 <span class="sd">    test_wilcoxon : For 2 related samples</span>
 <span class="sd">    test_kruskal : For 3+ independent samples</span>
 <span class="sd">    """</span>
+    <span class="n">left_out</span> <span class="o">=</span> <span class="p">{}</span>
     <span class="c1"># Convert data to wide format array</span>
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">):</span>
-        <span class="k">if</span> <span class="p">(</span>
-            <span class="n">subject_col</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
-            <span class="ow">and</span> <span class="n">condition_col</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
-            <span class="ow">and</span> <span class="n">value_col</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+        <span class="k">if</span> <span class="n">names_given</span><span class="p">(</span>
+            <span class="n">data</span><span class="p">,</span>
+            <span class="n">subject_col</span><span class="o">=</span><span class="n">subject_col</span><span class="p">,</span>
+            <span class="n">condition_col</span><span class="o">=</span><span class="n">condition_col</span><span class="p">,</span>
+            <span class="n">value_col</span><span class="o">=</span><span class="n">value_col</span><span class="p">,</span>
         <span class="p">):</span>
+            <span class="kn">from</span><span class="w"> </span><span class="nn">scitex_stats._utils._no_group</span><span class="w"> </span><span class="kn">import</span> <span class="n">leave_out_unnamed</span>
+
+            <span class="n">data</span><span class="p">,</span> <span class="n">left</span> <span class="o">=</span> <span class="n">leave_out_unnamed</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="p">[</span><span class="n">condition_col</span><span class="p">])</span>
+            <span class="k">if</span> <span class="n">left</span><span class="p">:</span>
+                <span class="n">left_out</span><span class="p">[</span><span class="s2">"rows_without_group"</span><span class="p">]</span> <span class="o">=</span> <span class="n">left</span>
             <span class="c1"># Long format - pivot to wide</span>
             <span class="n">data_wide</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">pivot</span><span class="p">(</span>
                 <span class="n">index</span><span class="o">=</span><span class="n">subject_col</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="n">condition_col</span><span class="p">,</span> <span class="n">values</span><span class="o">=</span><span class="n">value_col</span>
@@ -548,13 +580,25 @@
                 <span class="n">condition_names</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">data_wide</span><span class="o">.</span><span class="n">columns</span><span class="p">)</span>
         <span class="k">else</span><span class="p">:</span>
             <span class="c1"># Already wide format</span>
+            <span class="n">refuse_long_table</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
             <span class="n">data_array</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">values</span>
             <span class="k">if</span> <span class="n">condition_names</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
                 <span class="n">condition_names</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">columns</span><span class="p">)</span>
     <span class="k">else</span><span class="p">:</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="p">(</span><span class="nb">list</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">)):</span>
+            <span class="kn">from</span><span class="w"> </span><span class="nn">scitex_stats._utils._paired</span><span class="w"> </span><span class="kn">import</span> <span class="n">require_same_labels</span>
+
+            <span class="n">require_same_labels</span><span class="p">(</span><span class="o">*</span><span class="n">data</span><span class="p">)</span>
         <span class="n">data_array</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">data_array</span><span class="o">.</span><span class="n">ndim</span> <span class="o">!=</span> <span class="mi">2</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Data must be 2D (subjects × conditions)"</span><span class="p">)</span>
+        <span class="n">refuse_long_table</span><span class="p">(</span><span class="n">data_array</span><span class="p">)</span>
+
+    <span class="c1"># Leave out subjects with a missing value</span>
+    <span class="n">data_array</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">data_array</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+    <span class="n">complete</span> <span class="o">=</span> <span class="o">~</span><span class="n">np</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">data_array</span><span class="p">)</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">n_dropped</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">complete</span><span class="p">)</span> <span class="o">-</span> <span class="n">complete</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+    <span class="n">data_array</span> <span class="o">=</span> <span class="n">data_array</span><span class="p">[</span><span class="n">complete</span><span class="p">]</span>
 
     <span class="n">n_subjects</span><span class="p">,</span> <span class="n">n_conditions</span> <span class="o">=</span> <span class="n">data_array</span><span class="o">.</span><span class="n">shape</span>
 
@@ -564,7 +608,7 @@
         <span class="p">)</span>
 
     <span class="k">if</span> <span class="n">n_subjects</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Need at least 2 subjects"</span><span class="p">)</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Need at least 2 subjects without missing values"</span><span class="p">)</span>
 
     <span class="k">if</span> <span class="n">condition_names</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">condition_names</span> <span class="o">=</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"Condition </span><span class="si">{</span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_conditions</span><span class="p">)]</span>
@@ -573,7 +617,7 @@
     <span class="n">statistic</span><span class="p">,</span> <span class="n">pvalue</span> <span class="o">=</span> <span class="n">stats</span><span class="o">.</span><span class="n">friedmanchisquare</span><span class="p">(</span><span class="o">*</span><span class="n">data_array</span><span class="o">.</span><span class="n">T</span><span class="p">)</span>
 
     <span class="c1"># Compute ranks for each subject (across conditions)</span>
-    <span class="n">ranks</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros_like</span><span class="p">(</span><span class="n">data_array</span><span class="p">)</span>
+    <span class="n">ranks</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">data_array</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
     <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_subjects</span><span class="p">):</span>
         <span class="n">ranks</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="p">:]</span> <span class="o">=</span> <span class="n">stats</span><span class="o">.</span><span class="n">rankdata</span><span class="p">(</span><span class="n">data_array</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="p">:])</span>
 
@@ -600,6 +644,7 @@
         <span class="s2">"effect_size_metric"</span><span class="p">:</span> <span class="s2">"Kendall's W"</span><span class="p">,</span>
         <span class="s2">"effect_size_interpretation"</span><span class="p">:</span> <span class="n">W_interpretation</span><span class="p">,</span>
         <span class="s2">"n_subjects"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">n_subjects</span><span class="p">),</span>
+        <span class="s2">"n_dropped"</span><span class="p">:</span> <span class="n">n_dropped</span><span class="p">,</span>
         <span class="s2">"n_conditions"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">n_conditions</span><span class="p">),</span>
         <span class="s2">"condition_names"</span><span class="p">:</span> <span class="n">condition_names</span><span class="p">,</span>
         <span class="s2">"mean_ranks"</span><span class="p">:</span> <span class="p">[</span><span class="nb">float</span><span class="p">(</span><span class="n">r</span><span class="p">)</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">mean_ranks</span><span class="p">],</span>
@@ -627,6 +672,7 @@
         <span class="n">_plot_friedman</span><span class="p">(</span><span class="n">data_array</span><span class="p">,</span> <span class="n">ranks</span><span class="p">,</span> <span class="n">result</span><span class="p">,</span> <span class="n">condition_names</span><span class="p">,</span> <span class="n">ax</span><span class="p">)</span>
 
     <span class="c1"># Return based on format</span>
+    <span class="n">result</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">left_out</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">return_as</span> <span class="o">==</span> <span class="s2">"dataframe"</span><span class="p">:</span>
         <span class="n">result_df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">([</span><span class="n">result</span><span class="p">])</span>
         <span class="k">return</span> <span class="n">result_df</span>
@@ -656,7 +702,7 @@
         <span class="n">ax</span><span class="p">,</span>
         <span class="p">[</span>
             <span class="n">fmt_stat</span><span class="p">(</span><span class="s2">"chi2"</span><span class="p">,</span> <span class="n">result</span><span class="p">[</span><span class="s2">"statistic"</span><span class="p">]),</span>
-            <span class="n">fmt_stat</span><span class="p">(</span><span class="s2">"p"</span><span class="p">,</span> <span class="n">result</span><span class="p">[</span><span class="s2">"pvalue"</span><span class="p">],</span> <span class="n">fmt</span><span class="o">=</span><span class="s2">".4f"</span><span class="p">,</span> <span class="n">stars</span><span class="o">=</span><span class="n">result</span><span class="p">[</span><span class="s2">"stars"</span><span class="p">]),</span>
+            <span class="n">fmt_stat</span><span class="p">(</span><span class="s2">"p"</span><span class="p">,</span> <span class="n">result</span><span class="p">[</span><span class="s2">"pvalue"</span><span class="p">],</span> <span class="n">stars</span><span class="o">=</span><span class="n">result</span><span class="p">[</span><span class="s2">"stars"</span><span class="p">]),</span>
             <span class="n">fmt_stat</span><span class="p">(</span><span class="s2">"W"</span><span class="p">,</span> <span class="n">result</span><span class="p">[</span><span class="s2">"kendall_w"</span><span class="p">]),</span>
         <span class="p">],</span>
     <span class="p">)</span>

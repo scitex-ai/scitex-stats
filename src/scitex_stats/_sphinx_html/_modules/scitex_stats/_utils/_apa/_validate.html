@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>scitex_stats._utils._apa._validate &mdash; SciTeX Stats v1.2.1</title>
+  <title>scitex_stats._utils._apa._validate &mdash; SciTeX Stats v1.10.2</title>
       <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../../_static/copybutton.css?v=76b2166b" />
@@ -14,7 +14,7 @@
   
       <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../../_static/documentation_options.js?v=ca842793"></script>
+      <script src="../../../../_static/documentation_options.js?v=8ea4bfaa"></script>
       <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -66,7 +66,6 @@
 <p class="caption" role="heading"><span class="caption-text">User Guide</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../../../choosing_tests.html">Choosing the Right Test</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../../../choosing_tests.html#decision-flowchart">Decision Flowchart</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../choosing_tests.html#step-1-what-type-of-data">Step 1: What Type of Data?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../choosing_tests.html#step-2-how-many-groups">Step 2: How Many Groups?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../choosing_tests.html#step-3-check-assumptions">Step 3: Check Assumptions</a></li>
@@ -86,6 +85,8 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../../cli.html">CLI Reference</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../../../cli.html#overview">Overview</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../cli.html#core-commands">Core Commands</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../cli.html#run-a-test-on-a-csv">Run a test on a CSV</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../cli.html#run-the-standalone-calculator">Run the standalone calculator</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../cli.html#mcp-subcommands">MCP Subcommands</a></li>
 </ul>
 </li>
@@ -94,6 +95,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../../mcp.html#starting-the-server">Starting the Server</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../mcp.html#mcp-client-configuration">MCP Client Configuration</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../mcp.html#available-tools">Available Tools</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../mcp.html#missing-values">Missing values</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../mcp.html#diagnostics">Diagnostics</a></li>
 </ul>
 </li>
@@ -199,9 +201,12 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.decimal_places_p"><code class="docutils literal notranslate"><span class="pre">StatStyle.decimal_places_p</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.decimal_places_stat"><code class="docutils literal notranslate"><span class="pre">StatStyle.decimal_places_stat</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.decimal_places_effect"><code class="docutils literal notranslate"><span class="pre">StatStyle.decimal_places_effect</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.leading_zero"><code class="docutils literal notranslate"><span class="pre">StatStyle.leading_zero</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle._number"><code class="docutils literal notranslate"><span class="pre">StatStyle._number()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.format_stat"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_stat()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.format_p"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_p()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.format_effect"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_effect()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.format_ci"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_ci()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.format_n"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_n()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.p_to_stars"><code class="docutils literal notranslate"><span class="pre">StatStyle.p_to_stars()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.__init__"><code class="docutils literal notranslate"><span class="pre">StatStyle.__init__()</span></code></a></li>
@@ -220,6 +225,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.test_anova"><code class="docutils literal notranslate"><span class="pre">test_anova()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.test_anova_rm"><code class="docutils literal notranslate"><span class="pre">test_anova_rm()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.test_anova_2way"><code class="docutils literal notranslate"><span class="pre">test_anova_2way()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.test_welch_anova"><code class="docutils literal notranslate"><span class="pre">test_welch_anova()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.test_brunner_munzel"><code class="docutils literal notranslate"><span class="pre">test_brunner_munzel()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.test_wilcoxon"><code class="docutils literal notranslate"><span class="pre">test_wilcoxon()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.test_kruskal"><code class="docutils literal notranslate"><span class="pre">test_kruskal()</span></code></a></li>
@@ -248,6 +254,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../../examples.html#example-1-basic-t-test">Example 1 — Basic t-test</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../examples.html#example-2-automatic-test-recommendation">Example 2 — Automatic test recommendation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../examples.html#example-3-multiple-comparison-correction">Example 3 — Multiple comparison correction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../examples.html#example-4-make-a-group-comparison-report">Example 4 — Make a group comparison report</a></li>
 </ul>
 </li>
 </ul>
@@ -296,6 +303,7 @@
     <span class="sa">r</span><span class="s2">"(?&lt;![\w.'’])(?P&lt;base&gt;SD|SE|Mdn|IQR|OR|[χτηεωρδ]|[tFUHDTWrzpdgVnNPM])"</span>
     <span class="sa">r</span><span class="s2">"(?P&lt;sup&gt;²)?(?P&lt;sub&gt;_[A-Za-z0-9+]+|[₀-₉₊ₐₑₕᵢⱼₖₗₘₙₒₚᵣₛₜᵤᵥₓ]+)?"</span>
     <span class="sa">r</span><span class="s2">"\s*(?P&lt;df&gt;\([^()]*\))?\s*(?P&lt;rel&gt;&lt;=|&gt;=|=|&lt;|&gt;|≤|≥)\s*(?P&lt;val&gt;[−-]?(?:\d+(?:\.\d+)?|\.\d+))"</span>
+    <span class="sa">r</span><span class="s2">"(?P&lt;exponent&gt;[eE][+−-]?\d+)?"</span>
 <span class="p">)</span>
 
 <span class="n">_TEST_RULES</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">list</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
@@ -320,6 +328,8 @@
         <span class="k">return</span> <span class="s2">"P(X&gt;Y)"</span>
     <span class="n">sub</span> <span class="o">=</span> <span class="n">m</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="s2">"sub"</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">""</span>
     <span class="n">sub</span> <span class="o">=</span> <span class="n">sub</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="k">if</span> <span class="n">sub</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"_"</span><span class="p">)</span> <span class="k">else</span> <span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">_SUBSCRIPT</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="n">c</span><span class="p">)</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">sub</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">base</span> <span class="o">==</span> <span class="s2">"p"</span> <span class="ow">and</span> <span class="n">sub</span> <span class="o">==</span> <span class="s2">"adj"</span><span class="p">:</span>  <span class="c1"># a corrected p-value follows the rules of a p-value</span>
+        <span class="k">return</span> <span class="s2">"p"</span>
     <span class="k">return</span> <span class="n">base</span> <span class="o">+</span> <span class="p">(</span><span class="s2">"²"</span> <span class="k">if</span> <span class="n">m</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="s2">"sup"</span><span class="p">)</span> <span class="k">else</span> <span class="s2">""</span><span class="p">)</span> <span class="o">+</span> <span class="p">(</span><span class="sa">f</span><span class="s2">"_</span><span class="si">{</span><span class="n">sub</span><span class="si">}</span><span class="s2">"</span> <span class="k">if</span> <span class="n">sub</span> <span class="k">else</span> <span class="s2">""</span><span class="p">)</span>
 
 
@@ -334,9 +344,20 @@
         <span class="n">_v</span><span class="p">(</span><span class="n">out</span><span class="p">,</span> <span class="s2">"APA-MINUS"</span><span class="p">,</span> <span class="s2">"minus"</span><span class="p">,</span> <span class="s2">"Hyphen used as a minus sign."</span><span class="p">,</span> <span class="s2">"Use the minus sign − (U+2212)."</span><span class="p">,</span> <span class="n">text</span><span class="p">)</span>
     <span class="n">digits</span> <span class="o">=</span> <span class="n">val</span><span class="o">.</span><span class="n">lstrip</span><span class="p">(</span><span class="s2">"−-"</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">key</span> <span class="o">==</span> <span class="s2">"p"</span><span class="p">:</span>
+        <span class="n">probability</span> <span class="o">=</span> <span class="nb">float</span><span class="p">((</span><span class="n">val</span> <span class="o">+</span> <span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="s2">"exponent"</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">))</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"−"</span><span class="p">,</span> <span class="s2">"-"</span><span class="p">))</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="mi">0</span> <span class="o">&lt;=</span> <span class="n">probability</span> <span class="o">&lt;=</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="n">_v</span><span class="p">(</span>
+                <span class="n">out</span><span class="p">,</span>
+                <span class="s2">"APA-P-RANGE"</span><span class="p">,</span>
+                <span class="s2">"p"</span><span class="p">,</span>
+                <span class="s2">"p is outside [0, 1]."</span><span class="p">,</span>
+                <span class="s2">"Check the original test result for the correct p value."</span><span class="p">,</span>
+                <span class="n">text</span><span class="p">,</span>
+            <span class="p">)</span>
+            <span class="k">return</span>
         <span class="k">if</span> <span class="nb">float</span><span class="p">(</span><span class="n">digits</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
             <span class="n">_v</span><span class="p">(</span><span class="n">out</span><span class="p">,</span> <span class="s2">"APA-P-ZERO"</span><span class="p">,</span> <span class="s2">"p"</span><span class="p">,</span> <span class="s2">"p reported as zero."</span><span class="p">,</span> <span class="s2">"Write p &lt; .001."</span><span class="p">,</span> <span class="n">text</span><span class="p">)</span>
-        <span class="k">elif</span> <span class="n">m</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="s2">"rel"</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"="</span> <span class="ow">and</span> <span class="nb">float</span><span class="p">(</span><span class="n">digits</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">0.001</span><span class="p">:</span>
+        <span class="k">elif</span> <span class="n">m</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="s2">"rel"</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"="</span> <span class="ow">and</span> <span class="n">probability</span> <span class="o">&lt;</span> <span class="mf">0.001</span><span class="p">:</span>
             <span class="n">_v</span><span class="p">(</span><span class="n">out</span><span class="p">,</span> <span class="s2">"APA-P-SMALL"</span><span class="p">,</span> <span class="s2">"p"</span><span class="p">,</span> <span class="s2">"Exact p below .001."</span><span class="p">,</span> <span class="s2">"Write p &lt; .001."</span><span class="p">,</span> <span class="n">text</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">digits</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"0."</span><span class="p">):</span>
             <span class="n">_v</span><span class="p">(</span><span class="n">out</span><span class="p">,</span> <span class="s2">"APA-LEADING-ZERO"</span><span class="p">,</span> <span class="s2">"zero"</span><span class="p">,</span> <span class="s2">"Leading zero on p (cannot exceed 1)."</span><span class="p">,</span> <span class="s2">"Drop the zero: p = .032."</span><span class="p">,</span> <span class="n">text</span><span class="p">)</span>
@@ -394,6 +415,8 @@
             <span class="bp">self</span><span class="o">.</span><span class="n">depth</span> <span class="o">+=</span> <span class="mi">1</span>
         <span class="k">elif</span> <span class="n">tag</span> <span class="o">==</span> <span class="s2">"sup"</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">sup</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="k">elif</span> <span class="n">tag</span> <span class="o">==</span> <span class="s2">"sub"</span><span class="p">:</span>  <span class="c1"># n&lt;sub&gt;1&lt;/sub&gt; is n_1, as in the plain text</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">chars</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="s2">"_"</span><span class="p">,</span> <span class="kc">False</span><span class="p">))</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">handle_endtag</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">tag</span><span class="p">):</span>
         <span class="k">if</span> <span class="n">tag</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"i"</span><span class="p">,</span> <span class="s2">"em"</span><span class="p">)</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">depth</span><span class="p">:</span>

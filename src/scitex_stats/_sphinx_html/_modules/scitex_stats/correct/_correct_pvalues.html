@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>scitex_stats.correct._correct_pvalues &mdash; SciTeX Stats v1.2.1</title>
+  <title>scitex_stats.correct._correct_pvalues &mdash; SciTeX Stats v1.10.2</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -14,7 +14,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=ca842793"></script>
+      <script src="../../../_static/documentation_options.js?v=8ea4bfaa"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -66,7 +66,6 @@
 <p class="caption" role="heading"><span class="caption-text">User Guide</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../../choosing_tests.html">Choosing the Right Test</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../../choosing_tests.html#decision-flowchart">Decision Flowchart</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../choosing_tests.html#step-1-what-type-of-data">Step 1: What Type of Data?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../choosing_tests.html#step-2-how-many-groups">Step 2: How Many Groups?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../choosing_tests.html#step-3-check-assumptions">Step 3: Check Assumptions</a></li>
@@ -86,6 +85,8 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../cli.html">CLI Reference</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../../cli.html#overview">Overview</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../cli.html#core-commands">Core Commands</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../cli.html#run-a-test-on-a-csv">Run a test on a CSV</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../cli.html#run-the-standalone-calculator">Run the standalone calculator</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../cli.html#mcp-subcommands">MCP Subcommands</a></li>
 </ul>
 </li>
@@ -94,6 +95,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../mcp.html#starting-the-server">Starting the Server</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../mcp.html#mcp-client-configuration">MCP Client Configuration</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../mcp.html#available-tools">Available Tools</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../mcp.html#missing-values">Missing values</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../mcp.html#diagnostics">Diagnostics</a></li>
 </ul>
 </li>
@@ -199,9 +201,12 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatStyle.decimal_places_p"><code class="docutils literal notranslate"><span class="pre">StatStyle.decimal_places_p</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatStyle.decimal_places_stat"><code class="docutils literal notranslate"><span class="pre">StatStyle.decimal_places_stat</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatStyle.decimal_places_effect"><code class="docutils literal notranslate"><span class="pre">StatStyle.decimal_places_effect</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatStyle.leading_zero"><code class="docutils literal notranslate"><span class="pre">StatStyle.leading_zero</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatStyle._number"><code class="docutils literal notranslate"><span class="pre">StatStyle._number()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatStyle.format_stat"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_stat()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatStyle.format_p"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_p()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatStyle.format_effect"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_effect()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatStyle.format_ci"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_ci()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatStyle.format_n"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_n()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatStyle.p_to_stars"><code class="docutils literal notranslate"><span class="pre">StatStyle.p_to_stars()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatStyle.__init__"><code class="docutils literal notranslate"><span class="pre">StatStyle.__init__()</span></code></a></li>
@@ -220,6 +225,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.test_anova"><code class="docutils literal notranslate"><span class="pre">test_anova()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.test_anova_rm"><code class="docutils literal notranslate"><span class="pre">test_anova_rm()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.test_anova_2way"><code class="docutils literal notranslate"><span class="pre">test_anova_2way()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.test_welch_anova"><code class="docutils literal notranslate"><span class="pre">test_welch_anova()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.test_brunner_munzel"><code class="docutils literal notranslate"><span class="pre">test_brunner_munzel()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.test_wilcoxon"><code class="docutils literal notranslate"><span class="pre">test_wilcoxon()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.test_kruskal"><code class="docutils literal notranslate"><span class="pre">test_kruskal()</span></code></a></li>
@@ -248,6 +254,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../examples.html#example-1-basic-t-test">Example 1 — Basic t-test</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../examples.html#example-2-automatic-test-recommendation">Example 2 — Automatic test recommendation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../examples.html#example-3-multiple-comparison-correction">Example 3 — Multiple comparison correction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples.html#example-4-make-a-group-comparison-report">Example 4 — Make a group comparison report</a></li>
 </ul>
 </li>
 </ul>
@@ -284,122 +291,88 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Sequence</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Sequence</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="kn">import</span> <span class="n">NA</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">scitex_stats._schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">_to_native</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">._adjust</span><span class="w"> </span><span class="kn">import</span> <span class="n">METHODS</span> <span class="k">as</span> <span class="n">_METHODS</span>  <span class="c1"># noqa: F401 - earlier name</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._adjust</span><span class="w"> </span><span class="kn">import</span> <span class="n">adjust_pvalues</span><span class="p">,</span> <span class="n">check_alpha</span><span class="p">,</span> <span class="n">is_below</span><span class="p">,</span> <span class="n">resolve_method</span>
 
 <span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"correct_pvalues"</span><span class="p">]</span>
-
-<span class="n">_METHODS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"bonferroni"</span><span class="p">,</span> <span class="s2">"fdr_bh"</span><span class="p">,</span> <span class="s2">"fdr_by"</span><span class="p">,</span> <span class="s2">"holm"</span><span class="p">,</span> <span class="s2">"sidak"</span><span class="p">)</span>
 
 
 <div class="viewcode-block" id="correct_pvalues">
 <a class="viewcode-back" href="../../../api/index.html#scitex_stats.correct_pvalues">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">correct_pvalues</span><span class="p">(</span>
-    <span class="n">pvalues</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span>
+    <span class="n">pvalues</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]],</span>
     <span class="n">method</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"fdr_bh"</span><span class="p">,</span>
     <span class="n">alpha</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.05</span><span class="p">,</span>
+    <span class="n">n_tests</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Correct `pvalues` for multiple comparisons with one named method.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    pvalues</span>
-<span class="sd">        Raw p-values, one per test.</span>
+<span class="sd">        Raw p-values, one per test. A missing value (None, NaN or pandas.NA)</span>
+<span class="sd">        returns an adjusted NaN, is not rejected and does not count as an</span>
+<span class="sd">        observed test. A value outside 0 to 1 raises ``ValueError``.</span>
 <span class="sd">    method</span>
-<span class="sd">        ``"bonferroni"``, ``"holm"``, ``"sidak"``, ``"fdr_bh"`` or</span>
-<span class="sd">        ``"fdr_by"``. Any other name falls back to ``"fdr_bh"``; the</span>
-<span class="sd">        requested name is still echoed as ``method``.</span>
+<span class="sd">        ``"bonferroni"``, ``"holm"``, ``"sidak"``, ``"fdr_bh"`` (or ``"bh"``)</span>
+<span class="sd">        or ``"fdr_by"`` (or ``"by"``). Any other name raises ``ValueError``.</span>
 <span class="sd">    alpha</span>
-<span class="sd">        Family-wise (or false-discovery) level for ``reject_null``.</span>
+<span class="sd">        Family-wise (or false-discovery) level for ``reject_null``, 0 to 1.</span>
+
+<span class="sd">    n_tests</span>
+<span class="sd">        Planned family size. Defaults to the observed count. A larger family</span>
+<span class="sd">        is equivalent to padding with p=1 for the unmeasured hypotheses.</span>
+<span class="sd">        Missing slots keep their positions. Review why any tests are missing.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    dict</span>
-<span class="sd">        JSON-native: ``method``, ``alpha``, ``original_pvalues``,</span>
-<span class="sd">        ``corrected_pvalues``, ``reject_null``, ``n_significant``,</span>
-<span class="sd">        ``n_tests``. Uses statsmodels when installed, else an equivalent</span>
-<span class="sd">        NumPy implementation.</span>
+<span class="sd">        Python values: ``method`` (the canonical name), ``alpha``,</span>
+<span class="sd">        ``original_pvalues``, ``corrected_pvalues``, ``reject_null``,</span>
+<span class="sd">        ``n_significant``, ``n_tests`` (family size), ``n_observed``,</span>
+<span class="sd">        ``n_missing`` and a warning when any input was missing.</span>
+<span class="sd">        pandas.NA appears as None in the original values. Missing corrected</span>
+<span class="sd">        p-values remain NaN.</span>
 <span class="sd">    """</span>
-    <span class="n">pvalues</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">pvalues</span><span class="p">)</span>
-    <span class="n">sm_method</span> <span class="o">=</span> <span class="n">method</span> <span class="k">if</span> <span class="n">method</span> <span class="ow">in</span> <span class="n">_METHODS</span> <span class="k">else</span> <span class="s2">"fdr_bh"</span>
-    <span class="k">try</span><span class="p">:</span>
-        <span class="c1"># statsmodels imports parts of itself lazily, so an ImportError can</span>
-        <span class="c1"># surface from the call as well as from the import.</span>
-        <span class="kn">from</span><span class="w"> </span><span class="nn">statsmodels.stats.multitest</span><span class="w"> </span><span class="kn">import</span> <span class="n">multipletests</span>
-
-        <span class="n">_</span><span class="p">,</span> <span class="n">corrected</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">multipletests</span><span class="p">(</span>
-            <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">pvalues</span><span class="p">),</span> <span class="n">alpha</span><span class="o">=</span><span class="n">alpha</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="n">sm_method</span>
-        <span class="p">)</span>
-    <span class="k">except</span> <span class="ne">ImportError</span><span class="p">:</span>
-        <span class="k">return</span> <span class="n">_correct_without_statsmodels</span><span class="p">(</span><span class="n">pvalues</span><span class="p">,</span> <span class="n">method</span><span class="p">,</span> <span class="n">alpha</span><span class="p">)</span>
-
-    <span class="c1"># statsmodels rejects at p_adj &lt;= alpha; scitex-stats uses a strict</span>
-    <span class="c1"># "p &lt; alpha" everywhere, so the decision is made on the adjusted p.</span>
-    <span class="n">reject</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">corrected</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">alpha</span>
-
-    <span class="k">return</span> <span class="p">{</span>
+    <span class="n">method</span> <span class="o">=</span> <span class="n">resolve_method</span><span class="p">(</span><span class="n">method</span><span class="p">)</span>
+    <span class="n">check_alpha</span><span class="p">(</span><span class="n">alpha</span><span class="p">)</span>
+    <span class="n">pvalues</span> <span class="o">=</span> <span class="p">[</span><span class="kc">None</span> <span class="k">if</span> <span class="n">p</span> <span class="ow">is</span> <span class="n">NA</span> <span class="k">else</span> <span class="n">p</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">pvalues</span><span class="p">]</span>
+    <span class="n">corrected</span> <span class="o">=</span> <span class="n">adjust_pvalues</span><span class="p">(</span><span class="n">pvalues</span><span class="p">,</span> <span class="n">method</span><span class="p">,</span> <span class="n">n_tests</span><span class="o">=</span><span class="n">n_tests</span><span class="p">)</span>
+    <span class="n">observed</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">count_nonzero</span><span class="p">(</span><span class="o">~</span><span class="n">np</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">corrected</span><span class="p">)))</span>
+    <span class="n">size</span> <span class="o">=</span> <span class="n">observed</span> <span class="k">if</span> <span class="n">n_tests</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="nb">int</span><span class="p">(</span><span class="n">n_tests</span><span class="p">)</span>
+    <span class="n">missing</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">pvalues</span><span class="p">)</span> <span class="o">-</span> <span class="n">observed</span>
+    <span class="c1"># Strict, as everywhere in the package: significant means p &lt; alpha.</span>
+    <span class="n">reject</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">is_below</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">alpha</span><span class="p">)</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">corrected</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">bool</span><span class="p">)</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="p">{</span>
         <span class="s2">"method"</span><span class="p">:</span> <span class="n">method</span><span class="p">,</span>
-        <span class="s2">"alpha"</span><span class="p">:</span> <span class="n">alpha</span><span class="p">,</span>
-        <span class="s2">"original_pvalues"</span><span class="p">:</span> <span class="n">pvalues</span><span class="p">,</span>
+        <span class="s2">"alpha"</span><span class="p">:</span> <span class="n">_to_native</span><span class="p">(</span><span class="n">alpha</span><span class="p">),</span>
+        <span class="s2">"original_pvalues"</span><span class="p">:</span> <span class="n">_to_native</span><span class="p">(</span><span class="n">pvalues</span><span class="p">),</span>
         <span class="s2">"corrected_pvalues"</span><span class="p">:</span> <span class="n">corrected</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span>
         <span class="s2">"reject_null"</span><span class="p">:</span> <span class="n">reject</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span>
         <span class="s2">"n_significant"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">reject</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span>
-        <span class="s2">"n_tests"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">pvalues</span><span class="p">),</span>
-    <span class="p">}</span></div>
-
-
-
-<span class="k">def</span><span class="w"> </span><span class="nf">_correct_without_statsmodels</span><span class="p">(</span>
-    <span class="n">pvalues</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="n">method</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">alpha</span><span class="p">:</span> <span class="nb">float</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Apply the retained NumPy-only corrections without importing a backend."""</span>
-    <span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">pvalues</span><span class="p">)</span>
-    <span class="n">pvals</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">pvalues</span><span class="p">)</span>
-
-    <span class="c1"># Unknown methods fall back to fdr_bh, mirroring the statsmodels path.</span>
-    <span class="c1"># The requested name is still echoed in the output's "method" field.</span>
-    <span class="n">correct_method</span> <span class="o">=</span> <span class="n">method</span> <span class="k">if</span> <span class="n">method</span> <span class="ow">in</span> <span class="n">_METHODS</span> <span class="k">else</span> <span class="s2">"fdr_bh"</span>
-
-    <span class="k">if</span> <span class="n">correct_method</span> <span class="o">==</span> <span class="s2">"bonferroni"</span><span class="p">:</span>
-        <span class="n">corrected</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">minimum</span><span class="p">(</span><span class="n">pvals</span> <span class="o">*</span> <span class="n">n</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>
-    <span class="k">elif</span> <span class="n">correct_method</span> <span class="o">==</span> <span class="s2">"holm"</span><span class="p">:</span>
-        <span class="n">sorted_idx</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">argsort</span><span class="p">(</span><span class="n">pvals</span><span class="p">)</span>
-        <span class="n">corrected</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>
-        <span class="n">cummax</span> <span class="o">=</span> <span class="mf">0.0</span>
-        <span class="k">for</span> <span class="n">rank</span><span class="p">,</span> <span class="n">idx</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">sorted_idx</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
-            <span class="n">adj</span> <span class="o">=</span> <span class="nb">min</span><span class="p">((</span><span class="n">n</span> <span class="o">-</span> <span class="n">rank</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="n">pvals</span><span class="p">[</span><span class="n">idx</span><span class="p">],</span> <span class="mf">1.0</span><span class="p">)</span>
-            <span class="n">adj</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">adj</span><span class="p">,</span> <span class="n">cummax</span><span class="p">)</span>
-            <span class="n">corrected</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span> <span class="o">=</span> <span class="n">adj</span>
-            <span class="n">cummax</span> <span class="o">=</span> <span class="n">adj</span>
-    <span class="k">elif</span> <span class="n">correct_method</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"fdr_bh"</span><span class="p">,</span> <span class="s2">"fdr_by"</span><span class="p">):</span>
-        <span class="n">factor</span> <span class="o">=</span> <span class="p">(</span>
-            <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="mf">1.0</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">n</span> <span class="o">+</span> <span class="mi">1</span><span class="p">))</span> <span class="k">if</span> <span class="n">correct_method</span> <span class="o">==</span> <span class="s2">"fdr_by"</span> <span class="k">else</span> <span class="mf">1.0</span>
-        <span class="p">)</span>
-        <span class="n">sorted_idx</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">argsort</span><span class="p">(</span><span class="n">pvals</span><span class="p">)</span>
-        <span class="n">corrected</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>
-        <span class="n">prev</span> <span class="o">=</span> <span class="mf">1.0</span>
-        <span class="k">for</span> <span class="n">rank</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">):</span>
-            <span class="n">idx</span> <span class="o">=</span> <span class="n">sorted_idx</span><span class="p">[</span><span class="n">rank</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span>
-            <span class="n">bh</span> <span class="o">=</span> <span class="n">pvals</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span> <span class="o">*</span> <span class="n">n</span> <span class="o">/</span> <span class="n">rank</span> <span class="o">*</span> <span class="n">factor</span>
-            <span class="n">val</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">bh</span><span class="p">,</span> <span class="n">prev</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>
-            <span class="n">corrected</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span> <span class="o">=</span> <span class="n">val</span>
-            <span class="n">prev</span> <span class="o">=</span> <span class="n">val</span>
-    <span class="k">else</span><span class="p">:</span>  <span class="c1"># sidak</span>
-        <span class="n">corrected</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
-        <span class="n">not_one</span> <span class="o">=</span> <span class="n">pvals</span> <span class="o">!=</span> <span class="mf">1.0</span>
-        <span class="n">corrected</span><span class="p">[</span><span class="n">not_one</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">expm1</span><span class="p">(</span><span class="n">n</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">log1p</span><span class="p">(</span><span class="o">-</span><span class="n">pvals</span><span class="p">[</span><span class="n">not_one</span><span class="p">]))</span>
-
-    <span class="n">reject_null</span> <span class="o">=</span> <span class="n">corrected</span> <span class="o">&lt;</span> <span class="n">alpha</span>
-    <span class="k">return</span> <span class="p">{</span>
-        <span class="s2">"method"</span><span class="p">:</span> <span class="n">method</span><span class="p">,</span>
-        <span class="s2">"alpha"</span><span class="p">:</span> <span class="n">alpha</span><span class="p">,</span>
-        <span class="s2">"original_pvalues"</span><span class="p">:</span> <span class="n">pvalues</span><span class="p">,</span>
-        <span class="s2">"corrected_pvalues"</span><span class="p">:</span> <span class="n">corrected</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span>
-        <span class="s2">"reject_null"</span><span class="p">:</span> <span class="n">reject_null</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span>
-        <span class="s2">"n_significant"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">reject_null</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span>
-        <span class="s2">"n_tests"</span><span class="p">:</span> <span class="n">n</span><span class="p">,</span>
+        <span class="s2">"n_tests"</span><span class="p">:</span> <span class="n">size</span><span class="p">,</span>
+        <span class="s2">"n_observed"</span><span class="p">:</span> <span class="n">observed</span><span class="p">,</span>
+        <span class="s2">"n_missing"</span><span class="p">:</span> <span class="n">missing</span><span class="p">,</span>
     <span class="p">}</span>
+    <span class="k">if</span> <span class="n">missing</span><span class="p">:</span>
+        <span class="n">message</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">missing</span><span class="si">}</span><span class="s2"> of </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">pvalues</span><span class="p">)</span><span class="si">}</span><span class="s2"> p values missing, corrected for </span><span class="si">{</span><span class="n">size</span><span class="si">}</span><span class="s2">"</span>
+        <span class="k">if</span> <span class="n">n_tests</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">message</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">". For the planned family pass n_tests=</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">pvalues</span><span class="p">)</span><span class="si">}</span><span class="s2">."</span>
+        <span class="n">result</span><span class="p">[</span><span class="s2">"warning"</span><span class="p">]</span> <span class="o">=</span> <span class="n">message</span>
+    <span class="k">return</span> <span class="n">result</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_correct_without_statsmodels</span><span class="p">(</span><span class="n">pvalues</span><span class="p">,</span> <span class="n">method</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">alpha</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Earlier name of the NumPy path, which is the only one now."""</span>
+    <span class="k">return</span> <span class="n">correct_pvalues</span><span class="p">(</span><span class="n">pvalues</span><span class="p">,</span> <span class="n">method</span><span class="p">,</span> <span class="n">alpha</span><span class="p">)</span>
 
 
 <span class="c1"># EOF</span>

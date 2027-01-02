@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Examples &mdash; SciTeX Stats v1.2.1</title>
+  <title>Examples &mdash; SciTeX Stats v1.10.2</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
@@ -15,7 +15,7 @@
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=ca842793"></script>
+      <script src="_static/documentation_options.js?v=8ea4bfaa"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -68,7 +68,6 @@
 <p class="caption" role="heading"><span class="caption-text">User Guide</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="choosing_tests.html">Choosing the Right Test</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="choosing_tests.html#decision-flowchart">Decision Flowchart</a></li>
 <li class="toctree-l2"><a class="reference internal" href="choosing_tests.html#step-1-what-type-of-data">Step 1: What Type of Data?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="choosing_tests.html#step-2-how-many-groups">Step 2: How Many Groups?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="choosing_tests.html#step-3-check-assumptions">Step 3: Check Assumptions</a></li>
@@ -88,6 +87,8 @@
 <li class="toctree-l1"><a class="reference internal" href="cli.html">CLI Reference</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="cli.html#overview">Overview</a></li>
 <li class="toctree-l2"><a class="reference internal" href="cli.html#core-commands">Core Commands</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cli.html#run-a-test-on-a-csv">Run a test on a CSV</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cli.html#run-the-standalone-calculator">Run the standalone calculator</a></li>
 <li class="toctree-l2"><a class="reference internal" href="cli.html#mcp-subcommands">MCP Subcommands</a></li>
 </ul>
 </li>
@@ -96,6 +97,7 @@
 <li class="toctree-l2"><a class="reference internal" href="mcp.html#starting-the-server">Starting the Server</a></li>
 <li class="toctree-l2"><a class="reference internal" href="mcp.html#mcp-client-configuration">MCP Client Configuration</a></li>
 <li class="toctree-l2"><a class="reference internal" href="mcp.html#available-tools">Available Tools</a></li>
+<li class="toctree-l2"><a class="reference internal" href="mcp.html#missing-values">Missing values</a></li>
 <li class="toctree-l2"><a class="reference internal" href="mcp.html#diagnostics">Diagnostics</a></li>
 </ul>
 </li>
@@ -201,9 +203,12 @@
 <li class="toctree-l3"><a class="reference internal" href="api/index.html#scitex_stats.StatStyle.decimal_places_p"><code class="docutils literal notranslate"><span class="pre">StatStyle.decimal_places_p</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/index.html#scitex_stats.StatStyle.decimal_places_stat"><code class="docutils literal notranslate"><span class="pre">StatStyle.decimal_places_stat</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/index.html#scitex_stats.StatStyle.decimal_places_effect"><code class="docutils literal notranslate"><span class="pre">StatStyle.decimal_places_effect</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/index.html#scitex_stats.StatStyle.leading_zero"><code class="docutils literal notranslate"><span class="pre">StatStyle.leading_zero</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/index.html#scitex_stats.StatStyle._number"><code class="docutils literal notranslate"><span class="pre">StatStyle._number()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/index.html#scitex_stats.StatStyle.format_stat"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_stat()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/index.html#scitex_stats.StatStyle.format_p"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_p()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/index.html#scitex_stats.StatStyle.format_effect"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_effect()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/index.html#scitex_stats.StatStyle.format_ci"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_ci()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/index.html#scitex_stats.StatStyle.format_n"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_n()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/index.html#scitex_stats.StatStyle.p_to_stars"><code class="docutils literal notranslate"><span class="pre">StatStyle.p_to_stars()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/index.html#scitex_stats.StatStyle.__init__"><code class="docutils literal notranslate"><span class="pre">StatStyle.__init__()</span></code></a></li>
@@ -222,6 +227,7 @@
 <li class="toctree-l2"><a class="reference internal" href="api/index.html#scitex_stats.test_anova"><code class="docutils literal notranslate"><span class="pre">test_anova()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/index.html#scitex_stats.test_anova_rm"><code class="docutils literal notranslate"><span class="pre">test_anova_rm()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/index.html#scitex_stats.test_anova_2way"><code class="docutils literal notranslate"><span class="pre">test_anova_2way()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/index.html#scitex_stats.test_welch_anova"><code class="docutils literal notranslate"><span class="pre">test_welch_anova()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/index.html#scitex_stats.test_brunner_munzel"><code class="docutils literal notranslate"><span class="pre">test_brunner_munzel()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/index.html#scitex_stats.test_wilcoxon"><code class="docutils literal notranslate"><span class="pre">test_wilcoxon()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/index.html#scitex_stats.test_kruskal"><code class="docutils literal notranslate"><span class="pre">test_kruskal()</span></code></a></li>
@@ -250,6 +256,7 @@
 <li class="toctree-l2"><a class="reference internal" href="#example-1-basic-t-test">Example 1 — Basic t-test</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#example-2-automatic-test-recommendation">Example 2 — Automatic test recommendation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#example-3-multiple-comparison-correction">Example 3 — Multiple comparison correction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#example-4-make-a-group-comparison-report">Example 4 — Make a group comparison report</a></li>
 </ul>
 </li>
 </ul>
@@ -280,9 +287,8 @@
              
   <section id="examples">
 <h1>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h1>
-<p>Three runnable Jupyter notebooks ship with the package under
-<code class="docutils literal notranslate"><span class="pre">examples/</span></code> — each one executes end-to-end in CI and is the
-canonical reference for its workflow.</p>
+<p>The source checkout includes three runnable Jupyter notebooks under
+<code class="docutils literal notranslate"><span class="pre">examples/</span></code>. CI executes each notebook end to end.</p>
 <table class="docutils align-default">
 <colgroup>
 <col style="width: 35.0%" />
@@ -305,8 +311,10 @@ canonical reference for its workflow.</p>
 </tr>
 </tbody>
 </table>
-<p>To re-execute every notebook in place (refreshing outputs):</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>bash<span class="w"> </span>examples/00_run_all.sh
+<p>From the source checkout, use the same Python environment in which you installed
+<code class="docutils literal notranslate"><span class="pre">scitex-stats</span></code>. The runner refreshes the notebook outputs in place.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>nbconvert<span class="w"> </span>ipykernel
+bash<span class="w"> </span>examples/00_run_all.sh
 </pre></div>
 </div>
 <section id="example-1-basic-t-test">
@@ -331,7 +339,7 @@ p-value, and effect size — generated from the unified result dictionary.</span
 <span class="k">assert</span> <span class="n">result</span><span class="p">[</span><span class="s2">"stat_symbol"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"t"</span>
 <span class="k">assert</span> <span class="n">result</span><span class="p">[</span><span class="s2">"effect_size_metric"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"Cohen's d"</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="s2">"formatted"</span><span class="p">])</span>
-<span class="c1"># → t = -3.2101, p = .002, Cohen's d = -0.829, **</span>
+<span class="c1"># → t = -2.923, p = .005, Cohen's d = -0.755, **</span>
 </pre></div>
 </div>
 </section>
@@ -346,8 +354,8 @@ p-value, and effect size — generated from the unified result dictionary.</span
     <span class="n">design</span><span class="o">=</span><span class="s2">"between"</span><span class="p">,</span>
     <span class="n">paired</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
 <span class="p">)</span>
-<span class="n">ss</span><span class="o">.</span><span class="n">recommend_tests</span><span class="p">(</span><span class="n">ctx</span><span class="p">,</span> <span class="n">top_k</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
-<span class="c1"># → ['ttest_ind', 'welch_t', 'brunner_munzel']</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">ss</span><span class="o">.</span><span class="n">recommend_tests</span><span class="p">(</span><span class="n">ctx</span><span class="p">,</span> <span class="n">top_k</span><span class="o">=</span><span class="mi">3</span><span class="p">))</span>
+<span class="c1"># → ['ttest_welch', 'brunner_munzel', 'mannwhitneyu']</span>
 </pre></div>
 </div>
 </section>
@@ -368,6 +376,37 @@ p-value, and effect size — generated from the unified result dictionary.</span
 <span class="c1"># → BH-adjusted p-values + rejection mask + α_adjusted per comparison</span>
 </pre></div>
 </div>
+</section>
+<section id="example-4-make-a-group-comparison-report">
+<h2>Example 4 — Make a group comparison report<a class="headerlink" href="#example-4-make-a-group-comparison-report" title="Link to this heading"></a></h2>
+<p>This example writes the test choice, assumption checks, and effect size to
+<code class="docutils literal notranslate"><span class="pre">report.md</span></code> and saves the figure as <code class="docutils literal notranslate"><span class="pre">report-figure-1.svg</span></code>.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">scitex_stats</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">ss</span>
+
+<span class="n">groups</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"A"</span><span class="p">:</span> <span class="p">[</span><span class="mi">480</span><span class="p">,</span> <span class="mi">520</span><span class="p">,</span> <span class="mi">510</span><span class="p">,</span> <span class="mi">495</span><span class="p">,</span> <span class="mi">505</span><span class="p">],</span>
+    <span class="s2">"B"</span><span class="p">:</span> <span class="p">[</span><span class="mi">465</span><span class="p">,</span> <span class="mi">480</span><span class="p">,</span> <span class="mi">470</span><span class="p">,</span> <span class="mi">460</span><span class="p">,</span> <span class="mi">475</span><span class="p">],</span>
+<span class="p">}</span>
+<span class="n">report</span> <span class="o">=</span> <span class="n">ss</span><span class="o">.</span><span class="n">report</span><span class="p">(</span>
+    <span class="n">groups</span><span class="p">,</span> <span class="n">design</span><span class="o">=</span><span class="s2">"between"</span><span class="p">,</span> <span class="n">output</span><span class="o">=</span><span class="s2">"report.md"</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">[</span><span class="s2">"md"</span><span class="p">],</span>
+    <span class="n">y_label</span><span class="o">=</span><span class="s2">"Reaction time (ms)"</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">report</span><span class="p">[</span><span class="s2">"summary"</span><span class="p">][</span><span class="s2">"primary_apa"</span><span class="p">])</span>
+<span class="c1"># → t(6.01) = 4.17, p = .006, d = 2.63, 95% CI [0.94, 4.33], n₁ = 5, n₂ = 5</span>
+</pre></div>
+</div>
+<figure class="align-default" id="id2">
+<img alt="Reaction times in milliseconds for groups A and B" src="_images/stats-reaction-times.png" />
+<figcaption>
+<p><span class="caption-text">The comparison plot from the report.</span><a class="headerlink" href="#id2" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<figure class="align-default" id="id3">
+<img alt="Statistical result and interpretation in the report" src="_images/stats-result.png" />
+<figcaption>
+<p><span class="caption-text">An excerpt of the report.</span><a class="headerlink" href="#id3" title="Link to this image"></a></p>
+</figcaption>
+</figure>
 </section>
 </section>
 

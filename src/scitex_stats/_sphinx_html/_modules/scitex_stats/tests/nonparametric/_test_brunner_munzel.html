@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>scitex_stats.tests.nonparametric._test_brunner_munzel &mdash; SciTeX Stats v1.2.1</title>
+  <title>scitex_stats.tests.nonparametric._test_brunner_munzel &mdash; SciTeX Stats v1.10.2</title>
       <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../../_static/copybutton.css?v=76b2166b" />
@@ -14,7 +14,7 @@
   
       <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../../_static/documentation_options.js?v=ca842793"></script>
+      <script src="../../../../_static/documentation_options.js?v=8ea4bfaa"></script>
       <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -66,7 +66,6 @@
 <p class="caption" role="heading"><span class="caption-text">User Guide</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../../../choosing_tests.html">Choosing the Right Test</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../../../choosing_tests.html#decision-flowchart">Decision Flowchart</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../choosing_tests.html#step-1-what-type-of-data">Step 1: What Type of Data?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../choosing_tests.html#step-2-how-many-groups">Step 2: How Many Groups?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../choosing_tests.html#step-3-check-assumptions">Step 3: Check Assumptions</a></li>
@@ -86,6 +85,8 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../../cli.html">CLI Reference</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../../../cli.html#overview">Overview</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../cli.html#core-commands">Core Commands</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../cli.html#run-a-test-on-a-csv">Run a test on a CSV</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../cli.html#run-the-standalone-calculator">Run the standalone calculator</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../cli.html#mcp-subcommands">MCP Subcommands</a></li>
 </ul>
 </li>
@@ -94,6 +95,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../../mcp.html#starting-the-server">Starting the Server</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../mcp.html#mcp-client-configuration">MCP Client Configuration</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../mcp.html#available-tools">Available Tools</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../mcp.html#missing-values">Missing values</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../mcp.html#diagnostics">Diagnostics</a></li>
 </ul>
 </li>
@@ -199,9 +201,12 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.decimal_places_p"><code class="docutils literal notranslate"><span class="pre">StatStyle.decimal_places_p</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.decimal_places_stat"><code class="docutils literal notranslate"><span class="pre">StatStyle.decimal_places_stat</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.decimal_places_effect"><code class="docutils literal notranslate"><span class="pre">StatStyle.decimal_places_effect</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.leading_zero"><code class="docutils literal notranslate"><span class="pre">StatStyle.leading_zero</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle._number"><code class="docutils literal notranslate"><span class="pre">StatStyle._number()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.format_stat"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_stat()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.format_p"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_p()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.format_effect"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_effect()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.format_ci"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_ci()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.format_n"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_n()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.p_to_stars"><code class="docutils literal notranslate"><span class="pre">StatStyle.p_to_stars()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.__init__"><code class="docutils literal notranslate"><span class="pre">StatStyle.__init__()</span></code></a></li>
@@ -220,6 +225,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.test_anova"><code class="docutils literal notranslate"><span class="pre">test_anova()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.test_anova_rm"><code class="docutils literal notranslate"><span class="pre">test_anova_rm()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.test_anova_2way"><code class="docutils literal notranslate"><span class="pre">test_anova_2way()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.test_welch_anova"><code class="docutils literal notranslate"><span class="pre">test_welch_anova()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.test_brunner_munzel"><code class="docutils literal notranslate"><span class="pre">test_brunner_munzel()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.test_wilcoxon"><code class="docutils literal notranslate"><span class="pre">test_wilcoxon()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.test_kruskal"><code class="docutils literal notranslate"><span class="pre">test_kruskal()</span></code></a></li>
@@ -248,6 +254,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../../examples.html#example-1-basic-t-test">Example 1 — Basic t-test</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../examples.html#example-2-automatic-test-recommendation">Example 2 — Automatic test recommendation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../examples.html#example-3-multiple-comparison-correction">Example 3 — Multiple comparison correction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../examples.html#example-4-make-a-group-comparison-report">Example 4 — Make a group comparison report</a></li>
 </ul>
 </li>
 </ul>
@@ -285,7 +292,7 @@
 
 <span class="sd">Functionalities:</span>
 <span class="sd">  - Perform Brunner-Munzel test (non-parametric alternative to t-test)</span>
-<span class="sd">  - Compute both P(X&gt;Y) and Cliff's delta effect sizes</span>
+<span class="sd">  - Compute both P(X&gt;Y) + P(X=Y)/2 and Cliff's delta effect sizes</span>
 <span class="sd">  - Generate visualizations with significance indicators</span>
 <span class="sd">  - Support flexible output formats (dict or DataFrame)</span>
 
@@ -310,6 +317,7 @@
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">_mpl_plt</span>  <span class="c1"># noqa: E402</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">scitex_stats._logging</span><span class="w"> </span><span class="kn">import</span> <span class="n">getLogger</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scitex_stats._provenance</span><span class="w"> </span><span class="kn">import</span> <span class="n">as_float</span>  <span class="c1"># noqa: E402</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">scitex_stats._utils._formatters</span><span class="w"> </span><span class="kn">import</span> <span class="n">fmt_stat</span><span class="p">,</span> <span class="n">fmt_sym</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">scitex_stats._utils._apa._numbers</span><span class="w"> </span><span class="kn">import</span> <span class="n">format_p_text</span>  <span class="c1"># noqa: E402</span>
 
@@ -377,9 +385,9 @@
 <span class="sd">        - pvalue: p-value</span>
 <span class="sd">        - stars: Significance stars</span>
 <span class="sd">        - rejected: Whether null hypothesis is rejected</span>
-<span class="sd">        - effect_size: P(X &gt; Y) (primary effect size)</span>
-<span class="sd">        - effect_size_metric: 'P(X&gt;Y)'</span>
-<span class="sd">        - effect_size_interpretation: Interpretation of P(X&gt;Y)</span>
+<span class="sd">        - effect_size: P(X &gt; Y) + P(X = Y)/2 (primary effect size)</span>
+<span class="sd">        - effect_size_metric: 'P(X&gt;Y)' (legacy label for the tie-adjusted effect)</span>
+<span class="sd">        - effect_size_interpretation: Interpretation of the tie-adjusted probability</span>
 <span class="sd">        - effect_size_secondary: Cliff's delta (secondary effect size)</span>
 <span class="sd">        - effect_size_secondary_metric: "Cliff's delta"</span>
 <span class="sd">        - effect_size_secondary_interpretation: Interpretation of delta</span>
@@ -405,20 +413,21 @@
 <span class="sd">    .. math::</span>
 <span class="sd">        W = \frac{\hat{p} - 0.5}{\sqrt{\hat{\sigma}^2}}</span>
 
-<span class="sd">    where :math:`\hat{p}` is an estimate of P(X &gt; Y).</span>
+<span class="sd">    where :math:`\hat{p}` is an estimate of P(X &lt; Y) + P(X = Y)/2, so that W is</span>
+<span class="sd">    negative when X tends to be larger (as in SciPy and in Brunner &amp; Munzel).</span>
 
 <span class="sd">    **Effect Sizes:**</span>
 
-<span class="sd">    1. **P(X &gt; Y)**: Probability that a random value from X exceeds a random</span>
-<span class="sd">       value from Y. Interpretation:</span>
+<span class="sd">    1. **P(X &gt; Y) + ½ P(X = Y)**: Probability that a random value from X</span>
+<span class="sd">       exceeds one from Y, with half credit for ties. Interpretation:</span>
 
 <span class="sd">       - 0.50: No effect (chance)</span>
 <span class="sd">       - 0.56: Small effect</span>
 <span class="sd">       - 0.64: Medium effect</span>
 <span class="sd">       - 0.71: Large effect</span>
 
-<span class="sd">    2. **Cliff's delta (δ)**: Ranges from -1 to 1, related to P(X&gt;Y) by:</span>
-<span class="sd">       δ = 2×P(X&gt;Y) - 1. Interpretation:</span>
+<span class="sd">    2. **Cliff's delta (δ)**: Ranges from -1 to 1. With the tie-adjusted</span>
+<span class="sd">       probability above denoted by A, δ = 2A - 1. Interpretation:</span>
 
 <span class="sd">       - :math:`|\delta|` &lt; 0.147: Negligible</span>
 <span class="sd">       - :math:`|\delta|` &lt; 0.33: Small</span>
@@ -442,11 +451,11 @@
 <span class="sd">    &gt;&gt;&gt; y = np.array([2, 3, 4, 5, 6])</span>
 <span class="sd">    &gt;&gt;&gt; result = test_brunner_munzel(x, y)</span>
 <span class="sd">    &gt;&gt;&gt; result['pvalue']</span>
-<span class="sd">    0.109...</span>
-<span class="sd">    &gt;&gt;&gt; result['effect_size']  # P(X &gt; Y)</span>
-<span class="sd">    0.2</span>
+<span class="sd">    0.3493...</span>
+<span class="sd">    &gt;&gt;&gt; result['effect_size']  # P(X &gt; Y) + P(X = Y)/2</span>
+<span class="sd">    0.32</span>
 <span class="sd">    &gt;&gt;&gt; result['effect_size_secondary']  # Cliff's delta</span>
-<span class="sd">    -0.6</span>
+<span class="sd">    -0.36</span>
 
 <span class="sd">    &gt;&gt;&gt; # With auto-created figure</span>
 <span class="sd">    &gt;&gt;&gt; result = test_brunner_munzel(x, y, plot=True)</span>
@@ -469,15 +478,14 @@
         <span class="n">cliffs_delta</span><span class="p">,</span>
         <span class="n">interpret_cliffs_delta</span><span class="p">,</span>
         <span class="n">interpret_prob_superiority</span><span class="p">,</span>
-        <span class="n">prob_superiority</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">scitex_stats._utils._effect_size_ci</span><span class="w"> </span><span class="kn">import</span> <span class="n">brunner_munzel_df</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">scitex_stats._utils._formatters</span><span class="w"> </span><span class="kn">import</span> <span class="n">p2stars</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">scitex_stats._utils._normalizers</span><span class="w"> </span><span class="kn">import</span> <span class="n">force_dataframe</span>
 
     <span class="c1"># Convert to numpy arrays and remove NaN</span>
-    <span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
-    <span class="n">y</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">y</span><span class="p">)</span>
+    <span class="n">x</span> <span class="o">=</span> <span class="n">as_float</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="s2">"x"</span><span class="p">)</span>
+    <span class="n">y</span> <span class="o">=</span> <span class="n">as_float</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="s2">"y"</span><span class="p">)</span>
     <span class="n">x</span> <span class="o">=</span> <span class="n">x</span><span class="p">[</span><span class="o">~</span><span class="n">np</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">x</span><span class="p">)]</span>
     <span class="n">y</span> <span class="o">=</span> <span class="n">y</span><span class="p">[</span><span class="o">~</span><span class="n">np</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">y</span><span class="p">)]</span>
 
@@ -489,21 +497,18 @@
     <span class="n">w_stat</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">bm_result</span><span class="o">.</span><span class="n">statistic</span><span class="p">)</span>
     <span class="n">pvalue</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">bm_result</span><span class="o">.</span><span class="n">pvalue</span><span class="p">)</span>
 
-    <span class="c1"># Compute effect sizes</span>
-    <span class="n">prob_xy</span> <span class="o">=</span> <span class="n">prob_superiority</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span>
+    <span class="c1"># Compute effect sizes. P(X&gt;Y) with a tie counted one half, as the test itself</span>
+    <span class="c1"># does, is (1 + delta) / 2.</span>
     <span class="n">delta</span> <span class="o">=</span> <span class="n">cliffs_delta</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span>
+    <span class="n">prob_xy</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">delta</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span>
 
     <span class="c1"># Interpretations</span>
     <span class="n">prob_interp</span> <span class="o">=</span> <span class="n">interpret_prob_superiority</span><span class="p">(</span><span class="n">prob_xy</span><span class="p">)</span>
     <span class="n">delta_interp</span> <span class="o">=</span> <span class="n">interpret_cliffs_delta</span><span class="p">(</span><span class="n">delta</span><span class="p">)</span>
 
-    <span class="c1"># Create null hypothesis description</span>
-    <span class="k">if</span> <span class="n">alternative</span> <span class="o">==</span> <span class="s2">"two-sided"</span><span class="p">:</span>
-        <span class="n">H0</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"P(</span><span class="si">{</span><span class="n">var_x</span><span class="si">}</span><span class="s2"> &gt; </span><span class="si">{</span><span class="n">var_y</span><span class="si">}</span><span class="s2">) = 0.5"</span>
-    <span class="k">elif</span> <span class="n">alternative</span> <span class="o">==</span> <span class="s2">"greater"</span><span class="p">:</span>
-        <span class="n">H0</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"P(</span><span class="si">{</span><span class="n">var_x</span><span class="si">}</span><span class="s2"> &gt; </span><span class="si">{</span><span class="n">var_y</span><span class="si">}</span><span class="s2">) ≤ 0.5"</span>
-    <span class="k">else</span><span class="p">:</span>  <span class="c1"># less</span>
-        <span class="n">H0</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"P(</span><span class="si">{</span><span class="n">var_x</span><span class="si">}</span><span class="s2"> &gt; </span><span class="si">{</span><span class="n">var_y</span><span class="si">}</span><span class="s2">) ≥ 0.5"</span>
+    <span class="n">relation</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"two-sided"</span><span class="p">:</span> <span class="s2">"="</span><span class="p">,</span> <span class="s2">"greater"</span><span class="p">:</span> <span class="s2">"≤"</span><span class="p">,</span> <span class="s2">"less"</span><span class="p">:</span> <span class="s2">"≥"</span><span class="p">}[</span><span class="n">alternative</span><span class="p">]</span>
+    <span class="n">probability</span> <span class="o">=</span> <span class="n">_superiority_label</span><span class="p">(</span><span class="n">var_x</span><span class="p">,</span> <span class="n">var_y</span><span class="p">)</span>
+    <span class="n">H0</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">probability</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">relation</span><span class="si">}</span><span class="s2"> 0.5"</span>
 
     <span class="c1"># Compile results</span>
     <span class="n">result</span> <span class="o">=</span> <span class="p">{</span>
@@ -535,7 +540,7 @@
             <span class="sa">f</span><span class="s2">"Brunner-Munzel: W = </span><span class="si">{</span><span class="n">w_stat</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">format_p_text</span><span class="p">(</span><span class="n">pvalue</span><span class="p">)</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">p2stars</span><span class="p">(</span><span class="n">pvalue</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
         <span class="p">)</span>
         <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
-            <span class="sa">f</span><span class="s2">"P(X&gt;Y) = </span><span class="si">{</span><span class="n">prob_xy</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">prob_interp</span><span class="si">}</span><span class="s2">), Cliff's δ = </span><span class="si">{</span><span class="n">delta</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">delta_interp</span><span class="si">}</span><span class="s2">)"</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">probability</span><span class="si">}</span><span class="s2"> = </span><span class="si">{</span><span class="n">prob_xy</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">prob_interp</span><span class="si">}</span><span class="s2">), Cliff's δ = </span><span class="si">{</span><span class="n">delta</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">delta_interp</span><span class="si">}</span><span class="s2">)"</span>
         <span class="p">)</span>
 
     <span class="c1"># Auto-enable plotting if ax is provided</span>
@@ -556,6 +561,10 @@
 
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_superiority_label</span><span class="p">(</span><span class="n">x</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">y</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">separator</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">" + "</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="k">return</span> <span class="sa">f</span><span class="s2">"P(</span><span class="si">{</span><span class="n">x</span><span class="si">}</span><span class="s2"> &gt; </span><span class="si">{</span><span class="n">y</span><span class="si">}</span><span class="s2">)</span><span class="si">{</span><span class="n">separator</span><span class="si">}</span><span class="s2">½ P(</span><span class="si">{</span><span class="n">x</span><span class="si">}</span><span class="s2"> = </span><span class="si">{</span><span class="n">y</span><span class="si">}</span><span class="s2">)"</span>
+
+
 <span class="k">def</span><span class="w"> </span><span class="nf">_plot_brunner_munzel</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">var_x</span><span class="p">,</span> <span class="n">var_y</span><span class="p">,</span> <span class="n">result</span><span class="p">,</span> <span class="n">ax</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Create violin+swarm visualization for Brunner-Munzel test on given axes."""</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">scitex_stats._plot_helpers</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
@@ -567,12 +576,13 @@
     <span class="n">violin_swarm</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="p">[</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="n">var_x</span><span class="p">,</span> <span class="n">var_y</span><span class="p">])</span>
     <span class="n">significance_bracket</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">result</span><span class="p">[</span><span class="s2">"stars"</span><span class="p">],</span> <span class="p">[</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">])</span>
 
+    <span class="n">probability</span> <span class="o">=</span> <span class="n">_superiority_label</span><span class="p">(</span><span class="n">fmt_sym</span><span class="p">(</span><span class="s2">"X"</span><span class="p">),</span> <span class="n">fmt_sym</span><span class="p">(</span><span class="s2">"Y"</span><span class="p">),</span> <span class="n">separator</span><span class="o">=</span><span class="s2">"</span><span class="se">\n</span><span class="s2">+ "</span><span class="p">)</span>
     <span class="n">stats_text_box</span><span class="p">(</span>
         <span class="n">ax</span><span class="p">,</span>
         <span class="p">[</span>
             <span class="n">fmt_stat</span><span class="p">(</span><span class="s2">"W"</span><span class="p">,</span> <span class="n">result</span><span class="p">[</span><span class="s2">"statistic"</span><span class="p">]),</span>
-            <span class="n">fmt_stat</span><span class="p">(</span><span class="s2">"p"</span><span class="p">,</span> <span class="n">result</span><span class="p">[</span><span class="s2">"pvalue"</span><span class="p">],</span> <span class="n">fmt</span><span class="o">=</span><span class="s2">".4f"</span><span class="p">,</span> <span class="n">stars</span><span class="o">=</span><span class="n">result</span><span class="p">[</span><span class="s2">"stars"</span><span class="p">]),</span>
-            <span class="sa">f</span><span class="s2">"P(</span><span class="si">{</span><span class="n">fmt_sym</span><span class="p">(</span><span class="s1">'X'</span><span class="p">)</span><span class="si">}</span><span class="s2">&gt;</span><span class="si">{</span><span class="n">fmt_sym</span><span class="p">(</span><span class="s1">'Y'</span><span class="p">)</span><span class="si">}</span><span class="s2">) = </span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">'effect_size'</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+            <span class="n">fmt_stat</span><span class="p">(</span><span class="s2">"p"</span><span class="p">,</span> <span class="n">result</span><span class="p">[</span><span class="s2">"pvalue"</span><span class="p">],</span> <span class="n">stars</span><span class="o">=</span><span class="n">result</span><span class="p">[</span><span class="s2">"stars"</span><span class="p">]),</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">probability</span><span class="si">}</span><span class="s2"> = </span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">'effect_size'</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
             <span class="n">fmt_stat</span><span class="p">(</span><span class="s2">"delta"</span><span class="p">,</span> <span class="n">result</span><span class="p">[</span><span class="s2">"effect_size_secondary"</span><span class="p">]),</span>
         <span class="p">],</span>
     <span class="p">)</span>

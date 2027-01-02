@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>scitex_stats.tests.parametric._test_anova_2way &mdash; SciTeX Stats v1.2.1</title>
+  <title>scitex_stats.tests.parametric._test_anova_2way &mdash; SciTeX Stats v1.10.2</title>
       <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../../_static/copybutton.css?v=76b2166b" />
@@ -14,7 +14,7 @@
   
       <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../../_static/documentation_options.js?v=ca842793"></script>
+      <script src="../../../../_static/documentation_options.js?v=8ea4bfaa"></script>
       <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -66,7 +66,6 @@
 <p class="caption" role="heading"><span class="caption-text">User Guide</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../../../choosing_tests.html">Choosing the Right Test</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../../../choosing_tests.html#decision-flowchart">Decision Flowchart</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../choosing_tests.html#step-1-what-type-of-data">Step 1: What Type of Data?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../choosing_tests.html#step-2-how-many-groups">Step 2: How Many Groups?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../choosing_tests.html#step-3-check-assumptions">Step 3: Check Assumptions</a></li>
@@ -86,6 +85,8 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../../cli.html">CLI Reference</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../../../cli.html#overview">Overview</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../cli.html#core-commands">Core Commands</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../cli.html#run-a-test-on-a-csv">Run a test on a CSV</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../cli.html#run-the-standalone-calculator">Run the standalone calculator</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../cli.html#mcp-subcommands">MCP Subcommands</a></li>
 </ul>
 </li>
@@ -94,6 +95,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../../mcp.html#starting-the-server">Starting the Server</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../mcp.html#mcp-client-configuration">MCP Client Configuration</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../mcp.html#available-tools">Available Tools</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../mcp.html#missing-values">Missing values</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../mcp.html#diagnostics">Diagnostics</a></li>
 </ul>
 </li>
@@ -199,9 +201,12 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.decimal_places_p"><code class="docutils literal notranslate"><span class="pre">StatStyle.decimal_places_p</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.decimal_places_stat"><code class="docutils literal notranslate"><span class="pre">StatStyle.decimal_places_stat</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.decimal_places_effect"><code class="docutils literal notranslate"><span class="pre">StatStyle.decimal_places_effect</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.leading_zero"><code class="docutils literal notranslate"><span class="pre">StatStyle.leading_zero</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle._number"><code class="docutils literal notranslate"><span class="pre">StatStyle._number()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.format_stat"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_stat()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.format_p"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_p()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.format_effect"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_effect()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.format_ci"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_ci()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.format_n"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_n()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.p_to_stars"><code class="docutils literal notranslate"><span class="pre">StatStyle.p_to_stars()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.__init__"><code class="docutils literal notranslate"><span class="pre">StatStyle.__init__()</span></code></a></li>
@@ -220,6 +225,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.test_anova"><code class="docutils literal notranslate"><span class="pre">test_anova()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.test_anova_rm"><code class="docutils literal notranslate"><span class="pre">test_anova_rm()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.test_anova_2way"><code class="docutils literal notranslate"><span class="pre">test_anova_2way()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.test_welch_anova"><code class="docutils literal notranslate"><span class="pre">test_welch_anova()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.test_brunner_munzel"><code class="docutils literal notranslate"><span class="pre">test_brunner_munzel()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.test_wilcoxon"><code class="docutils literal notranslate"><span class="pre">test_wilcoxon()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.test_kruskal"><code class="docutils literal notranslate"><span class="pre">test_kruskal()</span></code></a></li>
@@ -248,6 +254,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../../examples.html#example-1-basic-t-test">Example 1 — Basic t-test</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../examples.html#example-2-automatic-test-recommendation">Example 2 — Automatic test recommendation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../examples.html#example-3-multiple-comparison-correction">Example 3 — Multiple comparison correction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../examples.html#example-4-make-a-group-comparison-report">Example 4 — Make a group comparison report</a></li>
 </ul>
 </li>
 </ul>
@@ -289,7 +296,7 @@
 <span class="sd">  - Test main effects and interaction effects</span>
 <span class="sd">  - Compute partial eta-squared for each effect</span>
 <span class="sd">  - Generate interaction plots and marginal means</span>
-<span class="sd">  - Support balanced and unbalanced designs</span>
+<span class="sd">  - Support balanced and unbalanced designs (Type II sums of squares)</span>
 
 <span class="sd">Dependencies:</span>
 <span class="sd">  - packages: numpy, pandas, scipy, matplotlib</span>
@@ -310,7 +317,11 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">scitex_stats._utils._formatters</span><span class="w"> </span><span class="kn">import</span> <span class="n">p2stars</span>  <span class="c1"># noqa: E402</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">._anova_helpers</span><span class="w"> </span><span class="kn">import</span> <span class="n">interpret_eta_squared</span><span class="p">,</span> <span class="n">partial_eta_squared</span>  <span class="c1"># noqa: E402</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._anova_helpers</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>  <span class="c1"># noqa: E402</span>
+    <span class="n">interpret_eta_squared</span><span class="p">,</span>
+    <span class="n">partial_eta_squared</span><span class="p">,</span>
+    <span class="n">two_way_sums_of_squares</span><span class="p">,</span>
+<span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._plot_anova_2way</span><span class="w"> </span><span class="kn">import</span> <span class="n">_plot_anova_2way</span>  <span class="c1"># noqa: E402</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">scitex_stats._utils._apa._numbers</span><span class="w"> </span><span class="kn">import</span> <span class="n">format_p_text</span>  <span class="c1"># noqa: E402</span>
 
@@ -385,10 +396,20 @@
 <span class="sd">        - df_effect: Degrees of freedom for effect</span>
 <span class="sd">        - df_error: Degrees of freedom for error</span>
 <span class="sd">        - effect_size: Partial eta-squared</span>
-<span class="sd">        - rejected: Whether to reject null hypothesis</span>
-<span class="sd">        - significant: Same as rejected</span>
+<span class="sd">        - significant: Whether to reject null hypothesis</span>
+<span class="sd">        - ss_type: 2, the type of the sums of squares (see Notes)</span>
+<span class="sd">        - n_obs: Number of observations used</span>
+<span class="sd">        - n_dropped: Number of observations left out because the value or a</span>
+<span class="sd">          factor level was missing</span>
 
 <span class="sd">    If plot=True, returns tuple of (result, figure)</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        If a factor has fewer than two levels, a combination of levels has no</span>
+<span class="sd">        observation, there are no more observations than cells, the values within</span>
+<span class="sd">        every cell are all equal, or a value is infinite: no F-test exists then.</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
@@ -399,14 +420,14 @@
 
 <span class="sd">    **Three Hypotheses Tested**:</span>
 
-<span class="sd">    1. **Main effect of Factor A**: Marginal means of A levels differ</span>
-<span class="sd">    2. **Main effect of Factor B**: Marginal means of B levels differ</span>
+<span class="sd">    1. **Main effect of Factor A**: Levels of A differ, at the same level of B</span>
+<span class="sd">    2. **Main effect of Factor B**: Levels of B differ, at the same level of A</span>
 <span class="sd">    3. **Interaction A×B**: Effect of A depends on level of B (and vice versa)</span>
 
 <span class="sd">    **Null Hypotheses**:</span>
 
-<span class="sd">    - H0_A: All marginal means of Factor A are equal</span>
-<span class="sd">    - H0_B: All marginal means of Factor B are equal</span>
+<span class="sd">    - H0_A: Factor A has no effect when Factor B is accounted for</span>
+<span class="sd">    - H0_B: Factor B has no effect when Factor A is accounted for</span>
 <span class="sd">    - H0_AB: No interaction between Factors A and B</span>
 
 <span class="sd">    **Assumptions**:</span>
@@ -417,15 +438,23 @@
 
 <span class="sd">    **Sum of Squares Decomposition**:</span>
 
+<span class="sd">    Type II, by least squares on the design matrix:</span>
+
+<span class="sd">    - SS_A: Sum of squares for main effect A, after B</span>
+<span class="sd">    - SS_B: Sum of squares for main effect B, after A</span>
+<span class="sd">    - SS_AB: Sum of squares for interaction A×B, after A and B</span>
+<span class="sd">    - SS_error: Sum of squares for error (within cells)</span>
+
+<span class="sd">    With equal cell sizes the main effects are the usual comparison of marginal</span>
+<span class="sd">    means, all types of sums of squares agree, and</span>
+
 <span class="sd">    .. math::</span>
 <span class="sd">        SS_{total} = SS_A + SS_B + SS_{AB} + SS_{error}</span>
 
-<span class="sd">    Where:</span>
-
-<span class="sd">    - SS_A: Sum of squares for main effect A</span>
-<span class="sd">    - SS_B: Sum of squares for main effect B</span>
-<span class="sd">    - SS_AB: Sum of squares for interaction A×B</span>
-<span class="sd">    - SS_error: Sum of squares for error (within cells)</span>
+<span class="sd">    With unequal cell sizes the parts do not add up to the total. The numbers are</span>
+<span class="sd">    then those of ``Anova`` in R's car package and of ``anova_lm(..., typ=2)`` in</span>
+<span class="sd">    statsmodels. SPSS and SAS report Type III by default, which differs in the main</span>
+<span class="sd">    effects but not in the interaction.</span>
 
 <span class="sd">    **F-statistics**:</span>
 
@@ -503,14 +532,9 @@
                 <span class="s2">"For DataFrame input, must specify factor_a, factor_b, and value column names"</span>
             <span class="p">)</span>
 
-        <span class="n">df</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
-        <span class="n">y</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="n">value</span><span class="p">]</span><span class="o">.</span><span class="n">values</span>
-        <span class="n">factor_a_vals</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="n">factor_a</span><span class="p">]</span><span class="o">.</span><span class="n">values</span>
-        <span class="n">factor_b_vals</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="n">factor_b</span><span class="p">]</span><span class="o">.</span><span class="n">values</span>
-
-        <span class="c1"># Get unique levels</span>
-        <span class="n">a_levels</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="n">factor_a</span><span class="p">]</span><span class="o">.</span><span class="n">unique</span><span class="p">())</span>
-        <span class="n">b_levels</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="n">factor_b</span><span class="p">]</span><span class="o">.</span><span class="n">unique</span><span class="p">())</span>
+        <span class="n">y</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="n">value</span><span class="p">]</span>
+        <span class="n">factor_a_vals</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="n">factor_a</span><span class="p">]</span>
+        <span class="n">factor_b_vals</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="n">factor_b</span><span class="p">]</span>
 
         <span class="c1"># Use actual column names if not specified</span>
         <span class="k">if</span> <span class="n">factor_a_name</span> <span class="o">==</span> <span class="s2">"Factor A"</span><span class="p">:</span>
@@ -520,41 +544,51 @@
 
     <span class="k">else</span><span class="p">:</span>
         <span class="c1"># Array input</span>
-        <span class="n">y</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">data</span><span class="p">)</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span>
-
         <span class="k">if</span> <span class="n">factor_a</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">factor_b</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
                 <span class="s2">"For array input, must provide factor_a and factor_b arrays"</span>
             <span class="p">)</span>
+        <span class="n">y</span><span class="p">,</span> <span class="n">factor_a_vals</span><span class="p">,</span> <span class="n">factor_b_vals</span> <span class="o">=</span> <span class="n">data</span><span class="p">,</span> <span class="n">factor_a</span><span class="p">,</span> <span class="n">factor_b</span>
 
-        <span class="n">factor_a_vals</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">factor_a</span><span class="p">)</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span>
-        <span class="n">factor_b_vals</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">factor_b</span><span class="p">)</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span>
+    <span class="n">y</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span>
+    <span class="c1"># As objects, so that a missing level in a list of names stays missing.</span>
+    <span class="n">factor_a_vals</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">factor_a_vals</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">object</span><span class="p">)</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span>
+    <span class="n">factor_b_vals</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">factor_b_vals</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">object</span><span class="p">)</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">y</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="n">factor_a_vals</span><span class="p">)</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="n">y</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="n">factor_b_vals</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"data, factor_a, and factor_b must have same length"</span><span class="p">)</span>
 
-        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">y</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="n">factor_a_vals</span><span class="p">)</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="n">y</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="n">factor_b_vals</span><span class="p">):</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"data, factor_a, and factor_b must have same length"</span><span class="p">)</span>
+    <span class="c1"># Leave out observations with a missing value or factor level</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">scitex_stats._utils._no_group</span><span class="w"> </span><span class="kn">import</span> <span class="n">blank</span><span class="p">,</span> <span class="n">leave_out_unnamed</span>
 
-        <span class="n">a_levels</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">unique</span><span class="p">(</span><span class="n">factor_a_vals</span><span class="p">))</span>
-        <span class="n">b_levels</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">unique</span><span class="p">(</span><span class="n">factor_b_vals</span><span class="p">))</span>
+    <span class="n">levels</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"a"</span><span class="p">:</span> <span class="n">factor_a_vals</span><span class="p">,</span> <span class="s2">"b"</span><span class="p">:</span> <span class="n">factor_b_vals</span><span class="p">})</span>
+    <span class="n">leave_out_unnamed</span><span class="p">(</span><span class="n">levels</span><span class="p">,</span> <span class="p">[</span><span class="s2">"a"</span><span class="p">,</span> <span class="s2">"b"</span><span class="p">])</span>  <span class="c1"># warns; the mask below leaves them out</span>
+    <span class="n">keep</span> <span class="o">=</span> <span class="o">~</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">y</span><span class="p">)</span> <span class="o">|</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">blank</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">factor_a_vals</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">bool</span><span class="p">)</span>
+             <span class="o">|</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">blank</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">factor_b_vals</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">bool</span><span class="p">))</span>
+    <span class="n">n_dropped</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">y</span><span class="p">)</span> <span class="o">-</span> <span class="n">keep</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+    <span class="n">y</span><span class="p">,</span> <span class="n">factor_a_vals</span><span class="p">,</span> <span class="n">factor_b_vals</span> <span class="o">=</span> <span class="n">y</span><span class="p">[</span><span class="n">keep</span><span class="p">],</span> <span class="n">factor_a_vals</span><span class="p">[</span><span class="n">keep</span><span class="p">],</span> <span class="n">factor_b_vals</span><span class="p">[</span><span class="n">keep</span><span class="p">]</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">y</span><span class="p">)):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Two-way ANOVA needs finite values; the data hold infinity."</span><span class="p">)</span>
 
-    <span class="c1"># Build design matrix</span>
+    <span class="n">a_levels</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">factor_a_vals</span><span class="p">))</span>
+    <span class="n">b_levels</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">factor_b_vals</span><span class="p">))</span>
     <span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">y</span><span class="p">)</span>
     <span class="n">n_a</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">a_levels</span><span class="p">)</span>
     <span class="n">n_b</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">b_levels</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">n_a</span> <span class="o">&lt;</span> <span class="mi">2</span> <span class="ow">or</span> <span class="n">n_b</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="s2">"Two-way ANOVA needs at least two levels of each factor "</span>
+            <span class="sa">f</span><span class="s2">"(got </span><span class="si">{</span><span class="n">n_a</span><span class="si">}</span><span class="s2"> of </span><span class="si">{</span><span class="n">factor_a_name</span><span class="si">}</span><span class="s2"> and </span><span class="si">{</span><span class="n">n_b</span><span class="si">}</span><span class="s2"> of </span><span class="si">{</span><span class="n">factor_b_name</span><span class="si">}</span><span class="s2">)."</span>
+        <span class="p">)</span>
 
-    <span class="c1"># Create level indices</span>
+    <span class="c1"># Cell of each observation</span>
     <span class="n">a_idx</span> <span class="o">=</span> <span class="p">{</span><span class="n">level</span><span class="p">:</span> <span class="n">i</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">level</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">a_levels</span><span class="p">)}</span>
     <span class="n">b_idx</span> <span class="o">=</span> <span class="p">{</span><span class="n">level</span><span class="p">:</span> <span class="n">i</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">level</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">b_levels</span><span class="p">)}</span>
-
-    <span class="c1"># Compute cell counts and means</span>
+    <span class="n">cell</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">a_idx</span><span class="p">[</span><span class="n">level</span><span class="p">]</span> <span class="k">for</span> <span class="n">level</span> <span class="ow">in</span> <span class="n">factor_a_vals</span><span class="p">]),</span>
+        <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">b_idx</span><span class="p">[</span><span class="n">level</span><span class="p">]</span> <span class="k">for</span> <span class="n">level</span> <span class="ow">in</span> <span class="n">factor_b_vals</span><span class="p">]),</span>
+    <span class="p">)</span>
     <span class="n">cell_counts</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="n">n_a</span><span class="p">,</span> <span class="n">n_b</span><span class="p">))</span>
-    <span class="n">cell_sums</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="n">n_a</span><span class="p">,</span> <span class="n">n_b</span><span class="p">))</span>
-    <span class="n">cell_means</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="n">n_a</span><span class="p">,</span> <span class="n">n_b</span><span class="p">))</span>
-
-    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
-        <span class="n">ai</span> <span class="o">=</span> <span class="n">a_idx</span><span class="p">[</span><span class="n">factor_a_vals</span><span class="p">[</span><span class="n">i</span><span class="p">]]</span>
-        <span class="n">bi</span> <span class="o">=</span> <span class="n">b_idx</span><span class="p">[</span><span class="n">factor_b_vals</span><span class="p">[</span><span class="n">i</span><span class="p">]]</span>
-        <span class="n">cell_counts</span><span class="p">[</span><span class="n">ai</span><span class="p">,</span> <span class="n">bi</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
-        <span class="n">cell_sums</span><span class="p">[</span><span class="n">ai</span><span class="p">,</span> <span class="n">bi</span><span class="p">]</span> <span class="o">+=</span> <span class="n">y</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+    <span class="n">np</span><span class="o">.</span><span class="n">add</span><span class="o">.</span><span class="n">at</span><span class="p">(</span><span class="n">cell_counts</span><span class="p">,</span> <span class="n">cell</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
 
     <span class="c1"># Check for empty cells</span>
     <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">cell_counts</span> <span class="o">==</span> <span class="mi">0</span><span class="p">):</span>
@@ -562,74 +596,55 @@
             <span class="s2">"Empty cells detected. All factor combinations must have at least one observation."</span>
         <span class="p">)</span>
 
-    <span class="n">cell_means</span> <span class="o">=</span> <span class="n">cell_sums</span> <span class="o">/</span> <span class="n">cell_counts</span>
-
-    <span class="c1"># Compute marginal means (weighted by cell counts for unbalanced designs)</span>
-    <span class="n">a_marginal_means</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">cell_means</span> <span class="o">*</span> <span class="n">cell_counts</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="n">cell_counts</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span>
-        <span class="n">axis</span><span class="o">=</span><span class="mi">1</span>
-    <span class="p">)</span>
-    <span class="n">b_marginal_means</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">cell_means</span> <span class="o">*</span> <span class="n">cell_counts</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span> <span class="o">/</span> <span class="n">cell_counts</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span>
-        <span class="n">axis</span><span class="o">=</span><span class="mi">0</span>
-    <span class="p">)</span>
-    <span class="n">grand_mean</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">average</span><span class="p">(</span><span class="n">y</span><span class="p">)</span>
-
-    <span class="c1"># Compute sum of squares</span>
-    <span class="c1"># ss_total = np.sum((y - grand_mean) ** 2)  # Not used in calculations</span>
-
-    <span class="c1"># SS for factor A (main effect)</span>
-    <span class="n">ss_a</span> <span class="o">=</span> <span class="mi">0</span>
-    <span class="k">for</span> <span class="n">ai</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_a</span><span class="p">):</span>
-        <span class="n">n_a_level</span> <span class="o">=</span> <span class="n">cell_counts</span><span class="p">[</span><span class="n">ai</span><span class="p">,</span> <span class="p">:]</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
-        <span class="n">ss_a</span> <span class="o">+=</span> <span class="n">n_a_level</span> <span class="o">*</span> <span class="p">(</span><span class="n">a_marginal_means</span><span class="p">[</span><span class="n">ai</span><span class="p">]</span> <span class="o">-</span> <span class="n">grand_mean</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span>
-
-    <span class="c1"># SS for factor B (main effect)</span>
-    <span class="n">ss_b</span> <span class="o">=</span> <span class="mi">0</span>
-    <span class="k">for</span> <span class="n">bi</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_b</span><span class="p">):</span>
-        <span class="n">n_b_level</span> <span class="o">=</span> <span class="n">cell_counts</span><span class="p">[:,</span> <span class="n">bi</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
-        <span class="n">ss_b</span> <span class="o">+=</span> <span class="n">n_b_level</span> <span class="o">*</span> <span class="p">(</span><span class="n">b_marginal_means</span><span class="p">[</span><span class="n">bi</span><span class="p">]</span> <span class="o">-</span> <span class="n">grand_mean</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span>
-
-    <span class="c1"># SS for interaction</span>
-    <span class="n">ss_ab</span> <span class="o">=</span> <span class="mi">0</span>
-    <span class="k">for</span> <span class="n">ai</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_a</span><span class="p">):</span>
-        <span class="k">for</span> <span class="n">bi</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_b</span><span class="p">):</span>
-            <span class="k">if</span> <span class="n">cell_counts</span><span class="p">[</span><span class="n">ai</span><span class="p">,</span> <span class="n">bi</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
-                <span class="n">n_cell</span> <span class="o">=</span> <span class="n">cell_counts</span><span class="p">[</span><span class="n">ai</span><span class="p">,</span> <span class="n">bi</span><span class="p">]</span>
-                <span class="n">predicted</span> <span class="o">=</span> <span class="p">(</span>
-                    <span class="n">grand_mean</span>
-                    <span class="o">+</span> <span class="p">(</span><span class="n">a_marginal_means</span><span class="p">[</span><span class="n">ai</span><span class="p">]</span> <span class="o">-</span> <span class="n">grand_mean</span><span class="p">)</span>
-                    <span class="o">+</span> <span class="p">(</span><span class="n">b_marginal_means</span><span class="p">[</span><span class="n">bi</span><span class="p">]</span> <span class="o">-</span> <span class="n">grand_mean</span><span class="p">)</span>
-                <span class="p">)</span>
-                <span class="n">ss_ab</span> <span class="o">+=</span> <span class="n">n_cell</span> <span class="o">*</span> <span class="p">(</span><span class="n">cell_means</span><span class="p">[</span><span class="n">ai</span><span class="p">,</span> <span class="n">bi</span><span class="p">]</span> <span class="o">-</span> <span class="n">predicted</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span>
-
-    <span class="c1"># SS error (within cells)</span>
-    <span class="n">ss_error</span> <span class="o">=</span> <span class="mi">0</span>
-    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
-        <span class="n">ai</span> <span class="o">=</span> <span class="n">a_idx</span><span class="p">[</span><span class="n">factor_a_vals</span><span class="p">[</span><span class="n">i</span><span class="p">]]</span>
-        <span class="n">bi</span> <span class="o">=</span> <span class="n">b_idx</span><span class="p">[</span><span class="n">factor_b_vals</span><span class="p">[</span><span class="n">i</span><span class="p">]]</span>
-        <span class="n">ss_error</span> <span class="o">+=</span> <span class="p">(</span><span class="n">y</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">-</span> <span class="n">cell_means</span><span class="p">[</span><span class="n">ai</span><span class="p">,</span> <span class="n">bi</span><span class="p">])</span> <span class="o">**</span> <span class="mi">2</span>
-
     <span class="c1"># Degrees of freedom</span>
     <span class="n">df_a</span> <span class="o">=</span> <span class="n">n_a</span> <span class="o">-</span> <span class="mi">1</span>
     <span class="n">df_b</span> <span class="o">=</span> <span class="n">n_b</span> <span class="o">-</span> <span class="mi">1</span>
     <span class="n">df_ab</span> <span class="o">=</span> <span class="n">df_a</span> <span class="o">*</span> <span class="n">df_b</span>
     <span class="n">df_error</span> <span class="o">=</span> <span class="n">n</span> <span class="o">-</span> <span class="n">n_a</span> <span class="o">*</span> <span class="n">n_b</span>
-    <span class="c1"># df_total = n - 1  # Not used in calculations</span>
+    <span class="k">if</span> <span class="n">df_error</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="s2">"Two-way ANOVA needs more observations than cells: with one observation "</span>
+            <span class="s2">"in every cell there are no residual degrees of freedom."</span>
+        <span class="p">)</span>
+
+    <span class="n">lowest</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">((</span><span class="n">n_a</span><span class="p">,</span> <span class="n">n_b</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">inf</span><span class="p">)</span>
+    <span class="n">highest</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">((</span><span class="n">n_a</span><span class="p">,</span> <span class="n">n_b</span><span class="p">),</span> <span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">inf</span><span class="p">)</span>
+    <span class="n">np</span><span class="o">.</span><span class="n">minimum</span><span class="o">.</span><span class="n">at</span><span class="p">(</span><span class="n">lowest</span><span class="p">,</span> <span class="n">cell</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span>
+    <span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="o">.</span><span class="n">at</span><span class="p">(</span><span class="n">highest</span><span class="p">,</span> <span class="n">cell</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">lowest</span> <span class="o">==</span> <span class="n">highest</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="s2">"Two-way ANOVA needs some spread within the cells: the values within "</span>
+            <span class="s2">"every cell are all equal."</span>
+        <span class="p">)</span>
+
+    <span class="c1"># Compute residuals on each cell's local scale so even widely separated</span>
+    <span class="c1"># cells retain their own within-cell variation.</span>
+    <span class="n">within_cell</span> <span class="o">=</span> <span class="n">y</span> <span class="o">-</span> <span class="n">lowest</span><span class="p">[</span><span class="n">cell</span><span class="p">]</span>
+    <span class="n">cell_sums</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="n">n_a</span><span class="p">,</span> <span class="n">n_b</span><span class="p">))</span>
+    <span class="n">np</span><span class="o">.</span><span class="n">add</span><span class="o">.</span><span class="n">at</span><span class="p">(</span><span class="n">cell_sums</span><span class="p">,</span> <span class="n">cell</span><span class="p">,</span> <span class="n">within_cell</span><span class="p">)</span>
+    <span class="n">mean_offsets</span> <span class="o">=</span> <span class="n">cell_sums</span> <span class="o">/</span> <span class="n">cell_counts</span>
+    <span class="n">ss_error</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">((</span><span class="n">within_cell</span> <span class="o">-</span> <span class="n">mean_offsets</span><span class="p">[</span><span class="n">cell</span><span class="p">])</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span>
+
+    <span class="c1"># Keep effects on a common centered scale. Restore the origin for display.</span>
+    <span class="n">origin</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="n">lowest</span><span class="p">)</span>
+    <span class="n">centered_means</span> <span class="o">=</span> <span class="p">(</span><span class="n">lowest</span> <span class="o">-</span> <span class="n">origin</span><span class="p">)</span> <span class="o">+</span> <span class="n">mean_offsets</span>
+    <span class="n">ss_a</span><span class="p">,</span> <span class="n">ss_b</span><span class="p">,</span> <span class="n">ss_ab</span> <span class="o">=</span> <span class="n">two_way_sums_of_squares</span><span class="p">(</span><span class="n">centered_means</span><span class="p">,</span> <span class="n">cell_counts</span><span class="p">)</span>
 
     <span class="c1"># Mean squares</span>
-    <span class="n">ms_a</span> <span class="o">=</span> <span class="n">ss_a</span> <span class="o">/</span> <span class="n">df_a</span> <span class="k">if</span> <span class="n">df_a</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="mi">0</span>
-    <span class="n">ms_b</span> <span class="o">=</span> <span class="n">ss_b</span> <span class="o">/</span> <span class="n">df_b</span> <span class="k">if</span> <span class="n">df_b</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="mi">0</span>
-    <span class="n">ms_ab</span> <span class="o">=</span> <span class="n">ss_ab</span> <span class="o">/</span> <span class="n">df_ab</span> <span class="k">if</span> <span class="n">df_ab</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="mi">0</span>
-    <span class="n">ms_error</span> <span class="o">=</span> <span class="n">ss_error</span> <span class="o">/</span> <span class="n">df_error</span> <span class="k">if</span> <span class="n">df_error</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="mi">0</span>
+    <span class="n">ms_a</span> <span class="o">=</span> <span class="n">ss_a</span> <span class="o">/</span> <span class="n">df_a</span>
+    <span class="n">ms_b</span> <span class="o">=</span> <span class="n">ss_b</span> <span class="o">/</span> <span class="n">df_b</span>
+    <span class="n">ms_ab</span> <span class="o">=</span> <span class="n">ss_ab</span> <span class="o">/</span> <span class="n">df_ab</span>
+    <span class="n">ms_error</span> <span class="o">=</span> <span class="n">ss_error</span> <span class="o">/</span> <span class="n">df_error</span>
 
     <span class="c1"># F-statistics</span>
-    <span class="n">F_a</span> <span class="o">=</span> <span class="n">ms_a</span> <span class="o">/</span> <span class="n">ms_error</span> <span class="k">if</span> <span class="n">ms_error</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="mi">0</span>
-    <span class="n">F_b</span> <span class="o">=</span> <span class="n">ms_b</span> <span class="o">/</span> <span class="n">ms_error</span> <span class="k">if</span> <span class="n">ms_error</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="mi">0</span>
-    <span class="n">F_ab</span> <span class="o">=</span> <span class="n">ms_ab</span> <span class="o">/</span> <span class="n">ms_error</span> <span class="k">if</span> <span class="n">ms_error</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="mi">0</span>
+    <span class="n">F_a</span> <span class="o">=</span> <span class="n">ms_a</span> <span class="o">/</span> <span class="n">ms_error</span>
+    <span class="n">F_b</span> <span class="o">=</span> <span class="n">ms_b</span> <span class="o">/</span> <span class="n">ms_error</span>
+    <span class="n">F_ab</span> <span class="o">=</span> <span class="n">ms_ab</span> <span class="o">/</span> <span class="n">ms_error</span>
 
     <span class="c1"># p-values</span>
-    <span class="n">p_a</span> <span class="o">=</span> <span class="n">stats</span><span class="o">.</span><span class="n">f</span><span class="o">.</span><span class="n">sf</span><span class="p">(</span><span class="n">F_a</span><span class="p">,</span> <span class="n">df_a</span><span class="p">,</span> <span class="n">df_error</span><span class="p">)</span> <span class="k">if</span> <span class="n">df_a</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="mf">1.0</span>
-    <span class="n">p_b</span> <span class="o">=</span> <span class="n">stats</span><span class="o">.</span><span class="n">f</span><span class="o">.</span><span class="n">sf</span><span class="p">(</span><span class="n">F_b</span><span class="p">,</span> <span class="n">df_b</span><span class="p">,</span> <span class="n">df_error</span><span class="p">)</span> <span class="k">if</span> <span class="n">df_b</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="mf">1.0</span>
-    <span class="n">p_ab</span> <span class="o">=</span> <span class="n">stats</span><span class="o">.</span><span class="n">f</span><span class="o">.</span><span class="n">sf</span><span class="p">(</span><span class="n">F_ab</span><span class="p">,</span> <span class="n">df_ab</span><span class="p">,</span> <span class="n">df_error</span><span class="p">)</span> <span class="k">if</span> <span class="n">df_ab</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="mf">1.0</span>
+    <span class="n">p_a</span> <span class="o">=</span> <span class="n">stats</span><span class="o">.</span><span class="n">f</span><span class="o">.</span><span class="n">sf</span><span class="p">(</span><span class="n">F_a</span><span class="p">,</span> <span class="n">df_a</span><span class="p">,</span> <span class="n">df_error</span><span class="p">)</span>
+    <span class="n">p_b</span> <span class="o">=</span> <span class="n">stats</span><span class="o">.</span><span class="n">f</span><span class="o">.</span><span class="n">sf</span><span class="p">(</span><span class="n">F_b</span><span class="p">,</span> <span class="n">df_b</span><span class="p">,</span> <span class="n">df_error</span><span class="p">)</span>
+    <span class="n">p_ab</span> <span class="o">=</span> <span class="n">stats</span><span class="o">.</span><span class="n">f</span><span class="o">.</span><span class="n">sf</span><span class="p">(</span><span class="n">F_ab</span><span class="p">,</span> <span class="n">df_ab</span><span class="p">,</span> <span class="n">df_error</span><span class="p">)</span>
 
     <span class="c1"># Effect sizes (partial eta-squared)</span>
     <span class="n">eta2_a</span> <span class="o">=</span> <span class="n">partial_eta_squared</span><span class="p">(</span><span class="n">ss_a</span><span class="p">,</span> <span class="n">ss_error</span><span class="p">)</span>
@@ -649,6 +664,9 @@
             <span class="s2">"pvalue"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">p_a</span><span class="p">),</span>
             <span class="s2">"df_effect"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">df_a</span><span class="p">),</span>
             <span class="s2">"df_error"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">df_error</span><span class="p">),</span>
+            <span class="s2">"ss_type"</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span>
+            <span class="s2">"n_obs"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">n</span><span class="p">),</span>
+            <span class="s2">"n_dropped"</span><span class="p">:</span> <span class="n">n_dropped</span><span class="p">,</span>
             <span class="s2">"effect_size"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">eta2_a</span><span class="p">),</span>
             <span class="s2">"effect_size_metric"</span><span class="p">:</span> <span class="s2">"partial_eta_squared"</span><span class="p">,</span>
             <span class="s2">"effect_size_interpretation"</span><span class="p">:</span> <span class="n">interpret_eta_squared</span><span class="p">(</span><span class="n">eta2_a</span><span class="p">),</span>
@@ -669,6 +687,9 @@
             <span class="s2">"pvalue"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">p_b</span><span class="p">),</span>
             <span class="s2">"df_effect"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">df_b</span><span class="p">),</span>
             <span class="s2">"df_error"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">df_error</span><span class="p">),</span>
+            <span class="s2">"ss_type"</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span>
+            <span class="s2">"n_obs"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">n</span><span class="p">),</span>
+            <span class="s2">"n_dropped"</span><span class="p">:</span> <span class="n">n_dropped</span><span class="p">,</span>
             <span class="s2">"effect_size"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">eta2_b</span><span class="p">),</span>
             <span class="s2">"effect_size_metric"</span><span class="p">:</span> <span class="s2">"partial_eta_squared"</span><span class="p">,</span>
             <span class="s2">"effect_size_interpretation"</span><span class="p">:</span> <span class="n">interpret_eta_squared</span><span class="p">(</span><span class="n">eta2_b</span><span class="p">),</span>
@@ -689,6 +710,9 @@
             <span class="s2">"pvalue"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">p_ab</span><span class="p">),</span>
             <span class="s2">"df_effect"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">df_ab</span><span class="p">),</span>
             <span class="s2">"df_error"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">df_error</span><span class="p">),</span>
+            <span class="s2">"ss_type"</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span>
+            <span class="s2">"n_obs"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">n</span><span class="p">),</span>
+            <span class="s2">"n_dropped"</span><span class="p">:</span> <span class="n">n_dropped</span><span class="p">,</span>
             <span class="s2">"effect_size"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">eta2_ab</span><span class="p">),</span>
             <span class="s2">"effect_size_metric"</span><span class="p">:</span> <span class="s2">"partial_eta_squared"</span><span class="p">,</span>
             <span class="s2">"effect_size_interpretation"</span><span class="p">:</span> <span class="n">interpret_eta_squared</span><span class="p">(</span><span class="n">eta2_ab</span><span class="p">),</span>
@@ -702,11 +726,13 @@
     <span class="c1"># Store cell means and marginals for plotting</span>
     <span class="n">results_dict</span> <span class="o">=</span> <span class="p">{</span>
         <span class="s2">"effects"</span><span class="p">:</span> <span class="n">results</span><span class="p">,</span>
-        <span class="s2">"cell_means"</span><span class="p">:</span> <span class="n">cell_means</span><span class="p">,</span>
+        <span class="s2">"cell_means"</span><span class="p">:</span> <span class="n">origin</span> <span class="o">+</span> <span class="n">centered_means</span><span class="p">,</span>
         <span class="s2">"a_levels"</span><span class="p">:</span> <span class="n">a_levels</span><span class="p">,</span>
         <span class="s2">"b_levels"</span><span class="p">:</span> <span class="n">b_levels</span><span class="p">,</span>
-        <span class="s2">"a_marginal_means"</span><span class="p">:</span> <span class="n">a_marginal_means</span><span class="p">,</span>
-        <span class="s2">"b_marginal_means"</span><span class="p">:</span> <span class="n">b_marginal_means</span><span class="p">,</span>
+        <span class="s2">"a_marginal_means"</span><span class="p">:</span> <span class="n">origin</span>
+        <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">average</span><span class="p">(</span><span class="n">centered_means</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">weights</span><span class="o">=</span><span class="n">cell_counts</span><span class="p">),</span>
+        <span class="s2">"b_marginal_means"</span><span class="p">:</span> <span class="n">origin</span>
+        <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">average</span><span class="p">(</span><span class="n">centered_means</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">weights</span><span class="o">=</span><span class="n">cell_counts</span><span class="p">),</span>
         <span class="s2">"factor_a_name"</span><span class="p">:</span> <span class="n">factor_a_name</span><span class="p">,</span>
         <span class="s2">"factor_b_name"</span><span class="p">:</span> <span class="n">factor_b_name</span><span class="p">,</span>
     <span class="p">}</span>
@@ -716,7 +742,9 @@
         <span class="kn">from</span><span class="w"> </span><span class="nn">scitex_stats._logging</span><span class="w"> </span><span class="kn">import</span> <span class="n">getLogger</span>
 
         <span class="n">logger</span> <span class="o">=</span> <span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
-        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Two-way ANOVA Results:"</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Two-way ANOVA Results (Type II sums of squares):"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">n_dropped</span><span class="p">:</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="n">n_dropped</span><span class="si">}</span><span class="s2"> observations with a missing value left out"</span><span class="p">)</span>
         <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">results</span><span class="p">:</span>
             <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
                 <span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="n">r</span><span class="p">[</span><span class="s1">'effect'</span><span class="p">]</span><span class="si">}</span><span class="s2">: F(</span><span class="si">{</span><span class="n">r</span><span class="p">[</span><span class="s1">'df_effect'</span><span class="p">]</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">r</span><span class="p">[</span><span class="s1">'df_error'</span><span class="p">]</span><span class="si">}</span><span class="s2">) = </span><span class="si">{</span><span class="n">r</span><span class="p">[</span><span class="s1">'statistic'</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">format_p_text</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s1">'pvalue'</span><span class="p">])</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">r</span><span class="p">[</span><span class="s1">'stars'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span>

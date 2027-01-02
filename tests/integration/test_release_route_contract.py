@@ -1,7 +1,9 @@
 """Check the hosted release workflow's identity and publication gates."""
 
 import os
+import re
 import subprocess
+from html import unescape
 from pathlib import Path
 
 import pytest
@@ -9,6 +11,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
 WORKFLOW = ROOT / ".github/workflows/pypi-publish-and-github-release-on-tag.yml"
+GUIDE = ROOT / "src/scitex_stats/_sphinx_html"
 GIT_ENV = {**os.environ, "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1"}
 
 
@@ -35,21 +38,18 @@ def candidate(tmp_path):
 
 
 @pytest.mark.parametrize(
-    "tag,notes,promoted,status,diagnostic",
+    "tag,promoted,status,diagnostic",
     [
-        ("v1.10.0", "Candidate notes.", True, 0, ""),
-        ("v1.10.0", "Candidate notes.", False, 1, "is not a step of main"),
-        ("v1.10.1", "Candidate notes.", True, 1, "pyproject.toml says 1.10.0"),
-        ("v1.10.0", "", True, 1, "says nothing about 1.10.0"),
+        ("v1.10.0", True, 0, ""),
+        ("v1.10.0", False, 1, "is not a step of main"),
+        ("v1.10.1", True, 1, "pyproject.toml has another version than the tag"),
     ],
 )
-def test_prove_checks_main_version_and_notes(
-    jobs, candidate, tmp_path, tag, notes, promoted, status, diagnostic
+def test_prove_checks_main_and_version(
+    jobs, candidate, tmp_path, tag, promoted, status, diagnostic
 ):
     # Arrange
-    changelog = candidate / "CHANGELOG.md"
-    changelog.write_text(f"## [1.10.0]\n\n{notes}\n\n## [1.9.0]\n\nOlder notes.\n")
-    _git(candidate, "add", "pyproject.toml", "CHANGELOG.md")
+    _git(candidate, "add", "pyproject.toml")
     _git(candidate, "commit", "-qm", "candidate")
     _git(
         candidate,
@@ -91,6 +91,42 @@ def test_prove_checks_main_version_and_notes(
     )
 
 
+@pytest.mark.parametrize(
+    "notes,status,diagnostic",
+    [("Candidate notes.", 0, ""), ("", 1, "says nothing about 1.10.0")],
+)
+def test_release_notes_only_include_the_tagged_version(
+    jobs, tmp_path, notes, status, diagnostic
+):
+    # Arrange
+    source = tmp_path / "source"
+    source.mkdir()
+    (source / "CHANGELOG.md").write_text(
+        f"## [1.10.0]\n\n{notes}\n\n## [1.9.0]\n\nOlder notes.\n"
+    )
+    step = next(
+        s
+        for s in jobs["build"]["steps"]
+        if s.get("name") == "The notes of this version"
+    )
+    # Act
+    result = subprocess.run(
+        ["bash", "-c", step["run"]],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+        check=False,
+        env={**GIT_ENV, "TAG": "v1.10.0"},
+    )
+    # Assert
+    extracted = (tmp_path / "notes" / "notes.md").read_text().strip()
+    assert (result.returncode, extracted, diagnostic in result.stdout) == (
+        status,
+        notes,
+        True,
+    )
+
+
 def test_build_checks_out_the_proved_commit(jobs):
     # Arrange
     steps = jobs["build"]["steps"]
@@ -120,7 +156,8 @@ def test_publish_rechecks_artifact_sums_and_tag_before_trusted_upload(jobs):
     *_, verify, upload = jobs["publish"]["steps"]
     # Act
     checks = (
-        'test "$(cd dist && sha256sum -- *)" = "$SUMS"' in verify["run"],
+        'test "$(for f in dist/*.whl dist/*.tar.gz notes/notes.md; '
+        'do sha256sum < "$f"; done)" = "$SUMS"' in verify["run"],
         "commits/refs/tags/$TAG" in verify["run"] and '= "$COMMIT"' in verify["run"],
         upload["uses"].startswith("pypa/gh-action-pypi-publish@"),
     )
@@ -135,3 +172,24 @@ def test_github_release_requires_successful_publication(jobs):
     prerequisites = set(release["needs"])
     # Assert
     assert "publish" in prerequisites
+
+
+def test_bundled_guide_has_the_project_version_in_its_title():
+    # Arrange
+    project = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
+    project_table = project.split("[project]\n", 1)[1].split("\n[", 1)[0]
+    version = re.search(r'^version\s*=\s*"([^"]+)"', project_table, re.MULTILINE)[1]
+    # Act
+    html = (GUIDE / "index.html").read_text(encoding="utf-8")
+    title = unescape(re.search(r"<title>([^<]+)</title>", html)[1])
+    # Assert
+    assert title.endswith(f"SciTeX Stats v{version}")
+
+
+def test_bundled_guide_has_no_sphinx_cache():
+    # Arrange
+    bundled_guide = GUIDE
+    # Act
+    caches = list(bundled_guide.rglob(".doctrees"))
+    # Assert
+    assert caches == []

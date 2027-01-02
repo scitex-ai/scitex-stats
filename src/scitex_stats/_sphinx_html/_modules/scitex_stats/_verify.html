@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>scitex_stats._verify &mdash; SciTeX Stats v1.2.1</title>
+  <title>scitex_stats._verify &mdash; SciTeX Stats v1.10.2</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
@@ -14,7 +14,7 @@
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=ca842793"></script>
+      <script src="../../_static/documentation_options.js?v=8ea4bfaa"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -66,7 +66,6 @@
 <p class="caption" role="heading"><span class="caption-text">User Guide</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../choosing_tests.html">Choosing the Right Test</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../choosing_tests.html#decision-flowchart">Decision Flowchart</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../choosing_tests.html#step-1-what-type-of-data">Step 1: What Type of Data?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../choosing_tests.html#step-2-how-many-groups">Step 2: How Many Groups?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../choosing_tests.html#step-3-check-assumptions">Step 3: Check Assumptions</a></li>
@@ -86,6 +85,8 @@
 <li class="toctree-l1"><a class="reference internal" href="../../cli.html">CLI Reference</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../cli.html#overview">Overview</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../cli.html#core-commands">Core Commands</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../cli.html#run-a-test-on-a-csv">Run a test on a CSV</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../cli.html#run-the-standalone-calculator">Run the standalone calculator</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../cli.html#mcp-subcommands">MCP Subcommands</a></li>
 </ul>
 </li>
@@ -94,6 +95,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../mcp.html#starting-the-server">Starting the Server</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../mcp.html#mcp-client-configuration">MCP Client Configuration</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../mcp.html#available-tools">Available Tools</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../mcp.html#missing-values">Missing values</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../mcp.html#diagnostics">Diagnostics</a></li>
 </ul>
 </li>
@@ -199,9 +201,12 @@
 <li class="toctree-l3"><a class="reference internal" href="../../api/index.html#scitex_stats.StatStyle.decimal_places_p"><code class="docutils literal notranslate"><span class="pre">StatStyle.decimal_places_p</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../api/index.html#scitex_stats.StatStyle.decimal_places_stat"><code class="docutils literal notranslate"><span class="pre">StatStyle.decimal_places_stat</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../api/index.html#scitex_stats.StatStyle.decimal_places_effect"><code class="docutils literal notranslate"><span class="pre">StatStyle.decimal_places_effect</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/index.html#scitex_stats.StatStyle.leading_zero"><code class="docutils literal notranslate"><span class="pre">StatStyle.leading_zero</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/index.html#scitex_stats.StatStyle._number"><code class="docutils literal notranslate"><span class="pre">StatStyle._number()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../api/index.html#scitex_stats.StatStyle.format_stat"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_stat()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../api/index.html#scitex_stats.StatStyle.format_p"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_p()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../api/index.html#scitex_stats.StatStyle.format_effect"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_effect()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/index.html#scitex_stats.StatStyle.format_ci"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_ci()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../api/index.html#scitex_stats.StatStyle.format_n"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_n()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../api/index.html#scitex_stats.StatStyle.p_to_stars"><code class="docutils literal notranslate"><span class="pre">StatStyle.p_to_stars()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../api/index.html#scitex_stats.StatStyle.__init__"><code class="docutils literal notranslate"><span class="pre">StatStyle.__init__()</span></code></a></li>
@@ -220,6 +225,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../api/index.html#scitex_stats.test_anova"><code class="docutils literal notranslate"><span class="pre">test_anova()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../api/index.html#scitex_stats.test_anova_rm"><code class="docutils literal notranslate"><span class="pre">test_anova_rm()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../api/index.html#scitex_stats.test_anova_2way"><code class="docutils literal notranslate"><span class="pre">test_anova_2way()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/index.html#scitex_stats.test_welch_anova"><code class="docutils literal notranslate"><span class="pre">test_welch_anova()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../api/index.html#scitex_stats.test_brunner_munzel"><code class="docutils literal notranslate"><span class="pre">test_brunner_munzel()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../api/index.html#scitex_stats.test_wilcoxon"><code class="docutils literal notranslate"><span class="pre">test_wilcoxon()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../api/index.html#scitex_stats.test_kruskal"><code class="docutils literal notranslate"><span class="pre">test_kruskal()</span></code></a></li>
@@ -248,6 +254,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../examples.html#example-1-basic-t-test">Example 1 — Basic t-test</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../examples.html#example-2-automatic-test-recommendation">Example 2 — Automatic test recommendation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../examples.html#example-3-multiple-comparison-correction">Example 3 — Multiple comparison correction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../examples.html#example-4-make-a-group-comparison-report">Example 4 — Make a group comparison report</a></li>
 </ul>
 </li>
 </ul>
@@ -290,7 +297,8 @@
 <span class="sd">- ``inputs``    — the supplied data (or the embedded copy) hashes to the</span>
 <span class="sd">  recorded per-input SHA-256;</span>
 <span class="sd">- ``recompute`` — re-running the recorded test with the recorded parameters and</span>
-<span class="sd">  seed on that data reproduces the stored result bit-for-bit.</span>
+<span class="sd">  seed on that data reproduces the stored numbers within the documented</span>
+<span class="sd">  numerical tolerances. Changes in wording and withdrawn power are noted.</span>
 
 <span class="sd">``verified`` is True only when all four pass. Library-version drift is</span>
 <span class="sd">reported as a warning (it is the usual cause of a recompute mismatch).</span>
@@ -305,6 +313,7 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">._provenance</span><span class="w"> </span><span class="kn">import</span> <span class="n">SCHEMA</span><span class="p">,</span> <span class="n">hash_array</span><span class="p">,</span> <span class="n">hash_result</span><span class="p">,</span> <span class="n">library_versions</span><span class="p">,</span> <span class="n">receipt_hash</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._utils._verify_tolerance</span><span class="w"> </span><span class="kn">import</span> <span class="n">recompute_error</span>
 
 <span class="c1"># Recorded from the caller's container (list vs ndarray, None vs NaN); not recomputable.</span>
 <span class="n">_CALLER_FORMAT_FIELDS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"coercion"</span><span class="p">,</span> <span class="s2">"none_as_nan"</span><span class="p">)</span>
@@ -332,14 +341,13 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">_supplied_inputs</span><span class="p">(</span><span class="n">prov</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span> <span class="n">data2</span><span class="p">,</span> <span class="n">groups</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
     <span class="n">supplied</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
     <span class="k">if</span> <span class="n">prov</span><span class="p">[</span><span class="s2">"api"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"mcp.run_test"</span><span class="p">:</span>
-        <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">g</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">data</span> <span class="ow">or</span> <span class="p">[]):</span>
+        <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">g</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">([]</span> <span class="k">if</span> <span class="n">data</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">data</span><span class="p">):</span>
             <span class="n">supplied</span><span class="p">[</span><span class="sa">f</span><span class="s2">"data[</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">]"</span><span class="p">]</span> <span class="o">=</span> <span class="n">g</span>
-        <span class="k">return</span> <span class="n">supplied</span>
-    <span class="k">if</span> <span class="n">data</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">elif</span> <span class="n">data</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">supplied</span><span class="p">[</span><span class="s2">"data"</span><span class="p">]</span> <span class="o">=</span> <span class="n">data</span>
     <span class="k">if</span> <span class="n">data2</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">supplied</span><span class="p">[</span><span class="s2">"data2"</span><span class="p">]</span> <span class="o">=</span> <span class="n">data2</span>
-    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">g</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">groups</span> <span class="ow">or</span> <span class="p">[]):</span>
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">g</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">([]</span> <span class="k">if</span> <span class="n">groups</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">groups</span><span class="p">):</span>
         <span class="n">supplied</span><span class="p">[</span><span class="sa">f</span><span class="s2">"groups[</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">]"</span><span class="p">]</span> <span class="o">=</span> <span class="n">g</span>
     <span class="k">return</span> <span class="n">supplied</span>
 
@@ -348,39 +356,59 @@
 <span class="w">    </span><span class="sd">"""Pick the data to verify with: caller-supplied first, else embedded values."""</span>
     <span class="n">resolved</span><span class="p">,</span> <span class="n">rows</span> <span class="o">=</span> <span class="p">{},</span> <span class="p">[]</span>
     <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">rec</span> <span class="ow">in</span> <span class="n">prov</span><span class="p">[</span><span class="s2">"inputs"</span><span class="p">]</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-        <span class="k">if</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">supplied</span><span class="p">:</span>
-            <span class="n">values</span><span class="p">,</span> <span class="n">origin</span> <span class="o">=</span> <span class="n">supplied</span><span class="p">[</span><span class="n">name</span><span class="p">],</span> <span class="s2">"supplied"</span>
-        <span class="k">elif</span> <span class="s2">"values"</span> <span class="ow">in</span> <span class="n">rec</span><span class="p">:</span>
-            <span class="n">values</span><span class="p">,</span> <span class="n">origin</span> <span class="o">=</span> <span class="n">_decode_values</span><span class="p">(</span><span class="n">rec</span><span class="p">[</span><span class="s2">"values"</span><span class="p">]),</span> <span class="s2">"embedded"</span>
-        <span class="k">else</span><span class="p">:</span>
+        <span class="n">origin</span> <span class="o">=</span> <span class="s2">"supplied"</span> <span class="k">if</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">supplied</span> <span class="k">else</span> <span class="s2">"embedded"</span>
+        <span class="k">if</span> <span class="n">origin</span> <span class="o">==</span> <span class="s2">"embedded"</span> <span class="ow">and</span> <span class="s2">"values"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">rec</span><span class="p">:</span>
             <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"input"</span><span class="p">:</span> <span class="n">name</span><span class="p">,</span> <span class="s2">"match"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">"origin"</span><span class="p">:</span> <span class="s2">"missing"</span><span class="p">})</span>
             <span class="k">continue</span>
         <span class="k">try</span><span class="p">:</span>
+            <span class="n">kept</span> <span class="o">=</span> <span class="n">_decode_values</span><span class="p">(</span><span class="n">rec</span><span class="p">[</span><span class="s2">"values"</span><span class="p">])</span> <span class="k">if</span> <span class="s2">"values"</span> <span class="ow">in</span> <span class="n">rec</span> <span class="k">else</span> <span class="kc">None</span>
+            <span class="n">values</span> <span class="o">=</span> <span class="n">supplied</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="k">if</span> <span class="n">origin</span> <span class="o">==</span> <span class="s2">"supplied"</span> <span class="k">else</span> <span class="n">kept</span>
             <span class="n">arr</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+            <span class="n">kept_hash</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="n">rec</span><span class="p">[</span><span class="s2">"sha256"</span><span class="p">]</span> <span class="k">if</span> <span class="n">kept</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">hash_array</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">kept</span><span class="p">,</span> <span class="nb">float</span><span class="p">))</span>
+            <span class="p">)</span>
         <span class="k">except</span> <span class="p">(</span><span class="ne">TypeError</span><span class="p">,</span> <span class="ne">ValueError</span><span class="p">)</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
-            <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"input"</span><span class="p">:</span> <span class="n">name</span><span class="p">,</span> <span class="s2">"match"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span> <span class="s2">"origin"</span><span class="p">:</span> <span class="n">origin</span><span class="p">,</span> <span class="s2">"error"</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">exc</span><span class="p">)})</span>
+            <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+                <span class="p">{</span><span class="s2">"input"</span><span class="p">:</span> <span class="n">name</span><span class="p">,</span> <span class="s2">"match"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span> <span class="s2">"origin"</span><span class="p">:</span> <span class="n">origin</span><span class="p">,</span> <span class="s2">"error"</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">exc</span><span class="p">)}</span>
+            <span class="p">)</span>
             <span class="k">continue</span>
         <span class="n">got</span> <span class="o">=</span> <span class="n">hash_array</span><span class="p">(</span><span class="n">arr</span><span class="p">)</span>
-        <span class="n">match</span> <span class="o">=</span> <span class="n">got</span> <span class="o">==</span> <span class="n">rec</span><span class="p">[</span><span class="s2">"sha256"</span><span class="p">]</span>
-        <span class="k">if</span> <span class="n">origin</span> <span class="o">==</span> <span class="s2">"supplied"</span> <span class="ow">and</span> <span class="s2">"values"</span> <span class="ow">in</span> <span class="n">rec</span><span class="p">:</span>
-            <span class="n">match</span> <span class="o">=</span> <span class="n">match</span> <span class="ow">and</span> <span class="n">hash_array</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">_decode_values</span><span class="p">(</span><span class="n">rec</span><span class="p">[</span><span class="s2">"values"</span><span class="p">]),</span> <span class="nb">float</span><span class="p">))</span> <span class="o">==</span> <span class="n">got</span>
+        <span class="n">match</span> <span class="o">=</span> <span class="n">got</span> <span class="o">==</span> <span class="n">rec</span><span class="p">[</span><span class="s2">"sha256"</span><span class="p">]</span> <span class="o">==</span> <span class="n">kept_hash</span>
         <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"input"</span><span class="p">:</span> <span class="n">name</span><span class="p">,</span> <span class="s2">"match"</span><span class="p">:</span> <span class="n">match</span><span class="p">,</span> <span class="s2">"origin"</span><span class="p">:</span> <span class="n">origin</span><span class="p">,</span> <span class="s2">"sha256"</span><span class="p">:</span> <span class="n">got</span><span class="p">})</span>
         <span class="n">resolved</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">values</span>
     <span class="n">extra</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">supplied</span><span class="p">)</span> <span class="o">-</span> <span class="nb">set</span><span class="p">(</span><span class="n">prov</span><span class="p">[</span><span class="s2">"inputs"</span><span class="p">]))</span>
     <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">extra</span><span class="p">:</span>
-        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"input"</span><span class="p">:</span> <span class="n">name</span><span class="p">,</span> <span class="s2">"match"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span> <span class="s2">"origin"</span><span class="p">:</span> <span class="s2">"supplied"</span><span class="p">,</span> <span class="s2">"error"</span><span class="p">:</span> <span class="s2">"not in receipt"</span><span class="p">})</span>
+        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+            <span class="p">{</span>
+                <span class="s2">"input"</span><span class="p">:</span> <span class="n">name</span><span class="p">,</span>
+                <span class="s2">"match"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
+                <span class="s2">"origin"</span><span class="p">:</span> <span class="s2">"supplied"</span><span class="p">,</span>
+                <span class="s2">"error"</span><span class="p">:</span> <span class="s2">"not in receipt"</span><span class="p">,</span>
+            <span class="p">}</span>
+        <span class="p">)</span>
     <span class="k">return</span> <span class="n">resolved</span><span class="p">,</span> <span class="n">rows</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_recompute</span><span class="p">(</span><span class="n">prov</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="n">inputs</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="n">source_result</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_recompute</span><span class="p">(</span>
+    <span class="n">prov</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span>
+    <span class="n">inputs</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span>
+    <span class="n">source_result</span><span class="p">,</span>
+    <span class="n">with_plot</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+    <span class="n">undefined_odds</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
     <span class="n">api</span> <span class="o">=</span> <span class="n">prov</span><span class="p">[</span><span class="s2">"api"</span><span class="p">]</span>
     <span class="n">params</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">prov</span><span class="p">[</span><span class="s2">"test"</span><span class="p">][</span><span class="s2">"parameters"</span><span class="p">])</span>
     <span class="n">name</span> <span class="o">=</span> <span class="n">prov</span><span class="p">[</span><span class="s2">"test"</span><span class="p">][</span><span class="s2">"name"</span><span class="p">]</span>
     <span class="k">if</span> <span class="n">api</span> <span class="o">==</span> <span class="s2">"run_test"</span><span class="p">:</span>
         <span class="kn">from</span><span class="w"> </span><span class="nn">._dispatch</span><span class="w"> </span><span class="kn">import</span> <span class="n">run_test</span>
 
-        <span class="n">groups</span> <span class="o">=</span> <span class="p">[</span><span class="n">inputs</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">inputs</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="n">_group_index</span><span class="p">)</span> <span class="k">if</span> <span class="n">k</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"groups["</span><span class="p">)]</span>
+        <span class="n">groups</span> <span class="o">=</span> <span class="p">[</span>
+            <span class="n">inputs</span><span class="p">[</span><span class="n">k</span><span class="p">]</span>
+            <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">inputs</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="n">_group_index</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">k</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"groups["</span><span class="p">)</span>
+        <span class="p">]</span>
         <span class="n">params</span><span class="p">[</span><span class="s2">"plot"</span><span class="p">]</span> <span class="o">=</span> <span class="kc">False</span>
+        <span class="n">params</span><span class="p">[</span><span class="s2">"plot_spec"</span><span class="p">]</span> <span class="o">=</span> <span class="n">with_plot</span>  <span class="c1"># not in the receipt: seen from the result</span>
         <span class="k">return</span> <span class="n">run_test</span><span class="p">(</span>
             <span class="n">name</span><span class="p">,</span>
             <span class="n">data</span><span class="o">=</span><span class="n">inputs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"data"</span><span class="p">),</span>
@@ -392,13 +420,26 @@
         <span class="kn">from</span><span class="w"> </span><span class="nn">.reporting._full_report</span><span class="w"> </span><span class="kn">import</span> <span class="n">full_report</span>
 
         <span class="k">if</span> <span class="n">source_result</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">LookupError</span><span class="p">(</span><span class="s2">"full_report recompute needs source_result= (the run_test result)"</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">full_report</span><span class="p">(</span><span class="n">source_result</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">inputs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"data"</span><span class="p">),</span> <span class="n">data2</span><span class="o">=</span><span class="n">inputs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"data2"</span><span class="p">),</span> <span class="o">**</span><span class="n">params</span><span class="p">)</span>
+            <span class="k">raise</span> <span class="ne">LookupError</span><span class="p">(</span>
+                <span class="s2">"full_report recompute needs source_result= (the run_test result)"</span>
+            <span class="p">)</span>
+        <span class="n">receipt</span> <span class="o">=</span> <span class="p">(</span><span class="n">source_result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"provenance"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"receipt_sha256"</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">got</span> <span class="ow">in</span> <span class="p">(</span>
+            <span class="p">(</span><span class="s2">"source_result_sha256"</span><span class="p">,</span> <span class="n">hash_result</span><span class="p">(</span><span class="n">source_result</span><span class="p">)),</span>
+            <span class="p">(</span><span class="s2">"source_receipt_sha256"</span><span class="p">,</span> <span class="n">receipt</span><span class="p">),</span>
+        <span class="p">):</span>
+            <span class="k">if</span> <span class="n">got</span> <span class="o">!=</span> <span class="n">prov</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">):</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"source_result is not the one of this report (</span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2"> differs)"</span>
+                <span class="p">)</span>
+        <span class="k">return</span> <span class="n">full_report</span><span class="p">(</span>
+            <span class="n">source_result</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">inputs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"data"</span><span class="p">),</span> <span class="n">data2</span><span class="o">=</span><span class="n">inputs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"data2"</span><span class="p">),</span> <span class="o">**</span><span class="n">params</span>
+        <span class="p">)</span>
     <span class="k">if</span> <span class="n">api</span> <span class="o">==</span> <span class="s2">"mcp.run_test"</span><span class="p">:</span>
         <span class="kn">from</span><span class="w"> </span><span class="nn">._mcp._handlers._run_test</span><span class="w"> </span><span class="kn">import</span> <span class="n">run_test_sync</span>
 
         <span class="n">data</span> <span class="o">=</span> <span class="p">[</span><span class="n">inputs</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">inputs</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="n">_group_index</span><span class="p">)]</span>
-        <span class="k">return</span> <span class="n">run_test_sync</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">data</span><span class="p">,</span> <span class="o">**</span><span class="n">params</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">run_test_sync</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">data</span><span class="p">,</span> <span class="n">undefined_odds</span><span class="o">=</span><span class="n">undefined_odds</span><span class="p">,</span> <span class="o">**</span><span class="n">params</span><span class="p">)</span>
     <span class="k">raise</span> <span class="ne">LookupError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"no recompute rule for api </span><span class="si">{</span><span class="n">api</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
 
 
@@ -431,6 +472,185 @@
     <span class="k">return</span> <span class="n">out</span>
 
 
+<span class="c1"># Compatibility policy for recomputation, after the receipt and inputs have</span>
+<span class="c1"># been checked. These rules explain changes in result schema or wording.</span>
+<span class="n">_ADDED_FIELDS</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"effect_size_ci_method"</span><span class="p">,</span>
+    <span class="s2">"method_note"</span><span class="p">,</span>
+    <span class="s2">"ci_level"</span><span class="p">,</span>
+    <span class="s2">"effect_size_ci_lower"</span><span class="p">,</span>
+    <span class="s2">"effect_size_ci_upper"</span><span class="p">,</span>
+    <span class="s2">"equal_var"</span><span class="p">,</span>
+<span class="p">}</span>
+<span class="n">_POWER_REASON</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="s2">"Welch power was withdrawn because the old estimate assumed a pooled variance."</span>
+<span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_old_welch_power</span><span class="p">(</span><span class="n">fresh</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""The single withdrawn number, derived only from the recomputation."""</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">._utils._power</span><span class="w"> </span><span class="kn">import</span> <span class="n">power_ttest</span>
+
+    <span class="k">return</span> <span class="n">power_ttest</span><span class="p">(</span>
+        <span class="n">effect_size</span><span class="o">=</span><span class="n">fresh</span><span class="p">[</span><span class="s2">"effect_size"</span><span class="p">],</span>
+        <span class="n">n1</span><span class="o">=</span><span class="n">fresh</span><span class="p">[</span><span class="s2">"n_x"</span><span class="p">],</span>
+        <span class="n">n2</span><span class="o">=</span><span class="n">fresh</span><span class="p">[</span><span class="s2">"n_y"</span><span class="p">],</span>
+        <span class="n">alpha</span><span class="o">=</span><span class="n">fresh</span><span class="p">[</span><span class="s2">"alpha"</span><span class="p">],</span>
+        <span class="n">alternative</span><span class="o">=</span><span class="n">fresh</span><span class="p">[</span><span class="s2">"alternative"</span><span class="p">],</span>
+        <span class="n">test_type</span><span class="o">=</span><span class="s2">"two-sample"</span><span class="p">,</span>
+    <span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_spelled_number</span><span class="p">(</span><span class="n">value</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""``inf``, ``-inf`` or ``nan`` for such a float or its name as text, else ``None``."""</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="ow">and</span> <span class="n">value</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span><span class="o">.</span><span class="n">lstrip</span><span class="p">(</span><span class="s2">"+-"</span><span class="p">)</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">{</span>
+        <span class="s2">"inf"</span><span class="p">,</span>
+        <span class="s2">"infinity"</span><span class="p">,</span>
+        <span class="s2">"nan"</span><span class="p">,</span>
+    <span class="p">}:</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">number</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+    <span class="k">except</span> <span class="p">(</span><span class="ne">TypeError</span><span class="p">,</span> <span class="ne">ValueError</span><span class="p">):</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="k">return</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">number</span><span class="p">)</span> <span class="k">else</span> <span class="nb">str</span><span class="p">(</span><span class="n">number</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_explanation</span><span class="p">(</span><span class="n">stored</span><span class="p">,</span> <span class="n">fresh</span><span class="p">,</span> <span class="n">delta</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Accept an exact historical spelling or rendering, never a whole report."""</span>
+    <span class="n">field</span> <span class="o">=</span> <span class="n">delta</span><span class="p">[</span><span class="s2">"field"</span><span class="p">]</span>
+    <span class="n">before</span><span class="p">,</span> <span class="n">after</span> <span class="o">=</span> <span class="n">delta</span><span class="p">[</span><span class="s2">"stored"</span><span class="p">],</span> <span class="n">delta</span><span class="p">[</span><span class="s2">"recomputed"</span><span class="p">]</span>
+    <span class="n">prov</span> <span class="o">=</span> <span class="n">stored</span><span class="p">[</span><span class="s2">"provenance"</span><span class="p">]</span>
+    <span class="n">test</span> <span class="o">=</span> <span class="n">prov</span><span class="p">[</span><span class="s2">"test"</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">field</span> <span class="o">==</span> <span class="s2">"version"</span> <span class="ow">and</span> <span class="n">prov</span><span class="p">[</span><span class="s2">"api"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"mcp.run_test"</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">field</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">stored</span> <span class="ow">or</span> <span class="n">before</span> <span class="o">==</span> <span class="n">prov</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"versions"</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span>
+            <span class="s2">"scitex-stats"</span>
+        <span class="p">):</span>
+            <span class="k">return</span> <span class="s2">"Software version changed."</span>
+    <span class="k">if</span> <span class="p">(</span>
+        <span class="n">field</span> <span class="ow">in</span> <span class="n">_ADDED_FIELDS</span>
+        <span class="ow">and</span> <span class="n">field</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">stored</span>
+        <span class="ow">and</span> <span class="p">(</span><span class="n">prov</span><span class="p">[</span><span class="s2">"api"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"mcp.run_test"</span> <span class="ow">or</span> <span class="n">field</span> <span class="o">==</span> <span class="s2">"effect_size_ci_method"</span><span class="p">)</span>
+    <span class="p">):</span>
+        <span class="k">return</span> <span class="s2">"Additional field, absent from the saved result."</span>
+    <span class="k">if</span> <span class="n">test</span><span class="p">[</span><span class="s2">"name"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"fisher_exact"</span> <span class="ow">and</span> <span class="n">prov</span><span class="p">[</span><span class="s2">"api"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"mcp.run_test"</span><span class="p">:</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">._mcp._handlers._run_test</span><span class="w"> </span><span class="kn">import</span> <span class="n">INFINITE_ODDS</span>
+
+        <span class="n">same</span> <span class="o">=</span> <span class="n">_spelled_number</span><span class="p">(</span><span class="n">before</span><span class="p">)</span>
+        <span class="k">if</span> <span class="p">(</span>
+            <span class="n">field</span> <span class="ow">in</span> <span class="p">{</span><span class="s2">"statistic"</span><span class="p">,</span> <span class="s2">"effect_size"</span><span class="p">}</span>
+            <span class="ow">and</span> <span class="n">same</span>
+            <span class="ow">and</span> <span class="n">same</span> <span class="o">==</span> <span class="n">_spelled_number</span><span class="p">(</span><span class="n">after</span><span class="p">)</span>
+        <span class="p">):</span>
+            <span class="k">return</span> <span class="s2">"The same number, now written as text."</span>
+        <span class="k">if</span> <span class="n">field</span> <span class="o">==</span> <span class="s2">"warning"</span> <span class="ow">and</span> <span class="n">field</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">stored</span> <span class="ow">and</span> <span class="n">after</span> <span class="o">==</span> <span class="n">INFINITE_ODDS</span><span class="p">:</span>
+            <span class="k">return</span> <span class="s2">"Additional field, absent from the saved result."</span>
+    <span class="k">if</span> <span class="p">(</span>
+        <span class="n">field</span> <span class="o">==</span> <span class="s2">"test"</span>
+        <span class="ow">and</span> <span class="n">prov</span><span class="p">[</span><span class="s2">"api"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"mcp.run_test"</span>
+        <span class="ow">and</span> <span class="n">test</span><span class="p">[</span><span class="s2">"name"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"anova_rm"</span>
+        <span class="ow">and</span> <span class="n">before</span> <span class="o">==</span> <span class="s2">"Repeated Measures ANOVA"</span>
+        <span class="ow">and</span> <span class="n">after</span> <span class="o">==</span> <span class="s2">"Repeated-measures ANOVA"</span>
+    <span class="p">):</span>
+        <span class="k">return</span> <span class="s2">"The wording of the repeated-measures ANOVA name changed."</span>
+    <span class="k">if</span> <span class="p">(</span>
+        <span class="n">field</span> <span class="ow">in</span> <span class="p">{</span><span class="s2">"power"</span><span class="p">,</span> <span class="s2">"apa"</span><span class="p">}</span>
+        <span class="ow">and</span> <span class="n">prov</span><span class="p">[</span><span class="s2">"api"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"run_test"</span>
+        <span class="ow">and</span> <span class="n">test</span><span class="p">[</span><span class="s2">"name"</span><span class="p">]</span> <span class="ow">in</span> <span class="p">{</span><span class="s2">"ttest_welch"</span><span class="p">,</span> <span class="s2">"ttest_ind"</span><span class="p">,</span> <span class="s2">"ttest"</span><span class="p">}</span>
+        <span class="ow">and</span> <span class="n">test</span><span class="p">[</span><span class="s2">"parameters"</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"equal_var"</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">False</span>
+        <span class="ow">and</span> <span class="n">fresh</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"equal_var"</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">False</span>
+        <span class="ow">and</span> <span class="n">fresh</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"power"</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span>
+        <span class="ow">and</span> <span class="n">stored</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"power"</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+    <span class="p">):</span>
+        <span class="n">expected</span> <span class="o">=</span> <span class="n">_old_welch_power</span><span class="p">(</span><span class="n">fresh</span><span class="p">)</span>
+        <span class="n">error</span> <span class="o">=</span> <span class="n">recompute_error</span><span class="p">(</span>
+            <span class="n">stored</span><span class="p">[</span><span class="s2">"power"</span><span class="p">],</span>
+            <span class="n">expected</span><span class="p">,</span>
+            <span class="n">field</span><span class="o">=</span><span class="s2">"power"</span><span class="p">,</span>
+            <span class="n">function</span><span class="o">=</span><span class="n">test</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"function"</span><span class="p">),</span>
+            <span class="n">alpha</span><span class="o">=</span><span class="n">stored</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"alpha"</span><span class="p">),</span>
+        <span class="p">)</span>
+        <span class="k">if</span> <span class="n">error</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">None</span>
+        <span class="n">rounding</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="sa">f</span><span class="s2">" Relative difference from the former estimate: </span><span class="si">{</span><span class="n">error</span><span class="si">:</span><span class="s2">.3g</span><span class="si">}</span><span class="s2">."</span>
+            <span class="k">if</span> <span class="n">error</span>
+            <span class="k">else</span> <span class="s2">""</span>
+        <span class="p">)</span>
+        <span class="k">if</span> <span class="n">field</span> <span class="o">==</span> <span class="s2">"power"</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">_POWER_REASON</span> <span class="o">+</span> <span class="n">rounding</span>
+
+        <span class="c1"># Rebuild the whole previous APA object using the fresh result. In</span>
+        <span class="c1"># particular, compare the line, every table cell and each rendering.</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">._utils._apa._render</span><span class="w"> </span><span class="kn">import</span> <span class="n">apa_render</span>
+
+        <span class="n">prior</span> <span class="o">=</span> <span class="n">apa_render</span><span class="p">({</span><span class="o">**</span><span class="n">fresh</span><span class="p">,</span> <span class="s2">"power"</span><span class="p">:</span> <span class="n">expected</span><span class="p">})</span>
+        <span class="k">if</span> <span class="p">(</span>
+            <span class="n">recompute_error</span><span class="p">(</span>
+                <span class="n">before</span><span class="p">,</span>
+                <span class="n">prior</span><span class="p">,</span>
+                <span class="n">field</span><span class="o">=</span><span class="s2">"apa"</span><span class="p">,</span>
+                <span class="n">function</span><span class="o">=</span><span class="n">test</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"function"</span><span class="p">),</span>
+                <span class="n">alpha</span><span class="o">=</span><span class="n">stored</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"alpha"</span><span class="p">),</span>
+            <span class="p">)</span>
+            <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+        <span class="p">):</span>
+            <span class="k">return</span> <span class="s2">"The former Welch table included the withdrawn power row."</span>
+    <span class="k">return</span> <span class="kc">None</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_comparison</span><span class="p">(</span><span class="n">stored</span><span class="p">,</span> <span class="n">fresh</span><span class="p">,</span> <span class="n">inputs</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">._utils._verify_legacy</span><span class="w"> </span><span class="kn">import</span> <span class="n">historical_fields</span>
+
+    <span class="n">function</span> <span class="o">=</span> <span class="n">fresh</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"provenance"</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"test"</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"function"</span><span class="p">)</span>
+    <span class="n">historical</span> <span class="o">=</span> <span class="n">historical_fields</span><span class="p">(</span><span class="n">stored</span><span class="p">[</span><span class="s2">"provenance"</span><span class="p">],</span> <span class="n">fresh</span><span class="p">,</span> <span class="n">inputs</span><span class="p">,</span> <span class="n">function</span><span class="p">)</span>
+    <span class="n">alpha</span> <span class="o">=</span> <span class="n">stored</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"alpha"</span><span class="p">)</span>
+    <span class="n">changes</span><span class="p">,</span> <span class="n">notes</span> <span class="o">=</span> <span class="p">[],</span> <span class="p">[]</span>
+    <span class="n">maximum</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="k">for</span> <span class="n">delta</span> <span class="ow">in</span> <span class="n">_diff</span><span class="p">(</span><span class="n">stored</span><span class="p">,</span> <span class="n">fresh</span><span class="p">):</span>
+        <span class="n">reason</span> <span class="o">=</span> <span class="n">_explanation</span><span class="p">(</span><span class="n">stored</span><span class="p">,</span> <span class="n">fresh</span><span class="p">,</span> <span class="n">delta</span><span class="p">)</span>
+        <span class="n">field</span> <span class="o">=</span> <span class="n">delta</span><span class="p">[</span><span class="s2">"field"</span><span class="p">]</span>
+        <span class="k">if</span> <span class="p">(</span>
+            <span class="ow">not</span> <span class="n">reason</span>
+            <span class="ow">and</span> <span class="n">field</span> <span class="ow">in</span> <span class="n">historical</span>
+            <span class="ow">and</span> <span class="n">hash_result</span><span class="p">({</span><span class="s2">"v"</span><span class="p">:</span> <span class="n">delta</span><span class="p">[</span><span class="s2">"stored"</span><span class="p">]})</span>
+            <span class="o">==</span> <span class="n">hash_result</span><span class="p">({</span><span class="s2">"v"</span><span class="p">:</span> <span class="n">historical</span><span class="p">[</span><span class="n">field</span><span class="p">]})</span>
+        <span class="p">):</span>
+            <span class="n">reason</span> <span class="o">=</span> <span class="s2">"Matches the calculation or wording used by scitex-stats 1.7.1."</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">reason</span><span class="p">:</span>
+            <span class="n">before</span> <span class="o">=</span> <span class="n">delta</span><span class="p">[</span><span class="s2">"stored"</span><span class="p">]</span>
+            <span class="n">error</span> <span class="o">=</span> <span class="n">recompute_error</span><span class="p">(</span>
+                <span class="n">before</span><span class="p">,</span> <span class="n">delta</span><span class="p">[</span><span class="s2">"recomputed"</span><span class="p">],</span> <span class="n">field</span><span class="o">=</span><span class="n">field</span><span class="p">,</span> <span class="n">function</span><span class="o">=</span><span class="n">function</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="n">alpha</span>
+            <span class="p">)</span>
+            <span class="k">if</span> <span class="n">error</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">reason</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"Within the recomputation tolerance (relative difference </span><span class="si">{</span><span class="n">error</span><span class="si">:</span><span class="s2">.3g</span><span class="si">}</span><span class="s2">)."</span>
+            <span class="k">elif</span> <span class="n">field</span> <span class="ow">in</span> <span class="n">historical</span><span class="p">:</span>
+                <span class="n">error</span> <span class="o">=</span> <span class="n">recompute_error</span><span class="p">(</span>
+                    <span class="n">before</span><span class="p">,</span>
+                    <span class="n">historical</span><span class="p">[</span><span class="n">field</span><span class="p">],</span>
+                    <span class="n">field</span><span class="o">=</span><span class="n">field</span><span class="p">,</span>
+                    <span class="n">function</span><span class="o">=</span><span class="n">function</span><span class="p">,</span>
+                    <span class="n">alpha</span><span class="o">=</span><span class="n">alpha</span><span class="p">,</span>
+                <span class="p">)</span>
+                <span class="k">if</span> <span class="n">error</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                    <span class="n">reason</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"Within tolerance of the scitex-stats 1.7.1 calculation (relative difference </span><span class="si">{</span><span class="n">error</span><span class="si">:</span><span class="s2">.3g</span><span class="si">}</span><span class="s2">)."</span>
+            <span class="k">if</span> <span class="n">error</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">maximum</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">maximum</span><span class="p">,</span> <span class="n">error</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">reason</span><span class="p">:</span>
+            <span class="n">notes</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="o">**</span><span class="n">delta</span><span class="p">,</span> <span class="s2">"reason"</span><span class="p">:</span> <span class="n">reason</span><span class="p">})</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">changes</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">delta</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">changes</span><span class="p">:</span>
+        <span class="n">detail</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">changes</span><span class="p">)</span><span class="si">}</span><span class="s2"> field(s) differ"</span>
+    <span class="k">elif</span> <span class="n">notes</span><span class="p">:</span>
+        <span class="n">detail</span> <span class="o">=</span> <span class="s2">"The reported changes are listed in notes. Other numbers agree."</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">detail</span> <span class="o">=</span> <span class="s2">"recomputed result is bit-identical"</span>
+    <span class="k">if</span> <span class="n">maximum</span><span class="p">:</span>
+        <span class="n">detail</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">" Largest accepted relative difference: </span><span class="si">{</span><span class="n">maximum</span><span class="si">:</span><span class="s2">.3g</span><span class="si">}</span><span class="s2">."</span>
+    <span class="k">return</span> <span class="n">_check</span><span class="p">(</span><span class="s2">"recompute"</span><span class="p">,</span> <span class="ow">not</span> <span class="n">changes</span><span class="p">,</span> <span class="n">detail</span><span class="p">,</span> <span class="n">differences</span><span class="o">=</span><span class="n">changes</span><span class="p">,</span> <span class="n">notes</span><span class="o">=</span><span class="n">notes</span><span class="p">)</span>
+
+
 <div class="viewcode-block" id="verify">
 <a class="viewcode-back" href="../../api/index.html#scitex_stats.verify">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">verify</span><span class="p">(</span>
@@ -456,7 +676,13 @@
 <span class="sd">    source_result : dict, optional</span>
 <span class="sd">        For a ``full_report`` result: the ``run_test`` result it was built from.</span>
 <span class="sd">    recompute : bool, default True</span>
-<span class="sd">        Re-run the test and compare bit-for-bit.</span>
+<span class="sd">        Re-run the test and compare floating-point outputs with a relative</span>
+<span class="sd">        tolerance of 1e-10, or 1e-8 for Shapiro–Wilk W and 1e-6 for its p-value</span>
+<span class="sd">        to account for SciPy version differences. Two-way ANOVA statistics</span>
+<span class="sd">        and effect sizes within ``effects`` also allow an absolute difference</span>
+<span class="sd">        of 1e-12 for rounding near zero. Decisions and the original receipt,</span>
+<span class="sd">        result and input hashes are checked exactly. The recompute check</span>
+<span class="sd">        reports tolerated differences and compatibility changes under notes.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -475,11 +701,15 @@
     <span class="n">prov</span> <span class="o">=</span> <span class="n">res</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"provenance"</span><span class="p">)</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">res</span><span class="p">,</span> <span class="nb">dict</span><span class="p">)</span> <span class="k">else</span> <span class="kc">None</span>
     <span class="n">checks</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">prov</span><span class="p">,</span> <span class="nb">dict</span><span class="p">)</span> <span class="ow">or</span> <span class="n">prov</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"schema"</span><span class="p">)</span> <span class="o">!=</span> <span class="n">SCHEMA</span><span class="p">:</span>
-        <span class="n">checks</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">_check</span><span class="p">(</span><span class="s2">"receipt"</span><span class="p">,</span> <span class="kc">False</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"no </span><span class="si">{</span><span class="n">SCHEMA</span><span class="si">}</span><span class="s2"> provenance on this result"</span><span class="p">))</span>
+        <span class="n">checks</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+            <span class="n">_check</span><span class="p">(</span><span class="s2">"receipt"</span><span class="p">,</span> <span class="kc">False</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"no </span><span class="si">{</span><span class="n">SCHEMA</span><span class="si">}</span><span class="s2"> provenance on this result"</span><span class="p">)</span>
+        <span class="p">)</span>
         <span class="k">return</span> <span class="p">{</span><span class="s2">"verified"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span> <span class="s2">"checks"</span><span class="p">:</span> <span class="n">checks</span><span class="p">,</span> <span class="s2">"summary"</span><span class="p">:</span> <span class="s2">"no provenance receipt"</span><span class="p">}</span>
 
     <span class="n">ok</span> <span class="o">=</span> <span class="n">receipt_hash</span><span class="p">(</span><span class="n">prov</span><span class="p">)</span> <span class="o">==</span> <span class="n">prov</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"receipt_sha256"</span><span class="p">)</span>
-    <span class="n">checks</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">_check</span><span class="p">(</span><span class="s2">"receipt"</span><span class="p">,</span> <span class="n">ok</span><span class="p">,</span> <span class="s2">"receipt hash matches"</span> <span class="k">if</span> <span class="n">ok</span> <span class="k">else</span> <span class="s2">"receipt was modified"</span><span class="p">))</span>
+    <span class="n">checks</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+        <span class="n">_check</span><span class="p">(</span><span class="s2">"receipt"</span><span class="p">,</span> <span class="n">ok</span><span class="p">,</span> <span class="s2">"receipt hash matches"</span> <span class="k">if</span> <span class="n">ok</span> <span class="k">else</span> <span class="s2">"receipt was modified"</span><span class="p">)</span>
+    <span class="p">)</span>
 
     <span class="n">got</span> <span class="o">=</span> <span class="n">hash_result</span><span class="p">(</span><span class="n">res</span><span class="p">)</span>
     <span class="n">ok</span> <span class="o">=</span> <span class="n">got</span> <span class="o">==</span> <span class="n">prov</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"result_sha256"</span><span class="p">)</span>
@@ -487,7 +717,9 @@
         <span class="n">_check</span><span class="p">(</span>
             <span class="s2">"result"</span><span class="p">,</span>
             <span class="n">ok</span><span class="p">,</span>
-            <span class="s2">"result hash matches receipt"</span> <span class="k">if</span> <span class="n">ok</span> <span class="k">else</span> <span class="s2">"result fields differ from what was recorded"</span><span class="p">,</span>
+            <span class="s2">"result hash matches receipt"</span>
+            <span class="k">if</span> <span class="n">ok</span>
+            <span class="k">else</span> <span class="s2">"result fields differ from what was recorded"</span><span class="p">,</span>
             <span class="n">expected</span><span class="o">=</span><span class="n">prov</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"result_sha256"</span><span class="p">),</span>
             <span class="n">actual</span><span class="o">=</span><span class="n">got</span><span class="p">,</span>
         <span class="p">)</span>
@@ -499,7 +731,11 @@
         <span class="n">detail</span> <span class="o">=</span> <span class="s2">"some inputs were not embedded and not supplied"</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="n">in_ok</span> <span class="o">=</span> <span class="nb">all</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s2">"match"</span><span class="p">]</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">)</span>
-        <span class="n">detail</span> <span class="o">=</span> <span class="s2">"all input hashes match"</span> <span class="k">if</span> <span class="n">in_ok</span> <span class="k">else</span> <span class="s2">"input data does not match the receipt"</span>
+        <span class="n">detail</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="s2">"all input hashes match"</span>
+            <span class="k">if</span> <span class="n">in_ok</span>
+            <span class="k">else</span> <span class="s2">"input data does not match the receipt"</span>
+        <span class="p">)</span>
     <span class="n">checks</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">_check</span><span class="p">(</span><span class="s2">"inputs"</span><span class="p">,</span> <span class="n">in_ok</span><span class="p">,</span> <span class="n">detail</span><span class="p">,</span> <span class="n">inputs</span><span class="o">=</span><span class="n">rows</span><span class="p">))</span>
 
     <span class="k">if</span> <span class="ow">not</span> <span class="n">recompute</span><span class="p">:</span>
@@ -508,20 +744,22 @@
         <span class="n">checks</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">_check</span><span class="p">(</span><span class="s2">"recompute"</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">"skipped: inputs not verified"</span><span class="p">))</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="k">try</span><span class="p">:</span>
-            <span class="n">fresh</span> <span class="o">=</span> <span class="n">_recompute</span><span class="p">(</span><span class="n">prov</span><span class="p">,</span> <span class="n">inputs</span><span class="p">,</span> <span class="n">source_result</span><span class="p">)</span>
+            <span class="n">fresh</span> <span class="o">=</span> <span class="n">_recompute</span><span class="p">(</span>
+                <span class="n">prov</span><span class="p">,</span>
+                <span class="n">inputs</span><span class="p">,</span>
+                <span class="n">source_result</span><span class="p">,</span>
+                <span class="n">with_plot</span><span class="o">=</span><span class="s2">"plot_spec"</span> <span class="ow">in</span> <span class="n">res</span><span class="p">,</span>
+                <span class="n">undefined_odds</span><span class="o">=</span><span class="n">_spelled_number</span><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"statistic"</span><span class="p">))</span> <span class="o">==</span> <span class="s2">"nan"</span><span class="p">,</span>
+            <span class="p">)</span>
+            <span class="n">comparison</span> <span class="o">=</span> <span class="n">_comparison</span><span class="p">(</span><span class="n">res</span><span class="p">,</span> <span class="n">fresh</span><span class="p">,</span> <span class="n">inputs</span><span class="p">)</span>
         <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>  <span class="c1"># the failure itself is the finding</span>
-            <span class="n">checks</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">_check</span><span class="p">(</span><span class="s2">"recompute"</span><span class="p">,</span> <span class="kc">False</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"recompute raised </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">exc</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">exc</span><span class="si">}</span><span class="s2">"</span><span class="p">))</span>
-        <span class="k">else</span><span class="p">:</span>
-            <span class="n">diffs</span> <span class="o">=</span> <span class="n">_diff</span><span class="p">(</span><span class="n">res</span><span class="p">,</span> <span class="n">fresh</span><span class="p">)</span>
-            <span class="n">ok</span> <span class="o">=</span> <span class="ow">not</span> <span class="n">diffs</span>
             <span class="n">checks</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
                 <span class="n">_check</span><span class="p">(</span>
-                    <span class="s2">"recompute"</span><span class="p">,</span>
-                    <span class="n">ok</span><span class="p">,</span>
-                    <span class="s2">"recomputed result is bit-identical"</span> <span class="k">if</span> <span class="n">ok</span> <span class="k">else</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">diffs</span><span class="p">)</span><span class="si">}</span><span class="s2"> field(s) differ"</span><span class="p">,</span>
-                    <span class="n">differences</span><span class="o">=</span><span class="n">diffs</span><span class="p">,</span>
+                    <span class="s2">"recompute"</span><span class="p">,</span> <span class="kc">False</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"recompute raised </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">exc</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">exc</span><span class="si">}</span><span class="s2">"</span>
                 <span class="p">)</span>
             <span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">checks</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">comparison</span><span class="p">)</span>
 
     <span class="n">now</span> <span class="o">=</span> <span class="n">library_versions</span><span class="p">()</span>
     <span class="n">drift</span> <span class="o">=</span> <span class="p">{</span>
@@ -534,6 +772,14 @@
     <span class="n">verified</span> <span class="o">=</span> <span class="nb">all</span><span class="p">(</span><span class="n">c</span><span class="p">[</span><span class="s2">"status"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"pass"</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">checks</span><span class="p">)</span>
     <span class="n">failed</span> <span class="o">=</span> <span class="p">[</span><span class="n">c</span><span class="p">[</span><span class="s2">"name"</span><span class="p">]</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">checks</span> <span class="k">if</span> <span class="n">c</span><span class="p">[</span><span class="s2">"status"</span><span class="p">]</span> <span class="o">!=</span> <span class="s2">"pass"</span><span class="p">]</span>
     <span class="n">summary</span> <span class="o">=</span> <span class="s2">"verified"</span> <span class="k">if</span> <span class="n">verified</span> <span class="k">else</span> <span class="sa">f</span><span class="s2">"NOT verified (</span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">failed</span><span class="p">)</span><span class="si">}</span><span class="s2">)"</span>
+    <span class="k">for</span> <span class="n">change</span> <span class="ow">in</span> <span class="n">checks</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"notes"</span><span class="p">,</span> <span class="p">[]):</span>
+        <span class="n">field</span> <span class="o">=</span> <span class="n">change</span><span class="p">[</span><span class="s2">"field"</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">field</span> <span class="o">==</span> <span class="s2">"power"</span><span class="p">:</span>
+            <span class="n">message</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"power: </span><span class="si">{</span><span class="n">change</span><span class="p">[</span><span class="s1">'reason'</span><span class="p">]</span><span class="si">}</span><span class="s2"> The old value was </span><span class="si">{</span><span class="n">change</span><span class="p">[</span><span class="s1">'stored'</span><span class="p">]</span><span class="si">}</span><span class="s2">."</span>
+            <span class="n">summary</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">" (</span><span class="si">{</span><span class="n">message</span><span class="si">}</span><span class="s2">)"</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">message</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">field</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">change</span><span class="p">[</span><span class="s1">'reason'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span>
+        <span class="n">warnings</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">message</span><span class="p">)</span>
     <span class="k">return</span> <span class="p">{</span>
         <span class="s2">"verified"</span><span class="p">:</span> <span class="n">verified</span><span class="p">,</span>
         <span class="s2">"test"</span><span class="p">:</span> <span class="n">prov</span><span class="p">[</span><span class="s2">"test"</span><span class="p">][</span><span class="s2">"name"</span><span class="p">],</span>
