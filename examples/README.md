@@ -1,5 +1,8 @@
 # Choosing a statistical test
 
+The [Bike Sharing example](bike-sharing/) compares working days and days off
+over the whole day, then adjusts the 24 hourly comparisons together.
+
 This flowchart shows candidate tests by outcome and study design. Check the
 assumptions of the candidate and match its hypothesis to your research question.
 Brunner–Munzel compares relative ranks of independent groups. Welch's t-test
