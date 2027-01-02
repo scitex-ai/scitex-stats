@@ -12,6 +12,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[2]
 WORKFLOW = ROOT / ".github/workflows/pypi-publish-and-github-release-on-tag.yml"
 GUIDE = ROOT / "src/scitex_stats/_sphinx_html"
+GUIDE_STATIC_SOURCE = ROOT / "docs/sphinx/_static"
 GIT_ENV = {**os.environ, "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1"}
 
 
@@ -193,3 +194,38 @@ def test_bundled_guide_has_no_sphinx_cache():
     caches = list(bundled_guide.rglob(".doctrees"))
     # Assert
     assert caches == []
+
+
+@pytest.mark.parametrize(
+    "relative_path,license_marker",
+    [
+        ("css/fonts/NOTICE.txt", "Font data copyright Google 2013"),
+        ("css/fonts/Roboto-Slab-Apache-2.0.txt", "END OF TERMS AND CONDITIONS"),
+        ("css/fonts/Lato-OFL.txt", "SIL OPEN FONT LICENSE"),
+        ("css/fonts/Font-Awesome-OFL.txt", "SIL OPEN FONT LICENSE"),
+        ("licenses/NOTICE.txt", "Third-party assets"),
+        ("licenses/sphinx.txt", "Redistribution and use"),
+        ("licenses/snowball.txt", "Redistribution and use"),
+        ("licenses/sphinx-rtd-theme.txt", "Permission is hereby granted"),
+        ("licenses/font-awesome-css.txt", "Permission is hereby granted"),
+        ("licenses/jquery.txt", "Permission is hereby granted"),
+        ("licenses/sphinx-copybutton.txt", "Permission is hereby granted"),
+        ("licenses/tabler-icons.txt", "Permission is hereby granted"),
+        ("licenses/clipboard.txt", "Permission is hereby granted"),
+        ("licenses/tiny-emitter.txt", "Permission is hereby granted"),
+        ("licenses/sphinx-autodoc-typehints.txt", "Permission is hereby granted"),
+        ("licenses/pygments.txt", "Redistribution and use"),
+    ],
+)
+def test_bundled_guide_keeps_asset_licenses(relative_path, license_marker):
+    # Arrange
+    original = GUIDE_STATIC_SOURCE / relative_path
+    bundled = GUIDE / "_static" / relative_path
+    # Act
+    original_text = original.read_bytes()
+    bundled_text = bundled.read_bytes()
+    # Assert
+    assert (bundled_text == original_text, license_marker.encode() in bundled_text) == (
+        True,
+        True,
+    )

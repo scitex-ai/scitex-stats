@@ -714,6 +714,8 @@ src/*/_docs/
 !/src/scitex_stats/_sphinx_html/_images/**
 !/src/scitex_stats/_sphinx_html/_sources/**
 !/src/scitex_stats/_sphinx_html/_static/**
+!/docs/sphinx/_static/css/fonts/*.txt
+!/docs/sphinx/_static/licenses/*.txt
 
 # Compiled Django catalogs ship in the wheel (hatch honours .gitignore).
 !src/scitex_stats/_django/locale/*/LC_MESSAGES/*.mo
