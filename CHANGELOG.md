@@ -7,7 +7,27 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.10.2] — 2027-01-02
+
+### Fixed
+
+- Read all data rows in older CSV, TSV and TXT exports that contain signature
+  lines between batches of results. Numeric columns keep their numeric types.
+- Read CSV data from the current position in an in-memory text stream, even
+  when the caller has already read part of it.
+- Restore CSV import in older Safari browsers.
+- Ship a user guide that matches the installed version.
+
+### Changed
+
+- The bundle tools require scitex-io 0.16.4 or later, which fixes a bug that
+  could discard earlier data when saving.
 - On Python 3.10, installing `scitex-stats[bundle]` does not install `scitex-io`.
+
+### Added
+
+- A public bike-sharing example shows how to compare weekday and holiday
+  rentals by hour and adjust the 24 results together.
 
 ## [1.10.1] — 2027-01-01
 
