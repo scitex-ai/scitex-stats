@@ -41,8 +41,9 @@
     var raw = String(text || "").replace(/^\uFEFF/, "");
     // Older tables can mix bare CR and LF after append. Preserve CR in quoted cells.
     if (/\r(?!\n)/.test(raw)) {
-      raw = raw.replace(/(?<![^,\t;| \r\n])"(?:[^"]|"")*"|\r(?!\n)/g, function (part) {
-        return part === "\r" ? "\n" : part;
+      raw = raw.replace(/(^|[,\t;| \r\n])("(?:[^"]|"")*")|\r(?!\n)/g, function (_, boundary, quoted) {
+        if (quoted === undefined) return "\n";
+        return (boundary === "\r" ? "\n" : boundary) + quoted;
       });
     }
     return raw.split(/\r?\n/);

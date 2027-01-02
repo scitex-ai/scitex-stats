@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "scitex-stats"
-version = "1.10.1"
+version = "1.10.2"
 description = "Publication-ready statistical testing framework with 26 tests, effect sizes, power analysis, and MCP server"
 readme = "README.md"
 license = "AGPL-3.0-only"
@@ -89,9 +89,9 @@ figrecipe = [
 # Stats ↔ SciTeX bundle I/O: test_result_to_stats / save_stats / load_stats
 # in scitex_stats._bundle_io require scitex-io's bundle subpackage. scitex-io
 # imports the Stats schema back from scitex_stats, so it stays an optional
-# extra (no hard/circular dep).
+# extra. The fixed scitex-io release requires Python 3.11 or later.
 bundle = [
-    "scitex-io>=0.2.16",
+    "scitex-io>=0.16.4; python_version >= '3.11'",
 ]
 # Statistics app (standalone + host integration): the SDK supplies the
 # shared App/UI contracts, workspace shell, picker, and GUI lifecycle.
@@ -125,7 +125,7 @@ dev = [
     "babel>=2.0",
     # Optional cross-package integrations whose tests live in the suite,
     # so a fresh `pip install -e .[dev]` runs the full suite (PS-210).
-    "scitex-io>=0.2.16",  # [bundle] extra: stats↔bundle I/O round-trip tests
+    "scitex-io>=0.16.4; python_version >= '3.11'",  # [bundle] round-trip tests
     "figrecipe>=0.58.0",  # [all] extra: stats↔figrecipe annotation tests
     # [server] extra: shared SDK App/UI contracts and Django boot/mount
     # tests, at the same released floor as [server] (PS-210).
@@ -170,6 +170,9 @@ Homepage = "https://github.com/scitex-ai/scitex-stats"
 Documentation = "https://scitex-stats.readthedocs.io"
 Repository = "https://github.com/scitex-ai/scitex-stats.git"
 Issues = "https://github.com/scitex-ai/scitex-stats/issues"
+
+[tool.hatch.build]
+exclude = ["/src/scitex_stats/_sphinx_html/.doctrees"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/scitex_stats"]
