@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>scitex_stats.power._power_analysis &mdash; SciTeX Stats v1.2.1</title>
+  <title>scitex_stats.power._power_analysis &mdash; SciTeX Stats v1.10.2</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -14,7 +14,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=ca842793"></script>
+      <script src="../../../_static/documentation_options.js?v=8ea4bfaa"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -66,7 +66,6 @@
 <p class="caption" role="heading"><span class="caption-text">User Guide</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../../choosing_tests.html">Choosing the Right Test</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../../choosing_tests.html#decision-flowchart">Decision Flowchart</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../choosing_tests.html#step-1-what-type-of-data">Step 1: What Type of Data?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../choosing_tests.html#step-2-how-many-groups">Step 2: How Many Groups?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../choosing_tests.html#step-3-check-assumptions">Step 3: Check Assumptions</a></li>
@@ -86,6 +85,8 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../cli.html">CLI Reference</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../../cli.html#overview">Overview</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../cli.html#core-commands">Core Commands</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../cli.html#run-a-test-on-a-csv">Run a test on a CSV</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../cli.html#run-the-standalone-calculator">Run the standalone calculator</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../cli.html#mcp-subcommands">MCP Subcommands</a></li>
 </ul>
 </li>
@@ -94,6 +95,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../mcp.html#starting-the-server">Starting the Server</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../mcp.html#mcp-client-configuration">MCP Client Configuration</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../mcp.html#available-tools">Available Tools</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../mcp.html#missing-values">Missing values</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../mcp.html#diagnostics">Diagnostics</a></li>
 </ul>
 </li>
@@ -199,9 +201,12 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatStyle.decimal_places_p"><code class="docutils literal notranslate"><span class="pre">StatStyle.decimal_places_p</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatStyle.decimal_places_stat"><code class="docutils literal notranslate"><span class="pre">StatStyle.decimal_places_stat</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatStyle.decimal_places_effect"><code class="docutils literal notranslate"><span class="pre">StatStyle.decimal_places_effect</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatStyle.leading_zero"><code class="docutils literal notranslate"><span class="pre">StatStyle.leading_zero</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatStyle._number"><code class="docutils literal notranslate"><span class="pre">StatStyle._number()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatStyle.format_stat"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_stat()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatStyle.format_p"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_p()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatStyle.format_effect"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_effect()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatStyle.format_ci"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_ci()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatStyle.format_n"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_n()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatStyle.p_to_stars"><code class="docutils literal notranslate"><span class="pre">StatStyle.p_to_stars()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/index.html#scitex_stats.StatStyle.__init__"><code class="docutils literal notranslate"><span class="pre">StatStyle.__init__()</span></code></a></li>
@@ -220,6 +225,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.test_anova"><code class="docutils literal notranslate"><span class="pre">test_anova()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.test_anova_rm"><code class="docutils literal notranslate"><span class="pre">test_anova_rm()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.test_anova_2way"><code class="docutils literal notranslate"><span class="pre">test_anova_2way()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.test_welch_anova"><code class="docutils literal notranslate"><span class="pre">test_welch_anova()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.test_brunner_munzel"><code class="docutils literal notranslate"><span class="pre">test_brunner_munzel()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.test_wilcoxon"><code class="docutils literal notranslate"><span class="pre">test_wilcoxon()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/index.html#scitex_stats.test_kruskal"><code class="docutils literal notranslate"><span class="pre">test_kruskal()</span></code></a></li>
@@ -248,6 +254,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../examples.html#example-1-basic-t-test">Example 1 — Basic t-test</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../examples.html#example-2-automatic-test-recommendation">Example 2 — Automatic test recommendation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../examples.html#example-3-multiple-comparison-correction">Example 3 — Multiple comparison correction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../examples.html#example-4-make-a-group-comparison-report">Example 4 — Make a group comparison report</a></li>
 </ul>
 </li>
 </ul>
@@ -288,7 +295,16 @@
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">._power</span><span class="w"> </span><span class="kn">import</span> <span class="n">power_ttest</span><span class="p">,</span> <span class="n">sample_size_ttest</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._power</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">_check_effect</span><span class="p">,</span>
+    <span class="n">check_finite</span><span class="p">,</span>
+    <span class="n">check_power_input</span><span class="p">,</span>
+    <span class="n">plain_n</span><span class="p">,</span>
+    <span class="n">power_ttest</span><span class="p">,</span>
+    <span class="n">sample_size_ttest</span><span class="p">,</span>
+    <span class="n">second_n</span><span class="p">,</span>
+    <span class="n">smallest_n</span><span class="p">,</span>
+<span class="p">)</span>
 
 <span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"power_analysis"</span><span class="p">]</span>
 
@@ -313,14 +329,20 @@
 <span class="sd">        ``"correlation"`` (r) or ``"chi2"`` (Cohen's w, ``n_groups - 1``</span>
 <span class="sd">        df). Anything else raises ``ValueError``.</span>
 <span class="sd">    effect_size</span>
-<span class="sd">        Required for every test type.</span>
+<span class="sd">        Required for every test type. Zero (or a value that is not finite) raises</span>
+<span class="sd">        ``ValueError`` when a sample size is asked for.</span>
 <span class="sd">    alpha, power</span>
-<span class="sd">        Significance level and target power.</span>
+<span class="sd">        Significance level, strictly between 0 and 1, and target power, above</span>
+<span class="sd">        `alpha` and below 1. Anything else raises ``ValueError``.</span>
 <span class="sd">    n</span>
 <span class="sd">        Sample size (per group for t-test / ANOVA). Given → power is</span>
-<span class="sd">        computed; omitted → the required sample size is computed.</span>
+<span class="sd">        computed; omitted → the required sample size is computed: the</span>
+<span class="sd">        smallest one that reaches `power`, without an upper limit. A whole</span>
+<span class="sd">        number: at least 2 per group (t-test, ANOVA), at least 4</span>
+<span class="sd">        (correlation), at least 1 (chi2); anything else raises ``ValueError``.</span>
 <span class="sd">    n_groups, ratio</span>
-<span class="sd">        Number of groups (ANOVA / chi2) and n2/n1 ratio (t-test).</span>
+<span class="sd">        Number of groups (ANOVA / chi2; a whole number of at least 2) and</span>
+<span class="sd">        n2/n1 ratio (t-test).</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -328,6 +350,7 @@
 <span class="sd">        JSON-native: ``test_type``, ``mode`` (``"power_calculation"`` or</span>
 <span class="sd">        ``"sample_size_calculation"``) and the computed quantities.</span>
 <span class="sd">    """</span>
+    <span class="n">n</span><span class="p">,</span> <span class="n">n_groups</span> <span class="o">=</span> <span class="n">plain_n</span><span class="p">(</span><span class="n">n</span><span class="p">),</span> <span class="n">plain_n</span><span class="p">(</span><span class="n">n_groups</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">test_type</span> <span class="o">==</span> <span class="s2">"ttest"</span><span class="p">:</span>
         <span class="n">result</span> <span class="o">=</span> <span class="n">_power_ttest_mode</span><span class="p">(</span><span class="n">effect_size</span><span class="p">,</span> <span class="n">alpha</span><span class="p">,</span> <span class="n">power</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">ratio</span><span class="p">)</span>
     <span class="k">elif</span> <span class="n">test_type</span> <span class="o">==</span> <span class="s2">"anova"</span><span class="p">:</span>
@@ -351,10 +374,13 @@
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Two-sample t-test power (given n) or sample size (given power)."""</span>
     <span class="k">if</span> <span class="n">n</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">effect_size</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">check_power_input</span><span class="p">(</span><span class="n">alpha</span><span class="p">,</span> <span class="n">counts</span><span class="o">=</span><span class="p">[(</span><span class="s2">"n"</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="mi">2</span><span class="p">)])</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">ratio</span><span class="p">)</span> <span class="ow">and</span> <span class="n">ratio</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"ratio must be positive, got </span><span class="si">{</span><span class="n">ratio</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
         <span class="n">calculated_power</span> <span class="o">=</span> <span class="n">power_ttest</span><span class="p">(</span>
             <span class="n">effect_size</span><span class="o">=</span><span class="n">effect_size</span><span class="p">,</span>
             <span class="n">n1</span><span class="o">=</span><span class="n">n</span><span class="p">,</span>
-            <span class="n">n2</span><span class="o">=</span><span class="nb">int</span><span class="p">(</span><span class="n">n</span> <span class="o">*</span> <span class="n">ratio</span><span class="p">),</span>
+            <span class="n">n2</span><span class="o">=</span><span class="n">second_n</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">ratio</span><span class="p">),</span>
             <span class="n">alpha</span><span class="o">=</span><span class="n">alpha</span><span class="p">,</span>
             <span class="n">test_type</span><span class="o">=</span><span class="s2">"two-sample"</span><span class="p">,</span>
         <span class="p">)</span>
@@ -362,7 +388,7 @@
             <span class="s2">"mode"</span><span class="p">:</span> <span class="s2">"power_calculation"</span><span class="p">,</span>
             <span class="s2">"power"</span><span class="p">:</span> <span class="n">calculated_power</span><span class="p">,</span>
             <span class="s2">"n1"</span><span class="p">:</span> <span class="n">n</span><span class="p">,</span>
-            <span class="s2">"n2"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">n</span> <span class="o">*</span> <span class="n">ratio</span><span class="p">),</span>
+            <span class="s2">"n2"</span><span class="p">:</span> <span class="n">second_n</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">ratio</span><span class="p">),</span>
             <span class="s2">"effect_size"</span><span class="p">:</span> <span class="n">effect_size</span><span class="p">,</span>
             <span class="s2">"alpha"</span><span class="p">:</span> <span class="n">alpha</span><span class="p">,</span>
         <span class="p">}</span>
@@ -398,39 +424,35 @@
     <span class="k">if</span> <span class="n">effect_size</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"effect_size required for ANOVA power"</span><span class="p">)</span>
 
-    <span class="k">if</span> <span class="n">n</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">power_at</span><span class="p">(</span><span class="n">n_per_group</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
         <span class="n">df1</span> <span class="o">=</span> <span class="n">n_groups</span> <span class="o">-</span> <span class="mi">1</span>
-        <span class="n">df2</span> <span class="o">=</span> <span class="n">n_groups</span> <span class="o">*</span> <span class="n">n</span> <span class="o">-</span> <span class="n">n_groups</span>
-        <span class="n">nc</span> <span class="o">=</span> <span class="n">effect_size</span><span class="o">**</span><span class="mi">2</span> <span class="o">*</span> <span class="n">n</span> <span class="o">*</span> <span class="n">n_groups</span>
-        <span class="n">f_crit</span> <span class="o">=</span> <span class="n">scipy_stats</span><span class="o">.</span><span class="n">f</span><span class="o">.</span><span class="n">ppf</span><span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">alpha</span><span class="p">,</span> <span class="n">df1</span><span class="p">,</span> <span class="n">df2</span><span class="p">)</span>
-        <span class="n">power_val</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">scipy_stats</span><span class="o">.</span><span class="n">ncf</span><span class="o">.</span><span class="n">cdf</span><span class="p">(</span><span class="n">f_crit</span><span class="p">,</span> <span class="n">df1</span><span class="p">,</span> <span class="n">df2</span><span class="p">,</span> <span class="n">nc</span><span class="p">)</span>
+        <span class="n">df2</span> <span class="o">=</span> <span class="n">n_groups</span> <span class="o">*</span> <span class="n">n_per_group</span> <span class="o">-</span> <span class="n">n_groups</span>
+        <span class="n">nc</span> <span class="o">=</span> <span class="n">effect_size</span><span class="o">**</span><span class="mi">2</span> <span class="o">*</span> <span class="n">n_per_group</span> <span class="o">*</span> <span class="n">n_groups</span>
+        <span class="n">f_crit</span> <span class="o">=</span> <span class="n">scipy_stats</span><span class="o">.</span><span class="n">f</span><span class="o">.</span><span class="n">isf</span><span class="p">(</span><span class="n">alpha</span><span class="p">,</span> <span class="n">df1</span><span class="p">,</span> <span class="n">df2</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">nc</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>  <span class="c1"># SciPy's non-central F gives alpha - 1 here (1.18.1)</span>
+            <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">scipy_stats</span><span class="o">.</span><span class="n">f</span><span class="o">.</span><span class="n">sf</span><span class="p">(</span><span class="n">f_crit</span><span class="p">,</span> <span class="n">df1</span><span class="p">,</span> <span class="n">df2</span><span class="p">))</span>
+        <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">scipy_stats</span><span class="o">.</span><span class="n">ncf</span><span class="o">.</span><span class="n">sf</span><span class="p">(</span><span class="n">f_crit</span><span class="p">,</span> <span class="n">df1</span><span class="p">,</span> <span class="n">df2</span><span class="p">,</span> <span class="n">nc</span><span class="p">))</span>
+
+    <span class="k">if</span> <span class="n">n</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">check_finite</span><span class="p">(</span><span class="n">effect_size</span><span class="p">,</span> <span class="s2">"effect_size (f)"</span><span class="p">)</span>
+        <span class="n">check_power_input</span><span class="p">(</span><span class="n">alpha</span><span class="p">,</span> <span class="n">counts</span><span class="o">=</span><span class="p">[(</span><span class="s2">"n"</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="p">(</span><span class="s2">"n_groups"</span><span class="p">,</span> <span class="n">n_groups</span><span class="p">,</span> <span class="mi">2</span><span class="p">)])</span>
         <span class="k">return</span> <span class="p">{</span>
             <span class="s2">"mode"</span><span class="p">:</span> <span class="s2">"power_calculation"</span><span class="p">,</span>
-            <span class="s2">"power"</span><span class="p">:</span> <span class="n">power_val</span><span class="p">,</span>
+            <span class="s2">"power"</span><span class="p">:</span> <span class="n">power_at</span><span class="p">(</span><span class="n">n</span><span class="p">),</span>
             <span class="s2">"n_per_group"</span><span class="p">:</span> <span class="n">n</span><span class="p">,</span>
             <span class="s2">"n_groups"</span><span class="p">:</span> <span class="n">n_groups</span><span class="p">,</span>
             <span class="s2">"effect_size_f"</span><span class="p">:</span> <span class="n">effect_size</span><span class="p">,</span>
             <span class="s2">"alpha"</span><span class="p">:</span> <span class="n">alpha</span><span class="p">,</span>
         <span class="p">}</span>
     <span class="k">else</span><span class="p">:</span>
-        <span class="c1"># Binary search for n</span>
-        <span class="n">n_min</span><span class="p">,</span> <span class="n">n_max</span> <span class="o">=</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1000</span>
-        <span class="k">while</span> <span class="n">n_max</span> <span class="o">-</span> <span class="n">n_min</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
-            <span class="n">n_mid</span> <span class="o">=</span> <span class="p">(</span><span class="n">n_min</span> <span class="o">+</span> <span class="n">n_max</span><span class="p">)</span> <span class="o">//</span> <span class="mi">2</span>
-            <span class="n">df1</span> <span class="o">=</span> <span class="n">n_groups</span> <span class="o">-</span> <span class="mi">1</span>
-            <span class="n">df2</span> <span class="o">=</span> <span class="n">n_groups</span> <span class="o">*</span> <span class="n">n_mid</span> <span class="o">-</span> <span class="n">n_groups</span>
-            <span class="n">nc</span> <span class="o">=</span> <span class="n">effect_size</span><span class="o">**</span><span class="mi">2</span> <span class="o">*</span> <span class="n">n_mid</span> <span class="o">*</span> <span class="n">n_groups</span>
-            <span class="n">f_crit</span> <span class="o">=</span> <span class="n">scipy_stats</span><span class="o">.</span><span class="n">f</span><span class="o">.</span><span class="n">ppf</span><span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">alpha</span><span class="p">,</span> <span class="n">df1</span><span class="p">,</span> <span class="n">df2</span><span class="p">)</span>
-            <span class="n">power_val</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">scipy_stats</span><span class="o">.</span><span class="n">ncf</span><span class="o">.</span><span class="n">cdf</span><span class="p">(</span><span class="n">f_crit</span><span class="p">,</span> <span class="n">df1</span><span class="p">,</span> <span class="n">df2</span><span class="p">,</span> <span class="n">nc</span><span class="p">)</span>
-            <span class="k">if</span> <span class="n">power_val</span> <span class="o">&lt;</span> <span class="n">power</span><span class="p">:</span>
-                <span class="n">n_min</span> <span class="o">=</span> <span class="n">n_mid</span>
-            <span class="k">else</span><span class="p">:</span>
-                <span class="n">n_max</span> <span class="o">=</span> <span class="n">n_mid</span>
+        <span class="n">_check_effect</span><span class="p">(</span><span class="n">effect_size</span><span class="p">,</span> <span class="s2">"effect_size (f)"</span><span class="p">)</span>
+        <span class="n">check_power_input</span><span class="p">(</span><span class="n">alpha</span><span class="p">,</span> <span class="n">power</span><span class="o">=</span><span class="n">power</span><span class="p">,</span> <span class="n">counts</span><span class="o">=</span><span class="p">[(</span><span class="s2">"n_groups"</span><span class="p">,</span> <span class="n">n_groups</span><span class="p">,</span> <span class="mi">2</span><span class="p">)])</span>
+        <span class="n">required</span> <span class="o">=</span> <span class="n">smallest_n</span><span class="p">(</span><span class="k">lambda</span> <span class="n">size</span><span class="p">:</span> <span class="n">power_at</span><span class="p">(</span><span class="n">size</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="n">power</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
 
         <span class="k">return</span> <span class="p">{</span>
             <span class="s2">"mode"</span><span class="p">:</span> <span class="s2">"sample_size_calculation"</span><span class="p">,</span>
-            <span class="s2">"required_n_per_group"</span><span class="p">:</span> <span class="n">n_max</span><span class="p">,</span>
-            <span class="s2">"total_n"</span><span class="p">:</span> <span class="n">n_max</span> <span class="o">*</span> <span class="n">n_groups</span><span class="p">,</span>
+            <span class="s2">"required_n_per_group"</span><span class="p">:</span> <span class="n">required</span><span class="p">,</span>
+            <span class="s2">"total_n"</span><span class="p">:</span> <span class="n">required</span> <span class="o">*</span> <span class="n">n_groups</span><span class="p">,</span>
             <span class="s2">"n_groups"</span><span class="p">:</span> <span class="n">n_groups</span><span class="p">,</span>
             <span class="s2">"effect_size_f"</span><span class="p">:</span> <span class="n">effect_size</span><span class="p">,</span>
             <span class="s2">"target_power"</span><span class="p">:</span> <span class="n">power</span><span class="p">,</span>
@@ -445,34 +467,49 @@
     <span class="n">n</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Correlation power calculation."""</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">scipy</span><span class="w"> </span><span class="kn">import</span> <span class="n">optimize</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">scipy</span><span class="w"> </span><span class="kn">import</span> <span class="n">stats</span> <span class="k">as</span> <span class="n">scipy_stats</span>
 
     <span class="k">if</span> <span class="n">effect_size</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"effect_size (r) required for correlation power"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="o">-</span><span class="mi">1</span> <span class="o">&lt;</span> <span class="n">effect_size</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"effect_size (r) must lie strictly between -1 and 1, got </span><span class="si">{</span><span class="n">effect_size</span><span class="si">}</span><span class="s2">"</span>
+        <span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">power_at</span><span class="p">(</span><span class="n">size</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Power of the two-sided test at this n: both tails (Fisher z)."""</span>
+        <span class="n">shift</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arctanh</span><span class="p">(</span><span class="n">effect_size</span><span class="p">)</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">size</span> <span class="o">-</span> <span class="mi">3</span><span class="p">)</span>
+        <span class="n">cutoff_alpha</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">alpha</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">cutoff_alpha</span> <span class="o">&lt;</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">finfo</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span><span class="o">.</span><span class="n">tiny</span><span class="p">:</span>
+            <span class="c1"># A subnormal alpha / 2 can lose precision or round to zero.</span>
+            <span class="n">log_tail</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">cutoff_alpha</span><span class="p">)</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+            <span class="n">lower</span> <span class="o">=</span> <span class="n">scipy_stats</span><span class="o">.</span><span class="n">norm</span><span class="o">.</span><span class="n">isf</span><span class="p">(</span><span class="n">cutoff_alpha</span><span class="p">)</span>
+            <span class="n">z_crit</span> <span class="o">=</span> <span class="n">optimize</span><span class="o">.</span><span class="n">brentq</span><span class="p">(</span>
+                <span class="k">lambda</span> <span class="n">z</span><span class="p">:</span> <span class="n">scipy_stats</span><span class="o">.</span><span class="n">norm</span><span class="o">.</span><span class="n">logsf</span><span class="p">(</span><span class="n">z</span><span class="p">)</span> <span class="o">-</span> <span class="n">log_tail</span><span class="p">,</span> <span class="n">lower</span><span class="p">,</span> <span class="n">lower</span> <span class="o">+</span> <span class="mi">1</span>
+            <span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">z_crit</span> <span class="o">=</span> <span class="n">scipy_stats</span><span class="o">.</span><span class="n">norm</span><span class="o">.</span><span class="n">isf</span><span class="p">(</span><span class="n">cutoff_alpha</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span>
+        <span class="n">log_right</span> <span class="o">=</span> <span class="n">scipy_stats</span><span class="o">.</span><span class="n">norm</span><span class="o">.</span><span class="n">logsf</span><span class="p">(</span><span class="n">z_crit</span> <span class="o">-</span> <span class="n">shift</span><span class="p">)</span>
+        <span class="n">log_left</span> <span class="o">=</span> <span class="n">scipy_stats</span><span class="o">.</span><span class="n">norm</span><span class="o">.</span><span class="n">logsf</span><span class="p">(</span><span class="n">z_crit</span> <span class="o">+</span> <span class="n">shift</span><span class="p">)</span>
+        <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">logaddexp</span><span class="p">(</span><span class="n">log_right</span><span class="p">,</span> <span class="n">log_left</span><span class="p">)))</span>
 
     <span class="k">if</span> <span class="n">n</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="c1"># Calculate power</span>
-        <span class="n">z</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">((</span><span class="mi">1</span> <span class="o">+</span> <span class="n">effect_size</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">effect_size</span><span class="p">))</span>
-        <span class="n">se</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">n</span> <span class="o">-</span> <span class="mi">3</span><span class="p">)</span>
-        <span class="n">z_crit</span> <span class="o">=</span> <span class="n">scipy_stats</span><span class="o">.</span><span class="n">norm</span><span class="o">.</span><span class="n">ppf</span><span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">alpha</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span>
-        <span class="n">power_val</span> <span class="o">=</span> <span class="p">(</span>
-            <span class="mi">1</span>
-            <span class="o">-</span> <span class="n">scipy_stats</span><span class="o">.</span><span class="n">norm</span><span class="o">.</span><span class="n">cdf</span><span class="p">(</span><span class="n">z_crit</span> <span class="o">-</span> <span class="n">z</span> <span class="o">/</span> <span class="n">se</span><span class="p">)</span>
-            <span class="o">+</span> <span class="n">scipy_stats</span><span class="o">.</span><span class="n">norm</span><span class="o">.</span><span class="n">cdf</span><span class="p">(</span><span class="o">-</span><span class="n">z_crit</span> <span class="o">-</span> <span class="n">z</span> <span class="o">/</span> <span class="n">se</span><span class="p">)</span>
-        <span class="p">)</span>
+        <span class="n">check_power_input</span><span class="p">(</span><span class="n">alpha</span><span class="p">,</span> <span class="n">counts</span><span class="o">=</span><span class="p">[(</span><span class="s2">"n"</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="mi">4</span><span class="p">)])</span>
         <span class="k">return</span> <span class="p">{</span>
             <span class="s2">"mode"</span><span class="p">:</span> <span class="s2">"power_calculation"</span><span class="p">,</span>
-            <span class="s2">"power"</span><span class="p">:</span> <span class="n">power_val</span><span class="p">,</span>
+            <span class="s2">"power"</span><span class="p">:</span> <span class="n">power_at</span><span class="p">(</span><span class="n">n</span><span class="p">),</span>
             <span class="s2">"n"</span><span class="p">:</span> <span class="n">n</span><span class="p">,</span>
             <span class="s2">"effect_size_r"</span><span class="p">:</span> <span class="n">effect_size</span><span class="p">,</span>
             <span class="s2">"alpha"</span><span class="p">:</span> <span class="n">alpha</span><span class="p">,</span>
         <span class="p">}</span>
     <span class="k">else</span><span class="p">:</span>
-        <span class="c1"># Calculate required n</span>
-        <span class="n">z</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">((</span><span class="mi">1</span> <span class="o">+</span> <span class="n">effect_size</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">effect_size</span><span class="p">))</span>
-        <span class="n">z_crit</span> <span class="o">=</span> <span class="n">scipy_stats</span><span class="o">.</span><span class="n">norm</span><span class="o">.</span><span class="n">ppf</span><span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">alpha</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span>
-        <span class="n">z_power</span> <span class="o">=</span> <span class="n">scipy_stats</span><span class="o">.</span><span class="n">norm</span><span class="o">.</span><span class="n">ppf</span><span class="p">(</span><span class="n">power</span><span class="p">)</span>
-        <span class="n">required_n</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ceil</span><span class="p">(((</span><span class="n">z_crit</span> <span class="o">+</span> <span class="n">z_power</span><span class="p">)</span> <span class="o">/</span> <span class="n">z</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">+</span> <span class="mi">3</span><span class="p">))</span>
+        <span class="n">_check_effect</span><span class="p">(</span><span class="n">effect_size</span><span class="p">,</span> <span class="s2">"effect_size (r)"</span><span class="p">)</span>
+        <span class="n">check_power_input</span><span class="p">(</span><span class="n">alpha</span><span class="p">,</span> <span class="n">power</span><span class="o">=</span><span class="n">power</span><span class="p">)</span>
+        <span class="c1"># The smallest n whose power, counted over both tails as above, reaches</span>
+        <span class="c1"># the target. The closed form with one tail asks for too many where the</span>
+        <span class="c1"># other tail counts (r = .05, power .1: 187 where 173 are enough).</span>
+        <span class="n">required_n</span> <span class="o">=</span> <span class="n">smallest_n</span><span class="p">(</span><span class="k">lambda</span> <span class="n">size</span><span class="p">:</span> <span class="n">power_at</span><span class="p">(</span><span class="n">size</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="n">power</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
         <span class="k">return</span> <span class="p">{</span>
             <span class="s2">"mode"</span><span class="p">:</span> <span class="s2">"sample_size_calculation"</span><span class="p">,</span>
             <span class="s2">"required_n"</span><span class="p">:</span> <span class="n">required_n</span><span class="p">,</span>
@@ -497,34 +534,29 @@
 
     <span class="n">df</span> <span class="o">=</span> <span class="n">n_groups</span> <span class="o">-</span> <span class="mi">1</span>  <span class="c1"># Simplified: using n_groups as number of cells</span>
 
+    <span class="k">def</span><span class="w"> </span><span class="nf">power_at</span><span class="p">(</span><span class="n">total</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+        <span class="n">chi2_crit</span> <span class="o">=</span> <span class="n">scipy_stats</span><span class="o">.</span><span class="n">chi2</span><span class="o">.</span><span class="n">isf</span><span class="p">(</span><span class="n">alpha</span><span class="p">,</span> <span class="n">df</span><span class="p">)</span>
+        <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">scipy_stats</span><span class="o">.</span><span class="n">ncx2</span><span class="o">.</span><span class="n">sf</span><span class="p">(</span><span class="n">chi2_crit</span><span class="p">,</span> <span class="n">df</span><span class="p">,</span> <span class="n">effect_size</span><span class="o">**</span><span class="mi">2</span> <span class="o">*</span> <span class="n">total</span><span class="p">))</span>
+
     <span class="k">if</span> <span class="n">n</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">nc</span> <span class="o">=</span> <span class="n">effect_size</span><span class="o">**</span><span class="mi">2</span> <span class="o">*</span> <span class="n">n</span>
-        <span class="n">chi2_crit</span> <span class="o">=</span> <span class="n">scipy_stats</span><span class="o">.</span><span class="n">chi2</span><span class="o">.</span><span class="n">ppf</span><span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">alpha</span><span class="p">,</span> <span class="n">df</span><span class="p">)</span>
-        <span class="n">power_val</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">scipy_stats</span><span class="o">.</span><span class="n">ncx2</span><span class="o">.</span><span class="n">cdf</span><span class="p">(</span><span class="n">chi2_crit</span><span class="p">,</span> <span class="n">df</span><span class="p">,</span> <span class="n">nc</span><span class="p">)</span>
+        <span class="n">check_finite</span><span class="p">(</span><span class="n">effect_size</span><span class="p">,</span> <span class="s2">"effect_size (w)"</span><span class="p">)</span>
+        <span class="n">check_power_input</span><span class="p">(</span><span class="n">alpha</span><span class="p">,</span> <span class="n">counts</span><span class="o">=</span><span class="p">[(</span><span class="s2">"n"</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="s2">"n_groups"</span><span class="p">,</span> <span class="n">n_groups</span><span class="p">,</span> <span class="mi">2</span><span class="p">)])</span>
         <span class="k">return</span> <span class="p">{</span>
             <span class="s2">"mode"</span><span class="p">:</span> <span class="s2">"power_calculation"</span><span class="p">,</span>
-            <span class="s2">"power"</span><span class="p">:</span> <span class="n">power_val</span><span class="p">,</span>
+            <span class="s2">"power"</span><span class="p">:</span> <span class="n">power_at</span><span class="p">(</span><span class="n">n</span><span class="p">),</span>
             <span class="s2">"n"</span><span class="p">:</span> <span class="n">n</span><span class="p">,</span>
             <span class="s2">"df"</span><span class="p">:</span> <span class="n">df</span><span class="p">,</span>
             <span class="s2">"effect_size_w"</span><span class="p">:</span> <span class="n">effect_size</span><span class="p">,</span>
             <span class="s2">"alpha"</span><span class="p">:</span> <span class="n">alpha</span><span class="p">,</span>
         <span class="p">}</span>
     <span class="k">else</span><span class="p">:</span>
-        <span class="c1"># Binary search for n</span>
-        <span class="n">n_min</span><span class="p">,</span> <span class="n">n_max</span> <span class="o">=</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">10000</span>
-        <span class="k">while</span> <span class="n">n_max</span> <span class="o">-</span> <span class="n">n_min</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
-            <span class="n">n_mid</span> <span class="o">=</span> <span class="p">(</span><span class="n">n_min</span> <span class="o">+</span> <span class="n">n_max</span><span class="p">)</span> <span class="o">//</span> <span class="mi">2</span>
-            <span class="n">nc</span> <span class="o">=</span> <span class="n">effect_size</span><span class="o">**</span><span class="mi">2</span> <span class="o">*</span> <span class="n">n_mid</span>
-            <span class="n">chi2_crit</span> <span class="o">=</span> <span class="n">scipy_stats</span><span class="o">.</span><span class="n">chi2</span><span class="o">.</span><span class="n">ppf</span><span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">alpha</span><span class="p">,</span> <span class="n">df</span><span class="p">)</span>
-            <span class="n">power_val</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">scipy_stats</span><span class="o">.</span><span class="n">ncx2</span><span class="o">.</span><span class="n">cdf</span><span class="p">(</span><span class="n">chi2_crit</span><span class="p">,</span> <span class="n">df</span><span class="p">,</span> <span class="n">nc</span><span class="p">)</span>
-            <span class="k">if</span> <span class="n">power_val</span> <span class="o">&lt;</span> <span class="n">power</span><span class="p">:</span>
-                <span class="n">n_min</span> <span class="o">=</span> <span class="n">n_mid</span>
-            <span class="k">else</span><span class="p">:</span>
-                <span class="n">n_max</span> <span class="o">=</span> <span class="n">n_mid</span>
+        <span class="n">_check_effect</span><span class="p">(</span><span class="n">effect_size</span><span class="p">,</span> <span class="s2">"effect_size (w)"</span><span class="p">)</span>
+        <span class="n">check_power_input</span><span class="p">(</span><span class="n">alpha</span><span class="p">,</span> <span class="n">power</span><span class="o">=</span><span class="n">power</span><span class="p">,</span> <span class="n">counts</span><span class="o">=</span><span class="p">[(</span><span class="s2">"n_groups"</span><span class="p">,</span> <span class="n">n_groups</span><span class="p">,</span> <span class="mi">2</span><span class="p">)])</span>
+        <span class="n">required</span> <span class="o">=</span> <span class="n">smallest_n</span><span class="p">(</span><span class="k">lambda</span> <span class="n">size</span><span class="p">:</span> <span class="n">power_at</span><span class="p">(</span><span class="n">size</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="n">power</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
 
         <span class="k">return</span> <span class="p">{</span>
             <span class="s2">"mode"</span><span class="p">:</span> <span class="s2">"sample_size_calculation"</span><span class="p">,</span>
-            <span class="s2">"required_n"</span><span class="p">:</span> <span class="n">n_max</span><span class="p">,</span>
+            <span class="s2">"required_n"</span><span class="p">:</span> <span class="n">required</span><span class="p">,</span>
             <span class="s2">"df"</span><span class="p">:</span> <span class="n">df</span><span class="p">,</span>
             <span class="s2">"effect_size_w"</span><span class="p">:</span> <span class="n">effect_size</span><span class="p">,</span>
             <span class="s2">"target_power"</span><span class="p">:</span> <span class="n">power</span><span class="p">,</span>

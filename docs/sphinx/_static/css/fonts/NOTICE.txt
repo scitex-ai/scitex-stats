@@ -1,0 +1,12 @@
+Roboto Slab webfonts
+Font data copyright Google 2013.
+Licensed under the Apache License, Version 2.0. See Roboto-Slab-Apache-2.0.txt.
+
+Lato webfonts
+Copyright (c) 2011-2015 by tyPoland Lukasz Dziedzic.
+Licensed under the SIL Open Font License, Version 1.1. See Lato-OFL.txt.
+
+Font Awesome 4.7.0 webfonts
+Copyright Dave Gandy 2016. All rights reserved.
+Licensed under the SIL Open Font License, Version 1.1. See Font-Awesome-OFL.txt.
+Terms for version 4: https://fontawesome.com/v4/license/

@@ -18,6 +18,18 @@ versions follow [Semantic Versioning](https://semver.org/).
 - Restore CSV import in older Safari browsers.
 - Ship a user guide that matches the installed version.
 
+  To refresh the bundled guide, run these commands from the repository root:
+
+  ```sh
+  python -m pip install -e '.[docs]'
+  out=$(mktemp -d)
+  SCITEX_STATS_OFFLINE_DOCS=1 python -m sphinx -W -b html \
+    -d "$out/doctrees" docs/sphinx "$out/html"
+  ```
+
+  Replace `src/scitex_stats/_sphinx_html` with `$out/html` and commit it.
+  Keep the Sphinx cache in `$out/doctrees` outside the guide.
+
 ### Changed
 
 - The bundle tools require scitex-io 0.16.4 or later, which fixes a bug that

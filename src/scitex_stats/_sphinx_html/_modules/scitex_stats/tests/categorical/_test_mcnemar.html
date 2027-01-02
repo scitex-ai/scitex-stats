@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>scitex_stats.tests.categorical._test_mcnemar &mdash; SciTeX Stats v1.2.1</title>
+  <title>scitex_stats.tests.categorical._test_mcnemar &mdash; SciTeX Stats v1.10.2</title>
       <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../../_static/copybutton.css?v=76b2166b" />
@@ -14,7 +14,7 @@
   
       <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../../_static/documentation_options.js?v=ca842793"></script>
+      <script src="../../../../_static/documentation_options.js?v=8ea4bfaa"></script>
       <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -66,7 +66,6 @@
 <p class="caption" role="heading"><span class="caption-text">User Guide</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../../../choosing_tests.html">Choosing the Right Test</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../../../choosing_tests.html#decision-flowchart">Decision Flowchart</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../choosing_tests.html#step-1-what-type-of-data">Step 1: What Type of Data?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../choosing_tests.html#step-2-how-many-groups">Step 2: How Many Groups?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../choosing_tests.html#step-3-check-assumptions">Step 3: Check Assumptions</a></li>
@@ -86,6 +85,8 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../../cli.html">CLI Reference</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../../../cli.html#overview">Overview</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../cli.html#core-commands">Core Commands</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../cli.html#run-a-test-on-a-csv">Run a test on a CSV</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../cli.html#run-the-standalone-calculator">Run the standalone calculator</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../cli.html#mcp-subcommands">MCP Subcommands</a></li>
 </ul>
 </li>
@@ -94,6 +95,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../../mcp.html#starting-the-server">Starting the Server</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../mcp.html#mcp-client-configuration">MCP Client Configuration</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../mcp.html#available-tools">Available Tools</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../mcp.html#missing-values">Missing values</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../mcp.html#diagnostics">Diagnostics</a></li>
 </ul>
 </li>
@@ -199,9 +201,12 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.decimal_places_p"><code class="docutils literal notranslate"><span class="pre">StatStyle.decimal_places_p</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.decimal_places_stat"><code class="docutils literal notranslate"><span class="pre">StatStyle.decimal_places_stat</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.decimal_places_effect"><code class="docutils literal notranslate"><span class="pre">StatStyle.decimal_places_effect</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.leading_zero"><code class="docutils literal notranslate"><span class="pre">StatStyle.leading_zero</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle._number"><code class="docutils literal notranslate"><span class="pre">StatStyle._number()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.format_stat"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_stat()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.format_p"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_p()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.format_effect"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_effect()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.format_ci"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_ci()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.format_n"><code class="docutils literal notranslate"><span class="pre">StatStyle.format_n()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.p_to_stars"><code class="docutils literal notranslate"><span class="pre">StatStyle.p_to_stars()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/index.html#scitex_stats.StatStyle.__init__"><code class="docutils literal notranslate"><span class="pre">StatStyle.__init__()</span></code></a></li>
@@ -220,6 +225,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.test_anova"><code class="docutils literal notranslate"><span class="pre">test_anova()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.test_anova_rm"><code class="docutils literal notranslate"><span class="pre">test_anova_rm()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.test_anova_2way"><code class="docutils literal notranslate"><span class="pre">test_anova_2way()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.test_welch_anova"><code class="docutils literal notranslate"><span class="pre">test_welch_anova()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.test_brunner_munzel"><code class="docutils literal notranslate"><span class="pre">test_brunner_munzel()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.test_wilcoxon"><code class="docutils literal notranslate"><span class="pre">test_wilcoxon()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/index.html#scitex_stats.test_kruskal"><code class="docutils literal notranslate"><span class="pre">test_kruskal()</span></code></a></li>
@@ -248,6 +254,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../../examples.html#example-1-basic-t-test">Example 1 — Basic t-test</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../examples.html#example-2-automatic-test-recommendation">Example 2 — Automatic test recommendation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../examples.html#example-3-multiple-comparison-correction">Example 3 — Multiple comparison correction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../examples.html#example-4-make-a-group-comparison-report">Example 4 — Make a group comparison report</a></li>
 </ul>
 </li>
 </ul>
@@ -320,43 +327,43 @@
 <span class="n">logger</span> <span class="o">=</span> <span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">mcnemar_odds_ratio</span><span class="p">(</span><span class="n">b</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">c</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">mcnemar_odds_ratio</span><span class="p">(</span><span class="n">b</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">c</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Compute odds ratio for McNemar's test from discordant pairs.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    b : int</span>
-<span class="sd">        Count in cell [0,1] (success before, failure after)</span>
+<span class="sd">        Count in cell [0,1] (failure before, success after)</span>
 <span class="sd">    c : int</span>
-<span class="sd">        Count in cell [1,0] (failure before, success after)</span>
+<span class="sd">        Count in cell [1,0] (success before, failure after)</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
-<span class="sd">    or_val : float</span>
-<span class="sd">        Odds ratio = b / c</span>
+<span class="sd">    or_val : float or None</span>
+<span class="sd">        Odds ratio = b / c, or None when there are no discordant pairs</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
 <span class="sd">    For McNemar's test, OR = b/c where b and c are the discordant pairs.</span>
 <span class="sd">    OR &gt; 1 indicates more b than c (positive change)</span>
 <span class="sd">    OR &lt; 1 indicates more c than b (negative change)</span>
-<span class="sd">    OR = 1 indicates no change</span>
+<span class="sd">    OR = 1 indicates equal counts of changes in both directions</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="n">c</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
         <span class="k">if</span> <span class="n">b</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
-            <span class="k">return</span> <span class="mf">1.0</span>  <span class="c1"># No discordant pairs</span>
+            <span class="k">return</span> <span class="kc">None</span>  <span class="c1"># No discordant pairs from which to estimate odds</span>
         <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"inf"</span><span class="p">)</span>  <span class="c1"># Only b discordant pairs</span>
     <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">b</span> <span class="o">/</span> <span class="n">c</span><span class="p">)</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">interpret_mcnemar_or</span><span class="p">(</span><span class="n">or_val</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">interpret_mcnemar_or</span><span class="p">(</span><span class="n">or_val</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Interpret McNemar's odds ratio.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
-<span class="sd">    or_val : float</span>
+<span class="sd">    or_val : float or None</span>
 <span class="sd">        Odds ratio</span>
 
 <span class="sd">    Returns</span>
@@ -364,6 +371,8 @@
 <span class="sd">    interpretation : str</span>
 <span class="sd">        Interpretation</span>
 <span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">or_val</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">np</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">or_val</span><span class="p">):</span>
+        <span class="k">return</span> <span class="s2">"undefined"</span>
     <span class="k">if</span> <span class="n">or_val</span> <span class="o">==</span> <span class="mf">1.0</span><span class="p">:</span>
         <span class="k">return</span> <span class="s2">"no change"</span>
     <span class="k">elif</span> <span class="n">or_val</span> <span class="o">&gt;</span> <span class="mf">1.0</span><span class="p">:</span>
@@ -395,6 +404,7 @@
     <span class="n">return_as</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"dict"</span><span class="p">,</span> <span class="s2">"dataframe"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"dict"</span><span class="p">,</span>
     <span class="n">decimals</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">3</span><span class="p">,</span>
     <span class="n">verbose</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+    <span class="n">exact</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Union</span><span class="p">[</span><span class="nb">dict</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">]:</span>
 <span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
 <span class="sd">    Perform McNemar's test for paired categorical data.</span>
@@ -430,6 +440,10 @@
 <span class="sd">        (round only when formatting for display).</span>
 <span class="sd">    verbose : bool, default False</span>
 <span class="sd">        If True, print test results to logger</span>
+<span class="sd">    exact : bool, default False</span>
+<span class="sd">        Exact binomial p-value from the pairs that changed, instead of the</span>
+<span class="sd">        chi-square approximation. Use it when few pairs changed (b + c &lt; 25).</span>
+<span class="sd">        ``statistic`` is then the smaller of b and c; ``correction`` is not used.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -442,8 +456,8 @@
 <span class="sd">        - df: degrees of freedom (always 1)</span>
 <span class="sd">        - b: count of (before=0, after=1)</span>
 <span class="sd">        - c: count of (before=1, after=0)</span>
-<span class="sd">        - odds_ratio: b / c</span>
-<span class="sd">        - effect_size: odds ratio</span>
+<span class="sd">        - odds_ratio: b / c (None if there are no discordant pairs)</span>
+<span class="sd">        - effect_size: odds ratio (None if there are no discordant pairs)</span>
 <span class="sd">        - effect_size_interpretation: interpretation</span>
 <span class="sd">        - significant: whether to reject null hypothesis</span>
 <span class="sd">        - stars: significance stars</span>
@@ -461,7 +475,7 @@
 <span class="sd">        \\chi^2 = \\frac{(b - c)^2}{b + c}  \\quad \\text{(without correction)}</span>
 
 <span class="sd">    .. math::</span>
-<span class="sd">        \\chi^2 = \\frac{(|b - c| - 1)^2}{b + c}  \\quad \\text{(with correction)}</span>
+<span class="sd">        \\chi^2 = \\frac{\\max(|b - c| - 1, 0)^2}{b + c}  \\quad \\text{(with correction)}</span>
 
 <span class="sd">    **Null hypothesis:** The marginal proportions are equal (no change)</span>
 <span class="sd">    **Alternative:** The marginal proportions differ (significant change)</span>
@@ -474,7 +488,7 @@
 <span class="sd">    **Effect size (Odds Ratio):**</span>
 <span class="sd">    OR = b / c</span>
 
-<span class="sd">    - OR = 1: no change</span>
+<span class="sd">    - OR = 1: equal counts of changes in both directions</span>
 <span class="sd">    - OR &gt; 1: increase (more transitions from 0→1 than 1→0)</span>
 <span class="sd">    - OR &lt; 1: decrease (more transitions from 1→0 than 0→1)</span>
 
@@ -544,14 +558,18 @@
     <span class="c1"># We'll compute manually</span>
     <span class="n">n_discordant</span> <span class="o">=</span> <span class="n">b</span> <span class="o">+</span> <span class="n">c</span>
 
-    <span class="k">if</span> <span class="n">n_discordant</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">exact</span><span class="p">:</span>
+        <span class="n">statistic</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="nb">min</span><span class="p">(</span><span class="n">b</span><span class="p">,</span> <span class="n">c</span><span class="p">))</span>
+        <span class="n">pvalue</span> <span class="o">=</span> <span class="n">stats</span><span class="o">.</span><span class="n">binomtest</span><span class="p">(</span><span class="nb">min</span><span class="p">(</span><span class="n">b</span><span class="p">,</span> <span class="n">c</span><span class="p">),</span> <span class="n">n_discordant</span><span class="p">)</span><span class="o">.</span><span class="n">pvalue</span> <span class="k">if</span> <span class="n">n_discordant</span> <span class="k">else</span> <span class="mf">1.0</span>
+    <span class="k">elif</span> <span class="n">n_discordant</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
         <span class="c1"># No discordant pairs - perfect agreement</span>
         <span class="n">statistic</span> <span class="o">=</span> <span class="mf">0.0</span>
         <span class="n">pvalue</span> <span class="o">=</span> <span class="mf">1.0</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="k">if</span> <span class="n">correction</span><span class="p">:</span>
             <span class="c1"># With continuity correction</span>
-            <span class="n">statistic</span> <span class="o">=</span> <span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">b</span> <span class="o">-</span> <span class="n">c</span><span class="p">)</span> <span class="o">-</span> <span class="mf">1.0</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">/</span> <span class="n">n_discordant</span>
+            <span class="c1"># The correction moves the difference towards 0, never past it.</span>
+            <span class="n">statistic</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">b</span> <span class="o">-</span> <span class="n">c</span><span class="p">)</span> <span class="o">-</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">/</span> <span class="n">n_discordant</span>
         <span class="k">else</span><span class="p">:</span>
             <span class="c1"># Without continuity correction</span>
             <span class="n">statistic</span> <span class="o">=</span> <span class="p">(</span><span class="n">b</span> <span class="o">-</span> <span class="n">c</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">/</span> <span class="n">n_discordant</span>
@@ -569,28 +587,23 @@
 
     <span class="c1"># Build result dictionary</span>
     <span class="n">result</span> <span class="o">=</span> <span class="p">{</span>
-        <span class="s2">"test_method"</span><span class="p">:</span> <span class="s2">"McNemar's test"</span><span class="p">,</span>
+        <span class="s2">"test_method"</span><span class="p">:</span> <span class="s2">"Exact McNemar's test"</span> <span class="k">if</span> <span class="n">exact</span> <span class="k">else</span> <span class="s2">"McNemar's test"</span><span class="p">,</span>
         <span class="s2">"var_before"</span><span class="p">:</span> <span class="n">var_before</span><span class="p">,</span>
         <span class="s2">"var_after"</span><span class="p">:</span> <span class="n">var_after</span><span class="p">,</span>
         <span class="s2">"statistic"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">statistic</span><span class="p">),</span>
+        <span class="s2">"stat_symbol"</span><span class="p">:</span> <span class="s2">"min(b, c)"</span> <span class="k">if</span> <span class="n">exact</span> <span class="k">else</span> <span class="s2">"χ²"</span><span class="p">,</span>
         <span class="s2">"pvalue"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">pvalue</span><span class="p">),</span>
-        <span class="s2">"df"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span>
+        <span class="s2">"df"</span><span class="p">:</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">exact</span> <span class="k">else</span> <span class="mi">1</span><span class="p">,</span>
         <span class="s2">"b"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">b</span><span class="p">),</span>  <span class="c1"># Changed (0→1)</span>
         <span class="s2">"c"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">c</span><span class="p">),</span>  <span class="c1"># Changed (1→0)</span>
+        <span class="s2">"n"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">observed_array</span><span class="p">)),</span>
         <span class="s2">"n_discordant"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">n_discordant</span><span class="p">),</span>
-        <span class="s2">"odds_ratio"</span><span class="p">:</span> <span class="p">(</span>
-            <span class="nb">float</span><span class="p">(</span><span class="n">odds_ratio</span><span class="p">)</span>
-            <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">odds_ratio</span><span class="p">)</span>
-            <span class="k">else</span> <span class="n">odds_ratio</span>
-        <span class="p">),</span>
-        <span class="s2">"effect_size"</span><span class="p">:</span> <span class="p">(</span>
-            <span class="nb">float</span><span class="p">(</span><span class="n">odds_ratio</span><span class="p">)</span>
-            <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">odds_ratio</span><span class="p">)</span>
-            <span class="k">else</span> <span class="n">odds_ratio</span>
-        <span class="p">),</span>
+        <span class="s2">"odds_ratio"</span><span class="p">:</span> <span class="n">odds_ratio</span><span class="p">,</span>
+        <span class="s2">"effect_size"</span><span class="p">:</span> <span class="n">odds_ratio</span><span class="p">,</span>
         <span class="s2">"effect_size_metric"</span><span class="p">:</span> <span class="s2">"Odds ratio"</span><span class="p">,</span>
         <span class="s2">"effect_size_interpretation"</span><span class="p">:</span> <span class="n">or_interpretation</span><span class="p">,</span>
-        <span class="s2">"correction"</span><span class="p">:</span> <span class="n">correction</span><span class="p">,</span>
+        <span class="s2">"correction"</span><span class="p">:</span> <span class="n">correction</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">exact</span><span class="p">,</span>
+        <span class="s2">"exact"</span><span class="p">:</span> <span class="n">exact</span><span class="p">,</span>
         <span class="s2">"alpha"</span><span class="p">:</span> <span class="n">alpha</span><span class="p">,</span>
         <span class="s2">"significant"</span><span class="p">:</span> <span class="n">pvalue</span> <span class="o">&lt;</span> <span class="n">alpha</span><span class="p">,</span>
         <span class="s2">"stars"</span><span class="p">:</span> <span class="n">p2stars</span><span class="p">(</span><span class="n">pvalue</span><span class="p">),</span>
@@ -600,9 +613,10 @@
     <span class="c1"># Log results if verbose</span>
     <span class="k">if</span> <span class="n">verbose</span><span class="p">:</span>
         <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
-            <span class="sa">f</span><span class="s2">"McNemar: χ² = </span><span class="si">{</span><span class="n">statistic</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">format_p_text</span><span class="p">(</span><span class="n">pvalue</span><span class="p">)</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">p2stars</span><span class="p">(</span><span class="n">pvalue</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">'test_method'</span><span class="p">]</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">'stat_symbol'</span><span class="p">]</span><span class="si">}</span><span class="s2"> = </span><span class="si">{</span><span class="n">statistic</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">format_p_text</span><span class="p">(</span><span class="n">pvalue</span><span class="p">)</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">p2stars</span><span class="p">(</span><span class="n">pvalue</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
         <span class="p">)</span>
-        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"OR = </span><span class="si">{</span><span class="n">odds_ratio</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">or_interpretation</span><span class="si">}</span><span class="s2"> (b=</span><span class="si">{</span><span class="n">b</span><span class="si">}</span><span class="s2">, c=</span><span class="si">{</span><span class="n">c</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
+        <span class="n">odds_text</span> <span class="o">=</span> <span class="s2">"undefined"</span> <span class="k">if</span> <span class="n">odds_ratio</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">odds_ratio</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"OR = </span><span class="si">{</span><span class="n">odds_text</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">or_interpretation</span><span class="si">}</span><span class="s2"> (b=</span><span class="si">{</span><span class="n">b</span><span class="si">}</span><span class="s2">, c=</span><span class="si">{</span><span class="n">c</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
 
     <span class="c1"># Auto-enable plotting if ax is provided</span>
     <span class="k">if</span> <span class="n">ax</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
@@ -624,6 +638,21 @@
 
     <span class="k">return</span> <span class="n">result</span></div>
 
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_plot_summary</span><span class="p">(</span><span class="n">result</span><span class="p">):</span>
+    <span class="n">stars_text</span> <span class="o">=</span> <span class="n">result</span><span class="p">[</span><span class="s2">"stars"</span><span class="p">]</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"ns"</span><span class="p">,</span> <span class="s2">"$n$s"</span><span class="p">)</span>
+    <span class="n">text</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="sa">f</span><span class="s2">"$</span><span class="se">\\</span><span class="s2">chi^2$ = </span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">'statistic'</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span>
+        <span class="sa">f</span><span class="s2">"$p$ </span><span class="si">{</span><span class="n">format_p</span><span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="s1">'pvalue'</span><span class="p">])</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">stars_text</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span>
+        <span class="sa">f</span><span class="s2">"$b$ = </span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">'b'</span><span class="p">]</span><span class="si">}</span><span class="s2">, $c$ = </span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">'c'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span>
+    <span class="p">)</span>
+    <span class="n">odds</span> <span class="o">=</span> <span class="n">result</span><span class="p">[</span><span class="s2">"odds_ratio"</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">odds</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">text</span> <span class="o">+</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">$OR$ is undefined"</span>
+    <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">odds</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">text</span> <span class="o">+</span> <span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="s2">$OR$ = </span><span class="si">{</span><span class="n">odds</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span>
+    <span class="k">return</span> <span class="n">text</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_plot_mcnemar_full</span><span class="p">(</span><span class="n">observed</span><span class="p">,</span> <span class="n">result</span><span class="p">,</span> <span class="n">var_before</span><span class="p">,</span> <span class="n">var_after</span><span class="p">,</span> <span class="n">axes</span><span class="p">):</span>
@@ -684,24 +713,10 @@
     <span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">"McNemar's Test"</span><span class="p">)</span>
 
     <span class="c1"># Add stats text box</span>
-    <span class="n">stars_text</span> <span class="o">=</span> <span class="n">result</span><span class="p">[</span><span class="s2">"stars"</span><span class="p">]</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"ns"</span><span class="p">,</span> <span class="s2">"$n$s"</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="s2">"odds_ratio"</span><span class="p">]):</span>
-        <span class="n">text_str</span> <span class="o">=</span> <span class="p">(</span>
-            <span class="sa">f</span><span class="s2">"$</span><span class="se">\\</span><span class="s2">chi^2$ = </span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">'statistic'</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span>
-            <span class="sa">f</span><span class="s2">"$p$ </span><span class="si">{</span><span class="n">format_p</span><span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="s1">'pvalue'</span><span class="p">])</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">stars_text</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span>
-            <span class="sa">f</span><span class="s2">"$b$ = </span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">'b'</span><span class="p">]</span><span class="si">}</span><span class="s2">, $c$ = </span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">'c'</span><span class="p">]</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span>
-            <span class="sa">f</span><span class="s2">"$OR$ = </span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">'odds_ratio'</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span>
-        <span class="p">)</span>
-    <span class="k">else</span><span class="p">:</span>
-        <span class="n">text_str</span> <span class="o">=</span> <span class="p">(</span>
-            <span class="sa">f</span><span class="s2">"$</span><span class="se">\\</span><span class="s2">chi^2$ = </span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">'statistic'</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span>
-            <span class="sa">f</span><span class="s2">"$p$ </span><span class="si">{</span><span class="n">format_p</span><span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="s1">'pvalue'</span><span class="p">])</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">stars_text</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span>
-            <span class="sa">f</span><span class="s2">"$b$ = </span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">'b'</span><span class="p">]</span><span class="si">}</span><span class="s2">, $c$ = </span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">'c'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span>
-        <span class="p">)</span>
     <span class="n">ax</span><span class="o">.</span><span class="n">text</span><span class="p">(</span>
         <span class="mf">0.5</span><span class="p">,</span>
         <span class="mf">0.5</span><span class="p">,</span>
-        <span class="n">text_str</span><span class="p">,</span>
+        <span class="n">_plot_summary</span><span class="p">(</span><span class="n">result</span><span class="p">),</span>
         <span class="n">transform</span><span class="o">=</span><span class="n">ax</span><span class="o">.</span><span class="n">transAxes</span><span class="p">,</span>
         <span class="n">fontsize</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span>
         <span class="n">verticalalignment</span><span class="o">=</span><span class="s2">"center"</span><span class="p">,</span>
@@ -737,24 +752,10 @@
     <span class="n">ax</span><span class="o">.</span><span class="n">set_ylim</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">max</span><span class="p">(</span><span class="n">counts</span><span class="p">)</span> <span class="o">*</span> <span class="mf">1.2</span> <span class="k">if</span> <span class="nb">max</span><span class="p">(</span><span class="n">counts</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="mi">1</span><span class="p">)</span>
 
     <span class="c1"># Add stats text box</span>
-    <span class="n">stars_text</span> <span class="o">=</span> <span class="n">result</span><span class="p">[</span><span class="s2">"stars"</span><span class="p">]</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"ns"</span><span class="p">,</span> <span class="s2">"$n$s"</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="s2">"odds_ratio"</span><span class="p">]):</span>
-        <span class="n">text_str</span> <span class="o">=</span> <span class="p">(</span>
-            <span class="sa">f</span><span class="s2">"$</span><span class="se">\\</span><span class="s2">chi^2$ = </span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">'statistic'</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span>
-            <span class="sa">f</span><span class="s2">"$p$ </span><span class="si">{</span><span class="n">format_p</span><span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="s1">'pvalue'</span><span class="p">])</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">stars_text</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span>
-            <span class="sa">f</span><span class="s2">"$b$ = </span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">'b'</span><span class="p">]</span><span class="si">}</span><span class="s2">, $c$ = </span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">'c'</span><span class="p">]</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span>
-            <span class="sa">f</span><span class="s2">"$OR$ = </span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">'odds_ratio'</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span>
-        <span class="p">)</span>
-    <span class="k">else</span><span class="p">:</span>
-        <span class="n">text_str</span> <span class="o">=</span> <span class="p">(</span>
-            <span class="sa">f</span><span class="s2">"$</span><span class="se">\\</span><span class="s2">chi^2$ = </span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">'statistic'</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span>
-            <span class="sa">f</span><span class="s2">"$p$ </span><span class="si">{</span><span class="n">format_p</span><span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="s1">'pvalue'</span><span class="p">])</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">stars_text</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span>
-            <span class="sa">f</span><span class="s2">"$b$ = </span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">'b'</span><span class="p">]</span><span class="si">}</span><span class="s2">, $c$ = </span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">'c'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span>
-        <span class="p">)</span>
     <span class="n">ax</span><span class="o">.</span><span class="n">text</span><span class="p">(</span>
         <span class="mf">0.02</span><span class="p">,</span>
         <span class="mf">0.98</span><span class="p">,</span>
-        <span class="n">text_str</span><span class="p">,</span>
+        <span class="n">_plot_summary</span><span class="p">(</span><span class="n">result</span><span class="p">),</span>
         <span class="n">transform</span><span class="o">=</span><span class="n">ax</span><span class="o">.</span><span class="n">transAxes</span><span class="p">,</span>
         <span class="n">verticalalignment</span><span class="o">=</span><span class="s2">"top"</span><span class="p">,</span>
         <span class="n">color</span><span class="o">=</span><span class="s2">"black"</span><span class="p">,</span>

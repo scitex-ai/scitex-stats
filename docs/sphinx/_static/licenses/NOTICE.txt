@@ -1,0 +1,16 @@
+Third-party assets in the SciTeX Stats offline guide
+
+Sphinx base styles, browser utilities, and search: sphinx.txt (BSD-2-Clause).
+The English search stemmer and its base are from Snowball 3.0.1: snowball.txt.
+The Read the Docs theme styles and scripts: sphinx-rtd-theme.txt (MIT).
+Font Awesome CSS in the theme: font-awesome-css.txt (MIT).
+Font licenses and attributions: ../css/fonts/NOTICE.txt.
+The jQuery 3.6.0 script: jquery.txt (MIT).
+Sphinx Copybutton styles and scripts: sphinx-copybutton.txt (MIT).
+Its Tabler check and copy icons: tabler-icons.txt (MIT).
+Its clipboard.js 2.0.8 script: clipboard.txt (MIT).
+Clipboard also bundles delegate 3.2.0, good-listener 1.2.2 and select 1.1.2.
+Those three are MIT-licensed by Zeno Rocha under the same terms as clipboard.txt.
+Clipboard also bundles tiny-emitter 2.1.0: tiny-emitter.txt (MIT).
+Autodoc type hints styles: sphinx-autodoc-typehints.txt (MIT).
+Syntax highlighting styles: pygments.txt (BSD-2-Clause).
